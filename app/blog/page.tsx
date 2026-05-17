@@ -15,72 +15,85 @@ interface Post {
 
 const POSTS: Post[] = [
   {
-    slug:        'why-i-still-learn-to-code',
-    title:       'Why I Still Learn to Code (Instead of Just Vibe Coding)',
-    description: "AI can generate working code faster than I ever will. So why am I still grinding fundamentals? Because knowing what the code is doing is the difference between a developer and a prompt monkey.",
+    slug:        'rap-vs-cap',
+    title:       'RAP vs CAP: When to Use Which',
+    description: "Both are SAP's answer to modern app development. RAP lives on ABAP. CAP lives on Node.js or Java. They're not interchangeable — picking the wrong one midproject is painful. Here's the decision framework.",
     date:        '2026-06-01',
-    tags:        ['Opinion', 'Engineering', 'Learning'],
+    tags:        ['RAP', 'CAP', 'Architecture', 'SAP BTP'],
     published:   false,
     externalUrl: '#',
     readTime:    '6 min',
   },
   {
-    slug:        'odin-vs-fso',
-    title:       'The Odin Project vs Full Stack Open — What I Actually Learned From Both',
-    description: "I went through both curricula back to back. They're not competitors — they solve different problems. Here's what each one teaches, where they overlap, and which one you should start with depending on where you are.",
+    slug:        'fiori-before-rap',
+    title:       'Learn Fiori Before You Touch RAP',
+    description: "Everyone jumps into RAP annotations and wonders why nothing clicks. Fiori is the why behind all of it — the UX model, the OData contract, the floorplans. Skip it and you're just copy-pasting XML you don't understand.",
     date:        '2026-06-08',
-    tags:        ['Learning', 'JavaScript', 'Opinion'],
+    tags:        ['Fiori', 'RAP', 'ABAP', 'Beginners'],
+    published:   false,
+    externalUrl: '#',
+    readTime:    '7 min',
+  },
+  {
+    slug:        'abap-grow-up',
+    title:       'ABAP Devs: Old RICEFW Isn\'t Enough Anymore',
+    description: "If your entire skillset is classical reports, BAPIs, and user exits, you're already behind. CPI, BTP, CAP, RAP, OData — this is the job now. Here's what the modern ABAP developer actually looks like.",
+    date:        '2026-06-15',
+    tags:        ['ABAP', 'Opinion', 'SAP BTP', 'Engineering'],
+    published:   false,
+    externalUrl: '#',
+    readTime:    '8 min',
+  },
+  {
+    slug:        'cpi-iflow-patterns',
+    title:       'CPI iFlow Patterns You\'ll Actually Use in Production',
+    description: "Content-based routing, splitter-gather, exception subprocess, idempotency checks — the patterns that come up over and over in real enterprise integrations. Not theory. Stuff from actual go-lives.",
+    date:        '2026-06-22',
+    tags:        ['CPI', 'Integration', 'SAP BTP', 'Architecture'],
     published:   false,
     externalUrl: '#',
     readTime:    '9 min',
   },
   {
-    slug:        'which-frontend-framework',
-    title:       'Which Frontend Framework Should You Actually Use?',
-    description: "React, Vue, Svelte, Angular — everyone has an opinion and most of them are tribal. Here's a framework-agnostic breakdown of what actually matters when picking one for a real project.",
-    date:        '2026-06-15',
-    tags:        ['Frontend', 'JavaScript', 'Opinion'],
-    published:   false,
-    externalUrl: '#',
-    readTime:    '8 min',
-  },
-  {
-    slug:        'what-is-go',
-    title:       'What is Go and Why You Should Use It',
-    description: "Go isn't just another backend language. It's compiled, opinionated, and deliberately boring — and that's exactly why it's worth learning. A practical introduction to what Go is, how it thinks, and where it genuinely shines.",
-    date:        '2026-06-22',
-    tags:        ['Go', 'Backend', 'Architecture'],
-    published:   false,
-    externalUrl: '#',
-    readTime:    '6 min',
-  },
-  {
-    slug:        'npm-vulnerability-problem',
-    title:       'Why npm is a Security Nightmare (And We Built It That Way)',
-    description: "Supply chain attacks, typosquatting, compromised maintainers — npm vulnerabilities aren't random. They're the direct consequence of a culture that installs a package for everything. The over-reliance IS the attack surface.",
+    slug:        'btp-cloud-foundry-primer',
+    title:       'SAP BTP on Cloud Foundry: What You Actually Need to Know',
+    description: "XSUAA, service bindings, manifest.yml, CF CLI, destination service — BTP on CF has a learning curve that nobody documents well. A no-fluff primer on how it actually works before you touch CAP or any custom app deployment.",
     date:        '2026-06-29',
-    tags:        ['JavaScript', 'Security', 'Opinion', 'Engineering'],
+    tags:        ['SAP BTP', 'Cloud Foundry', 'XSUAA', 'Architecture'],
     published:   false,
     externalUrl: '#',
     readTime:    '8 min',
+  },
+  {
+    slug:        'odata-v4-deep-dive',
+    title:       'OData V4 in SAP: Beyond the Basics',
+    description: "Most SAP devs know enough OData to get Fiori working. Few understand $expand, $filter, draft handling, or why your batch request is silently failing. This is the gap between knowing OData and actually owning it.",
+    date:        '2026-07-06',
+    tags:        ['OData', 'RAP', 'Fiori', 'Engineering'],
+    published:   false,
+    externalUrl: '#',
+    readTime:    '10 min',
   },
 ];
 
 const ALL_TAGS = ['all', ...Array.from(new Set(POSTS.flatMap(p => p.tags))).sort()];
 
 const TAG_COLORS: Record<string, string> = {
-  Go:           'var(--cyan)',
-  Backend:      'var(--green)',
-  Architecture: 'var(--green)',
-  Frontend:     'var(--purple)',
-  JavaScript:   'var(--yellow)',
-  Opinion:      'var(--comment)',
+  RAP:          'var(--cyan)',
+  CAP:          'var(--green)',
+  ABAP:         'var(--purple)',
+  Fiori:        'var(--orange)',
+  OData:        'var(--yellow)',
+  CPI:          'var(--red)',
+  Integration:  'var(--red)',
+  'SAP BTP':    'var(--cyan)',
+  'Cloud Foundry': 'var(--green)',
+  XSUAA:        'var(--yellow)',
+  Architecture: 'var(--comment)',
   Engineering:  'var(--comment)',
-  Learning:     'var(--orange)',
-  Security:     'var(--red)',
+  Opinion:      'var(--comment)',
+  Beginners:    'var(--orange)',
 };
-
-
 
 export default function BlogPage() {
   const [activeTag, setActiveTag] = useState('all');
@@ -96,7 +109,7 @@ export default function BlogPage() {
       <div style={{ marginBottom: '8px' }}>
         <h2 style={{ margin: 0 }}>writing</h2>
         <p style={{ color: 'var(--comment)', fontSize: '13px', marginTop: '6px' }}>
-          thoughts on software engineering, backend systems, and the occasional opinion.
+          technical posts on SAP, modern ABAP, BTP, and enterprise integration. no fluff.
         </p>
       </div>
 
