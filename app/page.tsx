@@ -59,21 +59,31 @@ const PLATFORM_BADGE: Record<Platform, { label: string; color: string }> = {
 // Inline blog posts for homepage (keep in sync with blog page or import from shared source)
 const HOME_POSTS = [
   {
-    slug:        'why-go',
-    title:       'Why I Chose Go for My Portfolio API',
-    description: "I could have used Node.js. I already know Node.js. Here's why I wrote a Go service instead.",
+    slug:        'rap-vs-cap',
+    title:       'RAP vs CAP: When to Use Which',
+    description: "Both are modern SAP frameworks. One lives on ABAP. One lives on Node.js/Java. Picking wrong is expensive.",
     date:        '2026-06-15',
-    tags:        ['Go', 'Backend', 'Architecture'],
+    tags:        ['RAP', 'CAP', 'SAP BTP', 'Architecture'],
+    externalUrl: '#',
+    platform:    'medium-swe' as Platform,
+    readTime:    '6 min',
+  },
+  {
+    slug:        'learn-fiori-first',
+    title:       'Learn Fiori Before You Touch RAP',
+    description: "Everyone jumps straight into RAP annotations and wonders why nothing makes sense. Fiori is the why behind all of it.",
+    date:        '2026-06-22',
+    tags:        ['Fiori', 'RAP', 'ABAP', 'Beginners'],
     externalUrl: '#',
     platform:    'medium-swe' as Platform,
     readTime:    '5 min',
   },
   {
-    slug:        'package-dependency-trap',
-    title:       'The Current Environment is Too Reliant on Packages',
-    description: "npm install has become the default answer to every problem. This is a problem.",
-    date:        '2026-06-22',
-    tags:        ['JavaScript', 'Opinion', 'Engineering'],
+    slug:        'abap-grow-up',
+    title:       'ABAP Devs: Old RICEFW Isn\'t Enough Anymore',
+    description: "If your entire skillset is classical reports and BAPIs, you're already behind. CPI, BTP, CAP, BPA — this is the job now.",
+    date:        '2026-07-01',
+    tags:        ['ABAP', 'SAP BTP', 'CPI', 'Opinion'],
     externalUrl: '#',
     platform:    'medium-swe' as Platform,
     readTime:    '7 min',
@@ -289,20 +299,20 @@ export default function Home() {
         <h2>work</h2>
 
         <div className="item">
-          <div className="item-header">
-            <div>
-              <a href="https://www.deloitte.com" className="company" target="_blank" rel="noreferrer">Big 4</a>
-             <span className="role"> — Software Engineer</span>
-            </div>
-            <span className="dates">(oct &apos;24 - present)</span>
-          </div>
-          <ul className="description" style={{ margin: '8px 0', paddingLeft: '20px', lineHeight: 1.8 }}>
-            <li>Fixed things that would&apos;ve cost the company millions. Compensation: roughly 0.1% of that. It&apos;s fine.</li>
-            <li>Senior work, junior pay. APIs, integrations, databases, live cutovers.</li>
-            <li>Hired as backend. Somehow also does frontend. Didn't break prod at least.</li>
-          </ul>
-          <p className="stack">React · Java · Node.js · AWS · REST APIs · OAuth 2.0 · CI/CD · Microservices · Enterprise Integration</p>
-        </div>
+  <div className="item-header">
+    <div>
+      <a href="https://www.deloitte.com" className="company" target="_blank" rel="noreferrer">Big 4</a>
+      <span className="role"> — Software Engineer, SAP</span>
+    </div>
+    <span className="dates">(oct &apos;24 - present)</span>
+  </div>
+  <ul className="description" style={{ margin: '8px 0', paddingLeft: '20px', lineHeight: 1.8 }}>
+    <li>Fixed things that would&apos;ve cost the company millions. Compensation: roughly 0.1% of that. It&apos;s fine.</li>
+    <li>Senior work, junior pay. APIs, integrations, databases, live cutovers.</li>
+    <li>Hired as SAP backend. Somehow also does frontend. Didn&apos;t break prod at least.</li>
+  </ul>
+ <p className="stack">ABAP · SAP BTP · CAP · Fiori · OData · Node.js · REST APIs · CPI · Cloud Foundry · S/4HANA · Enterprise Integration</p>
+</div>
 
         <div className="item">
           <div className="item-header">
