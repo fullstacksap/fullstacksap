@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import ThemeToggle from "./ThemeToggle";
 
 const NAV_LINKS = [
   { label: "Services", href: "#services" },
-  { label: "Modules", href: "#modules" },
+  { label: "Certifications", href: "#certifications" },
   { label: "Projects", href: "#projects" },
   { label: "Blog", href: "#blog" },
 ];
@@ -20,7 +21,7 @@ export default function Nav() {
   }, []);
 
   useEffect(() => {
-    const sections = ["services", "modules", "certifications", "projects", "blog", "contact"];
+    const sections = ["services", "certifications", "projects", "blog", "contact"];
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
@@ -39,7 +40,7 @@ export default function Nav() {
   return (
     <nav className={`fss-nav ${scrolled ? "scrolled" : ""}`}>
       <span className="fss-logo">
-        fullstack<span className="accent">sap</span>
+        fullstack<span className="accent">SAP</span>
       </span>
 
       <div className="nav-pill">
@@ -54,7 +55,10 @@ export default function Nav() {
         ))}
       </div>
 
-      <a href="#contact" className="nav-cta">Hire me ↗</a>
+      <div className="nav-right">
+        <ThemeToggle />
+        <a href="#contact" className="nav-cta">Hire me ↗</a>
+      </div>
     </nav>
   );
 }

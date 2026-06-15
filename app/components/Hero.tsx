@@ -1,7 +1,9 @@
+import HeroModel from "./HeroModel";
+
 const SIDE_NAV = [
   { label: "Home", href: "#home" },
   { label: "Services", href: "#services" },
-  { label: "Modules", href: "#modules" },
+  { label: "Certifications", href: "#certifications" },
   { label: "Blog", href: "#blog" },
   { label: "Contact", href: "#contact" },
 ];
@@ -9,6 +11,9 @@ const SIDE_NAV = [
 export default function Hero() {
   return (
     <section className="hero" id="home">
+      {/* 3D model background */}
+      <HeroModel />
+
       <nav className="side-nav" aria-label="Page sections">
         {SIDE_NAV.map((l, i) => (
           <a key={l.label} href={l.href} className={i === 0 ? "active" : ""}>
@@ -23,12 +28,8 @@ export default function Hero() {
         <span className="hero-word">Enterprise</span>{" "}
         <span className="hero-word">SAP.</span>
         <br />
-        <span className="hero-word">
-          <em>Without</em>
-        </span>{" "}
-        <span className="hero-word">
-          <em>the</em>
-        </span>
+        <span className="hero-word"><em>Without</em></span>{" "}
+        <span className="hero-word"><em>the</em></span>
         <br />
         <span className="hero-word">enterprise</span>{" "}
         <span className="hero-word">bill.</span>
@@ -45,9 +46,7 @@ export default function Hero() {
         </div>
 
         <div className="hero-actions">
-          <a href="#contact" className="btn-primary">
-            Discuss the project ↗
-          </a>
+          <a href="#contact" className="btn-primary">Discuss the project ↗</a>
           <a href="#services" className="btn-ghost">
             Scroll down <span className="scroll-dot">↓</span>
           </a>
@@ -62,7 +61,7 @@ export default function Hero() {
             </div>
           </div>
           <p className="about-body">
-            2+ yrs on live S/4HANA AMS at Singapore Airlines. Available for
+            2+ yrs on SAP Development across both implementation and AMS exposure. Available for
             contract, freelance, and full-time roles in MY, SG &amp; remote SEA.
           </p>
           <div className="hero-badges">

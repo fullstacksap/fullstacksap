@@ -7,10 +7,9 @@ import Services from "./components/Services";
 import Certifications from "./components/Certifications";
 import Faq from "./components/Faq";
 import Interactions from "./components/Interactions";
-import MeshCanvas from "./components/MeshCanvas";
 
 export const metadata: Metadata = {
-  title: "Muhammad Ariff — SAP Consultant Malaysia | S/4HANA, BTP, CPI",
+  title: "Ariff — SAP Consultant | S/4HANA, ABAP, BTP, CPI, FI",
   description:
     "Certified S/4HANA consultant based in Kuala Lumpur, Malaysia. Available for contract, freelance, contract-to-hire, and full-time SAP engagements across Malaysia, Singapore, and remote Southeast Asia. Specializing in S/4HANA implementation, migration, AMS, CPI integration, Fiori, and BTP development.",
   keywords: [
@@ -26,6 +25,7 @@ export const metadata: Metadata = {
     "SAP AMS support Malaysia",
     "contract SAP consultant Southeast Asia",
     "hire SAP developer Malaysia",
+    "APAC SAP Consultant",
   ],
   authors: [{ name: "Muhammad Ariff Azman" }],
   creator: "Muhammad Ariff Azman",
@@ -59,11 +59,6 @@ export default function Home() {
   return (
     <div className="fss-root">
       <Interactions />
-
-      <div className="mesh-wrap">
-        <MeshCanvas />
-      </div>
-
       <Nav />
       <Hero />
 
@@ -82,9 +77,7 @@ export default function Home() {
         </p>
         <div className="footer-links">
           {["Blog", "Projects", "LinkedIn", "Contact"].map((l) => (
-            <a key={l} href={`#${l.toLowerCase()}`}>
-              {l}
-            </a>
+            <a key={l} href={`#${l.toLowerCase()}`}>{l}</a>
           ))}
         </div>
       </footer>
