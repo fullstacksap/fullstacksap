@@ -9,7 +9,7 @@ import Interactions from "./components/Interactions";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Ariff — SAP Consultant | S/4HANA, ABAP, BTP, CPI, FI",
+  title: "Ariff — SAP Consultant | S/4HANA, ABAP, CAP, CPI, FI, BTP ",
   description:
     "Certified S/4HANA consultant based in Kuala Lumpur, Malaysia. Available for contract, freelance, contract-to-hire, and full-time SAP engagements across Malaysia, Singapore, and remote Southeast Asia. Specializing in S/4HANA implementation, migration, AMS, CPI integration, Fiori, and BTP development.",
   keywords: [

@@ -67,7 +67,7 @@ export default function Hero() {
             </div>
           </div>
           <p className="about-body">
-            2+ yrs on SAP Development across both implementation and AMS exposure. Available for
+            SAP Consultant with S/4HANA implementation & AMS exposure on one of the most complex SAP landscapes in Asia.. Available for
             contract, freelance, and full-time roles in MY, SG &amp; remote
           </p>
           <div className="hero-badges">
