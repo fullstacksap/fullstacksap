@@ -820,3 +820,8 @@ details[open] .faq-icon {
   .faq-summary, .theme-toggle { cursor: auto; }
   .cert-card   { width: calc(50vw - 24px); height: calc(50vw - 24px); }
 }
+
+@keyframes slideUp {
+  from { transform: translateY(100%); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}

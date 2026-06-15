@@ -4,8 +4,8 @@ const SIDE_NAV = [
   { label: "Home", href: "#home" },
   { label: "Services", href: "#services" },
   { label: "Certifications", href: "#certifications" },
-  { label: "Blog", href: "#blog" },
-  { label: "Contact", href: "#contact" },
+  { label: "Blog", href: "/blog" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export default function Hero() {
