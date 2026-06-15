@@ -14,6 +14,7 @@ export default function ThemeToggle() {
     document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
   }, []);
 
+
   function toggle() {
     const next = !dark;
     setDark(next);

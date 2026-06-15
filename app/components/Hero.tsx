@@ -54,7 +54,13 @@ export default function Hero() {
 
         <div className="about-card">
           <div className="about-card-top">
-            <div className="avatar">MA</div>
+            <div className="avatar">
+              <img
+                src="/avatar.jpg"
+                  alt="Muhammad Ariff"
+                  style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "8px" }}
+                />
+            </div>
             <div>
               <p className="about-name">Muhammad Ariff</p>
               <p className="about-role">Independent SAP Consultant · Open to hire</p>
@@ -62,13 +68,12 @@ export default function Hero() {
           </div>
           <p className="about-body">
             2+ yrs on SAP Development across both implementation and AMS exposure. Available for
-            contract, freelance, and full-time roles in MY, SG &amp; remote SEA.
+            contract, freelance, and full-time roles in MY, SG &amp; remote
           </p>
           <div className="hero-badges">
             <span className="hero-badge">Contract</span>
             <span className="hero-badge">Freelance</span>
             <span className="hero-badge">Full-time</span>
-            <span className="hero-badge">Remote</span>
           </div>
         </div>
       </div>
