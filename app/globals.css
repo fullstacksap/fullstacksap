@@ -905,3 +905,66 @@ details[open] .faq-icon {
   .fss-footer { padding: 1.25rem; }
   .nav-cta, .btn-primary, .btn-ghost, .faq-summary, .theme-toggle { cursor: auto; }
 }
+
+
+.hero-model-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* ── Hero ── */
+.hero {
+  position: relative;
+  z-index: 5;
+  padding: 5rem 2.5rem 3rem;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: visible;
+}
+
+/* Hero model light mode */
+/* ── Hero model SVG ── */
+.hm-line {
+  stroke: #0070f2;
+  stroke-opacity: 0.4;
+  marker-end: url(#arr-dark);
+}
+
+.hm-ring {
+  fill: rgba(0, 112, 242, 0.06);
+  stroke: rgba(0, 112, 242, 0.2);
+  stroke-width: 0.5;
+}
+
+.hm-glow {
+  fill: rgba(0, 112, 242, 0.03);
+  stroke: none;
+}
+
+.hm-label {
+  fill: rgba(240, 240, 240, 0.35);
+}
+
+[data-theme="light"] .hm-line {
+  stroke: #0064d9;
+  stroke-opacity: 0.35;
+  marker-end: url(#arr-light);
+}
+
+[data-theme="light"] .hm-ring {
+  fill: rgba(0, 100, 217, 0.06);
+  stroke: rgba(0, 100, 217, 0.18);
+}
+
+[data-theme="light"] .hm-glow {
+  fill: rgba(0, 100, 217, 0.03);
+}
+
+[data-theme="light"] .hm-label {
+  fill: rgba(26, 26, 26, 0.35);
+}
