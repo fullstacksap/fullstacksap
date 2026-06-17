@@ -4,10 +4,10 @@ import Link from "next/link";
 import ThemeToggle from "./ThemeToggle";
 
 const NAV_LINKS = [
-  { label: "Services",       href: "#services" },
-  { label: "Certifications", href: "#certifications" },
+  { label: "Home",       href: "#services" },
   { label: "Tutorials",       href: "#projects" },
   { label: "Blog",           href: "/blog" },
+   { label: "Contact", href: "/contact" },
 ];
 
 export default function Nav() {
