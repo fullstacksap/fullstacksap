@@ -834,3 +834,50 @@ details[open] .faq-icon {
   from { transform: translateY(100%); opacity: 0; }
   to   { transform: translateY(0);    opacity: 1; }
 }
+
+.blog-h1 { font-size: 2rem; font-weight: 700; color: var(--dracula-foreground); margin: 0 0 1rem; }
+.blog-h2 { font-size: 1.5rem; font-weight: 600; color: var(--dracula-foreground); margin: 2rem 0 1rem; }
+.blog-h3 { font-size: 1.2rem; font-weight: 600; color: var(--dracula-foreground); margin: 1.5rem 0 0.75rem; }
+
+.blog-p { line-height: 1.7; color: var(--dracula-foreground); margin-bottom: 1rem; }
+
+.blog-ul, .blog-ol { margin: 0 0 1rem 1.25rem; line-height: 1.7; }
+
+.blog-blockquote {
+  border-left: 3px solid var(--dracula-purple);
+  padding-left: 1rem;
+  color: var(--dracula-comment);
+  font-style: italic;
+  margin: 1.5rem 0;
+}
+
+.blog-inline-code {
+  background: var(--dracula-current-line);
+  color: var(--dracula-pink);
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+
+.blog-code-block {
+  background: var(--dracula-background);
+  border: 1px solid var(--dracula-current-line);
+  border-radius: 8px;
+  padding: 1rem;
+  overflow-x: auto;
+  margin: 1.5rem 0;
+}
+.blog-code-block code { background: none; padding: 0; color: var(--dracula-green); }
+
+.blog-link { color: var(--dracula-cyan); text-decoration: underline; }
+.blog-link-external { color: var(--dracula-cyan); text-decoration: underline; }
+.blog-link-external::after { content: " ↗"; font-size: 0.8em; }
+
+.blog-tag-filter { display: flex; gap: 0.5rem; margin: 1rem 0 2rem; flex-wrap: wrap; }
+.blog-tag-filter a { padding: 0.25rem 0.75rem; border-radius: 999px; background: var(--dracula-current-line); color: var(--dracula-foreground); font-size: 0.85rem; }
+.blog-tag-filter a.active { background: var(--dracula-purple); color: var(--dracula-background); }
+
+.blog-post-list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 2rem; }
+.blog-post-meta { color: var(--dracula-comment); font-size: 0.85rem; }
+.blog-post-tags { display: flex; gap: 0.5rem; list-style: none; padding: 0; margin: 0.5rem 0 0; }
+.blog-post-tags li { font-size: 0.75rem; color: var(--dracula-comment); }
