@@ -4,7 +4,7 @@ const CERTS: { name: string; badge: string }[] = [
   { name: "FI Consultant",      badge: "/certs/fi.png"   },
   { name: "BTP Solution Architect", badge: "/certs/btp.png"   },
   { name: "ABAP Cloud Developer",   badge: "/certs/abap.png"  },
-  { name: "SAP Build",              badge: "/certs/build.png" },
+  { name: "SAP Integration Developer",              badge: "/certs/cpi.png" },
   { name: "SAP CAP Developer",      badge: "/certs/cap.png"   },
 ];
 
