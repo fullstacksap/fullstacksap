@@ -4,6 +4,7 @@ import Hero from "./components/Hero";
 import Services from "./components/Services";
 import Certifications from "./components/Certifications";
 import Faq from "./components/Faq";
+import SideNav from "./components/sideNav";
 
 export const metadata: Metadata = {
   title: "Ariff — SAP Consultant | S/4HANA, ABAP, CAP, CPI, FI, BTP ",
@@ -62,6 +63,7 @@ export default function Home() {
       <Certifications />
       <hr className="fss-divider" />
       <Faq />
+      <SideNav />
     </>
   );
 }

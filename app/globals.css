@@ -184,6 +184,10 @@
   overflow: hidden;
 }
 
+.hero-model-canvas {
+  pointer-events: none; /* let clicks fall through to UI above it */
+}
+
 .hero-model-overlay {
   position: absolute;
   inset: 0;
@@ -238,17 +242,16 @@
 .hero-word:nth-child(6) { animation-delay: 0.50s; }
 
 .side-nav {
-  position: fixed;
-  right: 2.5rem;
+  position: fixed;      /* pin to viewport, not the section */
   top: 50%;
+  right: 2rem;
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
   gap: 1rem;
-  z-index: 50;
+  z-index: 50;          /* above the canvas */
+  pointer-events: auto;  /* explicitly re-enable, in case a parent disabled it */
 }
-
 .side-nav a {
   font-size: 12px;
   color: var(--text-dim);
@@ -257,6 +260,7 @@
   align-items: center;
   gap: 8px;
   transition: color 0.2s;
+  pointer-events: auto;
 }
 
 .side-nav a:hover        { color: var(--text); }
