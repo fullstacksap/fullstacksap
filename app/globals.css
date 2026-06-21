@@ -191,12 +191,6 @@
 .hero-model-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to bottom,
-    var(--hero-overlay-start) 0%,
-    var(--hero-overlay-start) 30%,
-    var(--hero-overlay-end) 85%
-  );
 }
 
 .eyebrow {
@@ -1043,4 +1037,48 @@ details[open] .faq-icon {
   text-transform: none;
   letter-spacing: normal;
   color: var(--text-dim);
+}
+
+/* ── Construction ── */
+.construction-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 70vh;
+  padding: 7rem 2.5rem 4rem;
+  gap: 1.25rem;
+}
+
+.construction-gif {
+  max-width: 280px;
+  width: 100%;
+  border-radius: 12px;
+}
+
+.construction-gif-light { display: none; }
+.construction-gif-dark { display: block; }
+
+[data-theme="light"] .construction-gif-light { display: block; }
+[data-theme="light"] .construction-gif-dark { display: none; }
+
+.construction-message {
+  font-size: 15px;
+  color: var(--text-muted);
+  max-width: 400px;
+  line-height: 1.6;
+}
+
+.construction-back-link {
+  font-family: var(--font-syne), sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  margin-top: 0.5rem;
+}
+
+.construction-back-link:hover {
+  text-decoration: underline;
 }
