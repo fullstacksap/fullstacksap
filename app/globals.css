@@ -170,16 +170,11 @@
   position: relative;
   z-index: 5;
   padding: 5rem 2.5rem 3rem;
- min-height: clamp(640px, 100vh, 880px);
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   overflow: visible;
-}
-
-.hero > *:not(.hero-model-wrap) {
-  position: relative;
-  z-index: 2;
 }
 
 .hero-model-wrap {
