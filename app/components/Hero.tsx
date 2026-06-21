@@ -1,26 +1,11 @@
 import HeroModel from "./HeroModel";
 
-const SIDE_NAV = [
-  { label: "Home", href: "#home" },
-  { label: "Services", href: "#services" },
-  { label: "Certifications", href: "#certifications" },
-  { label: "FAQ", href: "#faq" },
-  { label: "Social", href: "#social" },
-];
-
 export default function Hero() {
   return (
     <section className="hero" id="home">
       {/* 3D model background */}
       <HeroModel />
 
-      <nav className="side-nav" aria-label="Page sections">
-        {SIDE_NAV.map((l, i) => (
-          <a key={l.label} href={l.href} className={i === 0 ? "active" : ""}>
-            {l.label}
-          </a>
-        ))}
-      </nav>
 
       <p className="eyebrow">SAP Consultant · Kuala Lumpur, Malaysia</p>
 
