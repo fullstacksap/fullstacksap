@@ -1,17 +1,18 @@
 "use client";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import ThemeToggle from "./ThemeToggle";
 
 const NAV_LINKS = [
-  { label: "Home",       href: "#services" },
-  { label: "Tutorials",       href: "#projects" },
-  { label: "Blog",           href: "/blog" },
-   { label: "Contact", href: "/contact" },
+  { label: "Home",      href: "/" },
+  { label: "Tutorials", href: "/tutorials" },
+  { label: "Blog",      href: "/blog" },
+  { label: "Contact",   href: "/contact" },
 ];
 
 export default function Nav() {
-  const [active, setActive]     = useState("home");
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -20,15 +21,8 @@ export default function Nav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
-    const sections = ["services", "certifications", "projects"];
-    const io = new IntersectionObserver(
-      (entries) => { entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); }); },
-      { threshold: 0.4 }
-    );
-    sections.forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
-    return () => io.disconnect();
-  }, []);
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
     <nav className={`fss-nav ${scrolled ? "scrolled" : ""}`}>
@@ -38,7 +32,7 @@ export default function Nav() {
 
       <div className="nav-pill">
         {NAV_LINKS.map((l) => (
-          <Link key={l.label} href={l.href} className={active === l.label.toLowerCase() ? "active" : ""}>
+          <Link key={l.label} href={l.href} className={isActive(l.href) ? "active" : ""}>
             {l.label}
           </Link>
         ))}
