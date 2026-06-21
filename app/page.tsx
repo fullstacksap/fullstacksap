@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import Nav from "./components/Nav";
 import Hero from "./components/Hero";
 import Services from "./components/Services";
 import Certifications from "./components/Certifications";
 import Faq from "./components/Faq";
-import Interactions from "./components/Interactions";
-import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Ariff — SAP Consultant | S/4HANA, ABAP, CAP, CPI, FI, BTP ",
@@ -57,31 +54,14 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <div className="fss-root">
-      <Interactions />
-      <Nav />
+    <>
       <Hero />
-
       <hr className="fss-divider" />
       <Services />
-
       <hr className="fss-divider" />
       <Certifications />
-
       <hr className="fss-divider" />
       <Faq />
-
-      <footer className="fss-footer reveal">
-        <p className="footer-copy">
-          © 2025 fullstacksap.com · Muhammad Ariff Azman · Kuala Lumpur, Malaysia
-        </p>
-        <div className="footer-links">
-          <Link href="/blog">Blog</Link>
-          <Link href="#projects">Projects</Link>
-          <Link href="https://linkedin.com/in/rffgrayson" target="_blank" rel="noreferrer">LinkedIn</Link>
-          <Link href="/contact">Contact</Link>
-      </div>
-      </footer>
-    </div>
+    </>
   );
 }

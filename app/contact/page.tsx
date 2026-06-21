@@ -7,14 +7,7 @@ export const metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="fss-root">
-      <nav className="fss-nav scrolled">
-        <Link href="/" className="fss-logo">
-          fullstack<span className="accent">SAP</span>
-        </Link>
-      </nav>
-
-      <div style={{ minHeight: "100vh", padding: "8rem 2.5rem 4rem", maxWidth: "900px", margin: "0 auto" }}>
+  <div style={{ minHeight: "100vh", padding: "8rem 2.5rem 4rem", maxWidth: "900px", margin: "0 auto" }}>
         <p style={{ fontSize: "11px", color: "var(--text-dim)", letterSpacing: "1px", textTransform: "uppercase", marginBottom: "0.5rem" }}>
           05 — Contact
         </p>
@@ -31,7 +24,7 @@ export default function ContactPage() {
             </div>
 
             {[
-              { label: "Email", value: "ariff@fullstacksap.com", href: "mailto:ariff@fullstacksap.com" },
+              { label: "Email", value: "arffkive@gmail.com", href: "mailto:arffkive@gmail.com" },
               { label: "Location", value: "Kuala Lumpur, Malaysia" },
               { label: "Timezone", value: "MYT (UTC+8) · MY / SG / Remote SEA" },
             ].map(({ label, value, href }) => (
@@ -55,7 +48,7 @@ export default function ContactPage() {
 
             <div style={{ display: "flex", gap: "1rem", paddingTop: "0.75rem", borderTop: "0.5px solid var(--border)" }}>
               {[
-                { label: "LinkedIn ↗", href: "https://linkedin.com/in/rffgrayson" },
+                { label: "LinkedIn ↗", href: "https://linkedin.com/in/aryff" },
                 { label: "GitHub ↗", href: "https://github.com/rffgrayson" },
                 { label: "Substack ↗", href: "https://fullstacksap.substack.com" },
               ].map(({ label, href }) => (
@@ -101,6 +94,6 @@ export default function ContactPage() {
           ← Back to home
         </Link>
       </div>
-    </div>
   );
+
 }
