@@ -13,12 +13,14 @@ export function generateStaticParams() {
   return getPostSlugs().map((slug) => ({ slug }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-  const post = getPostBySlug(params.slug);
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const post = getPostBySlug(slug);
   const url = `${SITE_URL}/blog/${post.slug}`;
-  // If you cross-post to Medium/Substack and want this site to hold the
-  // canonical SEO value, leave canonicalUrl blank in frontmatter. If this
-  // article's canonical home is actually elsewhere, set it there instead.
   const canonical = post.frontmatter.canonicalUrl || url;
 
   return {
@@ -43,11 +45,16 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   };
 }
 
-export default function BlogPostPage({ params }: { params: { slug: string } }) {
+export default async function BlogPostPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
   const slugs = getPostSlugs();
-  if (!slugs.includes(params.slug)) notFound();
+  if (!slugs.includes(slug)) notFound();
 
-  const post = getPostBySlug(params.slug);
+  const post = getPostBySlug(slug);
   const url = `${SITE_URL}/blog/${post.slug}`;
 
   const jsonLd = {
