@@ -2,7 +2,7 @@
 title: "Draft Handling in RAP-Managed Business Objects: What Actually Happens Behind %tky"
 description: "How the RAP draft lifecycle actually works under the hood — %tky, ETags, and why orphaned drafts happen in the first place."
 date: "2026-06-18"
-tags: ["sap", "abap", "rap", "s4hana"]
+tags: ["abap"]
 platform: "fullstacksap"
 canonicalUrl: ""
 draft: false
@@ -40,7 +40,3 @@ The annotated field — usually carrying `@Semantics.systemDateTime.lastChangedA
 Orphaned drafts aren't a bug, they're an inevitable side effect of the model. A user opens a record for editing, RAP creates the draft row, and then the session just... ends. Browser crash, dropped VPN, laptop closed mid-edit. There's no explicit "discard," so the draft row sits there indefinitely with no active editor.
 
 SAP's answer is a scheduled housekeeping job that purges drafts past a configured expiration window, rather than relying on the client to clean up after itself. It's worth checking this job is actually scheduled in your system — it's easy to enable draft handling during development and forget that production needs the cleanup job running, especially after a few months of real usage start piling up abandoned edits.
-
----
-
-*This is a sample post included with the blog boilerplate — replace it with your own writing, or delete it once you've got real content in `content/blog/`.*
