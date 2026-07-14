@@ -7,30 +7,28 @@ import Faq from "./components/Faq";
 import SideNav from "./components/sideNav";
 
 export const metadata: Metadata = {
-  title: "Ariff — SAP Consultant | S/4HANA, ABAP, CAP, CPI, FI, BTP ",
+  title: "Full Stack SAP — S/4HANA, ABAP, CAP, CPI, Fiori, BTP",
   description:
-    "Certified S/4HANA consultant based in Kuala Lumpur, Malaysia. Available for contract, freelance, contract-to-hire, and full-time SAP engagements across Malaysia, Singapore, and remote Southeast Asia. Specializing in S/4HANA implementation, migration, AMS, CPI integration, Fiori, and BTP development.",
+    "Technical articles, guides, and deep dives on SAP S/4HANA, ABAP (classic & RAP/CDS), CPI/Integration Suite, Fiori, and BTP development — written from real implementation and AMS work.",
   keywords: [
-    "SAP consultant Malaysia",
-    "S/4HANA consultant KL",
-    "freelance SAP developer Malaysia",
-    "SAP contractor Kuala Lumpur",
-    "SAP BTP developer Malaysia",
-    "ABAP developer Malaysia",
-    "SAP CPI integration Malaysia",
-    "SAP Fiori developer KL",
-    "S/4HANA migration consultant SEA",
-    "SAP AMS support Malaysia",
-    "contract SAP consultant Southeast Asia",
-    "hire SAP developer Malaysia",
-    "APAC SAP Consultant",
+    "SAP blog",
+    "S/4HANA tutorial",
+    "ABAP RAP development",
+    "SAP CPI iFlow guide",
+    "SAP Fiori development guide",
+    "SAP BTP tutorial",
+    "SAP integration suite",
+    "ABAP CDS views",
+    "SAP technical blog",
+    "S/4HANA AMS guide",
+    "SAP developer resources",
   ],
   authors: [{ name: "Muhammad Ariff Azman" }],
   creator: "Muhammad Ariff Azman",
   openGraph: {
-    title: "Muhammad Ariff — SAP Consultant Malaysia",
+    title: "Full Stack SAP",
     description:
-      "Certified S/4HANA consultant based in KL. Open for contract, freelance & full-time. S/4HANA · BTP · CPI · Fiori · ABAP.",
+      "Technical articles and guides on SAP S/4HANA, BTP, CPI, ABAP, and Fiori development.",
     url: "https://fullstacksap.com",
     siteName: "fullstacksap.com",
     locale: "en_MY",
@@ -38,18 +36,12 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Muhammad Ariff — SAP Consultant Malaysia",
+    title: "Full Stack SAP",
     description:
-      "Certified S/4HANA consultant based in KL. Open for contract, freelance & full-time.",
+      "Technical articles and guides on SAP S/4HANA, BTP, CPI, ABAP, and Fiori development.",
   },
   alternates: {
     canonical: "https://fullstacksap.com",
-  },
-  other: {
-    "geo.region": "MY-14",
-    "geo.placename": "Kuala Lumpur",
-    "geo.position": "3.1390;101.6869",
-    ICBM: "3.1390, 101.6869",
   },
 };
 
