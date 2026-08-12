@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import Hero from "./components/Hero";
-import Services from "./components/Services";
-import Certifications from "./components/Certifications";
-import Faq from "./components/Faq";
 import SideNav from "./components/sideNav";
 
 export const metadata: Metadata = {
@@ -50,11 +47,6 @@ export default function Home() {
     <>
       <Hero />
       <hr className="fss-divider" />
-      <Services />
-      <hr className="fss-divider" />
-      <Certifications />
-      <hr className="fss-divider" />
-      <Faq />
       <SideNav />
     </>
   );
