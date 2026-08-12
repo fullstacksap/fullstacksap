@@ -6,60 +6,35 @@ export default function Hero() {
       {/* 3D model background */}
       <HeroModel />
 
-
-      <p className="eyebrow">SAP Consultant · Kuala Lumpur, Malaysia</p>
+      <p className="eyebrow">Field notes on modern SAP development</p>
 
       <h1>
         <span className="hero-word">Enterprise</span>{" "}
         <span className="hero-word">SAP.</span>
         <br />
-        <span className="hero-word"><em>Without</em></span>{" "}
-        <span className="hero-word"><em>the</em></span>
+        <span className="hero-word"><em>Written</em></span>{" "}
+        <span className="hero-word"><em>from</em></span>
         <br />
-        <span className="hero-word">enterprise</span>{" "}
-        <span className="hero-word">bill.</span>
+        <span className="hero-word">real</span>{" "}
+        <span className="hero-word">work.</span>
       </h1>
 
       <div className="hero-bottom">
         <div className="hero-desc-block">
-          <p className="sec-label">01 — What I do</p>
+          <p className="sec-label">01 — What this is</p>
           <p className="hero-desc">
-            Certified S/4HANA consultant based in KL, open to contract,
-            freelance, and full-time engagements across Malaysia and Southeast
-            Asia. Senior-quality delivery — minus the agency markup.
+            Real problems from real SAP implementation work — CPI bugs, RAP
+            vs CAP decisions, ABAP habits that break in the cloud era — plus
+            a growing set of tutorials for developers navigating S/4HANA,
+            BTP, and the cloud-era SAP stack.
           </p>
         </div>
 
         <div className="hero-actions">
-          <a href="#contact" className="btn-primary">Discuss the project ↗</a>
-          <a href="#services" className="btn-ghost">
-            Scroll down <span className="scroll-dot">↓</span>
+          <a href="/blog" className="btn-primary">Read the blog ↗</a>
+          <a href="/tutorials" className="btn-ghost">
+            Browse tutorials <span className="scroll-dot">↓</span>
           </a>
-        </div>
-
-        <div className="about-card">
-          <div className="about-card-top">
-            <div className="avatar">
-              <img
-                src="/avatar.jpg"
-                  alt="Muhammad Ariff"
-                  style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "8px" }}
-                />
-            </div>
-            <div>
-              <p className="about-name">Muhammad Ariff</p>
-              <p className="about-role">Independent SAP Consultant · Open to hire</p>
-            </div>
-          </div>
-          <p className="about-body">
-            SAP Consultant with S/4HANA implementation & AMS exposure on one of the most complex SAP landscapes in Asia.. Available for
-            contract, freelance, and full-time roles in MY, SG &amp; remote
-          </p>
-          <div className="hero-badges">
-            <span className="hero-badge">Contract</span>
-            <span className="hero-badge">Freelance</span>
-            <span className="hero-badge">Full-time</span>
-          </div>
         </div>
       </div>
     </section>
