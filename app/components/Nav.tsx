@@ -27,7 +27,7 @@ export default function Nav() {
   return (
     <nav className={`fss-nav ${scrolled ? "scrolled" : ""}`}>
       <Link href="/" className="fss-logo">
-        fullstack<span className="accent">SAP</span>
+        FS<span className="accent">SAP</span>
       </Link>
 
       <div className="nav-pill">
