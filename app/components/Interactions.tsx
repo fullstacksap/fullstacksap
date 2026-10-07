@@ -1,14 +1,18 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 
+// Adds `.visible` to `.reveal` / `.reveal-stagger` elements as they scroll into view.
+// Re-runs on route change: this component lives in the layout, so without the
+// pathname dependency it would only see the first page's elements.
 export default function Interactions() {
-  const dotRef = useRef<HTMLDivElement>(null);
-  const ringRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
 
   useEffect(() => {
-    // Scroll reveal
-    const els = document.querySelectorAll<HTMLElement>(".reveal, .reveal-stagger");
+    const els = document.querySelectorAll<HTMLElement>(
+      ".reveal, .reveal-stagger"
+    );
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
@@ -21,67 +25,8 @@ export default function Interactions() {
       { threshold: 0.1 }
     );
     els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [pathname]);
 
-    // Custom cursor
-    const dot = dotRef.current;
-    const ring = ringRef.current;
-    if (!dot || !ring) return;
-
-    let cx = 0, cy = 0, mx = 0, my = 0;
-    let rafId: number;
-
-    const onMove = (e: MouseEvent) => {
-      mx = e.clientX; my = e.clientY;
-      dot.style.left = mx + "px";
-      dot.style.top = my + "px";
-    };
-
-    function animateRing() {
-      cx += (mx - cx) * 0.14;
-      cy += (my - cy) * 0.14;
-      ring!.style.left = cx + "px";
-      ring!.style.top = cy + "px";
-      rafId = requestAnimationFrame(animateRing);
-    }
-
-    const onEnter = () => {
-      dot!.style.transform = "translate(-50%,-50%) scale(2.5)";
-      ring!.style.width = "48px";
-      ring!.style.height = "48px";
-      ring!.style.borderColor = "rgba(0,229,160,0.7)";
-    };
-
-    const onLeave = () => {
-      dot!.style.transform = "translate(-50%,-50%) scale(1)";
-      ring!.style.width = "32px";
-      ring!.style.height = "32px";
-      ring!.style.borderColor = "rgba(0,229,160,0.4)";
-    };
-
-    const targets = document.querySelectorAll("a, button, .spec-card, .module-card, .faq-summary, details");
-    targets.forEach((el) => {
-      el.addEventListener("mouseenter", onEnter);
-      el.addEventListener("mouseleave", onLeave);
-    });
-
-    window.addEventListener("mousemove", onMove);
-    animateRing();
-
-    return () => {
-      io.disconnect();
-      cancelAnimationFrame(rafId);
-      window.removeEventListener("mousemove", onMove);
-      targets.forEach((el) => {
-        el.removeEventListener("mouseenter", onEnter);
-        el.removeEventListener("mouseleave", onLeave);
-      });
-    };
-  }, []);
-
-  return (
-    <>
-      <div ref={dotRef} className="cursor-dot" aria-hidden="true" />
-      <div ref={ringRef} className="cursor-ring" aria-hidden="true" />
-    </>
-  );
+  return null;
 }
