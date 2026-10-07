@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Syne, Inter, Geist } from "next/font/google";
+import { Syne, Inter } from "next/font/google";
 import Nav from "./components/Nav";
 import Interactions from "./components/Interactions";
 import Footer from "./components/Footer";
 import { cn } from "@/lib/utils";
-
-const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
 const syne = Syne({
   subsets: ["latin"],
@@ -21,14 +19,23 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL!),
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
+  ),
   title: "Fullstack SAP",
   description: "SAP technical writing and consulting",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <html lang="en" className={cn(syne.variable, inter.variable, "font-sans", geist.variable)}>
+    <html
+      lang="en"
+      className={cn("dark font-sans", syne.variable, inter.variable)}
+    >
       <body>
         <div className="fss-root">
           <Interactions />
