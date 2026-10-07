@@ -9,6 +9,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
+
 export const metadata: Metadata = {
   title: "Full Stack SAP — S/4HANA, ABAP, CAP, CPI, Fiori, BTP",
   description:
