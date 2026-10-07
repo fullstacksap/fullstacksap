@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import HeroModel from "./HeroModel";
+import { SapSpotlight} from "./sapspotlight";
 
 const LEAD = ["A", "working", "SAP", "+", "AI", "lab,"];
 const TAIL = ["not", "just", "a", "blog."];
@@ -30,7 +30,12 @@ export default function Hero() {
       className="relative z-5 flex min-h-svh flex-col justify-end px-5 pt-24 pb-10 md:px-10 md:pb-12"
     >
       {/* architecture diagram */}
-      <HeroModel />
+      {/* interactive SAP banner */}
+<div className="hero-fade pointer-events-none mb-10 xl:absolute xl:inset-y-0 xl:right-0 xl:mb-0 xl:flex xl:w-1/2 xl:items-center xl:justify-center xl:px-10 xl:pt-24">
+  <div className="pointer-events-auto w-full max-w-xl">
+    <SapSpotlight />
+  </div>
+</div>
 
       <h1 className="mb-10 max-w-160 text-[clamp(38px,6vw,64px)] leading-none font-extrabold tracking-[-0.03em]">
         <Words words={LEAD} start={0} />
