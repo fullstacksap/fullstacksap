@@ -140,7 +140,11 @@ export function SapMark({
   pressed?: boolean;
 }) {
   const id = useId();
-  const ids = { hatch: `sap-hatch-${id}`, glow: `sap-glow-${id}` };
+  const ids = {
+    hatch: `sap-hatch-${id}`,
+    glow: `sap-glow-${id}`,
+    wallGlow: `sap-wall-glow-${id}`,
+  };
 
   const ref = useRef<SVGSVGElement>(null);
   const reduceMotion = useReducedMotion();
@@ -168,6 +172,7 @@ export function SapMark({
         "block h-auto w-full touch-manipulation overflow-visible",
         "[--pattern:color-mix(in_oklab,var(--foreground)_12%,var(--background))]",
         "[--guide:color-mix(in_oklab,var(--foreground)_16%,var(--background))]",
+        "[--wall:color-mix(in_oklab,var(--foreground)_38%,var(--background))]",
         "[--stroke:var(--foreground)]",
         "[--glow:var(--brand-text)]",
         className,
@@ -178,7 +183,8 @@ export function SapMark({
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden
-      initial="normal"
+      // Starts pressed so the letters rise into place on load.
+      initial={reduceMotion ? "normal" : "pressed"}
       animate={pressed ? "pressed" : "normal"}
       whileTap="pressed"
       onPointerMove={onPointerMove}
@@ -201,7 +207,8 @@ export function SapMark({
           />
         </pattern>
 
-        {/* White outline everywhere, blue around the cursor. */}
+        {/* Front face: white outline, blue around the cursor. Walls: dimmer
+            outline that also goes blue near the cursor. */}
         <motion.radialGradient
           id={ids.glow}
           cx={cx}
@@ -211,6 +218,16 @@ export function SapMark({
         >
           <stop offset="0" style={{ stopColor: "var(--glow)" }} />
           <stop offset="1" style={{ stopColor: "var(--stroke)" }} />
+        </motion.radialGradient>
+        <motion.radialGradient
+          id={ids.wallGlow}
+          cx={cx}
+          cy={cy}
+          r="200"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0" style={{ stopColor: "var(--glow)" }} />
+          <stop offset="1" style={{ stopColor: "var(--wall)" }} />
         </motion.radialGradient>
       </defs>
 
@@ -228,7 +245,7 @@ export function SapMark({
               variants={variants}
               transition={transition}
               fill="var(--background)"
-              stroke={`url(#${ids.glow})`}
+              stroke={`url(#${ids.wallGlow})`}
               strokeWidth="1"
               strokeLinejoin="round"
             />

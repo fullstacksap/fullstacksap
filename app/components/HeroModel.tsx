@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useReducedMotion } from "motion/react";
 
 export type ModelState = "idle" | "connecting" | "connected" | "retracting";
@@ -32,9 +33,17 @@ const EDGES = [
   ["s4", "fiori"],
 ].map(([from, to], i) => ({ from, to, delay: i * STEP }));
 
+/** Link order and labels, for the status line in the figure caption. */
+export const LINKS = EDGES.map(({ from, to, delay }) => ({
+  from: NODES.find((n) => n.id === from)!.label,
+  to: NODES.find((n) => n.id === to)!.label,
+  delay,
+}));
+
 /** How long the connect animation takes. Hero uses this to time its state. */
 export const CONNECT_MS = (EDGES.length - 1) * STEP + LINE_DURATION;
 export const RETRACT_MS = FADE;
+export const STEP_MS = STEP;
 
 /** A node lights when its first link starts (source) or arrives (target). */
 const litAt = new Map<string, number>();
@@ -67,16 +76,21 @@ export default function HeroModel({ state }: { state: ModelState }) {
   const reduceMotion = useReducedMotion();
   const on = state === "connecting" || state === "connected";
 
+  // Nodes fade in one by one on first paint, then rest dimmed.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
   const t = (property: string, ms: number, delay = 0) =>
     reduceMotion ? "none" : `${property} ${ms}ms ease ${delay}ms`;
 
   return (
-    <div className="hero-model-wrap max-md:opacity-25">
+    <div>
       <svg
-        width="100%"
-        height="100%"
-        viewBox="0 0 1400 620"
-        preserveAspectRatio="xMidYMid slice"
+        viewBox="570 90 620 440"
+        className="block h-auto w-full"
         aria-hidden="true"
       >
         {/* Lines */}
@@ -104,17 +118,17 @@ export default function HeroModel({ state }: { state: ModelState }) {
         })}
 
         {/* Nodes */}
-        {NODES.map((n) => (
+        {NODES.map((n, i) => (
           <g
             key={n.id}
             className="hm-node-g"
             style={{
-              opacity: on ? 1 : 0.22,
-              transform: on ? "scale(1)" : "scale(0.92)",
+              opacity: !ready ? 0 : on ? 1 : 0.38,
+              transform: on ? "scale(1)" : "scale(0.94)",
               transformOrigin: `${n.x}px ${n.y}px`,
               transition: on
                 ? t("opacity, transform", FADE, litAt.get(n.id) ?? 0)
-                : t("opacity, transform", FADE),
+                : t("opacity, transform", FADE, ready ? 0 : i * 90),
             }}
           >
             <circle
@@ -148,7 +162,6 @@ export default function HeroModel({ state }: { state: ModelState }) {
           </g>
         ))}
       </svg>
-      <div className="hero-model-overlay" />
     </div>
   );
 }
