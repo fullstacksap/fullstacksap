@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Syne, Inter } from "next/font/google";
+import { Syne, Inter, JetBrains_Mono } from "next/font/google";
 import Nav from "./components/Nav";
 import Interactions from "./components/Interactions";
 import Footer from "./components/Footer";
@@ -10,6 +10,12 @@ const syne = Syne({
   subsets: ["latin"],
   weight: ["400", "500", "700", "800"],
   variable: "--font-syne",
+});
+
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-jetbrains",
 });
 
 const inter = Inter({
@@ -34,7 +40,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={cn("dark font-sans", syne.variable, inter.variable)}
+      className={cn("dark font-sans", syne.variable, inter.variable, mono.variable)}
     >
       <body>
         <div className="fss-root">
