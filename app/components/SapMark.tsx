@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import type { Transition } from "motion/react";
 import { motion, useReducedMotion, useSpring } from "motion/react";
@@ -116,6 +116,13 @@ const GUIDES = [
   `M0 ${-2400}L0 ${2400}`,
 ];
 
+// Sparks that fly off the block when it lights up.
+const SPARKS = Array.from({ length: 14 }, (_, i) => {
+  const angle = (i / 14) * Math.PI * 2 + (i % 2 ? 0.12 : -0.08);
+  const dist = 150 + ((i * 53) % 90);
+  return { angle, dist, delay: (i % 5) * 0.025 };
+});
+
 const transition: Transition = {
   type: "spring",
   mass: 0.5,
@@ -134,10 +141,14 @@ export function SapMark({
   onPress,
   className,
   pressed = false,
+  lit = false,
 }: {
   onPress?: () => void;
   className?: string;
+  /** Holds the block pressed in. */
   pressed?: boolean;
+  /** Lights the block up like a lamp and throws a burst of sparks. */
+  lit?: boolean;
 }) {
   const id = useId();
   const ids = {
@@ -148,6 +159,13 @@ export function SapMark({
 
   const ref = useRef<SVGSVGElement>(null);
   const reduceMotion = useReducedMotion();
+  const [burst, setBurst] = useState(0);
+  const wasLit = useRef(false);
+  useEffect(() => {
+    if (lit && !wasLit.current && !reduceMotion) setBurst((b) => b + 1);
+    wasLit.current = lit;
+  }, [lit, reduceMotion]);
+
   const cx = useSpring(-9999, { stiffness: 300, damping: 30, mass: 0.1 });
   const cy = useSpring(-9999, { stiffness: 300, damping: 30, mass: 0.1 });
 
@@ -172,13 +190,20 @@ export function SapMark({
         "block h-auto w-full touch-manipulation overflow-visible",
         "[--pattern:color-mix(in_oklab,var(--foreground)_12%,var(--background))]",
         "[--guide:color-mix(in_oklab,var(--foreground)_16%,var(--background))]",
-        "[--wall:color-mix(in_oklab,var(--foreground)_38%,var(--background))]",
-        "[--stroke:var(--foreground)]",
         "[--glow:var(--brand-text)]",
+        lit
+          ? "[--face:color-mix(in_oklab,var(--primary)_26%,var(--background))] [--wallfill:color-mix(in_oklab,var(--primary)_14%,var(--background))] [--wall:color-mix(in_oklab,var(--brand-text)_80%,var(--background))] [--stroke:#fff]"
+          : "[--face:var(--background)] [--wallfill:var(--background)] [--wall:color-mix(in_oklab,var(--foreground)_38%,var(--background))] [--stroke:var(--foreground)]",
         className,
       ]
         .filter(Boolean)
         .join(" ")}
+      style={{
+        filter: lit
+          ? "drop-shadow(0 0 10px rgb(0 112 242 / 0.7)) drop-shadow(0 0 30px rgb(0 112 242 / 0.4))"
+          : "drop-shadow(0 0 0 rgb(0 112 242 / 0))",
+        transition: reduceMotion ? "none" : "filter 350ms ease",
+      }}
       viewBox={`${VIEW_X} ${VIEW_Y} ${VIEW_W} ${VIEW_H}`}
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
@@ -244,7 +269,8 @@ export function SapMark({
               key={key}
               variants={variants}
               transition={transition}
-              fill="var(--background)"
+              fill="var(--wallfill)"
+              style={{ transition: "fill 300ms ease" }}
               stroke={`url(#${ids.wallGlow})`}
               strokeWidth="1"
               strokeLinejoin="round"
@@ -253,7 +279,12 @@ export function SapMark({
 
           {/* The hatch sits inside the moving group so it travels with the face. */}
           <motion.g variants={FACE_VARIANTS} transition={transition}>
-            <path d={face} fill="var(--background)" fillRule="evenodd" />
+            <path
+              d={face}
+              fill="var(--face)"
+              fillRule="evenodd"
+              style={{ transition: "fill 300ms ease" }}
+            />
             <path d={face} fill={`url(#${ids.hatch})`} fillRule="evenodd" />
             <path
               d={face}
@@ -264,6 +295,35 @@ export function SapMark({
           </motion.g>
         </g>
       ))}
+
+      {burst > 0 && (
+        <g key={burst} pointerEvents="none">
+          <motion.circle
+            cx={W / 2}
+            cy={H / 2}
+            fill="none"
+            stroke="var(--brand-text)"
+            strokeWidth={2}
+            initial={{ r: 30, opacity: 0.9 }}
+            animate={{ r: W * 0.6, opacity: 0 }}
+            transition={{ duration: 0.7, ease: "easeOut" }}
+          />
+          {SPARKS.map((sp, i) => (
+            <motion.circle
+              key={i}
+              fill="var(--brand-text)"
+              initial={{ cx: W / 2, cy: H / 2, r: 4, opacity: 1 }}
+              animate={{
+                cx: W / 2 + Math.cos(sp.angle) * sp.dist * 1.5,
+                cy: H / 2 + Math.sin(sp.angle) * sp.dist,
+                r: 0.6,
+                opacity: 0,
+              }}
+              transition={{ duration: 0.75, ease: "easeOut", delay: sp.delay }}
+            />
+          ))}
+        </g>
+      )}
     </motion.svg>
   );
 }
