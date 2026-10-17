@@ -1,0 +1,252 @@
+"use client";
+
+import { useId, useRef } from "react";
+import type { PointerEvent } from "react";
+import type { Transition } from "motion/react";
+import { motion, useReducedMotion, useSpring } from "motion/react";
+
+/* "SAP" as extruded block letters seen straight on: the front face is upright
+   and level with the text, and the depth runs back toward the top right, so
+   you see the front plus the top and right walls (no isometric lean).
+
+   Each letter is a rectilinear polygon on a 3x5 pixel grid. `u` runs along the
+   reading direction, `v` runs up the letter. Outer rings run counter-clockwise
+   and holes clockwise, so the outward normal of an edge is always to the right
+   of the walking direction. */
+
+type Point = readonly [number, number];
+type Ring = readonly Point[];
+
+const GLYPHS: Record<"S" | "A" | "P", readonly Ring[]> = {
+  S: [[[0,0],[3,0],[3,3],[1,3],[1,4],[3,4],[3,5],[0,5],[0,2],[2,2],[2,1],[0,1]]],
+  A: [
+    [[0,0],[1,0],[1,2],[2,2],[2,0],[3,0],[3,5],[0,5]],
+    [[1,3],[1,4],[2,4],[2,3]],
+  ],
+  P: [
+    [[0,0],[1,0],[1,2],[3,2],[3,5],[0,5]],
+    [[1,3],[1,4],[2,4],[2,3]],
+  ],
+};
+
+const WORD = ["S", "A", "P"] as const;
+const CELL = 40;
+const GAP = 1; // blank columns between letters
+/** Extrusion vector (screen space): depth runs up and to the right. */
+const DX = 22;
+const DY = 22;
+/** How far the front face sinks into the block when pressed (0..1 of depth). */
+const PRESS = 0.55;
+
+const W = (WORD.length * 3 + (WORD.length - 1) * GAP) * CELL;
+const H = 5 * CELL;
+const VIEW_X = 0;
+const VIEW_Y = -DY;
+const VIEW_W = W + DX;
+const VIEW_H = H + DY;
+
+const round = (n: number) => Math.round(n * 100) / 100;
+
+/** Grid (u, v) of letter `index` -> screen (x, y) on the front plane. */
+function front([u, v]: Point, index: number): Point {
+  return [(u + index * (3 + GAP)) * CELL, (5 - v) * CELL];
+}
+
+function wallPath(a: Point, b: Point, s: number) {
+  // Front edge sits `s` of the way back; the back edge is fixed at full depth.
+  const fa = [a[0] + DX * s, a[1] - DY * s];
+  const fb = [b[0] + DX * s, b[1] - DY * s];
+  return `M${round(fa[0])} ${round(fa[1])}L${round(fb[0])} ${round(fb[1])}L${round(b[0] + DX)} ${round(b[1] - DY)}L${round(a[0] + DX)} ${round(a[1] - DY)}Z`;
+}
+
+function buildLetter(letter: keyof typeof GLYPHS, index: number) {
+  const rings = GLYPHS[letter];
+  const walls: { a: Point; b: Point; order: number }[] = [];
+
+  for (const ring of rings) {
+    ring.forEach((p0, i) => {
+      const p1 = ring[(i + 1) % ring.length];
+      const nu = p1[1] - p0[1];
+      const nv = -(p1[0] - p0[0]);
+      // Depth runs up-right, so only walls facing up or right are visible.
+      if (nu + nv <= 0) return;
+      walls.push({
+        a: front(p0, index),
+        b: front(p1, index),
+        order: (p0[0] + p1[0]) / 2 + (p0[1] + p1[1]) / 2,
+      });
+    });
+  }
+
+  walls.sort((x, y) => x.order - y.order);
+
+  const face = rings
+    .map((ring) => `M${ring.map((p) => front(p, index).join(" ")).join("L")}Z`)
+    .join("");
+
+  return {
+    face,
+    walls: walls.map(({ a, b }) => ({
+      key: `${a.join(",")}-${b.join(",")}`,
+      variants: {
+        normal: { d: wallPath(a, b, 0) },
+        pressed: { d: wallPath(a, b, PRESS) },
+      },
+    })),
+  };
+}
+
+const LETTERS = WORD.map((letter, index) => ({
+  letter,
+  ...buildLetter(letter, index),
+}));
+
+const FACE_VARIANTS = {
+  normal: { x: 0, y: 0 },
+  pressed: { x: DX * PRESS, y: -DY * PRESS },
+};
+
+// Dashed guide lines through the corners of the word's footprint. The
+// horizontals run from the page edge to roughly the width of the headline.
+const GUIDE_START = -80;
+const GUIDE_END = Math.round(VIEW_W * 2.1);
+const GUIDES = [
+  `M${GUIDE_START} ${H}L${GUIDE_END} ${H}`,
+  `M${GUIDE_START} ${-DY}L${GUIDE_END} ${-DY}`,
+  `M0 ${-2400}L0 ${2400}`,
+];
+
+const transition: Transition = {
+  type: "spring",
+  mass: 0.5,
+  damping: 18,
+  stiffness: 200,
+};
+
+/**
+ * "SAP" in blueprint style, seen straight on. Hover to move the blue glow,
+ * click to press. Pass `pressed` to hold the press (keyboard activation).
+ *
+ * Needs `--background` / `--foreground` / `--brand-text` tokens (this repo's
+ * globals.css) and Tailwind v4 for the arbitrary-property classes.
+ */
+export function SapMark({
+  onPress,
+  className,
+  pressed = false,
+}: {
+  onPress?: () => void;
+  className?: string;
+  pressed?: boolean;
+}) {
+  const id = useId();
+  const ids = { hatch: `sap-hatch-${id}`, glow: `sap-glow-${id}` };
+
+  const ref = useRef<SVGSVGElement>(null);
+  const reduceMotion = useReducedMotion();
+  const cx = useSpring(-9999, { stiffness: 300, damping: 30, mass: 0.1 });
+  const cy = useSpring(-9999, { stiffness: 300, damping: 30, mass: 0.1 });
+
+  function onPointerMove(e: PointerEvent<SVGSVGElement>) {
+    if (reduceMotion || e.pointerType === "touch" || !ref.current) return;
+    const ctm = ref.current.getScreenCTM();
+    if (!ctm) return;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
+    cx.set(p.x);
+    cy.set(p.y);
+  }
+
+  function onPointerLeave() {
+    cx.set(-9999);
+    cy.set(-9999);
+  }
+
+  return (
+    <motion.svg
+      ref={ref}
+      className={[
+        "block h-auto w-full touch-manipulation overflow-visible",
+        "[--pattern:color-mix(in_oklab,var(--foreground)_12%,var(--background))]",
+        "[--guide:color-mix(in_oklab,var(--foreground)_16%,var(--background))]",
+        "[--stroke:var(--foreground)]",
+        "[--glow:var(--brand-text)]",
+        className,
+      ]
+        .filter(Boolean)
+        .join(" ")}
+      viewBox={`${VIEW_X} ${VIEW_Y} ${VIEW_W} ${VIEW_H}`}
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden
+      initial="normal"
+      animate={pressed ? "pressed" : "normal"}
+      whileTap="pressed"
+      onPointerMove={onPointerMove}
+      onPointerLeave={onPointerLeave}
+      onTap={() => onPress?.()}
+    >
+      <defs>
+        <pattern
+          id={ids.hatch}
+          x="0"
+          y="0"
+          width="10"
+          height="10"
+          patternUnits="userSpaceOnUse"
+        >
+          <path
+            d="M-1 1l2 -2M0 10l10 -10M9 11l2 -2"
+            stroke="var(--pattern)"
+            strokeWidth="1"
+          />
+        </pattern>
+
+        {/* White outline everywhere, blue around the cursor. */}
+        <motion.radialGradient
+          id={ids.glow}
+          cx={cx}
+          cy={cy}
+          r="200"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0" style={{ stopColor: "var(--glow)" }} />
+          <stop offset="1" style={{ stopColor: "var(--stroke)" }} />
+        </motion.radialGradient>
+      </defs>
+
+      <g stroke="var(--guide)" strokeWidth="1" strokeDasharray="4 2">
+        {GUIDES.map((d) => (
+          <path key={d} d={d} />
+        ))}
+      </g>
+
+      {LETTERS.map(({ letter, face, walls }) => (
+        <g key={letter}>
+          {walls.map(({ key, variants }) => (
+            <motion.path
+              key={key}
+              variants={variants}
+              transition={transition}
+              fill="var(--background)"
+              stroke={`url(#${ids.glow})`}
+              strokeWidth="1"
+              strokeLinejoin="round"
+            />
+          ))}
+
+          {/* The hatch sits inside the moving group so it travels with the face. */}
+          <motion.g variants={FACE_VARIANTS} transition={transition}>
+            <path d={face} fill="var(--background)" fillRule="evenodd" />
+            <path d={face} fill={`url(#${ids.hatch})`} fillRule="evenodd" />
+            <path
+              d={face}
+              stroke={`url(#${ids.glow})`}
+              strokeWidth="1"
+              strokeLinejoin="round"
+            />
+          </motion.g>
+        </g>
+      ))}
+    </motion.svg>
+  );
+}

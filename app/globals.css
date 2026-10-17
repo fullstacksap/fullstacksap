@@ -161,7 +161,6 @@
   .hm-line {
     stroke: #0070f2;
     stroke-opacity: 0.4;
-    marker-end: url(#arr-dark);
   }
 
   .hm-ring {
@@ -177,6 +176,17 @@
 
   .hm-label {
     fill: rgba(240, 240, 240, 0.55);
+  }
+
+  /* Hint beside the SAP button. Drawn with CSS so it stays out of the <h1> text. */
+  .sap-hint::before {
+    content: "← " attr(data-fine);
+  }
+
+  @media (hover: none) {
+    .sap-hint::before {
+      content: "← " attr(data-touch);
+    }
   }
 
   /* Scroll reveal (driven by Interactions.tsx) */
