@@ -6,8 +6,8 @@ import { useReducedMotion } from "motion/react";
 export type ModelState = "idle" | "connecting" | "connected" | "retracting";
 
 const ICON_SIZE = 52;
-const LINE_DURATION = 600; // each link draws over this long
-const STEP = 450; // gap between one link starting and the next
+const LINE_DURATION = 320; // each link draws over this long
+const STEP = 200; // gap between one link starting and the next
 const FADE = 500; // nodes dim back / light up over this long
 
 const NODES = [
@@ -89,7 +89,7 @@ export default function HeroModel({ state }: { state: ModelState }) {
   return (
     <div>
       <svg
-        viewBox="570 90 620 440"
+        viewBox="595 88 570 440"
         className="block h-auto w-full"
         aria-hidden="true"
       >
