@@ -12,7 +12,11 @@ export interface PostFrontmatter {
   platform?: string; // e.g. "fullstacksap" | "rffgrayson" | "substack" — your own taxonomy
   canonicalUrl?: string; // set this if the canonical version lives elsewhere
   draft?: boolean;
+  /** How much to trust the post. Shown as a tag on the home page. */
+  status?: PostStatus;
 }
+
+export type PostStatus = "Notes" | "Tested in my sandbox" | "Used on a project";
 
 export interface Post {
   slug: string;
