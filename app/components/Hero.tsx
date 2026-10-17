@@ -13,6 +13,8 @@ import HeroModel, {
 } from "./HeroModel";
 import { SapMark } from "./SapMark";
 import TerminalBlock from "./TerminalBlock";
+import { useSapSound } from "@/app/lib/useSapSound"; // match your alias/path
+
 
 const LEAD = ["Connecting", "the", "dots", "in"];
 
@@ -37,6 +39,8 @@ function Corner({ className }: { className: string }) {
 
 export default function Hero() {
   const reduceMotion = useReducedMotion();
+  const playOn = useSapSound("/sounds/sap-on.mp3");
+  const playOff = useSapSound("/sounds/sap-off.mp3");
   const [state, setState] = useState<ModelState>("idle");
   const [link, setLink] = useState(-1); // link currently drawing, for the caption
   const [keyDown, setKeyDown] = useState(false);
@@ -52,6 +56,7 @@ export default function Hero() {
 
   // idle -> connecting -> connected -> (click) -> retracting -> idle
   const toggle = useCallback(() => {
+    if (!reduceMotion) (active ? playOff : playOn)();
     clear();
     if (active) {
       setLink(-1);
@@ -69,7 +74,7 @@ export default function Hero() {
       );
       timers.current.push(setTimeout(() => setState("connected"), CONNECT_MS));
     }
-  }, [active, reduceMotion]);
+    }, [active, reduceMotion, playOn, playOff]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if ((e.key === "Enter" || e.key === " ") && !e.repeat) setKeyDown(true);
@@ -92,8 +97,8 @@ export default function Hero() {
       <div
         className={`hero-fade mb-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-[11px] text-dim ${mono}`}
       >
-        <span>FIG_000 · Full Stack SAP · 2026</span>
-        <span className="text-brand">Learning in public</span>
+        <span> Full Stack SAP · 2026</span>
+        <span className="text-brand">FIG_000 · SAP development, structured</span>
       </div>
 
       <div className="mx-auto grid w-full max-w-350 flex-1 items-center gap-12 lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)] lg:gap-10">
