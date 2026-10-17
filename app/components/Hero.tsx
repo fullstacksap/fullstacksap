@@ -88,7 +88,7 @@ export default function Hero() {
         <span className="text-brand">Learning in public</span>
       </div>
 
-      <div className="grid flex-1 items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
+      <div className="mx-auto grid w-full max-w-350 flex-1 items-center gap-12 lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)] lg:gap-10">
         <div>
           <h1 className="mb-8 max-w-160 text-[clamp(38px,6vw,64px)] leading-none font-extrabold tracking-[-0.03em]">
             {LEAD.map((w, i) => (
@@ -114,12 +114,12 @@ export default function Hero() {
                 onBlur={releaseKey}
                 className="block w-[clamp(170px,21vw,280px)] cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-8 focus-visible:ring-offset-background"
               >
-                <SapMark pressed={keyDown} />
+                <SapMark pressed={keyDown || active} lit={active} />
               </button>
               {/* Drawn with CSS so the hint never lands in the <h1> text. */}
               <span
                 aria-hidden="true"
-                data-fine={active ? "click to reset" : "click SAP"}
+                data-fine={active ? "click to reset" : "click here"}
                 data-touch={active ? "tap to reset" : "tap SAP"}
                 className={`sap-hint pointer-events-none absolute bottom-0 left-full ml-5 text-[11px] whitespace-nowrap text-brand ${mono}`}
               />
@@ -143,10 +143,16 @@ export default function Hero() {
               size="lg"
               variant="outline"
               nativeButton={false}
-              render={<Link href="/labs" />}
-              className={`h-11 w-full rounded-none text-[11.5px] ${mono}`}
+              render={
+                <a
+                  href="https://github.com/rffgrayson"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                />
+              }
+              className={`h-11 w-full rounded-none text-[10.5px] ${mono}`}
             >
-              Experiment with the lab
+              Follow me on GitHub (rffgrayson)
             </Button>
           </div>
 
@@ -166,7 +172,7 @@ export default function Hero() {
             <div
               className={`mb-3 flex items-center justify-between gap-3 text-[10px] text-dim ${mono}`}
             >
-              <span>FIG_001 · How the modules connect</span>
+              <span> · How the modules connect</span>
               <span className="hidden text-brand sm:inline">ECC → S/4 → BTP</span>
             </div>
 
