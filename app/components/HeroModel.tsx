@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useReducedMotion } from "motion/react";
+
+export type ModelState = "idle" | "connecting" | "connected" | "retracting";
 
 const ICON_SIZE = 52;
-const LINE_DURATION = 700;
-const LOOP_DELAY = 4500;
+const LINE_DURATION = 600; // each link draws over this long
+const STEP = 450; // gap between one link starting and the next
+const FADE = 500; // nodes dim back / light up over this long
 
 const NODES = [
   { id: "pipo",  icon: "/icon/pipo.png",   label: "PI/PO",       x: 660,  y: 140 },
@@ -17,20 +20,32 @@ const NODES = [
   { id: "btp",   icon: "/icon/btp.png",    label: "BTP",         x: 1100, y: 300 },
 ];
 
+// Order = the order the links light up, starting from SAP ECC.
 const EDGES = [
-  { from: "ecc",  to: "s4",    delay: 0    },
-  { from: "pipo", to: "cpi",   delay: 700  },
-  { from: "abap", to: "s4",    delay: 1400 },
-  { from: "cpi",  to: "btp",   delay: 2100 },
-  { from: "cap",  to: "btp",   delay: 2800 },
-  { from: "s4",   to: "btp",   delay: 3500 },
-  { from: "btp",  to: "fiori", delay: 4200 },
-  { from: "s4",   to: "fiori", delay: 4700 },
-];
+  ["ecc", "s4"],
+  ["pipo", "cpi"],
+  ["abap", "s4"],
+  ["cpi", "btp"],
+  ["cap", "btp"],
+  ["s4", "btp"],
+  ["btp", "fiori"],
+  ["s4", "fiori"],
+].map(([from, to], i) => ({ from, to, delay: i * STEP }));
+
+/** How long the connect animation takes. Hero uses this to time its state. */
+export const CONNECT_MS = (EDGES.length - 1) * STEP + LINE_DURATION;
+export const RETRACT_MS = FADE;
+
+/** A node lights when its first link starts (source) or arrives (target). */
+const litAt = new Map<string, number>();
+for (const { from, to, delay } of EDGES) {
+  litAt.set(from, Math.min(litAt.get(from) ?? Infinity, delay));
+  litAt.set(to, Math.min(litAt.get(to) ?? Infinity, delay + LINE_DURATION));
+}
 
 function getCoords(fromId: string, toId: string) {
-  const a = NODES.find(n => n.id === fromId)!;
-  const b = NODES.find(n => n.id === toId)!;
+  const a = NODES.find((n) => n.id === fromId)!;
+  const b = NODES.find((n) => n.id === toId)!;
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const dist = Math.sqrt(dx * dx + dy * dy);
@@ -43,109 +58,48 @@ function getCoords(fromId: string, toId: string) {
   };
 }
 
-export default function HeroModel() {
-  const svgRef = useRef<SVGSVGElement>(null);
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+/**
+ * The background architecture diagram. It is driven by `state`: nodes sit
+ * dimmed while idle, light up from SAP ECC onwards as the links draw in, and
+ * dim back when the state returns to idle. It never animates on its own.
+ */
+export default function HeroModel({ state }: { state: ModelState }) {
+  const reduceMotion = useReducedMotion();
+  const on = state === "connecting" || state === "connected";
 
-  useEffect(() => {
-    const svg = svgRef.current;
-    if (!svg) return;
-    const svgEl = svg!;
-
-    function clearTimers() {
-      timers.current.forEach(clearTimeout);
-      timers.current = [];
-    }
-
-    function reset() {
-      svgEl.querySelectorAll<SVGElement>(".hm-node-g").forEach(el => {
-        el.style.transition = "none";
-        el.style.opacity = "0";
-        el.style.transform = "scale(0.4)";
-      });
-      svgEl.querySelectorAll<SVGLineElement>(".hm-line").forEach(line => {
-        const len = Math.sqrt(
-          Math.pow(+line.getAttribute("x2")! - +line.getAttribute("x1")!, 2) +
-          Math.pow(+line.getAttribute("y2")! - +line.getAttribute("y1")!, 2)
-        );
-        line.style.transition = "none";
-        line.style.strokeDasharray = `${len}`;
-        line.style.strokeDashoffset = `${len}`;
-      });
-    }
-
-    function showNode(id: string) {
-      const el = svgEl.querySelector<SVGElement>(`[data-id="${id}"]`);
-      if (!el) return;
-      el.style.transition = "opacity 0.5s ease, transform 0.5s cubic-bezier(0.16,1,0.3,1)";
-      el.style.opacity = "1";
-      el.style.transform = "scale(1)";
-    }
-
-    function animate() {
-      clearTimers();
-      reset();
-
-      const t0 = setTimeout(() => {
-        ["ecc", "pipo", "abap", "cap"].forEach(showNode);
-
-        EDGES.forEach(({ from, to, delay }) => {
-          const lineEl = svgEl.querySelector<SVGLineElement>(`[data-line="${from}-${to}"]`);
-
-          const t1 = setTimeout(() => {
-            if (!lineEl) return;
-            lineEl.style.transition = `stroke-dashoffset ${LINE_DURATION}ms cubic-bezier(0.4,0,0.2,1)`;
-            lineEl.style.strokeDashoffset = "0";
-          }, delay);
-
-          const t2 = setTimeout(() => showNode(to), delay + LINE_DURATION);
-
-          timers.current.push(t1, t2);
-        });
-
-        const total = Math.max(...EDGES.map(e => e.delay)) + LINE_DURATION + LOOP_DELAY;
-        timers.current.push(setTimeout(animate, total));
-      }, 80);
-
-      timers.current.push(t0);
-    }
-
-    animate();
-    return clearTimers;
-  }, []);
+  const t = (property: string, ms: number, delay = 0) =>
+    reduceMotion ? "none" : `${property} ${ms}ms ease ${delay}ms`;
 
   return (
-    <div className="hero-model-wrap">
+    <div className="hero-model-wrap max-md:opacity-25">
       <svg
-        ref={svgRef}
         width="100%"
         height="100%"
         viewBox="0 0 1400 620"
         preserveAspectRatio="xMidYMid slice"
         aria-hidden="true"
       >
-        <defs>
-          <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-            <path d="M2 1L8 5L2 9" fill="none" stroke="#0070f2" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-          </marker>
-          <marker id="arr-light" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-            <path d="M2 1L8 5L2 9" fill="none" stroke="#0064d9" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-          </marker>
-        </defs>
-
         {/* Lines */}
-        {EDGES.map(({ from, to }) => {
+        {EDGES.map(({ from, to, delay }) => {
           const c = getCoords(from, to);
           return (
-            <line
-              key={`${from}-${to}`}
-              data-line={`${from}-${to}`}
-              className="hm-line"
-              x1={c.x1} y1={c.y1}
-              x2={c.x2} y2={c.y2}
-              strokeWidth="1"
-              fill="none"
-            />
+            <g key={`${from}-${to}`}>
+              <line
+                className="hm-line"
+                x1={c.x1} y1={c.y1}
+                x2={c.x2} y2={c.y2}
+                pathLength={1}
+                strokeWidth="1"
+                fill="none"
+                style={{
+                  strokeDasharray: 1,
+                  strokeDashoffset: on ? 0 : 1,
+                  transition: on
+                    ? t("stroke-dashoffset", LINE_DURATION, delay)
+                    : t("stroke-dashoffset", FADE),
+                }}
+              />
+            </g>
           );
         })}
 
@@ -153,12 +107,14 @@ export default function HeroModel() {
         {NODES.map((n) => (
           <g
             key={n.id}
-            data-id={n.id}
             className="hm-node-g"
             style={{
-              opacity: 0,
-              transform: "scale(0.4)",
+              opacity: on ? 1 : 0.22,
+              transform: on ? "scale(1)" : "scale(0.92)",
               transformOrigin: `${n.x}px ${n.y}px`,
+              transition: on
+                ? t("opacity, transform", FADE, litAt.get(n.id) ?? 0)
+                : t("opacity, transform", FADE),
             }}
           >
             <circle
