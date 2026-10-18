@@ -113,7 +113,6 @@ const GUIDE_END = Math.round(VIEW_W * 2.1);
 const GUIDES = [
   `M${GUIDE_START} ${H}L${GUIDE_END} ${H}`,
   `M${GUIDE_START} ${-DY}L${GUIDE_END} ${-DY}`,
-  `M0 ${-2400}L0 ${2400}`,
 ];
 
 // Sparks that fly off the block when it lights up.

@@ -95,11 +95,11 @@ export default function Hero() {
     >
       {/* figure strip */}
       <div
-        className={`hero-fade mb-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-[11px] text-dim ${mono}`}
-      >
-        <span> Full Stack SAP · 2026</span>
-        <span className="text-brand">FIG_000 · SAP development, structured</span>
-      </div>
+  className={`hero-fade mx-auto mb-8 flex w-full max-w-350 flex-wrap items-center justify-between gap-x-6 gap-y-1 text-[11px] text-dim ${mono}`}
+>
+  <span>Full Stack SAP · 2026</span>
+  <span className="text-brand">FIG_000 · Technical reference · continuously updated</span>
+</div>
 
       <div className="mx-auto grid w-full max-w-350 flex-1 items-center gap-12 lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)] lg:gap-10">
         <div>
@@ -140,7 +140,7 @@ export default function Hero() {
           </h1>
 
           <p className="hero-fade mb-7 text-[clamp(16px,1.7vw,20px)] text-muted-foreground italic">
-            A working diary, one note at a time.
+            SAP development, structured and open-source.
           </p>
 
           <div className="hero-fade mb-4 grid max-w-xl grid-cols-1 gap-3 sm:grid-cols-2">
