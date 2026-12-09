@@ -13,6 +13,12 @@
   /* site-specific */
   --color-brand: var(--brand-text);
   --color-dim: var(--dim);
+  --color-prose: var(--prose);
+  --color-hover: var(--hover);
+  --color-live: var(--live);
+  --color-live-border: var(--live-border);
+  --color-wordmark: var(--wordmark);
+  --color-offset-shadow: var(--offset-shadow);
 
   /* shadcn */
   --color-background: var(--background);
@@ -55,8 +61,59 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* ── Tokens: dark only. Near-black, monochrome, SAP blue used sparingly. ── */
+/* ── Tokens. Light on :root, dark on .dark (next-themes sets the class; dark is the default). ── */
 :root {
+  --background: #fafaf9;
+  --foreground: #18181b;
+  --card: #ffffff;
+  --card-foreground: #18181b;
+  --popover: #ffffff;
+  --popover-foreground: #18181b;
+
+  --primary: #0064d9;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f1f0;
+  --secondary-foreground: #18181b;
+  --muted: #f1f1f0;
+  --muted-foreground: #52525b;
+  --accent: #ececea;
+  --accent-foreground: #18181b;
+  --destructive: #dc2626;
+
+  --border: rgba(0, 0, 0, 0.1);
+  --input: rgba(0, 0, 0, 0.14);
+  --ring: #0058c2;
+
+  --chart-1: #0064d9;
+  --chart-2: #3b8ef5;
+  --chart-3: #6aa9f7;
+  --chart-4: #9cc4fa;
+  --chart-5: #c9ddfc;
+
+  --radius: 0.75rem;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #18181b;
+  --sidebar-primary: #0064d9;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #ececea;
+  --sidebar-accent-foreground: #18181b;
+  --sidebar-border: rgba(0, 0, 0, 0.1);
+  --sidebar-ring: #0058c2;
+
+  --brand-text: #0058c2;   /* blue text and links, AA on the background */
+  --dim: #71717a;          /* labels and meta */
+  --prose: #3f3f46;        /* long-form body text */
+  --hover: rgba(0, 0, 0, 0.035);
+  --offset-shadow: rgba(0, 0, 0, 0.08);
+  --wordmark: rgba(0, 0, 0, 0.05);
+  --dot: rgba(0, 0, 0, 0.18);
+  --live: #047857;
+  --live-border: rgba(4, 120, 87, 0.35);
+  --code-bg: rgba(0, 0, 0, 0.05);
+}
+
+.dark {
   --background: #0a0a0b;
   --foreground: #ededee;
   --card: #111113;
@@ -79,24 +136,25 @@
   --ring: #4c9aff;
 
   --chart-1: #0070f2;
-  --chart-2: #3b8ef5;
-  --chart-3: #6aa9f7;
-  --chart-4: #9cc4fa;
-  --chart-5: #c9ddfc;
-
-  --radius: 0.75rem;
 
   --sidebar: #111113;
   --sidebar-foreground: #ededee;
   --sidebar-primary: #0070f2;
-  --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #1c1c20;
   --sidebar-accent-foreground: #ededee;
   --sidebar-border: rgba(255, 255, 255, 0.09);
   --sidebar-ring: #4c9aff;
 
-  --brand-text: #4c9aff; /* blue for small text and links on near-black */
-  --dim: #6e6e76;        /* meta text */
+  --brand-text: #4c9aff;
+  --dim: #6e6e76;
+  --prose: #c9c9cf;
+  --hover: rgba(255, 255, 255, 0.03);
+  --offset-shadow: rgba(255, 255, 255, 0.06);
+  --wordmark: rgba(255, 255, 255, 0.045);
+  --dot: rgba(255, 255, 255, 0.16);
+  --live: #34d399;
+  --live-border: rgba(52, 211, 153, 0.4);
+  --code-bg: rgba(255, 255, 255, 0.08);
 }
 
 @layer base {
@@ -105,6 +163,9 @@
   }
   html {
     @apply font-sans;
+    color-scheme: light;
+  }
+  html.dark {
     color-scheme: dark;
   }
   body {
@@ -125,7 +186,7 @@
 
   /* Dot-matrix field behind the hero, fading out toward the edges. */
   .dot-field {
-    background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1.4px);
+    background-image: radial-gradient(var(--dot) 1px, transparent 1.4px);
     background-size: 14px 14px;
     mask-image: radial-gradient(ellipse 70% 60% at 70% 40%, #000 20%, transparent 75%);
   }
@@ -167,14 +228,14 @@
     text-decoration: none;
     padding: 6px 16px;
     border-radius: 100px;
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--hover);
     border: 1px solid var(--border);
     transition: color 0.2s, background 0.2s, border-color 0.2s;
   }
 
   .blog-tag-filter a:hover {
     color: var(--foreground);
-    background: rgba(255, 255, 255, 0.09);
+    background: var(--accent);
   }
 
   .blog-tag-filter a.active {
@@ -288,7 +349,7 @@
   .blog-p {
     font-size: 16.5px;
     line-height: 1.75;
-    color: #c4c8d0;
+    color: var(--prose);
     margin-bottom: 1.25rem;
   }
 
@@ -297,7 +358,7 @@
   .blog-ol {
     margin: 0 0 1.25rem 1.25rem;
     line-height: 1.75;
-    color: #c4c8d0;
+    color: var(--prose);
     font-size: 16.5px;
   }
 
@@ -318,7 +379,7 @@
     padding: 0.6rem 0.8rem;
     text-align: left;
     vertical-align: top;
-    color: #c4c8d0;
+    color: var(--prose);
   }
   .blog-post-content th { color: var(--foreground); background: var(--card); }
 
@@ -334,7 +395,7 @@
   }
 
   .blog-inline-code {
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--code-bg);
     color: var(--brand-text);
     padding: 0.15rem 0.45rem;
     border-radius: 4px;
@@ -375,5 +436,40 @@
     .blog-post {
       padding: 5.5rem 1.25rem 3rem;
     }
+  }
+}
+
+@layer components {
+  /* Check-yourself questions: <details><summary>Question</summary>Answer</details> */
+  .blog-post-content details {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.9rem 1.1rem;
+    margin: 0 0 0.75rem;
+    background: var(--card);
+  }
+  .blog-post-content summary {
+    cursor: pointer;
+    font-weight: 600;
+    list-style: none;
+  }
+  .blog-post-content summary::before {
+    content: "+";
+    font-family: var(--font-mono);
+    color: var(--brand-text);
+    margin-right: 0.6rem;
+  }
+  .blog-post-content details[open] summary::before {
+    content: "–";
+  }
+  .blog-post-content details[open] summary {
+    margin-bottom: 0.6rem;
+  }
+  .blog-post-content details .blog-p:last-child,
+  .callout-body .blog-p:last-child {
+    margin-bottom: 0;
+  }
+  .callout-body .blog-p {
+    font-size: 15.5px;
   }
 }

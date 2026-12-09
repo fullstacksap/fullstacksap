@@ -13,13 +13,13 @@ export default function StartPanel() {
       meta: first ? `${first.readingTime} min` : "",
       href: first ? `/guides/sap-basics/${first.slug}` : undefined,
     },
-    { who: "I write classic ABAP", where: "ABAP", title: "From reports to RAP and ABAP Cloud" },
-    { who: "My company is moving to BTP", where: "BTP", title: "Global account, subaccount, space" },
-    { who: "I look after interfaces", where: "CPI", title: "Your first iFlow, and how it fails" },
+    { who: "I write classic ABAP", where: "ABAP Cloud", title: "From reports to RAP and CDS" },
+    { who: "I want to build apps on BTP", where: "CAP", title: "Your first CAP service, on your laptop" },
+    { who: "I look after interfaces", where: "Integration Suite", title: "Your first iFlow, and how it fails" },
   ];
 
   return (
-    <div className="rounded-xl border border-border bg-card/90 shadow-[6px_6px_0_0_rgba(255,255,255,0.06)] backdrop-blur">
+    <div className="rounded-xl border border-border bg-card/90 shadow-[6px_6px_0_0_var(--offset-shadow)] backdrop-blur">
       <p className="label border-b border-border px-5 py-3.5 text-brand">Start where you are</p>
       <ul>
         {rows.map((r) => {
@@ -38,7 +38,7 @@ export default function StartPanel() {
           return (
             <li key={r.who} className="border-b border-border">
               {r.href ? (
-                <Link href={r.href} className="block transition-colors hover:bg-white/[0.03]">
+                <Link href={r.href} className="block transition-colors hover:bg-hover">
                   {body}
                 </Link>
               ) : (

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import ThemeToggle from "./ThemeToggle";
 
 const NAV_LINKS = [
   { label: "Guides", href: "/guides" },
@@ -58,14 +59,17 @@ export default function Nav() {
           })}
         </ul>
 
+        <div className="ml-auto flex shrink-0 items-center gap-2">
         <a
           href="https://github.com/rffgrayson/sap-portfolio"
           target="_blank"
           rel="noopener noreferrer"
-          className="ml-auto hidden shrink-0 rounded-full border border-border px-3.5 py-1.5 font-mono text-[12px] text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground sm:block"
+          className="hidden shrink-0 rounded-full border border-border px-3.5 py-1.5 font-mono text-[12px] text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground sm:block"
         >
           Source on GitHub ↗
         </a>
+        <ThemeToggle />
+        </div>
       </nav>
     </header>
   );

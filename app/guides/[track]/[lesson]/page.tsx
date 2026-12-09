@@ -5,8 +5,16 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
 import rehypeSlug from "rehype-slug";
 import { TRACKS, getTrack } from "@/lib/tracks";
-import { getLessons, getPublishedLessons } from "@/lib/guides";
+import { getPublishedLessons } from "@/lib/guides";
 import { mdxComponents } from "@/lib/mdx-components";
+import type { Deployment } from "@/lib/guides";
+
+const DEPLOYMENT_LABEL: Record<Deployment, string> = {
+  "public-cloud": "Public Cloud",
+  "private-cloud": "Private Cloud",
+  "on-premise": "On-premise",
+  btp: "BTP",
+};
 
 const mono = "font-mono uppercase tracking-[0.14em]";
 
@@ -46,10 +54,6 @@ export default async function LessonPage({
   const l = find(track, lesson);
   if (!t || !l) notFound();
 
-  // The next lesson in order, whether written yet or not.
-  const all = getLessons(track);
-  const next = all[all.findIndex((x) => x.slug === l.slug) + 1];
-
   return (
     <article className="blog-post">
       <header className="blog-post-header">
@@ -60,7 +64,20 @@ export default async function LessonPage({
           · Lesson {String(l.order).padStart(2, "0")}
         </p>
         <h1>{l.frontmatter.title}</h1>
-        <p className="blog-post-meta">{l.readingTime} min read</p>
+        <p className="blog-post-meta">
+          {l.readingTime} min
+          {l.frontmatter.level !== undefined && ` · Level ${l.frontmatter.level}`}
+          {l.frontmatter.lastVerified && ` · Verified ${l.frontmatter.lastVerified}`}
+        </p>
+        {l.frontmatter.appliesTo && l.frontmatter.appliesTo.length > 0 && (
+          <ul aria-label="Applies to" className="mt-3 flex flex-wrap gap-1.5">
+            {l.frontmatter.appliesTo.map((d) => (
+              <li key={d} className="label rounded-full border border-border px-2.5 py-1 text-[10px] text-muted-foreground">
+                {DEPLOYMENT_LABEL[d]}
+              </li>
+            ))}
+          </ul>
+        )}
       </header>
 
       <div className="blog-post-content">
@@ -72,22 +89,8 @@ export default async function LessonPage({
       </div>
 
       <nav aria-label="Lesson navigation" className="mt-12 border-t border-border pt-6">
-        {next && !next.frontmatter.upcoming ? (
-          <Link href={`/guides/${track}/${next.slug}`} className="group block">
-            <span className={`text-[10.5px] text-dim ${mono}`}>Next lesson</span>
-            <span className="mt-1 block text-lg font-semibold group-hover:text-brand">
-              {next.frontmatter.title} →
-            </span>
-          </Link>
-        ) : next ? (
-          <div>
-            <span className={`text-[10.5px] text-dim ${mono}`}>Next lesson · Upcoming</span>
-            <span className="mt-1 block text-lg font-semibold text-muted-foreground">
-              {next.frontmatter.title}
-            </span>
-          </div>
-        ) : null}
-        <Link href={`/guides/${track}`} className={`mt-6 inline-block text-[11px] text-brand hover:underline ${mono}`}>
+        {/* "Next lesson" is the last section of every lesson (sap-lesson-author), so it isn't repeated here. */}
+        <Link href={`/guides/${track}`} className={`inline-block text-[11px] text-brand hover:underline ${mono}`}>
           ← All {t.title} lessons
         </Link>
       </nav>

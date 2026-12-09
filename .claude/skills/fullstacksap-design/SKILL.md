@@ -30,17 +30,20 @@ All colours are CSS variables in `app/globals.css` and mapped to Tailwind via
 | `--border` | `rgba(255,255,255,.09)` | `rgba(0,0,0,.09)` | all hairlines |
 | `--primary` | `#0070f2` | `#0064d9` | SAP blue: primary fills only |
 | `--brand-text` | `#4c9aff` | `#0058c2` | blue text and links (AA on its background) |
-| status live | `emerald-400` | `emerald-700` | "live" pills |
+| `--live` | `#34d399` | `#047857` | "live" pills |
+| `--prose` | `#c9c9cf` | `#3f3f46` | long-form text |
 
 Blue is used sparingly: links, the active track, one accent per section. No other
 accent hues. No gradients except the masks used to fade backgrounds.
 
 ### Theme modes
 
-- **Dark is the default; light is the second theme.** Use `next-themes` with
-  `attribute="class"`, a toggle in the nav, and the system preference as default.
-- Light tokens live under `:root:not(.dark)`; dark under `.dark`. Components only
-  read tokens, so both themes work without per-component code.
+- **Dark is the default; light is the second theme.** `next-themes` with
+  `attribute="class"`, `defaultTheme="dark"`, a toggle in the nav; the reader's
+  choice is remembered. (`app/components/ThemeProvider.tsx`, `ThemeToggle.tsx`)
+- Light tokens live on `:root`, dark on `.dark`. Components only read tokens
+  (`bg-card`, `text-prose`, `bg-hover`, `text-live`…), so both themes work without
+  per-component code. Never use `white/…` or `black/…` utilities.
 - **A "Horizon / UI5" theme is deferred.** It is just a third token set, so it stays
   cheap to add later, but every component would have to be checked in three themes.
   Revisit after the guides have real readers.
@@ -81,7 +84,9 @@ Reuse these. Build a new one only when none fits, and add it to this list.
 | **Callout** | MDX `<Callout type="tip|gotcha|real-project">` | tip = blue rule, gotcha = amber rule, real-project = neutral with a "From a real project" label. Max one per screen of text. |
 | **LessonProgress** | lesson page + path page | Marks lessons done in `localStorage` (wrap in try/catch; it can be missing). Shows "3 of 10 done" on the path page. No accounts. |
 | **PathMap** | `/guides` and each path page | The order of paths and lessons as a line of nodes: done, current, next, upcoming. Answers "what next" at a glance. |
-| **SystemFlow** | MDX and landing | Animated Beam diagram for system-to-system flows (see below). |
+| **SystemFlow** | MDX and landing | Animated Beam diagram for system-to-system flows (see below). Landing version: `app/components/home/SapLandscape.tsx`. |
+| `Callout`, `Tcode` | `lib/mdx-components.tsx` | Available in every MDX file without importing. |
+| `CodeBlock` | `app/components/mdx/CodeBlock.tsx` | Renders every fenced code block. |
 | `ProfileCard` | `components/reactbits/` | About page only. |
 
 ## System-to-system diagrams (Animated Beam)
@@ -105,16 +110,18 @@ layout ideas from ui-layouts.com's Animated Beam examples. Copy it into
 
 ## Backgrounds
 
-- Landing hero only: React Bits **Dot Grid** (dots react to the cursor), tinted
-  with `--dim` and faded with a mask. It matches the dot-matrix look of the
-  references. Lazy-load it and render a static CSS dot field as the fallback.
+- Landing hero only: React Bits **Dot Grid** (`components/reactbits/DotGrid.tsx`,
+  WebGL, dots react to the cursor), tinted per theme and faded with a mask, via
+  `app/components/home/HeroDots.tsx`. Loaded client-side only; the CSS `.dot-field`
+  shows while it loads. It listens on `window`, so its layer stays
+  `pointer-events-none`.
 - All other pages, especially lessons: **plain background.** Reading comes first.
 - Respect `prefers-reduced-motion`: static dots, no animation.
 
 ## Icons
 
 - UI icons: `lucide-react`.
-- Social icons (GitHub, LinkedIn, X): use an icon package, never hand-drawn paths.
+- Social icons (GitHub, LinkedIn, X): `react-icons/fa6` via `app/components/SocialIcon.tsx`, never hand-drawn paths.
 - SAP product symbols: only the files in `public/icon/`.
 - Certification badges: only the files in `public/certs/`.
 

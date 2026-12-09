@@ -12,9 +12,10 @@
 ## Mission
 
 A free, open-source place where someone with **zero SAP background** learns SAP
-development step by step, using **only free resources**: SAP BTP trial, the ABAP
+development step by step, using **only free resources**: local tools (CAP, UI5), SAP BTP trial, the ABAP
 environment trial, SAP Learning free courses, SAP Community, SAP Samples on GitHub
-and the SAP Discovery Center.
+and the SAP Discovery Center. Trial availability changes: check the status table in
+`sap-free-resources` first.
 
 Two questions a reader should never have to ask:
 

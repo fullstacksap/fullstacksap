@@ -58,7 +58,7 @@ export default async function TrackPage({ params }: { params: Promise<{ track: s
         <ol className="border-t border-border">
           {lessons.map((l) => (
             <li key={l.slug} className="border-b border-border">
-              {l.frontmatter.upcoming ? (
+              {!l.live ? (
                 <Upcoming>
                   <LessonRow n={l.order} {...l.frontmatter} />
                 </Upcoming>
