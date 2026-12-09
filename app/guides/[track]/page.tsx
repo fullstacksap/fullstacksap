@@ -43,7 +43,7 @@ export default async function TrackPage({ params }: { params: Promise<{ track: s
   const lessons = getLessons(track);
 
   return (
-    <main className="pt-16">
+    <main className="pt-24">
       <Section
         id="track"
         eyebrow={t.area}

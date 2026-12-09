@@ -1,11 +1,6 @@
 import type { ReactNode } from "react";
 
-const mono = "font-mono uppercase tracking-[0.14em]";
-
-/**
- * Every home-page section sits in this wrapper so they all share the hero's
- * left edge (the dashed guide line) and the same max width.
- */
+/** Shared page section: one max width, one left edge, optional counter/eyebrow, heading and intro. */
 export default function Section({
   id,
   eyebrow,
@@ -13,36 +8,29 @@ export default function Section({
   intro,
   action,
   children,
+  className = "",
 }: {
   id: string;
-  eyebrow?: string;
+  eyebrow?: ReactNode;
   title?: string;
-  intro?: string;
+  intro?: ReactNode;
   action?: ReactNode;
-  children: ReactNode;
+  children?: ReactNode;
+  className?: string;
 }) {
   return (
-    <section
-      id={id}
-      aria-labelledby={title ? `${id}-title` : undefined}
-      className="relative z-5 border-t border-border px-5 py-16 md:px-10"
-    >
-      <div className="mx-auto w-full max-w-350">
+    <section id={id} aria-labelledby={title ? `${id}-title` : undefined} className={`px-5 md:px-8 ${className}`}>
+      <div className="mx-auto w-full max-w-300 border-t border-border pt-14 pb-6">
         {(eyebrow || title || action) && (
-          <header className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+          <header className="mb-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
             <div className="max-w-2xl">
-              {eyebrow && (
-                <p className={`mb-2 text-[10px] text-brand ${mono}`}>{eyebrow}</p>
-              )}
+              {eyebrow && <p className="label mb-4 text-dim">{eyebrow}</p>}
               {title && (
-                <h2
-                  id={`${id}-title`}
-                  className="text-[clamp(26px,3.4vw,38px)] leading-tight font-extrabold tracking-[-0.02em]"
-                >
+                <h2 id={`${id}-title`} className="text-[clamp(26px,3.2vw,40px)] leading-[1.1] font-bold">
                   {title}
                 </h2>
               )}
-              {intro && <p className="mt-3 text-muted-foreground">{intro}</p>}
+              {intro && <div className="mt-4 text-[16px] leading-relaxed text-muted-foreground">{intro}</div>}
             </div>
             {action}
           </header>

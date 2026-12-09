@@ -1,81 +1,239 @@
 import type { Metadata } from "next";
-import Hero from "./components/Hero";
-import HowItWorks from "./components/HowItWorks";
-import LatestPosts from "./components/LatestPosts";
-import ProcessFigure from "./components/ProcessFigure";
+import Image from "next/image";
+import Link from "next/link";
+import { getAllPosts } from "@/lib/blog";
+import { getLessons, getPublishedLessons } from "@/lib/guides";
+import { TRACKS } from "@/lib/tracks";
+import { SAP_CERTS } from "@/lib/site";
+import StartPanel from "./components/StartPanel";
+import TrackGrid from "./components/TrackGrid";
 import Section from "./components/Section";
-import Tracks from "./components/Tracks";
+import Upcoming from "./components/Upcoming";
+import Feature from "./components/home/Feature";
+import Panel from "./components/home/Panel";
+import BtpLabPreview from "./components/home/BtpLabPreview";
 
 export const metadata: Metadata = {
-  title: { absolute: "Full Stack SAP — learn SAP from the basics" },
+  title: { absolute: "Full Stack SAP — learn SAP from the ground up" },
   description:
-    "Technical articles, guides, and deep dives on SAP S/4HANA, ABAP (classic & RAP/CDS), CPI/Integration Suite, Fiori, and BTP development — written from real implementation and AMS work.",
-  keywords: [
-    "SAP blog",
-    "S/4HANA tutorial",
-    "ABAP RAP development",
-    "SAP CPI iFlow guide",
-    "SAP Fiori development guide",
-    "SAP BTP tutorial",
-    "SAP integration suite",
-    "ABAP CDS views",
-    "SAP technical blog",
-    "S/4HANA AMS guide",
-    "SAP developer resources",
-  ],
-  authors: [{ name: "Muhammad Ariff Azman" }],
-  creator: "Muhammad Ariff Azman",
+    "Free, structured SAP guides that start at what SAP is and build up to ABAP, CAP, integration and BTP. Written by a working SAP consultant.",
   openGraph: {
     title: "Full Stack SAP",
-    description:
-      "Technical articles and guides on SAP S/4HANA, BTP, CPI, ABAP, and Fiori development.",
-    url: "https://fullstacksap.com",
-    siteName: "fullstacksap.com",
+    description: "Free, structured SAP guides that start from the basics.",
+    url: "/",
+    siteName: "Full Stack SAP",
     locale: "en_MY",
     type: "website",
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Full Stack SAP",
-    description:
-      "Technical articles and guides on SAP S/4HANA, BTP, CPI, ABAP, and Fiori development.",
-  },
-  alternates: {
-    canonical: "https://fullstacksap.com",
-  },
+  alternates: { canonical: "/" },
 };
 
+const pill =
+  "inline-flex h-12 items-center justify-center rounded-full px-6 font-mono text-[14px] transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+
+function dateText(d: unknown): string {
+  return d instanceof Date ? d.toISOString().slice(0, 10) : String(d ?? "");
+}
+
 export default function Home() {
+  const basics = getLessons("sap-basics");
+  const liveLessons = TRACKS.reduce((n, t) => n + getPublishedLessons(t.slug).length, 0);
+  const plannedLessons = TRACKS.reduce((n, t) => n + getLessons(t.slug).length, 0);
+  const posts = getAllPosts();
+
+  const stats = [
+    { value: String(liveLessons), label: "Lessons live" },
+    { value: String(plannedLessons), label: "Lessons planned" },
+    { value: String(TRACKS.length), label: "Tracks" },
+    { value: String(posts.length), label: "Field notes" },
+    { value: String(SAP_CERTS.length), label: "SAP certs behind it" },
+    { value: "RM0", label: "Price. No account" },
+  ];
+
   return (
-    <div className="relative">
-      {/* Left guide rail: one dashed line for the whole page, on the same
-          edge the section content starts at. New sections stay to its right. */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-y-0 left-[max(1.25rem,calc((100%-87.5rem)/2))] z-0 w-px md:left-[max(2.5rem,calc((100%-87.5rem)/2))]"
-        style={{
-          backgroundImage:
-            "repeating-linear-gradient(to bottom, color-mix(in oklab, var(--foreground) 16%, var(--background)) 0 4px, transparent 4px 6px)",
-        }}
-      />
+    <main>
+      {/* ── Hero ── */}
+      <section className="relative overflow-hidden px-5 pt-32 pb-20 md:px-8 md:pt-40">
+        <div aria-hidden className="dot-field pointer-events-none absolute inset-0" />
+        <div className="relative mx-auto grid max-w-300 items-center gap-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+          <div>
+            <h1 className="mb-6 text-[clamp(38px,5.6vw,68px)] leading-[1.02] font-extrabold tracking-[-0.04em]">
+              Learn SAP from the ground up.
+            </h1>
+            <p className="mb-9 max-w-xl text-[18px] leading-relaxed text-muted-foreground">
+              Guides that start at what SAP actually is, then build up to ABAP, CAP, integration and BTP. One topic
+              at a time, written by someone who does this for a living.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/guides/sap-basics" className={`${pill} bg-foreground text-background hover:bg-white`}>
+                Start SAP Basics
+              </Link>
+              <Link
+                href="/guides"
+                className={`${pill} border border-border text-foreground hover:border-foreground/40`}
+              >
+                Browse the curriculum
+              </Link>
+            </div>
+            <p className="label mt-5 text-dim">Free · no account · lesson 01 takes 4 minutes</p>
+          </div>
+          <StartPanel />
+        </div>
+      </section>
 
-      <Hero />
+      {/* ── Stats ── */}
+      <section className="px-5 md:px-8">
+        <div className="mx-auto max-w-300 border-t border-border py-10">
+          <dl className="grid grid-cols-2 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
+            {stats.map((s) => (
+              <div key={s.label}>
+                <dd className="font-mono text-[clamp(30px,3.4vw,42px)] font-bold tracking-tight">{s.value}</dd>
+                <dt className="label mt-1 text-[10px] text-dim">{s.label}</dt>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
 
-      <HowItWorks />
+      {/* ── What this is ── */}
+      <section className="px-5 md:px-8">
+        <div className="mx-auto grid max-w-300 gap-6 border-t border-border py-14 md:grid-cols-[16rem_minmax(0,1fr)]">
+          <p className="label text-brand">What is Full Stack SAP?</p>
+          <div className="max-w-3xl space-y-4 text-[17px] leading-relaxed">
+            <p>
+              SAP is the system big companies run on: sales, stock, purchasing and accounting in one place. Learning it
+              usually means piecing things together from scattered docs, forum threads and busy colleagues.
+            </p>
+            <p className="text-muted-foreground">
+              This is one ordered path instead. Start with how a company runs on SAP, then pick a technical track.
+              Every lesson assumes only the ones before it. Examples come from real project work, with no client names
+              and no internal code.
+            </p>
+          </div>
+        </div>
+      </section>
 
+      {/* ── Curriculum ── */}
       <Section
-        id="labs"
-        eyebrow="Labs"
-        title="Break it on purpose."
-        intro="Interactive figures where you run a process, break one part and see what you would check."
+        id="curriculum"
+        eyebrow={`Curriculum · ${TRACKS.length} tracks · ${plannedLessons} lessons planned`}
+        title="Take it in order."
+        intro="SAP Basics first, whatever your background. The other tracks open as I finish writing them."
       >
-        <ProcessFigure />
+        <TrackGrid />
       </Section>
 
-      <Tracks />
+      {/* ── Every way in ── */}
+      <section className="px-5 md:px-8">
+        <div className="mx-auto max-w-300 pt-10">
+          <Feature
+            n={1}
+            of={3}
+            name="Guides"
+            title="Short lessons. One idea each."
+            body="Each lesson starts with a concrete example, explains the idea behind it, and ends with a recap. Read them in order and nothing assumes knowledge you have not met yet."
+            href="/guides/sap-basics"
+            cta="open SAP Basics"
+            preview={
+              <Panel caption="fullstacksap.com/guides/sap-basics" meta={`${basics.length} lessons`}>
+                <ol>
+                  {basics.slice(0, 6).map((l) => (
+                    <li
+                      key={l.slug}
+                      className={`flex items-center gap-4 border-b border-border px-4 py-3 last:border-0 ${
+                        l.frontmatter.upcoming ? "opacity-40" : ""
+                      }`}
+                    >
+                      <span className="w-6 font-mono text-[12px] text-dim">{String(l.order).padStart(2, "0")}</span>
+                      <span className="flex-1 text-[14.5px]">{l.frontmatter.title}</span>
+                      <span
+                        className={`label rounded-full border px-2 py-0.5 text-[9.5px] ${
+                          l.frontmatter.upcoming ? "border-border text-dim" : "border-emerald-500/40 text-emerald-400"
+                        }`}
+                      >
+                        {l.frontmatter.upcoming ? "soon" : "live"}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </Panel>
+            }
+          />
+          <Feature
+            n={2}
+            of={3}
+            flip
+            name="Labs"
+            title="Break BTP on purpose."
+            body="The first lab is a working model of a BTP landscape: global account, subaccount, destinations and the S/4HANA behind them. Remove one piece and see exactly what stops working, and why."
+            href="/labs"
+            cta="see labs"
+            preview={
+              <Upcoming label="First lab · upcoming">
+                <Panel caption="fullstacksap.com/labs/btp-landscape">
+                  <BtpLabPreview />
+                </Panel>
+              </Upcoming>
+            }
+          />
+          <Feature
+            n={3}
+            of={3}
+            name="Blog"
+            title="Field notes from real projects."
+            body="Things that were hard enough to write down: a CPI exception subprocess that handles nothing, a currency bug that only shows in Kuwaiti dinar, choosing between RAP and CAP."
+            href="/blog"
+            cta="read the blog"
+            preview={
+              <Panel caption="fullstacksap.com/blog" meta={`${posts.length} posts`}>
+                <ul>
+                  {posts.slice(0, 5).map((p) => (
+                    <li key={p.slug} className="border-b border-border last:border-0">
+                      <Link
+                        href={`/blog/${p.slug}`}
+                        className="flex items-center gap-4 px-4 py-3 transition-colors hover:bg-white/[0.03]"
+                      >
+                        <span className="min-w-0 flex-1 truncate text-[14.5px]">{p.frontmatter.title}</span>
+                        <span className="label hidden text-[10px] text-dim sm:block">
+                          {p.frontmatter.tags?.[0]} · {dateText(p.frontmatter.date).slice(0, 7)}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </Panel>
+            }
+          />
+        </div>
+      </section>
 
-      <LatestPosts />
-
-    </div>
+      {/* ── Who writes this ── */}
+      <section className="px-5 md:px-8">
+        <div className="mx-auto flex max-w-300 flex-col gap-6 border-t border-border py-14 sm:flex-row sm:items-center">
+          <Image
+            src="/ariff.jpg"
+            alt="Ariff Azman"
+            width={72}
+            height={72}
+            className="size-18 shrink-0 rounded-full object-cover"
+          />
+          <div className="flex-1">
+            <p className="mb-1 text-[17px]">
+              Written by <span className="font-semibold">Ariff Azman</span>, an SAP integration and AI consultant in
+              Kuala Lumpur.
+            </p>
+            <p className="text-[15px] text-muted-foreground">
+              Freelance work, tutoring, or just a question about SAP? I&apos;m happy to talk.
+            </p>
+          </div>
+          <Link
+            href="/about"
+            className={`${pill} shrink-0 border border-border text-foreground hover:border-foreground/40`}
+          >
+            About me →
+          </Link>
+        </div>
+      </section>
+    </main>
   );
 }

@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
-  { label: "Home", href: "/" },
   { label: "Guides", href: "/guides" },
   { label: "Labs", href: "/labs" },
   { label: "Blog", href: "/blog" },
@@ -18,52 +17,40 @@ export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
-
   return (
     <header
       className={cn(
         "fixed inset-x-0 top-0 z-100 border-b border-transparent transition-colors duration-300",
-        scrolled && "border-border bg-background/75 backdrop-blur-md"
+        scrolled && "border-border bg-background/80 backdrop-blur-md"
       )}
     >
-      <nav
-        aria-label="Main"
-        className="flex items-center justify-between gap-3 px-4 py-4 sm:px-6 md:grid md:grid-cols-[1fr_auto_1fr] md:px-10 md:py-5"
-      >
-        <Link
-          href="/"
-          className="shrink-0 font-heading text-[15px] font-bold tracking-wide"
-        >
-          FS<span className="text-brand">SAP</span>
+      <nav aria-label="Main" className="mx-auto flex h-16 max-w-300 items-center gap-3 sm:gap-6 px-5 md:px-8">
+        <Link href="/" className="flex shrink-0 items-center gap-2 font-mono text-[14px] font-bold tracking-tight">
+          <span aria-hidden className="size-2.5 bg-brand" />
+          <span className="hidden sm:inline">fullstack</span>
+          <span className="sm:hidden">fs</span>
+          <span className="text-dim">/</span>sap
         </Link>
 
-        <ul className="flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-full border border-border bg-white/4 p-1 [scrollbar-width:none]">
+        <ul className="flex min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none]">
           {NAV_LINKS.map((l) => {
-            const active = isActive(l.href);
+            const active = pathname.startsWith(l.href);
             return (
               <li key={l.href}>
                 <Link
                   href={l.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:px-4",
-                    active && "bg-white/10 text-foreground"
+                    "block rounded-md px-2 py-1.5 text-[14px] sm:px-3 text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                    active && "text-foreground"
                   )}
                 >
-                  {active && (
-                    <span
-                      aria-hidden
-                      className="size-1.5 rounded-full bg-primary shadow-[0_0_8px_2px_var(--primary)]"
-                    />
-                  )}
                   {l.label}
                 </Link>
               </li>
@@ -71,8 +58,14 @@ export default function Nav() {
           })}
         </ul>
 
-        {/* keeps the pill centred on desktop; intentionally no Hire me / Contact button */}
-        <span aria-hidden className="hidden md:block" />
+        <a
+          href="https://github.com/rffgrayson/sap-portfolio"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="ml-auto hidden shrink-0 rounded-full border border-border px-3.5 py-1.5 font-mono text-[12px] text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground sm:block"
+        >
+          Source on GitHub ↗
+        </a>
       </nav>
     </header>
   );

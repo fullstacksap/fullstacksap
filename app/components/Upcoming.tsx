@@ -1,21 +1,25 @@
 import type { ReactNode } from "react";
 
-const mono = "font-mono uppercase tracking-[0.14em]";
-
 /**
- * Wraps a roadmap item that is not written yet: blurred, not clickable,
- * hidden from screen readers except for the label.
+ * A roadmap item that is not written yet: blurred, not clickable, and hidden
+ * from screen readers apart from its label.
  */
-export default function Upcoming({ children, className = "" }: { children: ReactNode; className?: string }) {
+export default function Upcoming({
+  children,
+  label = "Upcoming",
+  className = "",
+}: {
+  children: ReactNode;
+  label?: string;
+  className?: string;
+}) {
   return (
-    <div className={`relative ${className}`}>
-      <div aria-hidden className="pointer-events-none blur-[3px] select-none opacity-50">
+    <div className={`relative h-full ${className}`}>
+      <div aria-hidden className="pointer-events-none h-full opacity-55 blur-[2.5px] select-none">
         {children}
       </div>
-      <span
-        className={`absolute top-1/2 right-4 -translate-y-1/2 border border-border bg-background px-3 py-1.5 text-[10.5px] text-muted-foreground ${mono}`}
-      >
-        Upcoming
+      <span className="label absolute top-3 right-3 rounded-full border border-border bg-background/90 px-2.5 py-1 text-[10px] text-muted-foreground">
+        {label}
       </span>
     </div>
   );
