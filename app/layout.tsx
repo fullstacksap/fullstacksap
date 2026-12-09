@@ -5,6 +5,7 @@ import Nav from "./components/Nav";
 import Interactions from "./components/Interactions";
 import Footer from "./components/Footer";
 import { cn } from "@/lib/utils";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 const syne = Syne({
   subsets: ["latin"],
@@ -25,11 +26,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
-  ),
-  title: "Fullstack SAP",
-  description: "SAP technical writing and consulting",
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
+  description: "Structured SAP guides and field notes, starting from the basics.",
 };
 
 export default function RootLayout({

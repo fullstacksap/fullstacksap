@@ -379,9 +379,9 @@
   .blog-h3 { font-size: 1.1rem; font-weight: 700; margin: 1.5rem 0 0.75rem; }
 
   .blog-p {
-    font-size: 15px;
+    font-size: 16.5px;
     line-height: 1.75;
-    color: var(--muted-foreground);
+    color: #c4c8d0;
     margin-bottom: 1.25rem;
   }
 
@@ -390,9 +390,30 @@
   .blog-ol {
     margin: 0 0 1.25rem 1.25rem;
     line-height: 1.75;
-    color: var(--muted-foreground);
+    color: #c4c8d0;
+    font-size: 16.5px;
+  }
+
+  .blog-ul li,
+  .blog-ol li { margin-bottom: 0.35rem; }
+
+  .blog-post-content strong { color: var(--foreground); font-weight: 600; }
+
+  .blog-post-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.75rem 0;
     font-size: 15px;
   }
+  .blog-post-content th,
+  .blog-post-content td {
+    border: 1px solid var(--border);
+    padding: 0.6rem 0.8rem;
+    text-align: left;
+    vertical-align: top;
+    color: #c4c8d0;
+  }
+  .blog-post-content th { color: var(--foreground); background: var(--card); }
 
   .blog-ul { list-style: disc; }
   .blog-ol { list-style: decimal; }

@@ -2,14 +2,12 @@ import type { Metadata } from "next";
 import Hero from "./components/Hero";
 import HowItWorks from "./components/HowItWorks";
 import LatestPosts from "./components/LatestPosts";
-import Newsletter from "./components/Newsletter";
-import Quotes from "./components/Quotes";
 import ProcessFigure from "./components/ProcessFigure";
 import Section from "./components/Section";
 import Tracks from "./components/Tracks";
 
 export const metadata: Metadata = {
-  title: "Full Stack SAP — S/4HANA, ABAP, CAP, CPI, Fiori, BTP",
+  title: { absolute: "Full Stack SAP — learn SAP from the basics" },
   description:
     "Technical articles, guides, and deep dives on SAP S/4HANA, ABAP (classic & RAP/CDS), CPI/Integration Suite, Fiori, and BTP development — written from real implementation and AMS work.",
   keywords: [
@@ -65,8 +63,6 @@ export default function Home() {
 
       <HowItWorks />
 
-      <Quotes />
-
       <Section
         id="labs"
         eyebrow="Labs"
@@ -80,7 +76,6 @@ export default function Home() {
 
       <LatestPosts />
 
-      <Newsletter />
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
@@ -6,7 +7,7 @@ import rehypeSlug from "rehype-slug";
 import { getPostBySlug, getPostSlugs } from "@/lib/blog";
 import { mdxComponents } from "@/lib/mdx-components";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://example.com";
+import { SITE_URL } from "@/lib/site";
 
 // Pre-renders every post to static HTML at build time.
 export function generateStaticParams() {
@@ -65,7 +66,7 @@ export default async function BlogPostPage({
     datePublished: post.frontmatter.date,
     author: {
       "@type": "Person",
-      name: "Ariff Azman",
+      name: "Muhammad Ariff Azman",
     },
     mainEntityOfPage: url,
     keywords: post.frontmatter.tags?.join(", "),
@@ -75,7 +76,6 @@ export default async function BlogPostPage({
     <article className="blog-post">
       <script
         type="application/ld+json"
-        // eslint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <header className="blog-post-header">
@@ -102,6 +102,10 @@ export default async function BlogPostPage({
           }}
         />
       </div>
+
+      <Link href="/blog" className="mt-12 inline-block border-t border-border pt-6 font-mono text-[11px] tracking-[0.14em] text-brand uppercase hover:underline">
+        ← All posts
+      </Link>
     </article>
   );
 }

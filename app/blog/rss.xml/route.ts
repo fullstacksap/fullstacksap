@@ -1,6 +1,6 @@
 import { getAllPosts } from "@/lib/blog";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://example.com";
+import { SITE_URL } from "@/lib/site";
 
 function escapeXml(unsafe: string): string {
   return unsafe
@@ -30,9 +30,9 @@ export async function GET() {
   const rss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
-    <title>Ariff Azman — Blog</title>
+    <title>Full Stack SAP — Blog</title>
     <link>${SITE_URL}/blog</link>
-    <description>Notes on SAP, ABAP Cloud, and full-stack engineering.</description>
+    <description>Field notes on SAP development: ABAP, CAP, CPI, BTP and Fiori.</description>
     ${items}
   </channel>
 </rss>`;

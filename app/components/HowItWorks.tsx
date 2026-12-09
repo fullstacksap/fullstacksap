@@ -25,15 +25,14 @@ export default function HowItWorks() {
 
           <div className="space-y-5 border-border text-[17px] leading-relaxed md:border-l md:pl-10">
             <p>
-              Every note and guide here follows one shape: the problem, the
-              setup, the steps, what broke, and what it cost. It comes from
-              implementation and support work across ABAP, CAP, CPI, PI/PO,
-              BTP and Fiori, with no client names and no internal code.
+              The guides start from the basics and go one topic at a time, in
+              order, so each lesson only assumes the ones before it.
             </p>
             <p>
-              Each post says how far to trust it: notes, tested in my sandbox,
-              or used on a project. I hold five SAP certifications: BTP
-              Solution Architect, CAP, ABAP Cloud, CPI and BTP Admin.
+              The blog is field notes from implementation and support work
+              across ABAP, CAP, CPI, PI/PO, BTP and Fiori, with no client names
+              and no internal code. I hold six SAP certifications across BTP,
+              integration, CAP, ABAP Cloud and S/4HANA.
             </p>
           </div>
         </div>

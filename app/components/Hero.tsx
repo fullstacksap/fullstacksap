@@ -147,10 +147,10 @@ export default function Hero() {
             <Button
               size="lg"
               nativeButton={false}
-              render={<Link href="/guides" />}
+              render={<Link href="/guides/sap-basics" />}
               className={`h-11 w-full rounded-none text-[11.5px] ${mono}`}
             >
-              Explore the courses
+              Start with SAP basics
             </Button>
             <Button
               size="lg"
