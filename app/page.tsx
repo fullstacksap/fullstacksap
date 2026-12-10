@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { getAllPosts } from "@/lib/blog";
 import { getLessons, getPublishedLessons } from "@/lib/guides";
 import { TRACKS } from "@/lib/tracks";
-import { SAP_CERTS } from "@/lib/site";
 import StartPanel from "./components/StartPanel";
 import TrackGrid from "./components/TrackGrid";
 import Section from "./components/Section";
@@ -12,13 +10,13 @@ import Upcoming from "./components/Upcoming";
 import Feature from "./components/home/Feature";
 import Panel from "./components/home/Panel";
 import BtpLabPreview from "./components/home/BtpLabPreview";
-import HeroDots from "./components/home/HeroDots";
-import SapLandscape from "./components/home/SapLandscape";
+import Faq from "./components/home/Faq";
+import Hero from "./components/home/Hero";
 
 export const metadata: Metadata = {
-  title: { absolute: "Full Stack SAP — learn SAP from the ground up" },
+  title: { absolute: "Full Stack SAP — connecting the dots in SAP" },
   description:
-    "Free, structured SAP guides that start at what SAP is and build up to ABAP, CAP, integration and BTP. Written by a working SAP consultant.",
+    "Free, open-source SAP guides that start at what SAP is and build up to ABAP, CAP, integration and BTP, one lesson at a time.",
   openGraph: {
     title: "Full Stack SAP",
     description: "Free, structured SAP guides that start from the basics.",
@@ -48,47 +46,17 @@ export default function Home() {
     { value: String(plannedLessons), label: "Lessons planned" },
     { value: String(TRACKS.length), label: "Tracks" },
     { value: String(posts.length), label: "Field notes" },
-    { value: String(SAP_CERTS.length), label: "SAP certs behind it" },
     { value: "RM0", label: "Price. No account" },
   ];
 
   return (
     <main>
-      {/* ── Hero ── */}
-      <section className="relative overflow-hidden px-5 pt-32 pb-20 md:px-8 md:pt-40">
-        <HeroDots />
-        <div className="relative mx-auto grid max-w-300 items-center gap-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-          <div>
-            <h1 className="mb-6 text-[clamp(38px,5.6vw,68px)] leading-[1.02] font-extrabold tracking-[-0.04em]">
-              Learn SAP from the ground up.
-            </h1>
-            <p className="mb-9 max-w-xl text-[18px] leading-relaxed text-muted-foreground">
-              Guides that start at what SAP actually is, then build up to ABAP, CAP, integration and BTP. One topic
-              at a time, written by someone who does this for a living.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Link href="/guides/sap-basics" className={`${pill} bg-foreground text-background hover:opacity-85`}>
-                Start SAP Basics
-              </Link>
-              <Link
-                href="/guides"
-                className={`${pill} border border-border text-foreground hover:border-foreground/40`}
-              >
-                Browse the curriculum
-              </Link>
-            </div>
-            <p className="label mt-5 text-dim">
-              Free · no account · lesson 01 takes {basics[0]?.readingTime ?? 5} minutes
-            </p>
-          </div>
-          <StartPanel />
-        </div>
-      </section>
+      <Hero />
 
       {/* ── Stats ── */}
       <section className="px-5 md:px-8">
         <div className="mx-auto max-w-300 border-t border-border py-10">
-          <dl className="grid grid-cols-2 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
+          <dl className="grid grid-cols-2 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
             {stats.map((s) => (
               <div key={s.label}>
                 <dd className="font-mono text-[clamp(30px,3.4vw,42px)] font-bold tracking-tight">{s.value}</dd>
@@ -99,31 +67,24 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── How the pieces connect ── */}
-      <Section
-        id="landscape"
-        eyebrow="The landscape"
-        title="How the pieces connect."
-        intro="The systems this site teaches, and what travels between them. Hover or tap any box."
-      >
-        <SapLandscape />
-      </Section>
-
-      {/* ── What this is ── */}
+      {/* ── Start where you are ── */}
       <section className="px-5 md:px-8">
-        <div className="mx-auto grid max-w-300 gap-6 border-t border-border py-14 md:grid-cols-[16rem_minmax(0,1fr)]">
-          <p className="label text-brand">What is Full Stack SAP?</p>
-          <div className="max-w-3xl space-y-4 text-[17px] leading-relaxed">
-            <p>
-              SAP is the system big companies run on: sales, stock, purchasing and accounting in one place. Learning it
-              usually means piecing things together from scattered docs, forum threads and busy colleagues.
-            </p>
-            <p className="text-muted-foreground">
-              This is one ordered path instead. Start with how a company runs on SAP, then pick a technical track.
-              Every lesson assumes only the ones before it. Examples come from real project work, with no client names
-              and no internal code.
-            </p>
+        <div className="mx-auto grid max-w-300 grid-cols-1 items-center gap-10 border-t border-border py-16 lg:grid-cols-2 lg:gap-16">
+          <div>
+            <p className="label mb-4 text-dim">What is Full Stack SAP?</p>
+            <h2 className="mb-5 text-[clamp(26px,3.2vw,40px)] leading-[1.1] font-bold">One ordered path instead of fifty tabs.</h2>
+            <div className="max-w-lg space-y-4 text-[16.5px] leading-relaxed text-muted-foreground">
+              <p>
+                SAP is the system big companies run on: sales, stock, purchasing and accounting in one place. Learning
+                it usually means piecing things together from scattered docs, forum threads and busy colleagues.
+              </p>
+              <p>
+                Here, every lesson assumes only the ones before it, and every hands-on step says which free tool to
+                use. Examples come from real project work, with no client names and no internal code.
+              </p>
+            </div>
           </div>
+          <StartPanel />
         </div>
       </section>
 
@@ -221,31 +182,27 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── Who writes this ── */}
-      <section className="px-5 md:px-8">
-        <div className="mx-auto flex max-w-300 flex-col gap-6 border-t border-border py-14 sm:flex-row sm:items-center">
-          <Image
-            src="/ariff.jpg"
-            alt="Ariff Azman"
-            width={72}
-            height={72}
-            className="size-18 shrink-0 rounded-full object-cover"
-          />
-          <div className="flex-1">
-            <p className="mb-1 text-[17px]">
-              Written by <span className="font-semibold">Ariff Azman</span>, an SAP integration and AI consultant in
-              Kuala Lumpur.
+      {/* ── FAQ ── */}
+      <Section id="faq" eyebrow="Questions" title="Before you start.">
+        <Faq />
+      </Section>
+
+      {/* ── Final call to action ── */}
+      <section className="px-5 pt-10 md:px-8">
+        <div className="relative mx-auto max-w-300 overflow-hidden rounded-2xl border border-border bg-card px-6 py-16 text-center md:py-20">
+          <div aria-hidden className="dot-field pointer-events-none absolute inset-0 opacity-70" />
+          <div className="relative">
+            <h2 className="mx-auto mb-4 max-w-2xl text-[clamp(28px,4vw,48px)] leading-[1.05] font-extrabold tracking-[-0.03em]">
+              Start with lesson 01.
+            </h2>
+            <p className="mx-auto mb-8 max-w-md text-[16px] text-muted-foreground">
+              {basics[0]?.frontmatter.title ?? "What SAP actually is"}. {basics[0]?.readingTime ?? 5} minutes, no
+              account.
             </p>
-            <p className="text-[15px] text-muted-foreground">
-              Freelance work, tutoring, or just a question about SAP? I&apos;m happy to talk.
-            </p>
+            <Link href="/guides/sap-basics" className={`${pill} bg-foreground text-background hover:opacity-85`}>
+              Start SAP Basics
+            </Link>
           </div>
-          <Link
-            href="/about"
-            className={`${pill} shrink-0 border border-border text-foreground hover:border-foreground/40`}
-          >
-            About me →
-          </Link>
         </div>
       </section>
     </main>
