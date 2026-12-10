@@ -37,7 +37,7 @@ Two questions a reader should never have to ask:
 app/                     routes (App Router)
   page.tsx               landing
   guides/                curriculum index, /guides/[path], /guides/[path]/[lesson]
-  labs/  blog/  about/
+  labs/  about/  support/  sign-in/   (sign-in is boilerplate: no auth wired)
   components/            site components (Nav, Footer, Section, TrackGrid, …)
   components/home/       landing-only pieces
 components/ui/           shadcn primitives
@@ -46,7 +46,7 @@ lib/                     content loaders and config
   guides.ts  blog.ts  tracks.ts  site.ts  mdx-components.tsx
 content/
   guides/<path>/NN-<lesson>.mdx   lessons; NN sets the order
-  blog/<slug>.mdx                  field notes
+  blog/<slug>.mdx                  paused: no routes, /blog redirects to /guides
 public/
   icon/                  SAP product symbols supplied by Ariff (never redrawn)
   certs/                 certification badge images supplied by Ariff
@@ -66,3 +66,5 @@ order inside the path. Paths are registered in `lib/tracks.ts`.
   and say so in the PR.
 - No client names and no internal code from real projects.
 - Do not delete files in `public/` that Ariff supplied unless he asks.
+- The site is for the community. Keep Ariff out of the landing page; on /about he gets
+  one mention in "Where it started", like The Odin Project credits its founder.

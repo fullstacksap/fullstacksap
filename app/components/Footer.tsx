@@ -10,7 +10,6 @@ const COLUMNS = [
       { label: "Guides", href: "/guides" },
       { label: "SAP Basics", href: "/guides/sap-basics" },
       { label: "Labs", href: "/labs" },
-      { label: "Blog", href: "/blog" },
     ],
   },
   {
@@ -18,7 +17,8 @@ const COLUMNS = [
     links: [
       { label: "Source on GitHub", href: REPO },
       { label: "Report an issue", href: `${REPO}/issues` },
-      { label: "RSS", href: "/blog/rss.xml" },
+      { label: "Support us", href: "/support" },
+      { label: "About", href: "/about" },
     ],
   },
 ];
