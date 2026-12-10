@@ -5,7 +5,8 @@ import Link from "next/link";
 import { FaGithub } from "react-icons/fa6";
 import { SapMark } from "./SapMark";
 import SapDiagram from "./SapDiagram";
-import CodeShowcase from "./CodeShowcase";
+import CodeMorph from "./CodeMorph";
+import { SAP_FLOW } from "./sap-flow-steps";
 import HeroDots from "./HeroDots";
 
 const pill =
@@ -26,7 +27,7 @@ export default function Hero() {
       {/* Phone order: headline, intro, map, terminal. Desktop: map in its own sticky column. */}
       <div className="relative mx-auto grid w-full max-w-300 grid-cols-1 gap-x-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="min-w-0 lg:col-start-1 lg:row-start-1">
-          <h1 className="text-[clamp(40px,6vw,76px)] leading-[0.98] font-extrabold tracking-[-0.045em] lg:text-[clamp(34px,min(5vw,6.4svh),72px)]">
+          <h1 className="text-[clamp(40px,6vw,76px)] leading-[0.98] font-extrabold tracking-[-0.045em] lg:text-[clamp(34px,min(5vw,6.1svh),72px)]">
             Connecting the dots in<span className="sr-only"> SAP</span>
           </h1>
 
@@ -35,7 +36,7 @@ export default function Hero() {
             aria-pressed={on}
             aria-label={on ? "SAP: disconnect the system map" : "SAP: connect the system map"}
             onClick={() => setOn((v) => !v)}
-            className="mt-5 mb-10 block w-[68%] max-w-105 cursor-pointer rounded-lg lg:mt-[1.5svh] lg:mb-[3svh] lg:w-[min(60%,31svh)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="mt-5 mb-10 block w-[68%] max-w-105 cursor-pointer rounded-lg lg:mt-[1.5svh] lg:mb-[3svh] lg:w-[min(60%,29svh)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <SapMark lit={on} />
           </button>
@@ -68,7 +69,7 @@ export default function Hero() {
         </div>
 
         <div className="min-w-0 lg:col-start-1 lg:row-start-3">
-          <CodeShowcase />
+          <CodeMorph steps={SAP_FLOW} label="From cf login to deployment" />
         </div>
       </div>
     </section>

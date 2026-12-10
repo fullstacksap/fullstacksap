@@ -89,7 +89,7 @@ Reuse these. Build a new one only when none fits, and add it to this list.
 | `CodeBlock` | `app/components/mdx/CodeBlock.tsx` | Renders every fenced code block. |
 | `ProfileCard` | `components/reactbits/` | About page only. |
 | `Hero`, `SapMark`, `SapDiagram` | `app/components/home/` | Landing hero. "SAP" in the headline is the 3D mark; clicking it lights the Stripe-style system map (zones, routed lines, labelled pills, three link types: integration / migration / development). Click again to reset. |
-| `Terminal` | `components/magicui/terminal.tsx` | Typed terminal sessions. Commands and output must be real and match the lesson they come from. Used in `CodeShowcase`. |
+| `CodeMorph` | `app/components/home/CodeMorph.tsx` | Code that morphs between steps (shiki-magic-move + shiki, JS regex engine, custom CDS grammar in `lib/cds-grammar.ts`). Auto-cycles, pauses on hover/focus, labels jump, copy button. Steps live in `sap-flow-steps.ts`: every command must be real, max 9 lines per step. |
 
 ## System-to-system diagrams (Animated Beam)
 
