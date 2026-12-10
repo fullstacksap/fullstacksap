@@ -1,13 +1,14 @@
 /**
- * Learning tracks, in the order a beginner should take them.
- * A track is open only when its folder in content/guides/ has at least one
- * published lesson; otherwise it shows blurred as "Upcoming".
+ * Learning paths, in the order a beginner should take them (see the
+ * sap-lesson-author skill). Electives sit outside the main line.
+ * A path opens only when content/guides/<slug>/ has at least one live lesson.
  */
 export type Track = {
   slug: string;
   area: string;
   title: string;
   description: string;
+  elective?: boolean;
 };
 
 export const TRACKS: Track[] = [
@@ -15,44 +16,57 @@ export const TRACKS: Track[] = [
     slug: "sap-basics",
     area: "Start here",
     title: "SAP Basics",
-    description:
-      "What SAP is, how a company runs on it, and the words everyone else assumes you know.",
+    description: "What SAP is, how a company runs on it, and the words everyone else assumes you know.",
   },
   {
-    slug: "abap",
+    slug: "abap-basics",
     area: "Development",
-    title: "ABAP",
-    description: "Classic and object-oriented ABAP, then RAP and CDS on ABAP Cloud.",
+    title: "ABAP basics",
+    description: "The language: syntax, the data dictionary, internal tables and the debugger.",
+  },
+  {
+    slug: "abap-cloud",
+    area: "Development",
+    title: "ABAP Cloud: RAP and CDS",
+    description: "Data models in CDS, business objects in RAP, and OData services on top.",
   },
   {
     slug: "cap",
     area: "Development",
     title: "CAP",
-    description: "Build CAP services and take them from cds init to running on BTP.",
-  },
-  {
-    slug: "cpi",
-    area: "Integration",
-    title: "CPI",
-    description: "iFlows, adapters and mappings, plus the debugging that goes with them.",
-  },
-  {
-    slug: "pipo",
-    area: "Integration",
-    title: "PI/PO",
-    description: "IDocs, mappings, channels and monitoring, and the path to Integration Suite.",
-  },
-  {
-    slug: "btp",
-    area: "Platform",
-    title: "BTP",
-    description: "Subaccounts, services and connectivity: the pieces S/4 extensions sit on.",
+    description: "Node.js services with CAP, from cds init on your laptop to running on BTP.",
   },
   {
     slug: "fiori",
     area: "Frontend",
     title: "Fiori and UI5",
-    description: "Fiori elements, freestyle UI5, and how the apps reach S/4HANA.",
+    description: "Fiori elements on top of RAP or CAP, then freestyle UI5.",
+  },
+  {
+    slug: "integration-suite",
+    area: "Integration",
+    title: "Integration Suite (CPI)",
+    description: "iFlows, adapters and mappings, API Management, and how to debug a failed message.",
+  },
+  {
+    slug: "business-ai",
+    area: "AI",
+    title: "SAP Business AI",
+    description: "Joule, the generative AI hub, and CAP apps that call an LLM safely.",
+  },
+  {
+    slug: "pi-po",
+    area: "Elective",
+    title: "PI/PO",
+    description: "For people supporting existing PI/PO landscapes: IDocs, channels, monitoring and migration.",
+    elective: true,
+  },
+  {
+    slug: "btp-admin",
+    area: "Elective",
+    title: "BTP administration",
+    description: "Global accounts, subaccounts, entitlements, destinations and the Cloud Connector.",
+    elective: true,
   },
 ];
 

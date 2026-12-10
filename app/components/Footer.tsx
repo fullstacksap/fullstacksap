@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CONTACT, SOCIALS } from "@/lib/site";
+import SocialIcon from "./SocialIcon";
 
 const COLUMNS = [
   {
@@ -46,7 +47,13 @@ export default function Footer() {
                       {l.label}
                     </Link>
                   ) : (
-                    <a href={l.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                    <a
+                      href={l.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`${linkClass} ${c.title === "Elsewhere" ? "inline-flex items-center gap-2" : ""}`}
+                    >
+                      {c.title === "Elsewhere" && <SocialIcon label={l.label} />}
                       {l.label}
                     </a>
                   )}
@@ -64,7 +71,7 @@ export default function Footer() {
 
       <p
         aria-hidden
-        className="pointer-events-none -mb-[0.22em] text-center font-mono text-[clamp(56px,13.5vw,200px)] leading-none font-extrabold tracking-[-0.06em] text-white/[0.045] select-none"
+        className="pointer-events-none -mb-[0.22em] text-center font-mono text-[clamp(56px,13.5vw,200px)] leading-none font-extrabold tracking-[-0.06em] text-wordmark select-none"
       >
         FULLSTACK·SAP
       </p>

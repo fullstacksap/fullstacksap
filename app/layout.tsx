@@ -3,6 +3,7 @@ import "./globals.css";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import Nav from "./components/Nav";
 import Footer from "./components/Footer";
+import ThemeProvider from "./components/ThemeProvider";
 import { cn } from "@/lib/utils";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -26,13 +27,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={cn("dark font-sans", inter.variable, mono.variable)}>
+    <html lang="en" suppressHydrationWarning className={cn("font-sans", inter.variable, mono.variable)}>
       <body>
-        <div className="fss-root">
-          <Nav />
-          {children}
-          <Footer />
-        </div>
+        <ThemeProvider>
+          <div className="fss-root">
+            <Nav />
+            {children}
+            <Footer />
+          </div>
+        </ThemeProvider>
       </body>
     </html>
   );

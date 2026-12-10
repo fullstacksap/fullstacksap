@@ -1,0 +1,68 @@
+# fullstacksap.com — agent guide
+
+**Always read the relevant skill in `.claude/skills/` before working.**
+
+| You are about to… | Read first |
+| --- | --- |
+| Touch any UI, page, component or style | `fullstacksap-design` |
+| Write or edit any words a visitor reads | `sap-senior-voice` |
+| Write or restructure a lesson or learning path | `sap-lesson-author` + `sap-senior-voice` |
+| Add a hands-on step or an external link | `sap-free-resources` |
+
+## Mission
+
+A free, open-source place where someone with **zero SAP background** learns SAP
+development step by step, using **only free resources**: local tools (CAP, UI5), SAP BTP trial, the ABAP
+environment trial, SAP Learning free courses, SAP Community, SAP Samples on GitHub
+and the SAP Discovery Center. Trial availability changes: check the status table in
+`sap-free-resources` first.
+
+Two questions a reader should never have to ask:
+
+1. "What do I learn next?" → every lesson ends with the next lesson, every path has a map.
+2. "Where do I find this for free?" → every hands-on step names the free system or tool.
+
+## Stack
+
+- Next.js 16 (App Router, Turbopack), React 19, TypeScript
+- Tailwind CSS 4 + shadcn/ui (Base UI primitives), tokens in `app/globals.css`
+- MDX via `next-mdx-remote` + `gray-matter`, `remark-gfm`, `rehype-slug`
+- Bun for installs and scripts
+- Component sources: shadcn, React Bits, Magic UI (copied into the repo, Tailwind-based).
+  **No MUI** and no second styling system.
+
+## Folder structure
+
+```
+app/                     routes (App Router)
+  page.tsx               landing
+  guides/                curriculum index, /guides/[path], /guides/[path]/[lesson]
+  labs/  blog/  about/
+  components/            site components (Nav, Footer, Section, TrackGrid, …)
+  components/home/       landing-only pieces
+components/ui/           shadcn primitives
+components/reactbits/    React Bits components (keep the source header comment)
+lib/                     content loaders and config
+  guides.ts  blog.ts  tracks.ts  site.ts  mdx-components.tsx
+content/
+  guides/<path>/NN-<lesson>.mdx   lessons; NN sets the order
+  blog/<slug>.mdx                  field notes
+public/
+  icon/                  SAP product symbols supplied by Ariff (never redrawn)
+  certs/                 certification badge images supplied by Ariff
+.claude/skills/          the four skills listed above
+```
+
+Lessons live in `content/guides/<path>/<NN>-<lesson>.mdx`. The `NN-` prefix is the
+order inside the path. Paths are registered in `lib/tracks.ts`.
+
+## Working rules
+
+- Work on a branch and open a PR. Never push to `main`. Ariff merges.
+- Before every PR: `npx tsc --noEmit`, `bun run lint`, `bun run build` must pass.
+  If Turbopack fails on `next/font/google`, delete `.next` and rebuild.
+- Check changed pages at 1440px and 390px wide. No horizontal scroll.
+- Never invent facts about SAP or about Ariff. If unsure, leave a `TODO(verify): …`
+  and say so in the PR.
+- No client names and no internal code from real projects.
+- Do not delete files in `public/` that Ariff supplied unless he asks.

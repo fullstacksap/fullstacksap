@@ -1,0 +1,147 @@
+---
+name: fullstacksap-design
+description: Design system and component rules for fullstacksap.com. Read before touching any page, component, style, theme, icon, background or diagram.
+---
+
+# fullstacksap design
+
+The look is a **technical reference**, not a startup landing page. References Ariff
+chose: deep-ml.com (near-black, monospace headlines, previews that show the real
+product) and aiengineeringfromscratch.com (curriculum grid, "start where you are",
+facts instead of hype). Stripe's "connect to existing systems" diagram is the
+reference for system-to-system flows.
+
+Rule of thumb: **every element must teach or navigate.** If it only decorates, cut it.
+
+## Tokens
+
+All colours are CSS variables in `app/globals.css` and mapped to Tailwind via
+`@theme inline`. Never hard-code a hex value in a component; add a token instead.
+
+### Colour
+
+| Token | Dark (default) | Light | Use |
+| --- | --- | --- | --- |
+| `--background` | `#0a0a0b` | `#fafaf9` | page |
+| `--card` | `#111113` | `#ffffff` | panels, cards |
+| `--foreground` | `#ededee` | `#18181b` | body text, headings |
+| `--muted-foreground` | `#9b9ba3` | `#52525b` | secondary text |
+| `--dim` | `#6e6e76` | `#71717a` | labels, meta (large or uppercase only) |
+| `--border` | `rgba(255,255,255,.09)` | `rgba(0,0,0,.09)` | all hairlines |
+| `--primary` | `#0070f2` | `#0064d9` | SAP blue: primary fills only |
+| `--brand-text` | `#4c9aff` | `#0058c2` | blue text and links (AA on its background) |
+| `--live` | `#34d399` | `#047857` | "live" pills |
+| `--prose` | `#c9c9cf` | `#3f3f46` | long-form text |
+
+Blue is used sparingly: links, the active track, one accent per section. No other
+accent hues. No gradients except the masks used to fade backgrounds.
+
+### Theme modes
+
+- **Dark is the default; light is the second theme.** `next-themes` with
+  `attribute="class"`, `defaultTheme="dark"`, a toggle in the nav; the reader's
+  choice is remembered. (`app/components/ThemeProvider.tsx`, `ThemeToggle.tsx`)
+- Light tokens live on `:root`, dark on `.dark`. Components only read tokens
+  (`bg-card`, `text-prose`, `bg-hover`, `text-live`…), so both themes work without
+  per-component code. Never use `white/…` or `black/…` utilities.
+- **A "Horizon / UI5" theme is deferred.** It is just a third token set, so it stays
+  cheap to add later, but every component would have to be checked in three themes.
+  Revisit after the guides have real readers.
+
+### Type
+
+- Headings, labels, code, numbers: **JetBrains Mono** (`font-heading`, `font-mono`).
+- Body and lesson prose: **Inter** (`font-sans`). Never set long prose in mono.
+
+| Role | Size | Weight |
+| --- | --- | --- |
+| Hero H1 | `clamp(38px, 5.6vw, 68px)`, leading 1.02, tracking -0.04em | 800 |
+| Section H2 | `clamp(26px, 3.2vw, 40px)`, leading 1.1 | 700 |
+| Lesson H2 | 1.4rem | 700 |
+| Body | 16–17.5px, leading 1.75 in lessons | 400 |
+| Label (`.label`) | 11px mono, uppercase, tracking 0.12em | 400 |
+
+### Spacing, radius, layout
+
+- Content max width `max-w-300` (75rem). Lesson column ~680px.
+- Section rhythm: `pt-14` with a top hairline (`border-t border-border`).
+- Radius: cards `rounded-xl`, pills `rounded-full`, inputs `rounded-md`.
+- Depth comes from hairlines and a flat offset shadow (`shadow-[4px_4px_0_0_…]`)
+  on the one highlighted card. No soft glows, no glassmorphism stacks.
+
+## Components
+
+Reuse these. Build a new one only when none fits, and add it to this list.
+
+| Component | Where | Rules |
+| --- | --- | --- |
+| `Section` | `app/components/Section.tsx` | Every page section. Eyebrow → title → intro. |
+| `Panel` | `app/components/home/Panel.tsx` | Previews with a URL-style caption bar. Show real content, never mock data. |
+| `Upcoming` | `app/components/Upcoming.tsx` | Anything not built yet: blurred, not clickable, labelled. Never a dead link. |
+| `TrackGrid` | `app/components/TrackGrid.tsx` | Curriculum cards. Counts come from content files. |
+| **CodeBlock** | MDX `pre` | Language label, copy button (`navigator.clipboard`, "Copied" state for 2s), horizontal scroll, no line wrapping. |
+| **Tcode** | MDX `<Tcode>SE80</Tcode>` | Mono badge. Optional `title` prop shows the transaction name on hover and to screen readers. |
+| **Callout** | MDX `<Callout type="tip|gotcha|real-project">` | tip = blue rule, gotcha = amber rule, real-project = neutral with a "From a real project" label. Max one per screen of text. |
+| **LessonProgress** | lesson page + path page | Marks lessons done in `localStorage` (wrap in try/catch; it can be missing). Shows "3 of 10 done" on the path page. No accounts. |
+| **PathMap** | `/guides` and each path page | The order of paths and lessons as a line of nodes: done, current, next, upcoming. Answers "what next" at a glance. |
+| **SystemFlow** | MDX and landing | Animated Beam diagram for system-to-system flows (see below). Landing version: `app/components/home/SapLandscape.tsx`. |
+| `Callout`, `Tcode` | `lib/mdx-components.tsx` | Available in every MDX file without importing. |
+| `CodeBlock` | `app/components/mdx/CodeBlock.tsx` | Renders every fenced code block. |
+| `ProfileCard` | `components/reactbits/` | About page only. |
+
+## System-to-system diagrams (Animated Beam)
+
+Source: Magic UI `animated-beam` (registry `magicui.design/r/animated-beam.json`),
+layout ideas from ui-layouts.com's Animated Beam examples. Copy it into
+`components/magicui/`.
+
+- Nodes use the SAP product symbols in `public/icon/` (PNG or SVG that Ariff
+  supplied). **Never redraw or recolour an SAP logo.** If a symbol is missing,
+  use a neutral mono text node, not a homemade logo.
+- Landing hero flow, Stripe-style hub: on-premise and cloud ERP on one side
+  (SAP ECC, S/4HANA, PI/PO), **Integration Suite (CPI)** as the hub, the BTP
+  side on the other (CAP, Fiori/UI5, ABAP Cloud/RAP, SAP Business AI).
+  Labelled beams name what travels (IDoc, OData, events).
+- Beams animate only while the diagram is on screen and stop under
+  `prefers-reduced-motion`. The diagram has an `aria-label`, and a text list
+  of the same flow is available to screen readers.
+- In lessons, a `SystemFlow` replaces a paragraph only when it shows a real
+  flow the lesson explains. Never decorative.
+
+## Backgrounds
+
+- Landing hero only: React Bits **Dot Grid** (`components/reactbits/DotGrid.tsx`,
+  WebGL, dots react to the cursor), tinted per theme and faded with a mask, via
+  `app/components/home/HeroDots.tsx`. Loaded client-side only; the CSS `.dot-field`
+  shows while it loads. It listens on `window`, so its layer stays
+  `pointer-events-none`.
+- All other pages, especially lessons: **plain background.** Reading comes first.
+- Respect `prefers-reduced-motion`: static dots, no animation.
+
+## Icons
+
+- UI icons: `lucide-react`.
+- Social icons (GitHub, LinkedIn, X): `react-icons/fa6` via `app/components/SocialIcon.tsx`, never hand-drawn paths.
+- SAP product symbols: only the files in `public/icon/`.
+- Certification badges: only the files in `public/certs/`.
+
+## Banned
+
+- Generic hero + three feature cards
+- Stock gradients, gradient text, glow blobs, glassmorphism stacks
+- Emoji in UI or headings
+- Lorem ipsum, placeholder or invented stats, fake testimonials, fake logos
+- Decorative labels that say nothing ("FIG_000", fake version numbers)
+- Dead links: anything unfinished uses `Upcoming`
+- More than one primary button per screen
+
+## Accessibility and mobile
+
+- Mobile-first. Check 390px and 1440px. No horizontal scroll on any page.
+- WCAG AA contrast: 4.5:1 for body text, 3:1 for large text. `--dim` is for
+  labels only.
+- Every interactive element is reachable by keyboard and shows
+  `focus-visible:ring-2 ring-ring`.
+- Images have real `alt` text; decorative layers are `aria-hidden`.
+- Motion: everything that moves stops under `prefers-reduced-motion`.
+- Tap targets at least 40px tall on mobile.

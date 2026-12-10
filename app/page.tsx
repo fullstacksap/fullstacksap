@@ -12,6 +12,8 @@ import Upcoming from "./components/Upcoming";
 import Feature from "./components/home/Feature";
 import Panel from "./components/home/Panel";
 import BtpLabPreview from "./components/home/BtpLabPreview";
+import HeroDots from "./components/home/HeroDots";
+import SapLandscape from "./components/home/SapLandscape";
 
 export const metadata: Metadata = {
   title: { absolute: "Full Stack SAP — learn SAP from the ground up" },
@@ -54,7 +56,7 @@ export default function Home() {
     <main>
       {/* ── Hero ── */}
       <section className="relative overflow-hidden px-5 pt-32 pb-20 md:px-8 md:pt-40">
-        <div aria-hidden className="dot-field pointer-events-none absolute inset-0" />
+        <HeroDots />
         <div className="relative mx-auto grid max-w-300 items-center gap-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
           <div>
             <h1 className="mb-6 text-[clamp(38px,5.6vw,68px)] leading-[1.02] font-extrabold tracking-[-0.04em]">
@@ -65,7 +67,7 @@ export default function Home() {
               at a time, written by someone who does this for a living.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Link href="/guides/sap-basics" className={`${pill} bg-foreground text-background hover:bg-white`}>
+              <Link href="/guides/sap-basics" className={`${pill} bg-foreground text-background hover:opacity-85`}>
                 Start SAP Basics
               </Link>
               <Link
@@ -75,7 +77,9 @@ export default function Home() {
                 Browse the curriculum
               </Link>
             </div>
-            <p className="label mt-5 text-dim">Free · no account · lesson 01 takes 4 minutes</p>
+            <p className="label mt-5 text-dim">
+              Free · no account · lesson 01 takes {basics[0]?.readingTime ?? 5} minutes
+            </p>
           </div>
           <StartPanel />
         </div>
@@ -94,6 +98,16 @@ export default function Home() {
           </dl>
         </div>
       </section>
+
+      {/* ── How the pieces connect ── */}
+      <Section
+        id="landscape"
+        eyebrow="The landscape"
+        title="How the pieces connect."
+        intro="The systems this site teaches, and what travels between them. Hover or tap any box."
+      >
+        <SapLandscape />
+      </Section>
 
       {/* ── What this is ── */}
       <section className="px-5 md:px-8">
@@ -141,17 +155,17 @@ export default function Home() {
                     <li
                       key={l.slug}
                       className={`flex items-center gap-4 border-b border-border px-4 py-3 last:border-0 ${
-                        l.frontmatter.upcoming ? "opacity-40" : ""
+                        !l.live ? "opacity-40" : ""
                       }`}
                     >
                       <span className="w-6 font-mono text-[12px] text-dim">{String(l.order).padStart(2, "0")}</span>
                       <span className="flex-1 text-[14.5px]">{l.frontmatter.title}</span>
                       <span
                         className={`label rounded-full border px-2 py-0.5 text-[9.5px] ${
-                          l.frontmatter.upcoming ? "border-border text-dim" : "border-emerald-500/40 text-emerald-400"
+                          !l.live ? "border-border text-dim" : "border-live-border text-live"
                         }`}
                       >
-                        {l.frontmatter.upcoming ? "soon" : "live"}
+                        {l.live ? "live" : "soon"}
                       </span>
                     </li>
                   ))}
@@ -191,7 +205,7 @@ export default function Home() {
                     <li key={p.slug} className="border-b border-border last:border-0">
                       <Link
                         href={`/blog/${p.slug}`}
-                        className="flex items-center gap-4 px-4 py-3 transition-colors hover:bg-white/[0.03]"
+                        className="flex items-center gap-4 px-4 py-3 transition-colors hover:bg-hover"
                       >
                         <span className="min-w-0 flex-1 truncate text-[14.5px]">{p.frontmatter.title}</span>
                         <span className="label hidden text-[10px] text-dim sm:block">

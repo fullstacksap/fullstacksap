@@ -5,12 +5,14 @@ import Upcoming from "./Upcoming";
 
 function Card({
   n,
+  elective,
   title,
   description,
   footer,
   highlight,
 }: {
   n: number;
+  elective?: boolean;
   title: string;
   description: string;
   footer: React.ReactNode;
@@ -22,7 +24,7 @@ function Card({
         highlight ? "border-brand/60 shadow-[4px_4px_0_0_var(--primary)]" : "border-border"
       }`}
     >
-      <p className="label mb-3 text-dim">Track {String(n).padStart(2, "0")}</p>
+      <p className="label mb-3 text-dim">{elective ? "Elective" : `Track ${String(n).padStart(2, "0")}`}</p>
       <p className="mb-2 font-mono text-[15px] font-bold uppercase">{title}</p>
       <p className="text-[14.5px] leading-relaxed text-muted-foreground">{description}</p>
       <div className="label mt-auto flex items-center justify-between pt-6 text-dim">{footer}</div>
@@ -40,6 +42,7 @@ export default function TrackGrid() {
         const card = (
           <Card
             n={i}
+            elective={t.elective}
             title={t.title}
             description={t.description}
             highlight={isTrackOpen(t.slug)}

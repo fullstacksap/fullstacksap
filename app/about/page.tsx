@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { CONTACT, SAP_CERTS, SOCIALS } from "@/lib/site";
+import SocialIcon from "../components/SocialIcon";
 import ProfileCardClient from "./ProfileCardClient";
 import LocalTime from "./LocalTime";
 
@@ -55,7 +57,7 @@ export default function AboutPage() {
               <span className="text-muted-foreground">Most people call me Mars.</span>
             </h1>
 
-            <div className="max-w-2xl space-y-5 text-[17.5px] leading-[1.75] text-[#c9c9cf]">
+            <div className="max-w-2xl space-y-5 text-[17.5px] leading-[1.75] text-prose">
               <p>
                 I studied mathematics at UTM and spent a lot of university in maths competitions, the Simon Marais
                 among them. What I loved was the moment a problem that looked impossible turned simple, once you found
@@ -83,6 +85,34 @@ export default function AboutPage() {
                 food around KL, and I&apos;m slowly getting through German.
               </p>
             </div>
+
+            <dl className="mt-10 grid max-w-2xl grid-cols-2 gap-x-8 gap-y-5 border-t border-border pt-6 sm:grid-cols-4">
+              <div>
+                <dt className="label mb-1 text-dim">Based in</dt>
+                <dd className="text-[14.5px]">Petaling Jaya, MY</dd>
+                <dd className="text-[13px] text-muted-foreground">
+                  <LocalTime /> · UTC+8
+                </dd>
+              </div>
+              <div>
+                <dt className="label mb-1 text-dim">Languages</dt>
+                {LANGUAGES.map((l) => (
+                  <dd key={l.name} className="text-[14.5px]">
+                    {l.name} <span className="text-[13px] text-muted-foreground">{l.level.toLowerCase()}</span>
+                  </dd>
+                ))}
+              </div>
+              <div>
+                <dt className="label mb-1 text-dim">Studied</dt>
+                <dd className="text-[14.5px]">BSc Mathematics</dd>
+                <dd className="text-[13px] text-muted-foreground">UTM</dd>
+              </div>
+              <div>
+                <dt className="label mb-1 text-dim">Day job</dt>
+                <dd className="text-[14.5px]">Integration Suite</dd>
+                <dd className="text-[13px] text-muted-foreground">VISEO</dd>
+              </div>
+            </dl>
           </div>
 
           <div className="order-first flex flex-col items-center lg:order-none lg:sticky lg:top-28">
@@ -91,36 +121,30 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* ── Quick facts ── */}
-        <section className="mt-20 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className={card}>
-            <p className="label mb-3 text-dim">Based in</p>
-            <p className="font-mono text-[15px]">Petaling Jaya, Malaysia</p>
-            <p className="mt-1 text-[14px] text-muted-foreground">
-              <LocalTime /> here · UTC+8
-            </p>
-          </div>
-          <div className={card}>
-            <p className="label mb-3 text-dim">Languages</p>
-            <ul className="space-y-1">
-              {LANGUAGES.map((l) => (
-                <li key={l.name} className="flex justify-between font-mono text-[14.5px]">
-                  <span>{l.name}</span>
-                  <span className="text-dim">{l.level}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className={card}>
-            <p className="label mb-3 text-dim">Studied</p>
-            <p className="font-mono text-[15px]">BSc Mathematics</p>
-            <p className="mt-1 text-[14px] text-muted-foreground">Universiti Teknologi Malaysia</p>
-          </div>
-          <div className={card}>
-            <p className="label mb-3 text-dim">Day job</p>
-            <p className="font-mono text-[15px]">BTP Integration Suite</p>
-            <p className="mt-1 text-[14px] text-muted-foreground">Consultant at VISEO</p>
-          </div>
+        {/* ── Certifications ── */}
+        <section className="mt-20">
+          <p className="label mb-5 text-dim">SAP certified</p>
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {SAP_CERTS.map((c) => (
+              <li key={c.name}>
+                {c.image ? (
+                  <Image
+                    src={c.image}
+                    alt={`SAP certification badge: ${c.name}`}
+                    width={340}
+                    height={340}
+                    className="aspect-square w-full rounded-xl border border-border object-cover"
+                  />
+                ) : (
+                  <div className="flex aspect-square w-full flex-col justify-between rounded-xl border border-dashed border-border bg-card p-4">
+                    <p className="text-[13.5px] leading-snug font-semibold">{c.name}</p>
+                    <p className="label text-[9.5px] text-dim">Badge coming soon</p>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 text-[14px] text-dim">Also: AWS Solutions Architect – Associate, Microsoft Power BI.</p>
         </section>
 
         {/* ── What I can help with ── */}
@@ -152,24 +176,6 @@ export default function AboutPage() {
           </p>
         </section>
 
-        {/* ── Certifications ── */}
-        <section className="mt-24 grid gap-10 border-t border-border pt-14 md:grid-cols-[16rem_minmax(0,1fr)]">
-          <p className="label text-dim">Certifications</p>
-          <div>
-            <ul className="grid gap-x-10 gap-y-3 sm:grid-cols-2">
-              {SAP_CERTS.map((c) => (
-                <li key={c} className="flex gap-3 text-[15px]">
-                  <span aria-hidden className="mt-2 size-1.5 shrink-0 bg-brand" />
-                  {c}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-5 text-[14px] text-dim">
-              Also: AWS Solutions Architect – Associate, Microsoft Power BI.
-            </p>
-          </div>
-        </section>
-
         {/* ── Contact ── */}
         <section className="mt-24 rounded-2xl border border-border bg-card p-8 md:p-12">
           <div className="grid gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
@@ -195,7 +201,7 @@ export default function AboutPage() {
                   href={CONTACT.cal}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`${pill} bg-foreground text-background hover:bg-white`}
+                  className={`${pill} bg-foreground text-background hover:opacity-85`}
                 >
                   Book a call on cal.com
                 </a>
@@ -219,7 +225,10 @@ export default function AboutPage() {
                       rel="noopener noreferrer"
                       className="flex items-center justify-between py-3 font-mono text-[14.5px] transition-colors hover:text-brand"
                     >
-                      {s.label}
+                      <span className="flex items-center gap-3">
+                        <SocialIcon label={s.label} />
+                        {s.label}
+                      </span>
                       <span className="text-dim">↗</span>
                     </a>
                   </li>

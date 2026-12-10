@@ -1,69 +1,120 @@
 ---
 title: "What SAP actually is"
-summary: "One system that a whole company runs on, and why that matters before you learn any module or tcode."
+summary: "One system a whole company runs on, and why that matters before you learn any module or tcode."
+path: sap-basics
+status: live
+level: 0
+duration: 6
+prerequisites: []
+tools: []
+appliesTo: [public-cloud, private-cloud, on-premise]
 ---
 
-## Start with one bicycle order
+## Goal
 
-A shop orders 10 bicycles from a manufacturer. Watch what has to happen inside the manufacturer:
+Explain in two sentences what SAP is, why companies run on it, and what "ECC" and "S/4HANA" mean when someone says them in a meeting.
 
-1. **Sales** records the order: who, what, how many, what price.
-2. **The warehouse** checks there are 10 bikes in stock, picks them and ships them.
-3. **Finance** sends an invoice, then records the money when the shop pays.
-4. **Purchasing** notices stock is low and orders more parts from a supplier.
-5. **Management** wants to know this month's sales and profit.
+## Prerequisites
 
-Now imagine each team has its own spreadsheet or its own software. Sales types the order. The warehouse retypes it. Finance retypes it again. Someone mistypes 10 as 100, and nobody notices until the shop gets the wrong invoice.
+None. You don't need an account or a system for this lesson.
 
-**SAP exists to remove that retyping.** Every team works in the same system, on the same data. Sales creates the order once. The warehouse, finance and management all see that same order, and each step builds on the one before.
+## The idea
 
-## The word for this: ERP
+### Start with one bicycle order
 
-That kind of system is called **ERP**, short for **Enterprise Resource Planning**. The name is old and vague. In practice it means:
+A bike shop orders 10 bicycles from a manufacturer. Inside the manufacturer, five teams touch that order:
 
-- **one database** for the whole company,
-- **one set of business processes** built on top of it,
-- **many teams** working in it at once, each seeing their own part.
+1. **Sales** records it: who, what, how many, at what price. In SAP that's <Tcode title="Create Sales Order">VA01</Tcode>.
+2. **The warehouse** checks stock in <Tcode title="Stock Overview">MMBE</Tcode>, then picks and ships the bikes with a delivery in <Tcode title="Create Outbound Delivery">VL01N</Tcode>.
+3. **Finance** bills the shop in <Tcode title="Create Billing Document">VF01</Tcode> and records the money when it arrives.
+4. **Purchasing** sees stock is low and orders parts from a supplier.
+5. **Management** wants this month's sales and margin.
 
-**SAP** is the company, founded in Germany in 1972, and also the name people use for its ERP software. When someone says "we run on SAP", they mean their sales, stock, purchasing and accounting all live in it.
+Now give each team its own spreadsheet. Sales types the order. The warehouse types it again. Finance types it a third time. Someone types 100 instead of 10, and nobody notices until the shop gets the wrong invoice.
 
-## Why companies put up with it
+SAP removes the retyping. Every team works in **one system on one database**. Sales creates the order once. The delivery is created *from* the order, and the invoice is created *from* the delivery. Each document points back to the one before it, so you can follow a number all the way back to where it started.
 
-SAP is famous for being expensive and hard to change. Big companies still choose it because of what the single system gives them:
+### The word for this: ERP
+
+A system like that is called **ERP**, short for **Enterprise Resource Planning**. The name is vague. In practice it means three things:
+
+- **one database** for the whole company
+- **standard business processes** built on top of it: selling, buying, paying, closing the books
+- **many teams** working in it at once, each seeing their part
+
+**SAP** is a German software company founded in 1972. People also use the name for its ERP. "We run on SAP" means sales, stock, purchasing and accounting all live in it.
+
+### Why companies put up with it
+
+SAP is expensive and hard to change. Big companies still pick it for three reasons:
 
 - **One version of the truth.** Stock, sales and profit come from the same records, so the numbers agree.
-- **Built-in processes.** Selling, buying, paying and closing the books come as standard flows, refined over decades.
-- **Control.** Every posting has a document behind it, so auditors can trace any number back to where it came from.
+- **Processes out of the box.** The standard flows have been refined over decades. You configure them; you don't write them.
+- **Audit trail.** Every posting has a document behind it. An auditor can trace any figure back to its source.
 
-The trade-off is rigidity. Because everything is connected, a careless change in one place can break another team's work. That is why SAP projects have so many test systems and approvals. You will meet them in the next lesson.
+The price is rigidity. Because everything is connected, a careless change in one place breaks another team's work. That's why SAP projects have test systems and approvals. Lesson 02 covers them.
 
-## ECC and S/4HANA: the two names you will hear most
+### ECC and S/4HANA
 
-SAP's ERP has gone through generations. Two matter today:
+You'll hear two generation names all the time:
 
 | Name | What it is |
 | --- | --- |
-| **SAP ECC** | The previous generation. Many companies still run it, and SAP is ending standard support for it, which is why so many are migrating. |
-| **SAP S/4HANA** | The current generation, released in 2015. It runs only on SAP's own in-memory database, **HANA**, which is where the name comes from. |
+| **SAP ECC** | The previous generation. Many companies still run it. SAP is ending standard support for it, which is why so many projects are migrations. |
+| **SAP S/4HANA** | The current generation, released in 2015. It runs only on SAP's in-memory database, **HANA**. That's where the name comes from. |
 
-The business ideas are mostly the same in both. A sales order is still a sales order. What changed is the database, a simplified data model and the user interface. When this guide shows something that differs between the two, it will say so.
+The business ideas carry over. A sales order is still a sales order, and <Tcode>VA01</Tcode> still exists. What changed is the database, a simpler data model, and the user interface: S/4HANA is used mostly through **Fiori** apps in a browser instead of the old SAP GUI.
 
-## Where you fit in
+<Callout type="real-project">
+On migration projects, half the questions in workshops are "where did this table go?". S/4HANA merged many old tables into fewer ones. Code that read the old tables directly is usually the first thing to break.
+</Callout>
 
-Everyone who works with SAP sits somewhere around that bicycle order:
+## Hands-on
 
-- **Users** create the orders, deliveries and invoices.
-- **Functional consultants** set up how the processes behave, for example which price applies to which customer.
-- **Developers** build what the standard system does not do: reports, forms, interfaces, apps.
-- **Basis and platform people** keep the systems running, secure and up to date.
+No hands-on in this lesson. SAP Basics starts with the shape of things. You'll click around a real, free SAP system in lesson 03.
 
-You do not need to know every module to start. You need the shape: one company, one system, many teams, and data that flows from one step to the next.
+## Tcodes and tools
 
-## Recap
+You'll meet these again. You don't need to remember them yet.
 
-- SAP is **one system a whole company runs on**, so data is entered once and reused.
-- That kind of system is called **ERP**.
-- **ECC** is the old generation. **S/4HANA** is the current one, on the **HANA** database.
-- The price of everything being connected is **rigidity**, which is why changes go through test systems first.
+| Tcode or name | What it is | When you'll use it |
+| --- | --- | --- |
+| <Tcode>VA01</Tcode> | Create a sales order | Order to Cash, lesson 07 |
+| <Tcode>VL01N</Tcode> | Create an outbound delivery | Order to Cash, lesson 07 |
+| <Tcode>VF01</Tcode> | Create a billing document | Order to Cash, lesson 07 |
+| <Tcode>MMBE</Tcode> | Stock overview for a material | Any time you check stock |
+| SAP GUI | The classic desktop client | Older systems and most developer work in ECC |
+| Fiori launchpad | The browser home page of S/4HANA | Lesson 03 |
 
-**Next:** why there are three of everything (DEV, QAS and PRD), and what the client number on the login screen means.
+A **tcode** (transaction code) is a short name that opens one screen. Typing it is faster than clicking through menus, which is why consultants talk in tcodes.
+
+## Common mistakes
+
+- **Thinking SAP is one module.** "SAP" is the whole system. FI, SD and MM are parts of it, covered in lesson 06.
+- **Mixing up the company and the product.** SAP SE is the company. SAP S/4HANA is a product. "We use SAP" usually means the ERP.
+- **Thinking S/4HANA means cloud.** S/4HANA runs on-premise, in a private cloud or as a public cloud service. Lesson 10 explains the difference.
+- **Learning tcodes before the process.** A tcode list without the process behind it doesn't stick. Learn what happens to the order first; the tcodes follow.
+
+## Check yourself
+
+<details>
+<summary>1. In one sentence, why does a company run on SAP instead of separate tools for each team?</summary>
+
+So every team works on the same data in one system, entered once, with each step building on the one before.
+</details>
+
+<details>
+<summary>2. A delivery shows 100 bikes but the sales order says 10. In a single SAP system, how could you find where it went wrong?</summary>
+
+Follow the document chain. The delivery was created from the sales order, so you can open the order, see the documents that came after it, and compare quantities step by step.
+</details>
+
+<details>
+<summary>3. Your colleague says "the customer is on S/4, so it must be cloud." Are they right?</summary>
+
+No. S/4HANA can run on-premise, in a private cloud (RISE with SAP) or as a public cloud service (GROW with SAP). You have to ask which one.
+</details>
+
+## Next lesson
+
+[DEV, QAS, PRD: why there are three of everything](/guides/sap-basics) — the test systems that protect production from a careless change.
