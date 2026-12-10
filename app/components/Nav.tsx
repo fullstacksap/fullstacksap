@@ -48,7 +48,7 @@ export default function Nav() {
                   href={l.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "block rounded-md px-2 py-1.5 text-[14px] sm:px-3 text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                    "block rounded-md px-1.5 py-1.5 text-[13.5px] sm:px-3 sm:text-[14px] text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                     active && "text-foreground"
                   )}
                 >

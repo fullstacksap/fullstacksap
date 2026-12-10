@@ -88,6 +88,8 @@ Reuse these. Build a new one only when none fits, and add it to this list.
 | `Callout`, `Tcode` | `lib/mdx-components.tsx` | Available in every MDX file without importing. |
 | `CodeBlock` | `app/components/mdx/CodeBlock.tsx` | Renders every fenced code block. |
 | `ProfileCard` | `components/reactbits/` | About page only. |
+| `HeroNetwork` + `SapMark` | `app/components/home/` | Landing hero: the big blueprint "SAP"; click it and beams connect the nine systems around it. Click again to reset. |
+| `Terminal` | `components/magicui/terminal.tsx` | Typed terminal sessions. Commands and output must be real and match the lesson they come from. Used in `CodeShowcase`. |
 
 ## System-to-system diagrams (Animated Beam)
 
@@ -128,6 +130,7 @@ layout ideas from ui-layouts.com's Animated Beam examples. Copy it into
 ## Banned
 
 - Generic hero + three feature cards
+- Terminal or code samples with made-up commands or output
 - Stock gradients, gradient text, glow blobs, glassmorphism stacks
 - Emoji in UI or headings
 - Lorem ipsum, placeholder or invented stats, fake testimonials, fake logos
