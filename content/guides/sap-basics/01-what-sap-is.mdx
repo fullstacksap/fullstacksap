@@ -1,0 +1,69 @@
+---
+title: "What SAP actually is"
+summary: "One system that a whole company runs on, and why that matters before you learn any module or tcode."
+---
+
+## Start with one bicycle order
+
+A shop orders 10 bicycles from a manufacturer. Watch what has to happen inside the manufacturer:
+
+1. **Sales** records the order: who, what, how many, what price.
+2. **The warehouse** checks there are 10 bikes in stock, picks them and ships them.
+3. **Finance** sends an invoice, then records the money when the shop pays.
+4. **Purchasing** notices stock is low and orders more parts from a supplier.
+5. **Management** wants to know this month's sales and profit.
+
+Now imagine each team has its own spreadsheet or its own software. Sales types the order. The warehouse retypes it. Finance retypes it again. Someone mistypes 10 as 100, and nobody notices until the shop gets the wrong invoice.
+
+**SAP exists to remove that retyping.** Every team works in the same system, on the same data. Sales creates the order once. The warehouse, finance and management all see that same order, and each step builds on the one before.
+
+## The word for this: ERP
+
+That kind of system is called **ERP**, short for **Enterprise Resource Planning**. The name is old and vague. In practice it means:
+
+- **one database** for the whole company,
+- **one set of business processes** built on top of it,
+- **many teams** working in it at once, each seeing their own part.
+
+**SAP** is the company, founded in Germany in 1972, and also the name people use for its ERP software. When someone says "we run on SAP", they mean their sales, stock, purchasing and accounting all live in it.
+
+## Why companies put up with it
+
+SAP is famous for being expensive and hard to change. Big companies still choose it because of what the single system gives them:
+
+- **One version of the truth.** Stock, sales and profit come from the same records, so the numbers agree.
+- **Built-in processes.** Selling, buying, paying and closing the books come as standard flows, refined over decades.
+- **Control.** Every posting has a document behind it, so auditors can trace any number back to where it came from.
+
+The trade-off is rigidity. Because everything is connected, a careless change in one place can break another team's work. That is why SAP projects have so many test systems and approvals. You will meet them in the next lesson.
+
+## ECC and S/4HANA: the two names you will hear most
+
+SAP's ERP has gone through generations. Two matter today:
+
+| Name | What it is |
+| --- | --- |
+| **SAP ECC** | The previous generation. Many companies still run it, and SAP is ending standard support for it, which is why so many are migrating. |
+| **SAP S/4HANA** | The current generation, released in 2015. It runs only on SAP's own in-memory database, **HANA**, which is where the name comes from. |
+
+The business ideas are mostly the same in both. A sales order is still a sales order. What changed is the database, a simplified data model and the user interface. When this guide shows something that differs between the two, it will say so.
+
+## Where you fit in
+
+Everyone who works with SAP sits somewhere around that bicycle order:
+
+- **Users** create the orders, deliveries and invoices.
+- **Functional consultants** set up how the processes behave, for example which price applies to which customer.
+- **Developers** build what the standard system does not do: reports, forms, interfaces, apps.
+- **Basis and platform people** keep the systems running, secure and up to date.
+
+You do not need to know every module to start. You need the shape: one company, one system, many teams, and data that flows from one step to the next.
+
+## Recap
+
+- SAP is **one system a whole company runs on**, so data is entered once and reused.
+- That kind of system is called **ERP**.
+- **ECC** is the old generation. **S/4HANA** is the current one, on the **HANA** database.
+- The price of everything being connected is **rigidity**, which is why changes go through test systems first.
+
+**Next:** why there are three of everything (DEV, QAS and PRD), and what the client number on the login screen means.

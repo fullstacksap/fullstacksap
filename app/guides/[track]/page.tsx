@@ -1,0 +1,82 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { TRACKS, getTrack } from "@/lib/tracks";
+import { getLessons, isTrackOpen } from "@/lib/guides";
+import Section from "../../components/Section";
+import Upcoming from "../../components/Upcoming";
+
+const mono = "font-mono uppercase tracking-[0.14em]";
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return TRACKS.filter((t) => isTrackOpen(t.slug)).map((t) => ({ track: t.slug }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ track: string }> }): Promise<Metadata> {
+  const { track } = await params;
+  const t = getTrack(track);
+  return {
+    title: t ? `${t.title} guide` : "Guide",
+    description: t?.description,
+    alternates: { canonical: `/guides/${track}` },
+  };
+}
+
+function LessonRow({ n, title, summary }: { n: number; title: string; summary: string }) {
+  return (
+    <div className="grid grid-cols-[3rem_minmax(0,1fr)] gap-4 py-5 pr-32">
+      <span className={`pt-1 text-[12px] text-brand ${mono}`}>{String(n).padStart(2, "0")}</span>
+      <div>
+        <p className="mb-1 text-lg font-semibold">{title}</p>
+        <p className="text-muted-foreground">{summary}</p>
+      </div>
+    </div>
+  );
+}
+
+export default async function TrackPage({ params }: { params: Promise<{ track: string }> }) {
+  const { track } = await params;
+  const t = getTrack(track);
+  if (!t || !isTrackOpen(track)) notFound();
+  const lessons = getLessons(track);
+
+  return (
+    <main className="pt-24">
+      <Section
+        id="track"
+        eyebrow={t.area}
+        title={t.title}
+        intro={t.description}
+        action={
+          <Link href="/guides" className={`text-[11px] text-brand hover:underline ${mono}`}>
+            ← All tracks
+          </Link>
+        }
+      >
+        <ol className="border-t border-border">
+          {lessons.map((l) => (
+            <li key={l.slug} className="border-b border-border">
+              {l.frontmatter.upcoming ? (
+                <Upcoming>
+                  <LessonRow n={l.order} {...l.frontmatter} />
+                </Upcoming>
+              ) : (
+                <Link
+                  href={`/guides/${track}/${l.slug}`}
+                  className="relative block transition-colors hover:bg-card/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  <LessonRow n={l.order} {...l.frontmatter} />
+                  <span className={`absolute top-1/2 right-4 -translate-y-1/2 text-[10.5px] text-dim ${mono}`}>
+                    {l.readingTime} min →
+                  </span>
+                </Link>
+              )}
+            </li>
+          ))}
+        </ol>
+      </Section>
+    </main>
+  );
+}

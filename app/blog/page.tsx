@@ -3,8 +3,8 @@ import Link from "next/link";
 import { getAllPosts, getAllTags } from "@/lib/blog";
 
 export const metadata: Metadata = {
-  title: "Blog | Ariff Azman",
-  description: "Notes on SAP, ABAP Cloud, and full-stack engineering.",
+  title: "Blog",
+  description: "Field notes on SAP development: ABAP, CAP, CPI, BTP and Fiori.",
   alternates: {
     canonical: "/blog",
   },
