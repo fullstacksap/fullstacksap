@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getLessons, getPublishedLessons } from "@/lib/guides";
+import { getLessons } from "@/lib/guides";
 import { TRACKS } from "@/lib/tracks";
 import StartPanel from "./components/StartPanel";
 import TrackGrid from "./components/TrackGrid";
@@ -32,33 +32,11 @@ const pill =
 
 export default function Home() {
   const basics = getLessons("sap-basics");
-  const liveLessons = TRACKS.reduce((n, t) => n + getPublishedLessons(t.slug).length, 0);
   const plannedLessons = TRACKS.reduce((n, t) => n + getLessons(t.slug).length, 0);
-
-  const stats = [
-    { value: String(liveLessons), label: "Lessons live" },
-    { value: String(plannedLessons), label: "Lessons planned" },
-    { value: String(TRACKS.length), label: "Tracks" },
-    { value: "RM0", label: "Price. No account" },
-  ];
 
   return (
     <main>
       <Hero />
-
-      {/* ── Stats ── */}
-      <section className="px-5 md:px-8">
-        <div className="mx-auto max-w-300 border-t border-border py-10">
-          <dl className="grid grid-cols-2 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
-            {stats.map((s) => (
-              <div key={s.label}>
-                <dd className="font-mono text-[clamp(30px,3.4vw,42px)] font-bold tracking-tight">{s.value}</dd>
-                <dt className="label mt-1 text-[10px] text-dim">{s.label}</dt>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
 
       {/* ── Start where you are ── */}
       <section className="px-5 md:px-8">
