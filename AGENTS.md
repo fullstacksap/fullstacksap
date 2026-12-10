@@ -37,7 +37,7 @@ Two questions a reader should never have to ask:
 app/                     routes (App Router)
   page.tsx               landing
   guides/                curriculum index, /guides/[path], /guides/[path]/[lesson]
-  labs/  about/  support/  sign-in/   (sign-in is boilerplate: no auth wired)
+  labs/  about/  team/  support/  sign-in/   (team is not in the nav; sign-in is boilerplate)
   components/            site components (Nav, Footer, Section, TrackGrid, …)
   components/home/       landing-only pieces
 components/ui/           shadcn primitives
@@ -66,5 +66,6 @@ order inside the path. Paths are registered in `lib/tracks.ts`.
   and say so in the PR.
 - No client names and no internal code from real projects.
 - Do not delete files in `public/` that Ariff supplied unless he asks.
-- The site is for the community. Keep Ariff out of the landing page; on /about he gets
-  one mention in "Where it started", like The Odin Project credits its founder.
+- The site is for the community. Keep Ariff out of the landing page. On /about he gets
+  one mention in "Origin", linking to /team (his card and bio), like The Odin Project.
+  /about and /team follow The Odin Project's layouts.
