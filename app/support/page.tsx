@@ -1,0 +1,89 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Star, GitPullRequest, Megaphone, HandHeart } from "lucide-react";
+import Section from "../components/Section";
+import Upcoming from "../components/Upcoming";
+
+export const metadata: Metadata = {
+  title: "Support us",
+  description: "How to help keep Full Stack SAP free and growing: star, contribute, share.",
+  alternates: { canonical: "/support" },
+};
+
+const REPO = "https://github.com/rffgrayson/sap-portfolio";
+
+const WAYS = [
+  {
+    icon: Star,
+    title: "Star the repo",
+    text: "Stars help other people find the project on GitHub. It takes one click.",
+    href: REPO,
+    cta: "Star on GitHub",
+  },
+  {
+    icon: GitPullRequest,
+    title: "Contribute",
+    text: "Fix a typo, correct a tcode, or write a lesson. Every lesson is an MDX file in the repo.",
+    href: `${REPO}/issues`,
+    cta: "Open an issue",
+  },
+  {
+    icon: Megaphone,
+    title: "Share it",
+    text: "Know someone starting out in SAP? Send them lesson 01. That's how the community grows.",
+    href: "/guides/sap-basics",
+    cta: "Open lesson 01",
+  },
+];
+
+const card = "flex h-full flex-col rounded-xl border border-border bg-card p-6";
+
+export default function SupportPage() {
+  return (
+    <main className="pt-24">
+      <Section
+        id="support"
+        eyebrow="Support us"
+        title="Help keep SAP learning free."
+        intro="Full Stack SAP is free and open source, built for the community. These are the ways you can help."
+      >
+        <ul className="grid gap-3 md:grid-cols-2">
+          {WAYS.map(({ icon: Icon, title, text, href, cta }) => (
+            <li key={title}>
+              <div className={card}>
+                <Icon aria-hidden className="mb-4 size-5 text-brand" />
+                <p className="mb-2 font-mono text-[16px] font-bold">{title}</p>
+                <p className="mb-6 text-[15px] leading-relaxed text-muted-foreground">{text}</p>
+                {href.startsWith("/") ? (
+                  <Link href={href} className="mt-auto font-mono text-[13px] text-brand hover:underline">
+                    {cta} →
+                  </Link>
+                ) : (
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-auto font-mono text-[13px] text-brand hover:underline"
+                  >
+                    {cta} ↗
+                  </a>
+                )}
+              </div>
+            </li>
+          ))}
+          <li>
+            <Upcoming>
+              <div className={card}>
+                <HandHeart aria-hidden className="mb-4 size-5 text-brand" />
+                <p className="mb-2 font-mono text-[16px] font-bold">Sponsor</p>
+                <p className="text-[15px] leading-relaxed text-muted-foreground">
+                  Financial support to cover hosting and keep lessons free. Not set up yet.
+                </p>
+              </div>
+            </Upcoming>
+          </li>
+        </ul>
+      </Section>
+    </main>
+  );
+}

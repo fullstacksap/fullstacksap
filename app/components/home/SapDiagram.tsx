@@ -60,7 +60,7 @@ export default function SapDiagram({ on }: { on: boolean }) {
 
   return (
     <figure className="w-full">
-      <div className="relative mx-auto aspect-[640/560] w-full max-w-170 [container-type:inline-size]">
+      <div className="relative mx-auto aspect-[640/560] w-full max-w-170 [container-type:inline-size] lg:max-w-[min(42.5rem,calc((100svh-170px)*1.143))]">
         {/* Zones */}
         {GROUPS.map((g) => (
           <div
@@ -164,7 +164,7 @@ export default function SapDiagram({ on }: { on: boolean }) {
       </div>
 
       {/* Legend */}
-      <figcaption className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2">
+      <figcaption className="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-2">
         {(
           [
             ["integration", "Integration"],

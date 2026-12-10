@@ -272,14 +272,14 @@ export const Terminal = ({
         className
       )}
     >
-      <div className="border-border flex flex-col gap-y-2 border-b p-4">
+      <div className="border-border flex flex-col gap-y-2 border-b px-4 py-3">
         <div className="flex flex-row gap-x-2">
           <div className="h-2 w-2 rounded-full bg-red-500"></div>
           <div className="h-2 w-2 rounded-full bg-yellow-500"></div>
           <div className="h-2 w-2 rounded-full bg-green-500"></div>
         </div>
       </div>
-      <pre className="overflow-x-auto p-5 font-mono text-[12px] sm:text-[13px]">
+      <pre className="overflow-x-auto p-4 font-mono text-[12px] sm:text-[13px]">
         <code className="grid gap-y-1 overflow-x-auto">{wrappedChildren}</code>
       </pre>
     </div>

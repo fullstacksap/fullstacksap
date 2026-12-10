@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getAllPosts } from "@/lib/blog";
 import { getLessons, getPublishedLessons } from "@/lib/guides";
 import { TRACKS } from "@/lib/tracks";
 import StartPanel from "./components/StartPanel";
@@ -31,21 +30,15 @@ export const metadata: Metadata = {
 const pill =
   "inline-flex h-12 items-center justify-center rounded-full px-6 font-mono text-[14px] transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
-function dateText(d: unknown): string {
-  return d instanceof Date ? d.toISOString().slice(0, 10) : String(d ?? "");
-}
-
 export default function Home() {
   const basics = getLessons("sap-basics");
   const liveLessons = TRACKS.reduce((n, t) => n + getPublishedLessons(t.slug).length, 0);
   const plannedLessons = TRACKS.reduce((n, t) => n + getLessons(t.slug).length, 0);
-  const posts = getAllPosts();
 
   const stats = [
     { value: String(liveLessons), label: "Lessons live" },
     { value: String(plannedLessons), label: "Lessons planned" },
     { value: String(TRACKS.length), label: "Tracks" },
-    { value: String(posts.length), label: "Field notes" },
     { value: "RM0", label: "Price. No account" },
   ];
 
@@ -56,7 +49,7 @@ export default function Home() {
       {/* ── Stats ── */}
       <section className="px-5 md:px-8">
         <div className="mx-auto max-w-300 border-t border-border py-10">
-          <dl className="grid grid-cols-2 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
+          <dl className="grid grid-cols-2 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
             {stats.map((s) => (
               <div key={s.label}>
                 <dd className="font-mono text-[clamp(30px,3.4vw,42px)] font-bold tracking-tight">{s.value}</dd>
@@ -103,7 +96,7 @@ export default function Home() {
         <div className="mx-auto max-w-300 pt-10">
           <Feature
             n={1}
-            of={3}
+            of={2}
             name="Guides"
             title="Short lessons. One idea each."
             body="Each lesson starts with a concrete example, explains the idea behind it, and ends with a recap. Read them in order and nothing assumes knowledge you have not met yet."
@@ -136,7 +129,7 @@ export default function Home() {
           />
           <Feature
             n={2}
-            of={3}
+            of={2}
             flip
             name="Labs"
             title="Break BTP on purpose."
@@ -149,34 +142,6 @@ export default function Home() {
                   <BtpLabPreview />
                 </Panel>
               </Upcoming>
-            }
-          />
-          <Feature
-            n={3}
-            of={3}
-            name="Blog"
-            title="Field notes from real projects."
-            body="Things that were hard enough to write down: a CPI exception subprocess that handles nothing, a currency bug that only shows in Kuwaiti dinar, choosing between RAP and CAP."
-            href="/blog"
-            cta="read the blog"
-            preview={
-              <Panel caption="fullstacksap.com/blog" meta={`${posts.length} posts`}>
-                <ul>
-                  {posts.slice(0, 5).map((p) => (
-                    <li key={p.slug} className="border-b border-border last:border-0">
-                      <Link
-                        href={`/blog/${p.slug}`}
-                        className="flex items-center gap-4 px-4 py-3 transition-colors hover:bg-hover"
-                      >
-                        <span className="min-w-0 flex-1 truncate text-[14.5px]">{p.frontmatter.title}</span>
-                        <span className="label hidden text-[10px] text-dim sm:block">
-                          {p.frontmatter.tags?.[0]} · {dateText(p.frontmatter.date).slice(0, 7)}
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </Panel>
             }
           />
         </div>
@@ -200,7 +165,7 @@ export default function Home() {
               account.
             </p>
             <Link href="/guides/sap-basics" className={`${pill} bg-foreground text-background hover:opacity-85`}>
-              Start SAP Basics
+              Get started
             </Link>
           </div>
         </div>

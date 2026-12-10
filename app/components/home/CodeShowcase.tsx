@@ -43,10 +43,9 @@ const FILES: { name: string; code: ReactNode }[] = [
 
 function Shell() {
   return (
-    <Terminal className="min-h-80">
+    <Terminal className="h-[clamp(188px,23svh,280px)] overflow-hidden">
       <TypingAnimation>$ npm i -g @sap/cds-dk</TypingAnimation>
       <TypingAnimation>$ cds init bookshop &amp;&amp; cd bookshop</TypingAnimation>
-      <AnimatedSpan className="text-dim"># add db/schema.cds and srv/cat-service.cds</AnimatedSpan>
       <TypingAnimation>$ cds watch</TypingAnimation>
       <AnimatedSpan className="text-muted-foreground">[cds] - loaded model from 2 file(s)</AnimatedSpan>
       <AnimatedSpan className="text-muted-foreground">
@@ -54,9 +53,6 @@ function Shell() {
       </AnimatedSpan>
       <AnimatedSpan className="text-live">
         [cds] - server listening on {"{ url: 'http://localhost:4004' }"}
-      </AnimatedSpan>
-      <AnimatedSpan className="text-foreground">
-        ✓ An OData service, on your laptop, with no SAP account.
       </AnimatedSpan>
     </Terminal>
   );
@@ -91,9 +87,9 @@ export default function CodeShowcase() {
 
       <div role="tabpanel">
         {file ? (
-          <div className="min-h-80 overflow-x-auto rounded-xl border border-border bg-card">
-            <p className="label border-b border-border px-5 py-3 text-[10px] text-dim">{file.name}</p>
-            <pre className="p-5 font-mono text-[13.5px] leading-relaxed">
+          <div className="h-[clamp(188px,23svh,280px)] overflow-auto rounded-xl border border-border bg-card">
+            <p className="label border-b border-border px-4 py-3 text-[10px] text-dim">{file.name}</p>
+            <pre className="p-4 font-mono text-[13px] leading-relaxed">
               <code>{file.code}</code>
             </pre>
           </div>

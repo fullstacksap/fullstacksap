@@ -5,12 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import ThemeToggle from "./ThemeToggle";
-import { FaGithub } from "react-icons/fa6";
 
 const NAV_LINKS = [
   { label: "Guides", href: "/guides" },
   { label: "Labs", href: "/labs" },
-  { label: "Blog", href: "/blog" },
   { label: "About", href: "/about" },
 ];
 
@@ -61,16 +59,19 @@ export default function Nav() {
         </ul>
 
         <div className="ml-auto flex shrink-0 items-center gap-2">
-        <a
-          href="https://github.com/rffgrayson/sap-portfolio"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="hidden shrink-0 items-center gap-2 rounded-full border border-border px-3.5 py-1.5 font-mono text-[12px] text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground sm:inline-flex"
-        >
-          <FaGithub aria-hidden className="size-3.5" />
-          Star on GitHub
-        </a>
-        <ThemeToggle />
+          <Link
+            href="/support"
+            className="hidden rounded-full px-3 py-1.5 text-[14px] text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:block"
+          >
+            Support us
+          </Link>
+          <ThemeToggle />
+          <Link
+            href="/sign-in"
+            className="hidden h-9 items-center rounded-full bg-foreground px-4 font-mono text-[12.5px] text-background transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:inline-flex"
+          >
+            Sign in
+          </Link>
         </div>
       </nav>
     </header>
