@@ -83,7 +83,7 @@ export default function Home() {
                 Start SAP Basics
               </Link>
               <a
-                href="https://github.com/rffgrayson/sap-portfolio"
+                href="https://github.com/rffgrayson"
                 target="_blank"
                 rel="noopener noreferrer"
                 className={`${pill} gap-2 border border-border text-foreground hover:border-foreground/40`}
