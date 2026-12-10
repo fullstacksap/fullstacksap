@@ -88,7 +88,7 @@ Reuse these. Build a new one only when none fits, and add it to this list.
 | `Callout`, `Tcode` | `lib/mdx-components.tsx` | Available in every MDX file without importing. |
 | `CodeBlock` | `app/components/mdx/CodeBlock.tsx` | Renders every fenced code block. |
 | `ProfileCard` | `components/reactbits/` | About page only. |
-| `HeroNetwork` + `SapMark` | `app/components/home/` | Landing hero: the big blueprint "SAP"; click it and beams connect the nine systems around it. Click again to reset. |
+| `Hero`, `SapMark`, `SapDiagram` | `app/components/home/` | Landing hero. "SAP" in the headline is the 3D mark; clicking it lights the Stripe-style system map (zones, routed lines, labelled pills, three link types: integration / migration / development). Click again to reset. |
 | `Terminal` | `components/magicui/terminal.tsx` | Typed terminal sessions. Commands and output must be real and match the lesson they come from. Used in `CodeShowcase`. |
 
 ## System-to-system diagrams (Animated Beam)
@@ -100,10 +100,11 @@ layout ideas from ui-layouts.com's Animated Beam examples. Copy it into
 - Nodes use the SAP product symbols in `public/icon/` (PNG or SVG that Ariff
   supplied). **Never redraw or recolour an SAP logo.** If a symbol is missing,
   use a neutral mono text node, not a homemade logo.
-- Landing hero flow, Stripe-style hub: on-premise and cloud ERP on one side
-  (SAP ECC, S/4HANA, PI/PO), **Integration Suite (CPI)** as the hub, the BTP
-  side on the other (CAP, Fiori/UI5, ABAP Cloud/RAP, SAP Business AI).
-  Labelled beams name what travels (IDoc, OData, events).
+- Landing hero map (`SapDiagram`): systems connect to each other, not to one
+  hub, following the original HeroModel. Zones (SAP BTP, On-premise, Develop),
+  orthogonal routes, a pill on every line naming what travels (IDoc, OData,
+  events…), and a legend for the three link types. Laid out on a 640 x 560 grid
+  so HTML tiles and SVG lines stay aligned at any width.
 - Beams animate only while the diagram is on screen and stop under
   `prefers-reduced-motion`. The diagram has an `aria-label`, and a text list
   of the same flow is available to screen readers.
@@ -133,6 +134,7 @@ layout ideas from ui-layouts.com's Animated Beam examples. Copy it into
 - Terminal or code samples with made-up commands or output
 - Stock gradients, gradient text, glow blobs, glassmorphism stacks
 - Emoji in UI or headings
+- Anything about Ariff on the landing page (no founder chip, bio, photo or contact links); that lives on /about only
 - Lorem ipsum, placeholder or invented stats, fake testimonials, fake logos
 - Decorative labels that say nothing ("FIG_000", fake version numbers)
 - Dead links: anything unfinished uses `Upcoming`

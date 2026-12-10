@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { CONTACT, SOCIALS } from "@/lib/site";
-import SocialIcon from "./SocialIcon";
 
+const REPO = "https://github.com/rffgrayson/sap-portfolio";
+
+/** Project-only footer: no personal links (those live on /about). */
 const COLUMNS = [
   {
     title: "Learn",
@@ -10,18 +11,16 @@ const COLUMNS = [
       { label: "SAP Basics", href: "/guides/sap-basics" },
       { label: "Labs", href: "/labs" },
       { label: "Blog", href: "/blog" },
-      { label: "RSS", href: "/blog/rss.xml" },
     ],
   },
   {
-    title: "Ariff",
+    title: "Project",
     links: [
-      { label: "About", href: "/about" },
-      { label: "Book a call", href: CONTACT.cal },
-      { label: "Email", href: `mailto:${CONTACT.email}` },
+      { label: "Source on GitHub", href: REPO },
+      { label: "Report an issue", href: `${REPO}/issues` },
+      { label: "RSS", href: "/blog/rss.xml" },
     ],
   },
-  { title: "Elsewhere", links: SOCIALS },
 ];
 
 const linkClass = "text-[14px] text-muted-foreground transition-colors hover:text-foreground";
@@ -29,11 +28,11 @@ const linkClass = "text-[14px] text-muted-foreground transition-colors hover:tex
 export default function Footer() {
   return (
     <footer className="relative mt-24 overflow-hidden border-t border-border">
-      <div className="mx-auto grid max-w-300 gap-10 px-5 pt-14 pb-10 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:px-8">
+      <div className="mx-auto grid max-w-300 gap-10 px-5 pt-14 pb-10 md:grid-cols-[2fr_1fr_1fr] md:px-8">
         <div>
           <p className="mb-2 font-mono text-[14px] font-bold">fullstack/sap</p>
           <p className="max-w-xs text-[14px] text-muted-foreground">
-            Free SAP guides that start from the basics. Written in Petaling Jaya, Malaysia.
+            Free, open-source SAP guides that start from the basics.
           </p>
         </div>
         {COLUMNS.map((c) => (
@@ -51,10 +50,9 @@ export default function Footer() {
                       href={l.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`${linkClass} ${c.title === "Elsewhere" ? "inline-flex items-center gap-2" : ""}`}
+                      className={linkClass}
                     >
-                      {c.title === "Elsewhere" && <SocialIcon label={l.label} />}
-                      {l.label}
+                      {l.label} ↗
                     </a>
                   )}
                 </li>
@@ -65,7 +63,7 @@ export default function Footer() {
       </div>
 
       <div className="mx-auto flex max-w-300 flex-wrap justify-between gap-2 px-5 pb-6 md:px-8">
-        <p className="label text-dim">© {new Date().getFullYear()} Muhammad Ariff Azman</p>
+        <p className="label text-dim">© {new Date().getFullYear()} Full Stack SAP</p>
         <p className="label text-dim">Not affiliated with SAP SE</p>
       </div>
 

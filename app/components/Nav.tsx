@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import ThemeToggle from "./ThemeToggle";
+import { FaGithub } from "react-icons/fa6";
 
 const NAV_LINKS = [
   { label: "Guides", href: "/guides" },
@@ -64,9 +65,10 @@ export default function Nav() {
           href="https://github.com/rffgrayson/sap-portfolio"
           target="_blank"
           rel="noopener noreferrer"
-          className="hidden shrink-0 rounded-full border border-border px-3.5 py-1.5 font-mono text-[12px] text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground sm:block"
+          className="hidden shrink-0 items-center gap-2 rounded-full border border-border px-3.5 py-1.5 font-mono text-[12px] text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground sm:inline-flex"
         >
-          Source on GitHub ↗
+          <FaGithub aria-hidden className="size-3.5" />
+          Star on GitHub
         </a>
         <ThemeToggle />
         </div>

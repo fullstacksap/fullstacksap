@@ -111,7 +111,7 @@ const FACE_VARIANTS = {
 // Dashed guide lines through the corners of the word's footprint. The
 // horizontals run from the page edge to roughly the width of the headline.
 const GUIDE_START = -80;
-const GUIDE_END = Math.round(VIEW_W * 2.1);
+const GUIDE_END = Math.round(VIEW_W * 1.45);
 const GUIDES = [
   `M${GUIDE_START} ${H}L${GUIDE_END} ${H}`,
   `M${GUIDE_START} ${-DY}L${GUIDE_END} ${-DY}`,

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 const QUESTIONS: { q: string; a: ReactNode }[] = [
@@ -34,18 +33,6 @@ const QUESTIONS: { q: string; a: ReactNode }[] = [
   {
     q: "Can I contribute?",
     a: "Yes. Found a mistake or want a topic covered? Open an issue or a pull request on GitHub.",
-  },
-  {
-    q: "Can I work with you?",
-    a: (
-      <>
-        I take freelance and contract SAP work, and I tutor. See{" "}
-        <Link href="/about" className="text-foreground underline decoration-foreground/30 underline-offset-4">
-          About
-        </Link>{" "}
-        for what I do and how to book a call.
-      </>
-    ),
   },
 ];
 
