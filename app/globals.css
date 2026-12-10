@@ -473,3 +473,20 @@
     font-size: 15.5px;
   }
 }
+
+/* Code morph (shiki-magic-move) in the hero */
+@keyframes cm-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.code-morph .shiki-magic-move-container {
+  background: transparent !important;
+  font-family: var(--font-mono);
+}
+.code-morph .shiki-magic-move-line-number {
+  color: var(--dim);
+  opacity: 0.7;
+  min-width: 1.6em;
+  margin-right: 1.1em;
+  text-align: right;
+}
