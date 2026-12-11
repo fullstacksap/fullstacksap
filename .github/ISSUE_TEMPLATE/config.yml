@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Question or idea
-    url: https://github.com/rffgrayson/sap-portfolio/discussions
+    url: https://github.com/rffgrayson/fullstacksap/discussions
     about: Ask about SAP, a lesson or the project, or propose a bigger change before building it.
   - name: Security problem
-    url: https://github.com/rffgrayson/sap-portfolio/security/advisories/new
+    url: https://github.com/rffgrayson/fullstacksap/security/advisories/new
     about: Report privately. Please don't open a public issue.

@@ -5,12 +5,12 @@
 **Free, open-source SAP guides for people starting from zero.**
 What SAP is first, then ABAP, CAP, Fiori, integration and BTP, one lesson at a time.
 
-[fullstacksap.com](https://fullstacksap.com) · [Start with lesson 01](https://fullstacksap.com/guides/sap-basics/what-sap-is) · [Contribute](CONTRIBUTING.md) · [Discussions](https://github.com/rffgrayson/sap-portfolio/discussions)
+[fullstacksap.com](https://fullstacksap.com) · [Start with lesson 01](https://fullstacksap.com/guides/sap-basics/what-sap-is) · [Contribute](CONTRIBUTING.md) · [Discussions](https://github.com/rffgrayson/fullstacksap/discussions)
 
-[![CI](https://github.com/rffgrayson/sap-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/rffgrayson/sap-portfolio/actions/workflows/ci.yml)
+[![CI](https://github.com/rffgrayson/fullstacksap/actions/workflows/ci.yml/badge.svg)](https://github.com/rffgrayson/fullstacksap/actions/workflows/ci.yml)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-0070f2)](LICENSE)
 [![Lessons: CC BY 4.0](https://img.shields.io/badge/lessons-CC%20BY%204.0-0070f2)](content/LICENSE)
-[![Good first issues](https://img.shields.io/github/issues/rffgrayson/sap-portfolio/good%20first%20issue?label=good%20first%20issues&color=34d399)](https://github.com/rffgrayson/sap-portfolio/issues?q=is%3Aopen+label%3A%22good+first+issue%22)
+[![Good first issues](https://img.shields.io/github/issues/rffgrayson/fullstacksap/good%20first%20issue?label=good%20first%20issues&color=34d399)](https://github.com/rffgrayson/fullstacksap/issues?q=is%3Aopen+label%3A%22good+first+issue%22)
 
 <img src=".github/assets/home.png" alt="The Full Stack SAP home page: a map of how SAP systems connect, next to a code window stepping from cf login to a RAP validation." width="860">
 
@@ -60,15 +60,15 @@ So the lessons are **local first**: CAP and UI5 run on your laptop with no
 SAP account. The basic trials are used for "look and click" lessons. Steps
 that need the BTP trial are written and wait as `upcoming` until it's back.
 The full table lives in [`sap-free-resources`](.claude/skills/sap-free-resources/SKILL.md).
-If you notice a change, [tell us](https://github.com/rffgrayson/sap-portfolio/issues/new/choose).
+If you notice a change, [tell us](https://github.com/rffgrayson/fullstacksap/issues/new/choose).
 
 ## Run it locally
 
 You need **Node.js 20.9+** and **[Bun](https://bun.sh) 1.x**.
 
 ```bash
-git clone https://github.com/rffgrayson/sap-portfolio.git
-cd sap-portfolio
+git clone https://github.com/rffgrayson/fullstacksap.git
+cd fullstacksap
 bun install
 bun dev            # http://localhost:3000
 ```
@@ -107,9 +107,9 @@ You don't need to know React to help. The most useful contributions are:
 4. **Improve the site.** Bugs, accessibility, performance.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) for the details, and
-[look for `good first issue`](https://github.com/rffgrayson/sap-portfolio/issues?q=is%3Aopen+label%3A%22good+first+issue%22)
+[look for `good first issue`](https://github.com/rffgrayson/fullstacksap/issues?q=is%3Aopen+label%3A%22good+first+issue%22)
 if you want a small first step. Questions go to
-[Discussions](https://github.com/rffgrayson/sap-portfolio/discussions).
+[Discussions](https://github.com/rffgrayson/fullstacksap/discussions).
 
 ### Using an AI assistant
 
@@ -137,4 +137,4 @@ whose community-first approach this project tries to copy. UI pieces come from
 [shiki-magic-move](https://github.com/shikijs/shiki-magic-move).
 
 Started by [Ariff Azman](https://fullstacksap.com/team), maintained with
-[everyone who contributes](https://github.com/rffgrayson/sap-portfolio/graphs/contributors).
+[everyone who contributes](https://github.com/rffgrayson/fullstacksap/graphs/contributors).

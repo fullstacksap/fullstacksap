@@ -6,9 +6,9 @@
   "homepage": "https://fullstacksap.com",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/rffgrayson/sap-portfolio.git"
+    "url": "git+https://github.com/rffgrayson/fullstacksap.git"
   },
-  "bugs": "https://github.com/rffgrayson/sap-portfolio/issues",
+  "bugs": "https://github.com/rffgrayson/fullstacksap/issues",
   "license": "MIT",
   "engines": {
     "node": ">=20.9.0"
