@@ -89,7 +89,7 @@ Reuse these. Build a new one only when none fits, and add it to this list.
 | `CodeBlock` | `app/components/mdx/CodeBlock.tsx` | Renders every fenced code block. |
 | `ProfileCard` | `components/reactbits/` | About page only. |
 | `Hero`, `SapMark`, `SapDiagram` | `app/components/home/` | Landing hero. "SAP" in the headline is the 3D mark; clicking it lights the Stripe-style system map (zones, routed lines, labelled pills, three link types: integration / migration / development). Click again to reset. |
-| `CodeMorph` | `app/components/home/CodeMorph.tsx` | Code that morphs between steps (shiki-magic-move + shiki, JS regex engine, custom CDS grammar in `lib/cds-grammar.ts`). Auto-cycles, pauses on hover/focus, labels jump, copy button. Steps live in `sap-flow-steps.ts`: every command must be real, max 9 lines per step. |
+| `CodeWindow` | `app/components/home/CodeWindow.tsx` | One window whose chrome follows the step: terminal (`zsh — cwd`, `$` prompt, no line numbers) or editor (VS Code-style file tabs with type badge, line numbers). Code morphs between steps (shiki-magic-move + shiki JS engine, CDS grammar in `lib/cds-grammar.ts`). Time per step scales with line count; pauses on hover/focus; segmented progress bar jumps; copy on hover (terminal copies only the `$` commands). Steps in `sap-flow-steps.ts`: real commands, real file paths (abapGit names for ABAP), max 9 lines. No breadcrumb row. |
 
 ## System-to-system diagrams (Animated Beam)
 
