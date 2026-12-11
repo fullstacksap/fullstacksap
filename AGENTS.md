@@ -62,6 +62,10 @@ order inside the path. Paths are registered in `lib/tracks.ts`.
 - Before every PR: `npx tsc --noEmit`, `bun run lint`, `bun run build` must pass.
   If Turbopack fails on `next/font/google`, delete `.next` and rebuild.
 - Check changed pages at 1440px and 390px wide. No horizontal scroll.
+- Every page exports metadata through `pageMetadata()` in `lib/seo.ts` (title,
+  description, canonical, Open Graph, X card). A route with its own
+  `opengraph-image.tsx` passes `ownImage: true`. Lessons and paths also render
+  JSON-LD with `app/components/JsonLd.tsx`.
 - Never invent facts about SAP or about Ariff. If unsure, leave a `TODO(verify): …`
   and say so in the PR.
 - No client names and no internal code from real projects.

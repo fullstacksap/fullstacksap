@@ -1,21 +1,17 @@
 import type { MetadataRoute } from "next";
 import { getPublishedLessons, isTrackOpen } from "@/lib/guides";
 import { TRACKS } from "@/lib/tracks";
-import { SITE_URL } from "@/lib/site";
+import { absoluteUrl } from "@/lib/seo";
 
+/** Public pages only. Upcoming paths and lessons 404, so they stay out. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ["", "/guides", "/labs", "/about", "/team", "/support"].map((p) => ({
-    url: `${SITE_URL}${p}`,
-    changeFrequency: "weekly" as const,
-    priority: p === "" ? 1 : 0.8,
-  }));
+  const pages = ["/", "/guides", "/labs", "/about", "/team", "/support"].map((p) => ({ url: absoluteUrl(p) }));
 
   const guides = TRACKS.filter((t) => isTrackOpen(t.slug)).flatMap((t) => [
-    { url: `${SITE_URL}/guides/${t.slug}`, changeFrequency: "weekly" as const, priority: 0.8 },
+    { url: absoluteUrl(`/guides/${t.slug}`) },
     ...getPublishedLessons(t.slug).map((l) => ({
-      url: `${SITE_URL}/guides/${t.slug}/${l.slug}`,
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
+      url: absoluteUrl(`/guides/${t.slug}/${l.slug}`),
+      ...(l.frontmatter.lastVerified ? { lastModified: l.frontmatter.lastVerified } : {}),
     })),
   ]);
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { Map, TerminalSquare, BadgeCheck, GitBranch } from "lucide-react";
 import { FaGithub } from "react-icons/fa6";
@@ -7,12 +8,12 @@ import { TRACKS } from "@/lib/tracks";
 import { CONTACT } from "@/lib/site";
 import { SapMark } from "../components/home/SapMark";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "About",
   description:
     "Full Stack SAP is a free, open-source path into SAP development, built for and with the community.",
-  alternates: { canonical: "/about" },
-};
+  path: "/about",
+});
 
 const REPO = "https://github.com/rffgrayson/sap-portfolio";
 

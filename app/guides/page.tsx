@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Section from "../components/Section";
 import TrackGrid from "../components/TrackGrid";
 import { TRACKS } from "@/lib/tracks";
 import { getLessons } from "@/lib/guides";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Guides",
   description:
     "Structured SAP guides, starting from the basics: what SAP is and how a company runs on it, then ABAP, CAP, integration, BTP and Fiori.",
-  alternates: { canonical: "/guides" },
-};
+  path: "/guides",
+});
 
 export default function GuidesPage() {
   const planned = TRACKS.reduce((n, t) => n + getLessons(t.slug).length, 0);

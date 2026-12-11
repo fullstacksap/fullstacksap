@@ -11,21 +11,16 @@ import Panel from "./components/home/Panel";
 import BtpLabPreview from "./components/home/BtpLabPreview";
 import Faq from "./components/home/Faq";
 import Hero from "./components/home/Hero";
+import JsonLd from "./components/JsonLd";
+import { ORGANIZATION, SITE_DESCRIPTION, pageMetadata } from "@/lib/seo";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: { absolute: "Full Stack SAP — connecting the dots in SAP" },
-  description:
-    "Free, open-source SAP guides that start at what SAP is and build up to ABAP, CAP, integration and BTP, one lesson at a time.",
-  openGraph: {
-    title: "Full Stack SAP",
-    description: "Free, structured SAP guides that start from the basics.",
-    url: "/",
-    siteName: "Full Stack SAP",
-    locale: "en_MY",
-    type: "website",
-  },
-  alternates: { canonical: "/" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Full Stack SAP — learn SAP development for free, step by step",
+  absoluteTitle: true,
+  description: SITE_DESCRIPTION,
+  path: "/",
+});
 
 const pill =
   "inline-flex h-12 items-center justify-center rounded-full px-6 font-mono text-[14px] transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
@@ -36,6 +31,20 @@ export default function Home() {
 
   return (
     <main>
+      <JsonLd
+        data={[
+          ORGANIZATION,
+          {
+            "@type": "WebSite",
+            "@id": `${SITE_URL}/#website`,
+            name: SITE_NAME,
+            url: SITE_URL,
+            description: SITE_DESCRIPTION,
+            inLanguage: "en",
+            publisher: { "@id": ORGANIZATION["@id"] },
+          },
+        ]}
+      />
       <Hero />
 
       {/* ── Start where you are ── */}

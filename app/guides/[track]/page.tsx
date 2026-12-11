@@ -5,6 +5,8 @@ import { TRACKS, getTrack } from "@/lib/tracks";
 import { getLessons, isTrackOpen } from "@/lib/guides";
 import Section from "../../components/Section";
 import Upcoming from "../../components/Upcoming";
+import JsonLd from "../../components/JsonLd";
+import { ORGANIZATION, absoluteUrl, breadcrumbs, pageMetadata } from "@/lib/seo";
 
 const mono = "font-mono uppercase tracking-[0.14em]";
 
@@ -17,11 +19,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ track: string }> }): Promise<Metadata> {
   const { track } = await params;
   const t = getTrack(track);
-  return {
+  return pageMetadata({
     title: t ? `${t.title} guide` : "Guide",
-    description: t?.description,
-    alternates: { canonical: `/guides/${track}` },
-  };
+    description: t?.description ?? "",
+    path: `/guides/${track}`,
+    ownImage: true,
+  });
 }
 
 function LessonRow({ n, title, summary }: { n: number; title: string; summary: string }) {
@@ -41,9 +44,32 @@ export default async function TrackPage({ params }: { params: Promise<{ track: s
   const t = getTrack(track);
   if (!t || !isTrackOpen(track)) notFound();
   const lessons = getLessons(track);
+  const live = lessons.filter((l) => l.live);
 
   return (
     <main className="pt-24">
+      <JsonLd
+        data={[
+          {
+            "@type": "Course",
+            name: t.title,
+            description: t.description,
+            url: absoluteUrl(`/guides/${track}`),
+            inLanguage: "en",
+            isAccessibleForFree: true,
+            provider: ORGANIZATION,
+            hasPart: live.map((l) => ({
+              "@type": "LearningResource",
+              name: l.frontmatter.title,
+              url: absoluteUrl(`/guides/${track}/${l.slug}`),
+            })),
+          },
+          breadcrumbs([
+            { name: "Guides", path: "/guides" },
+            { name: t.title, path: `/guides/${track}` },
+          ]),
+        ]}
+      />
       <Section
         id="track"
         eyebrow={t.area}
