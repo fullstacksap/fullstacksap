@@ -43,6 +43,12 @@ export const mdxComponents: MDXComponents = {
   blockquote: (props) => <blockquote className="blog-blockquote" {...props} />,
   code: (props) => <code className="blog-inline-code" {...props} />,
   pre: (props) => <CodeBlock {...props} />,
+  // Wide tables scroll inside their own box instead of pushing the page sideways on phones.
+  table: (props) => (
+    <div className="my-6 overflow-x-auto" tabIndex={0} role="region" aria-label="Table">
+      <table {...props} />
+    </div>
+  ),
   Callout,
   Tcode,
   a: ({ href, children, ...props }) => {

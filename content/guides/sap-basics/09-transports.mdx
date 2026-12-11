@@ -2,5 +2,98 @@
 title: "Transports: how a change reaches production"
 summary: "What a transport request carries, and how it moves through the landscape."
 path: sap-basics
-status: upcoming
+status: live
+level: 0
+duration: 9
+prerequisites: [sap-basics/system-landscape]
+tools: []
+appliesTo: [private-cloud, on-premise]
+lastVerified: 2026-12-11
 ---
+
+## Goal
+
+Explain what a transport request is, the difference between workbench and customizing requests, and the path a change takes from DEV to PRD.
+
+## Prerequisites
+
+[Lesson 02: DEV, QAS, PRD](/guides/sap-basics/system-landscape). No system needed.
+
+## The idea
+
+### A change needs a vehicle
+
+You fixed a bug in a report in DEV. Testers want it in QAS, and next week the business wants it in PRD. You don't rewrite the fix three times. You put it in a **transport request**, and the request carries it from system to system.
+
+A transport request has a number made of the source system ID, the letter `K` and six digits, for example `S4DK900123`. Every object you change while working on a task is recorded in that request.
+
+### Two kinds of request
+
+| Request type | Carries | Created by |
+| --- | --- | --- |
+| **Workbench request** | Repository objects: programs, classes, tables, CDS views, which are cross-client | Developers |
+| **Customizing request** | Configuration from the IMG, which is client-dependent | Functional consultants |
+
+Each request has **tasks**, one per person working on it. You record your changes in your task, then the request owner releases the whole request.
+
+### The route
+
+1. **Record.** You change an object in DEV and SAP asks which request to put it in.
+2. **Release.** When you're done, you release your task, then the request. Releasing **exports** the request, copying its contents into files on the transport directory.
+3. **Import into QAS.** The request shows up in the QAS **import queue**. A Basis administrator (or an approved process) imports it.
+4. **Test and approve** in QAS.
+5. **Import into PRD**, usually in a planned window.
+
+The route DEV → QAS → PRD is defined once in the **Transport Management System**, <Tcode title="Transport Management System">STMS</Tcode>. You manage your own requests in <Tcode title="Transport Organizer">SE09</Tcode> or <Tcode title="Transport Organizer">SE10</Tcode>.
+
+<Callout type="gotcha">
+Transports import in sequence, and a request carries the whole object, not just your lines. If your colleague's unfinished change to the same class is in an older request, importing yours first can overwrite theirs, or theirs can overwrite yours later. Coordinate before you release.
+</Callout>
+
+### In ABAP Cloud and the cloud editions
+
+ABAP Cloud development, in the BTP ABAP environment and in S/4HANA Cloud Public Edition, still separates development, test and production, but moves code with **software components** and Git-based transport (**gCTS**), managed through apps instead of STMS. The idea is identical: nothing reaches production without passing through test.
+
+## Hands-on
+
+No hands-on in this lesson. You can't transport on a shared trial. You'll use transports on any real project from day one.
+
+## Tcodes and tools
+
+| Tcode or name | What it is | When you'll use it |
+| --- | --- | --- |
+| <Tcode title="Transport Organizer">SE09</Tcode> / <Tcode title="Transport Organizer">SE10</Tcode> | Your transport requests and tasks | Every change you make |
+| <Tcode title="Transport Management System">STMS</Tcode> | Routes and import queues | Checking whether a request reached QAS |
+| `S4DK900123` | A request number: system, K, six digits | Every status update to your team |
+| gCTS | Git-based transport for ABAP Cloud | BTP ABAP environment, cloud editions |
+
+## Common mistakes
+
+- **Releasing too early.** Once released, a request can't take more changes. You'll need a new one for the fix.
+- **Forgetting dependent objects.** You changed a class and a new data element it uses. If the data element is in a different, unreleased request, the import fails in QAS.
+- **Customizing in the wrong client.** The customizing request records the client you work in. Configure in the agreed configuration client.
+- **Importing out of order.** Older requests touching the same objects should usually go first.
+
+## Check yourself
+
+<details>
+<summary>1. You changed a CDS view. Which kind of request does it go in?</summary>
+
+A workbench request, because a CDS view is a repository object.
+</details>
+
+<details>
+<summary>2. What does releasing a request actually do?</summary>
+
+It closes the request for changes and exports its contents so it can be imported into the next system.
+</details>
+
+<details>
+<summary>3. Your request imports into QAS with an error saying a data element doesn't exist. What happened?</summary>
+
+The data element your object uses is in another request that wasn't imported yet, or wasn't released. Find that request and import it first, or move the object into your request before releasing.
+</details>
+
+## Next lesson
+
+[On-premise, RISE and GROW: what changes for a developer](/guides/sap-basics/deployments) — why the same SAP runs three different ways, and what that means for your code.

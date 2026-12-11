@@ -2,5 +2,97 @@
 title: "Where developers fit: ABAP, Fiori, BTP and integration"
 summary: "The technical side of SAP, and which path to take next."
 path: sap-basics
-status: upcoming
+status: live
+level: 0
+duration: 7
+prerequisites: [sap-basics/deployments]
+tools: []
+appliesTo: [public-cloud, private-cloud, on-premise, btp]
+lastVerified: 2026-12-11
 ---
+
+## Goal
+
+Name the main technical roles on an SAP project, say what each one builds, and pick your next learning path.
+
+## Prerequisites
+
+[Lesson 10: On-premise, RISE and GROW](/guides/sap-basics/deployments).
+
+## The idea
+
+### Who builds what on the bike project
+
+Say the bike company wants three things: a check that blocks orders for customers over their credit limit, a phone app for the warehouse, and a nightly feed of orders to a delivery partner. Three different people build them:
+
+| Role | Builds | Main tools |
+| --- | --- | --- |
+| **ABAP developer** | Logic inside the ERP: checks, reports, enhancements, RAP business objects | ADT in Eclipse, ABAP Cloud, CDS |
+| **Fiori / UI5 developer** | The screens people use | SAP Fiori elements, SAPUI5, VS Code |
+| **BTP developer** | Apps and services next to the ERP | CAP (Node.js or Java), Cloud Foundry, SAP Build |
+| **Integration developer** | Connections between SAP and other systems | SAP Integration Suite, PI/PO, APIs, events |
+| **AI developer** | Agents and AI features on business data | Joule Studio, generative AI hub, CAP |
+
+The credit check is ABAP, the warehouse app is Fiori, and the partner feed is integration. Real people cover two or three of these. "Full stack SAP" means being comfortable across them.
+
+### Functional and technical
+
+You'll work next to **functional consultants**, who configure the modules from lesson 06. They know the process. You know how to build. The best developers ask the functional consultant "what is the business trying to do?" before they write a line.
+
+### Which path next
+
+The paths here follow the order most people find easiest:
+
+1. **ABAP basics.** The language, the data dictionary, internal tables, the debugger. Everything inside SAP rests on it.
+2. **ABAP Cloud: RAP and CDS.** The modern way to build inside S/4HANA and on BTP.
+3. **CAP.** Services on BTP, and the path you can do completely on your own laptop.
+4. **Fiori and UI5.** Screens on top of RAP or CAP.
+5. **Integration Suite.** iFlows, APIs, events.
+6. **SAP Business AI.** Agents and AI features, once you know the data and processes they act on.
+
+<Callout type="tip">
+The free BTP and ABAP trials are offline right now. If you want to build something today, start the **CAP** path: it runs locally with no SAP account. Come back to ABAP when the trial is back.
+</Callout>
+
+## Hands-on
+
+No hands-on in this lesson. Pick a path, and the first lesson there has one.
+
+## Tcodes and tools
+
+| Tool | Role | Where it's free |
+| --- | --- | --- |
+| ABAP Development Tools (ADT) for Eclipse | ABAP | Download from tools.hana.ondemand.com |
+| VS Code with SAP extensions | CAP, Fiori | Free, local |
+| CAP (`@sap/cds-dk`) | BTP | npm, local |
+| SAP Integration Suite | Integration | Basic trial on sap.com |
+
+## Common mistakes
+
+- **Picking a path by job ads alone.** Ads change monthly. The fundamentals in SAP Basics and ABAP don't.
+- **Skipping the process.** A developer who doesn't know what a delivery is will build the wrong check, beautifully.
+- **Waiting for the perfect trial.** Start with what's free today: CAP and UI5 run locally.
+
+## Check yourself
+
+<details>
+<summary>1. The business wants a nightly file of orders sent to a delivery partner. Which role builds it?</summary>
+
+An integration developer, usually with SAP Integration Suite.
+</details>
+
+<details>
+<summary>2. Why is CAP a good place to start while the BTP trial is offline?</summary>
+
+Because CAP runs entirely on your own laptop with no SAP account, so you can learn and build without any SAP system.
+</details>
+
+<details>
+<summary>3. You build a credit check that blocks every order for a new customer type the functional consultant forgot to mention. What should you have asked first?</summary>
+
+What the business is trying to achieve and which customers it applies to. Asking about the process before building is part of the developer's job.
+</details>
+
+## Next lesson
+
+You've finished SAP Basics. Next is [the guides](/guides): start ABAP basics, or the CAP path if you want to build something on your laptop today. Both open as their first lessons go live.

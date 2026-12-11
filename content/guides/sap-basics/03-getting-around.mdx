@@ -3,4 +3,82 @@ title: "Getting around: SAP GUI, Fiori and transaction codes"
 summary: "The two front doors into SAP, and how a tcode gets you to a screen."
 path: sap-basics
 status: upcoming
+level: 0
+duration: 12
+prerequisites: [sap-basics/system-landscape]
+tools: [s4-trial]
+appliesTo: [public-cloud, private-cloud, on-premise]
 ---
+
+{/* Stays upcoming until the hands-on is run end to end on the S/4HANA Cloud Public Edition basic trial. */}
+
+## Goal
+
+Open SAP through both front doors, Fiori launchpad and SAP GUI, and get to a screen with a transaction code or an app search.
+
+## Prerequisites
+
+[Lesson 02](/guides/sap-basics/system-landscape). A free SAP account for the S/4HANA Cloud Public Edition basic trial on sap.com.
+
+## The idea
+
+SAP has two user interfaces:
+
+| Front door | Looks like | Where you meet it |
+| --- | --- | --- |
+| **SAP Fiori launchpad** | A browser home page with tiles, one per app | S/4HANA in every deployment. The only option in Public Edition |
+| **SAP GUI** | A desktop client with menus and a command field | ECC, S/4HANA Private Edition and on-premise, and most classic developer work |
+
+In SAP GUI you type a **transaction code** into the command field: `VA03` opens Display Sales Order. Prefix it with `/n` to leave the current screen (`/nVA03`) or `/o` to open a new window (`/oVA03`). Two keys work almost everywhere: **F1** explains the field you're in, **F4** lists the values you can pick.
+
+In Fiori you search for an app by name, or by its tcode for classic apps. Public Edition has no SAP GUI at all.
+
+## Hands-on
+
+**Where:** S/4HANA Cloud Public Edition basic trial, in your browser.
+
+1. Start the trial from sap.com. TODO(verify): current trial page path and sign-up steps.
+2. Open the Fiori launchpad and find the search field. TODO(verify): launchpad layout in the current trial.
+3. Search for "Manage Sales Orders" and open it. TODO(verify): app name and that the trial's demo data includes sales orders.
+4. Open one order and find the sold-to customer and the sales area from lesson 04.
+
+**Expected result:** you see a sales order with customer, items and sales area.
+
+## Tcodes and tools
+
+| Tcode or name | What it is | When you'll use it |
+| --- | --- | --- |
+| <Tcode title="Display Sales Order">VA03</Tcode> | Display a sales order | Lesson 07 |
+| `/n`, `/o` | Leave screen, or new window, before a tcode | Every day in SAP GUI |
+| F1, F4 | Field help, value help | Every field you're unsure about |
+| Fiori launchpad search | Find apps by name | S/4HANA in the browser |
+
+## Common mistakes
+
+- **Looking for SAP GUI in Public Edition.** There isn't one. Use Fiori apps.
+- **Typing a tcode without `/n` while inside a transaction.** Nothing happens. Use `/nVA03`.
+- **Guessing field values.** Press F4.
+
+## Check yourself
+
+<details>
+<summary>1. You're inside a transaction in SAP GUI and want to jump to VA03. What do you type?</summary>
+
+`/nVA03`
+</details>
+
+<details>
+<summary>2. A customer is on Public Edition. Can they log on with SAP GUI?</summary>
+
+No. Public Edition is used through Fiori apps in the browser.
+</details>
+
+<details>
+<summary>3. A field asks for a sales organisation and you don't know the code. What do you press?</summary>
+
+F4, to see the allowed values.
+</details>
+
+## Next lesson
+
+[Org structure: company code, plant, sales org](/guides/sap-basics/org-structure) — what those fields on the sales order actually mean.

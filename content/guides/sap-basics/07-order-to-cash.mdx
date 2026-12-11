@@ -3,4 +3,81 @@ title: "Order to Cash: following one sale end to end"
 summary: "One customer order, from sales order to delivery, invoice and payment."
 path: sap-basics
 status: upcoming
+level: 0
+duration: 15
+prerequisites: [sap-basics/modules]
+tools: [s4-trial]
+appliesTo: [public-cloud, private-cloud, on-premise]
 ---
+
+{/* Stays upcoming until the hands-on is run end to end on the S/4HANA Cloud Public Edition basic trial. */}
+
+## Goal
+
+Follow one sale through its documents, from sales order to payment, and read the document flow that links them.
+
+## Prerequisites
+
+[Lesson 06: The modules](/guides/sap-basics/modules). The S/4HANA Cloud Public Edition basic trial.
+
+## The idea
+
+**Order to Cash** (O2C) is everything between "a customer wants bikes" and "the money is in the bank":
+
+| Step | Document | Module | Classic tcode |
+| --- | --- | --- | --- |
+| 1. Customer orders | Sales order | SD | <Tcode title="Create Sales Order">VA01</Tcode> |
+| 2. Ship the goods | Outbound delivery, then goods issue | SD / MM | <Tcode title="Create Outbound Delivery">VL01N</Tcode>, <Tcode title="Change Outbound Delivery">VL02N</Tcode> |
+| 3. Bill the customer | Billing document, which posts an accounting document | SD → FI | <Tcode title="Create Billing Document">VF01</Tcode> |
+| 4. Receive payment | Incoming payment clears the receivable | FI | <Tcode title="Post Incoming Payments">F-28</Tcode> |
+
+Each document is created **from** the previous one. The **document flow** shows the chain. Open any document and you can walk forwards or backwards. Posting the goods issue reduces stock and posts its value in FI. Creating the billing document posts revenue and a customer receivable.
+
+## Hands-on
+
+**Where:** S/4HANA Cloud Public Edition basic trial.
+
+1. Open the sales order app and display an existing order. TODO(verify): app names and the guided tour available in the current trial.
+2. Open its document flow and list the follow-on documents. TODO(verify): whether the trial's demo orders have deliveries and invoices.
+3. Open the billing document and find the accounting document it posted.
+
+**Expected result:** a chain like sales order → delivery → billing document → accounting document.
+
+## Tcodes and tools
+
+| Tcode or name | What it is |
+| --- | --- |
+| <Tcode title="Display Sales Order">VA03</Tcode> | Display a sales order and its document flow |
+| <Tcode title="Create Billing Document">VF01</Tcode> | Create a billing document |
+| <Tcode title="Display Document">FB03</Tcode> | Display the accounting document |
+| `VBFA` | Document flow table in ECC. TODO(verify): the S/4HANA replacement to name here |
+
+## Common mistakes
+
+- **Billing before goods issue.** Delivery-related billing needs the goods issue posted first.
+- **Fixing data in the wrong document.** Change the price in the order, not by editing the invoice.
+- **Ignoring the document flow.** It answers most "where did this come from?" questions.
+
+## Check yourself
+
+<details>
+<summary>1. Which step reduces stock?</summary>
+
+Posting the goods issue for the delivery.
+</details>
+
+<details>
+<summary>2. Which document creates the customer receivable in FI?</summary>
+
+The billing document, through the accounting document it posts.
+</details>
+
+<details>
+<summary>3. The invoice shows the wrong price. Where do you look first?</summary>
+
+The pricing in the sales order, and the condition records behind it, from lesson 05.
+</details>
+
+## Next lesson
+
+[Procure to Pay](/guides/sap-basics) — the same journey from the buying side.
