@@ -18,21 +18,23 @@ Follow one purchase from requisition to payment, and explain the three-way match
 
 ## Prerequisites
 
-[Lesson 07: Order to Cash](/guides/sap-basics). The S/4HANA Cloud Public Edition basic trial.
+[Lesson 07: Order to Cash](/guides/sap-basics/order-to-cash). The S/4HANA Cloud Public Edition basic trial.
 
 ## The idea
 
-**Procure to Pay** (P2P) is the buying side of the business:
+**Procure to Pay** (P2P) is the buying side of the business. HomeCrew's stock of `AC-15-INV` units is low after the mall's order, so it buys 50 more from CoolBreeze Manufacturing:
 
 | Step | Document | Module | Classic tcode |
 | --- | --- | --- | --- |
-| 1. Someone needs parts | Purchase requisition | MM | <Tcode title="Create Purchase Requisition">ME51N</Tcode> |
+| 1. The warehouse needs units | Purchase requisition | MM | <Tcode title="Create Purchase Requisition">ME51N</Tcode> |
 | 2. Order from a supplier | Purchase order | MM | <Tcode title="Create Purchase Order">ME21N</Tcode> |
 | 3. Parts arrive | Goods receipt, which posts stock and its value | MM → FI | <Tcode title="Goods Movement">MIGO</Tcode> |
 | 4. Supplier invoices | Supplier invoice, which posts the payable | MM → FI | <Tcode title="Enter Incoming Invoice">MIRO</Tcode> |
 | 5. Pay | Payment run | FI | <Tcode title="Payment Run">F110</Tcode> |
 
 The **three-way match** compares the purchase order (what you ordered), the goods receipt (what arrived) and the invoice (what you're asked to pay). If they disagree beyond a tolerance, the invoice is blocked for payment.
+
+Buying work is different. When HomeCrew pays Tukang Pro Services, a subcontractor, for a job, nothing arrives in the warehouse. Instead, someone at HomeCrew confirms the work was done, in a **service entry sheet**, and that confirmation takes the place of the goods receipt in the match.
 
 ## Hands-on
 
@@ -56,7 +58,7 @@ The **three-way match** compares the purchase order (what you ordered), the good
 ## Common mistakes
 
 - **Posting the invoice before the goods receipt** when the order requires goods-receipt-based invoice verification.
-- **Changing quantities on the invoice to make it match.** Find out why it doesn't match first.
+- **Changing quantities on the invoice to make it match.** Find out why it doesn't match first. Two units may still be on the truck.
 - **Forgetting the supplier is a business partner.** Lesson 05.
 
 ## Check yourself
@@ -74,7 +76,7 @@ The goods receipt.
 </details>
 
 <details>
-<summary>3. The supplier invoices 100 parts but only 80 arrived. What happens?</summary>
+<summary>3. CoolBreeze invoices 50 units but only 48 arrived. What happens?</summary>
 
 The quantity differs from the goods receipt beyond tolerance, so the invoice is blocked for payment until someone resolves it.
 </details>

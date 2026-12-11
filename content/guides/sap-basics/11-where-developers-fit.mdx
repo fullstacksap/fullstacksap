@@ -21,9 +21,9 @@ Name the main technical roles on an SAP project, say what each one builds, and p
 
 ## The idea
 
-### Who builds what on the bike project
+### Who builds what at HomeCrew
 
-Say the bike company wants three things: a check that blocks orders for customers over their credit limit, a phone app for the warehouse, and a nightly feed of orders to a delivery partner. Three different people build them:
+Say HomeCrew wants four things this year: a check that blocks orders from B2B customers over their credit limit, a phone app where technicians see the stock in their van, a link that sends jobs from S/4HANA to SAP Field Service Management for dispatch, and a feature that reads a customer's photo of a broken unit and guesses the trade and urgency. Four different people build them:
 
 | Role | Builds | Main tools |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ Say the bike company wants three things: a check that blocks orders for customer
 | **Integration developer** | Connections between SAP and other systems | SAP Integration Suite, PI/PO, APIs, events |
 | **AI developer** | Agents and AI features on business data | Joule Studio, generative AI hub, CAP |
 
-The credit check is ABAP, the warehouse app is Fiori, and the partner feed is integration. Real people cover two or three of these. "Full stack SAP" means being comfortable across them.
+The credit check is ABAP, the van stock app is Fiori, the dispatch link is integration and the photo feature is AI. Real people cover two or three of these. "Full stack SAP" means being comfortable across them. Every path on this site builds a piece of HomeCrew, so the pieces fit together as you go.
 
 ### Functional and technical
 
@@ -45,7 +45,7 @@ The paths here follow the order most people find easiest:
 
 1. **ABAP basics.** The language, the data dictionary, internal tables, the debugger. Everything inside SAP rests on it.
 2. **ABAP Cloud: RAP and CDS.** The modern way to build inside S/4HANA and on BTP.
-3. **CAP.** Services on BTP, and the path you can do completely on your own laptop.
+3. **CAP.** Services on BTP, and the path you can do completely on your own laptop. You build HomeCrew's booking and job tracking app.
 4. **Fiori and UI5.** Screens on top of RAP or CAP.
 5. **Integration Suite.** iFlows, APIs, events.
 6. **SAP Business AI.** Agents and AI features, once you know the data and processes they act on.
@@ -76,7 +76,7 @@ No hands-on in this lesson. Pick a path, and the first lesson there has one.
 ## Check yourself
 
 <details>
-<summary>1. The business wants a nightly file of orders sent to a delivery partner. Which role builds it?</summary>
+<summary>1. HomeCrew wants every new service order sent from S/4HANA to SAP Field Service Management. Which role builds it?</summary>
 
 An integration developer, usually with SAP Integration Suite.
 </details>
@@ -88,11 +88,11 @@ Because CAP runs entirely on your own laptop with no SAP account, so you can lea
 </details>
 
 <details>
-<summary>3. You build a credit check that blocks every order for a new customer type the functional consultant forgot to mention. What should you have asked first?</summary>
+<summary>3. You build a credit check that also blocks home customers like Mr Tan, who pay on the spot. What should you have asked first?</summary>
 
 What the business is trying to achieve and which customers it applies to. Asking about the process before building is part of the developer's job.
 </details>
 
 ## Next lesson
 
-You've finished SAP Basics. Before you pick a path, try [Lab 01: break a BTP landscape](/labs/btp-landscape) to see how the pieces of a BTP app depend on each other. Then start [the CAP path](/guides/cap) if you want to build something on your laptop today, or ABAP basics once its first lessons go live.
+You've finished SAP Basics. Before you pick a path, try [Lab 01: break a BTP landscape](/labs/btp-landscape) to see how the pieces of a BTP app depend on each other. Then start [the CAP path](/guides/cap) if you want to build HomeCrew's booking app on your laptop today, or ABAP basics once its first lessons go live.

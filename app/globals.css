@@ -382,6 +382,8 @@
     color: var(--prose);
   }
   .blog-post-content th { color: var(--foreground); background: var(--card); }
+  /* In a table, `MANDT` stays one word; wide tables scroll in their own box (lib/mdx-components.tsx). */
+  .blog-post-content td .blog-inline-code { overflow-wrap: normal; }
 
   .blog-ul { list-style: disc; }
   .blog-ol { list-style: decimal; }

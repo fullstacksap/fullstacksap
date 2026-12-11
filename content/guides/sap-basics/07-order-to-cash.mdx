@@ -22,7 +22,7 @@ Follow one sale through its documents, from sales order to payment, and read the
 
 ## The idea
 
-**Order to Cash** (O2C) is everything between "a customer wants bikes" and "the money is in the bank":
+**Order to Cash** (O2C) is everything between "Seri Indah Mall wants 50 air-con units" and "the money is in HomeCrew's bank":
 
 | Step | Document | Module | Classic tcode |
 | --- | --- | --- | --- |
@@ -31,7 +31,11 @@ Follow one sale through its documents, from sales order to payment, and read the
 | 3. Bill the customer | Billing document, which posts an accounting document | SD → FI | <Tcode title="Create Billing Document">VF01</Tcode> |
 | 4. Receive payment | Incoming payment clears the receivable | FI | <Tcode title="Post Incoming Payments">F-28</Tcode> |
 
-Each document is created **from** the previous one. The **document flow** shows the chain. Open any document and you can walk forwards or backwards. Posting the goods issue reduces stock and posts its value in FI. Creating the billing document posts revenue and a customer receivable.
+Each document is created **from** the previous one. The **document flow** shows the chain. Open any document and you can walk forwards or backwards. Posting the goods issue reduces stock in `HCKL` and posts its value in FI. Creating the billing document posts revenue and a receivable for the mall.
+
+### The service version
+
+HomeCrew also sells work, not only boxes. When Mr Tan books a repair for a leaking pipe, there's nothing to deliver. The chain is different: a **service order** records the job, the technician's work is recorded in a **service confirmation**, and the confirmation is released for billing, which creates the billing document. In S/4HANA Service you'll find these in the **Manage Service Orders** and **Release for Billing** apps. The CAP path builds HomeCrew's booking app on top of this flow.
 
 ## Hands-on
 
@@ -73,11 +77,11 @@ The billing document, through the accounting document it posts.
 </details>
 
 <details>
-<summary>3. The invoice shows the wrong price. Where do you look first?</summary>
+<summary>3. The mall's invoice shows the wrong price per unit. Where do you look first?</summary>
 
 The pricing in the sales order, and the condition records behind it, from lesson 05.
 </details>
 
 ## Next lesson
 
-[Procure to Pay](/guides/sap-basics) — the same journey from the buying side.
+[Procure to Pay](/guides/sap-basics/procure-to-pay) — the same journey from the buying side: how HomeCrew buys the units it just sold.
