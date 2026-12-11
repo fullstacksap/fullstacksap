@@ -1,3 +1,4 @@
+import { REPO_URL } from "@/lib/site";
 import type { ReactNode } from "react";
 
 const QUESTIONS: { q: string; a: ReactNode }[] = [
@@ -7,7 +8,7 @@ const QUESTIONS: { q: string; a: ReactNode }[] = [
       <>
         Yes. Every lesson, no account, no paywall. The site itself is open source on{" "}
         <a
-          href="https://github.com/rffgrayson/sap-portfolio"
+          href={REPO_URL}
           target="_blank"
           rel="noopener noreferrer"
           className="text-foreground underline decoration-foreground/30 underline-offset-4"

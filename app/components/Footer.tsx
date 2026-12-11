@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-const REPO = "https://github.com/rffgrayson/sap-portfolio";
+import { REPO } from "@/lib/site";
 
 /** Project-only footer: no personal links (those live on /about). */
 const COLUMNS = [
@@ -15,8 +15,9 @@ const COLUMNS = [
   {
     title: "Project",
     links: [
-      { label: "Source on GitHub", href: REPO },
-      { label: "Report an issue", href: `${REPO}/issues` },
+      { label: "Source on GitHub", href: REPO.home },
+      { label: "Contribute", href: REPO.contributing },
+      { label: "Report an issue", href: REPO.newIssue },
       { label: "Support us", href: "/support" },
       { label: "About", href: "/about" },
     ],
@@ -63,7 +64,16 @@ export default function Footer() {
       </div>
 
       <div className="mx-auto flex max-w-300 flex-wrap justify-between gap-2 px-5 pb-6 md:px-8">
-        <p className="label text-dim">© {new Date().getFullYear()} Full Stack SAP</p>
+        <p className="label text-dim">
+          © {new Date().getFullYear()} Full Stack SAP ·{" "}
+          <a href={`${REPO.home}/blob/main/LICENSE`} className="hover:text-foreground">
+            Code MIT
+          </a>{" "}
+          ·{" "}
+          <a href={`${REPO.home}/blob/main/content/LICENSE`} className="hover:text-foreground">
+            Lessons CC BY 4.0
+          </a>
+        </p>
         <p className="label text-dim">Not affiliated with SAP SE</p>
       </div>
 

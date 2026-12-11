@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { REPO } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { Star, GitPullRequest, Megaphone, HandHeart } from "lucide-react";
@@ -12,22 +13,21 @@ export const metadata: Metadata = pageMetadata({
   path: "/support",
 });
 
-const REPO = "https://github.com/rffgrayson/sap-portfolio";
 
 const WAYS = [
   {
     icon: Star,
     title: "Star the repo",
     text: "Stars help other people find the project on GitHub. It takes one click.",
-    href: REPO,
+    href: REPO.home,
     cta: "Star on GitHub",
   },
   {
     icon: GitPullRequest,
     title: "Contribute",
     text: "Fix a typo, correct a tcode, or write a lesson. Every lesson is an MDX file in the repo.",
-    href: `${REPO}/issues`,
-    cta: "Open an issue",
+    href: REPO.contributing,
+    cta: "How to contribute",
   },
   {
     icon: Megaphone,

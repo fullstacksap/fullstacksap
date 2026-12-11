@@ -5,7 +5,7 @@ import { Map, TerminalSquare, BadgeCheck, GitBranch } from "lucide-react";
 import { FaGithub } from "react-icons/fa6";
 import { getLessons } from "@/lib/guides";
 import { TRACKS } from "@/lib/tracks";
-import { CONTACT } from "@/lib/site";
+import { CONTACT, REPO } from "@/lib/site";
 import { SapMark } from "../components/home/SapMark";
 
 export const metadata: Metadata = pageMetadata({
@@ -15,7 +15,6 @@ export const metadata: Metadata = pageMetadata({
   path: "/about",
 });
 
-const REPO = "https://github.com/rffgrayson/sap-portfolio";
 
 /* Layout follows The Odin Project's About page: intro, four "what to expect"
    blocks, an overview strip, origin + open source cards, then contact. */
@@ -132,7 +131,7 @@ export default function AboutPage() {
               </p>
               <p>
                 Full Stack SAP gets better with every contribution. If you want to help, find out{" "}
-                <a href={`${REPO}/issues`} target="_blank" rel="noopener noreferrer" className={link}>
+                <a href={REPO.contributing} target="_blank" rel="noopener noreferrer" className={link}>
                   how to contribute
                 </a>
                 .
@@ -152,7 +151,7 @@ export default function AboutPage() {
             <h2 className={h2}>Want to contact us?</h2>
             <p className="mx-auto mt-4 max-w-md text-[17px] leading-[1.7] text-muted-foreground">
               Ask questions and share ideas with the community on{" "}
-              <a href={`${REPO}/issues`} target="_blank" rel="noopener noreferrer" className={link}>
+              <a href={REPO.discussions} target="_blank" rel="noopener noreferrer" className={link}>
                 GitHub
               </a>
               , or{" "}
@@ -162,7 +161,7 @@ export default function AboutPage() {
               .
             </p>
             <a
-              href={`${REPO}/issues`}
+              href={REPO.newIssue}
               target="_blank"
               rel="noopener noreferrer"
               className={`${button} mt-8 border border-border bg-card text-foreground hover:border-foreground/40`}
@@ -179,7 +178,7 @@ export default function AboutPage() {
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <a
-              href={`${REPO}/issues`}
+              href={REPO.contributing}
               target="_blank"
               rel="noopener noreferrer"
               className={`${button} bg-primary text-primary-foreground hover:opacity-90`}

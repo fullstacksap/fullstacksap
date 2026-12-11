@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { SITE_NAME, SITE_URL } from "./site";
+import { REPO_URL, SITE_NAME, SITE_URL } from "./site";
 
-export const REPO_URL = "https://github.com/rffgrayson/sap-portfolio";
 export const SITE_DESCRIPTION =
   "Free, open-source SAP guides that start at what SAP is and build up to ABAP, CAP, integration and BTP, one lesson at a time.";
 

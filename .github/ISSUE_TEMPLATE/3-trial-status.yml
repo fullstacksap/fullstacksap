@@ -1,0 +1,26 @@
+name: Free SAP system changed
+description: A free trial or tool went offline, came back, or changed its limits.
+title: "[Trial] "
+labels: ["trial status"]
+body:
+  - type: input
+    id: system
+    attributes:
+      label: System or tool
+      placeholder: SAP BTP trial
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What changed
+      description: Offline, back, new limits, new sign-up flow…
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source
+      description: Link to SAP's page or announcement, and the date you checked.
+    validations:
+      required: true
