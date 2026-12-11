@@ -8,6 +8,7 @@
 | Write or edit any words a visitor reads | `sap-senior-voice` |
 | Write or restructure a lesson or learning path | `sap-lesson-author` + `sap-senior-voice` |
 | Add a hands-on step or an external link | `sap-free-resources` |
+| Write any example, sample data, scenario or exercise | `homecrew-case` |
 
 ## Mission
 
@@ -52,7 +53,7 @@ public/
   certs/                 certification badge images supplied by Ariff
 assets/fonts/            fonts for generated share images (OFL)
 .github/                 CI, issue and PR templates, CODEOWNERS
-.claude/skills/          the four skills listed above
+.claude/skills/          the five skills listed above
 ```
 
 Contributor-facing docs: `README.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`,
