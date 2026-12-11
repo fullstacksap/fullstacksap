@@ -13,7 +13,7 @@ worth reporting:
 
 Please don't open a public issue. Use one of these:
 
-- GitHub's **[Report a vulnerability](https://github.com/rffgrayson/sap-portfolio/security/advisories/new)** form (private)
+- GitHub's **[Report a vulnerability](https://github.com/rffgrayson/fullstacksap/security/advisories/new)** form (private)
 - Email **ariffazman485@gmail.com** with "Security" in the subject
 
 Include what you found, how to reproduce it and what an attacker could do with it.

@@ -14,7 +14,7 @@ This guide covers:
 7. [Using AI tools](#using-ai-tools)
 8. [Licensing of your contribution](#licensing-of-your-contribution)
 
-Questions that aren't bugs go to [Discussions](https://github.com/rffgrayson/sap-portfolio/discussions).
+Questions that aren't bugs go to [Discussions](https://github.com/rffgrayson/fullstacksap/discussions).
 Everyone here follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## What we're looking for
@@ -25,9 +25,9 @@ Everyone here follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 | A free SAP trial went offline, came back or changed its limits | **Free SAP system changed** issue |
 | A new lesson, or a lesson marked "Upcoming" | **Write or claim a lesson** issue, before you start writing |
 | A bug, accessibility problem or layout issue on the site | **Site bug** issue |
-| A new feature or a bigger site change | A [Discussion](https://github.com/rffgrayson/sap-portfolio/discussions) first, so nobody builds something that won't be merged |
+| A new feature or a bigger site change | A [Discussion](https://github.com/rffgrayson/fullstacksap/discussions) first, so nobody builds something that won't be merged |
 
-New here? Look for [`good first issue`](https://github.com/rffgrayson/sap-portfolio/issues?q=is%3Aopen+label%3A%22good+first+issue%22).
+New here? Look for [`good first issue`](https://github.com/rffgrayson/fullstacksap/issues?q=is%3Aopen+label%3A%22good+first+issue%22).
 
 ## Ground rules
 
@@ -112,8 +112,8 @@ once every hands-on step has been run on a free system on the `lastVerified` dat
 You need **Node.js 20.9+** and **Bun 1.x**.
 
 ```bash
-git clone https://github.com/<you>/sap-portfolio.git
-cd sap-portfolio
+git clone https://github.com/<you>/fullstacksap.git
+cd fullstacksap
 bun install
 bun dev
 ```
@@ -161,5 +161,5 @@ By opening a pull request you agree that:
 - code you contribute is released under the [MIT License](LICENSE), and
 - lessons and other writing in `content/` are released under [CC BY 4.0](content/LICENSE).
 
-You keep your copyright. You're credited on GitHub's [contributors page](https://github.com/rffgrayson/sap-portfolio/graphs/contributors),
+You keep your copyright. You're credited on GitHub's [contributors page](https://github.com/rffgrayson/fullstacksap/graphs/contributors),
 which the site's [Team page](https://fullstacksap.com/team) links to.
