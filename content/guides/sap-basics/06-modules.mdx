@@ -2,5 +2,108 @@
 title: "The modules: FI, CO, MM, SD and friends"
 summary: "What each module owns, and where one hands work to the next."
 path: sap-basics
-status: upcoming
+status: live
+level: 0
+duration: 9
+prerequisites: [sap-basics/master-vs-transactional]
+tools: []
+appliesTo: [public-cloud, private-cloud, on-premise]
+lastVerified: 2026-12-11
 ---
+
+## Goal
+
+Say what the main SAP modules do, which one owns which part of a process, and where one module hands work to another.
+
+## Prerequisites
+
+[Lesson 05: Master data and transactional data](/guides/sap-basics/master-vs-transactional). No system needed.
+
+## The idea
+
+### Who touches the bike order?
+
+Go back to our 10 bicycles. Each step belongs to a different part of SAP:
+
+1. The sales order is **SD** (Sales and Distribution).
+2. Checking and moving stock is **MM** (Materials Management), with the warehouse sometimes in **EWM** (Extended Warehouse Management).
+3. Building the bikes in the factory is **PP** (Production Planning).
+4. The invoice and the money are **FI** (Financial Accounting).
+5. "Did this order make a profit?" is **CO** (Controlling).
+
+These areas are called **modules**. It's an old word. SAP's own documents now talk about lines of business, but every consultant still says "I'm an SD consultant" or "that's an FI question".
+
+### The modules you'll hear most
+
+| Module | Owns | Typical question |
+| --- | --- | --- |
+| **FI** Financial Accounting | General ledger, receivables, payables, assets | "Is this posted to the right account?" |
+| **CO** Controlling | Cost centres, internal orders, profitability | "Which department spent this?" |
+| **SD** Sales and Distribution | Quotes, sales orders, deliveries, billing | "Why is the price wrong?" |
+| **MM** Materials Management | Purchasing, stock, inventory valuation | "Why hasn't the stock arrived?" |
+| **PP** Production Planning | Planning and manufacturing orders | "When will the bikes be built?" |
+| **QM** Quality Management | Inspections | "Did this batch pass?" |
+| **PM** Plant Maintenance | Maintaining machines | "When was this machine serviced?" |
+| **EWM** Extended Warehouse Management | Detailed warehouse processes | "Which bin is this pallet in?" |
+
+HR is usually **SAP SuccessFactors** in the cloud now. Procurement often adds **SAP Ariba**. Both connect to the ERP through integration, which is why integration is its own career path.
+
+### The hand-offs are where things break
+
+The modules aren't separate programs. They share one database, and one module's step creates another module's document:
+
+- **SD → FI:** creating the billing document in SD posts revenue and a receivable in FI automatically.
+- **MM → FI:** a goods receipt in MM posts the stock value in FI. The supplier invoice posts the payable.
+- **Everything → CO:** costs and revenues carry cost centres or profit centres, so CO can report on them.
+
+<Callout type="tip">
+When a business user says "SD and FI don't match", the problem is almost always in a hand-off: the account determination that decides which FI account a billing document posts to. Learn where the hand-offs are and you'll find bugs faster than people who only know one module.
+</Callout>
+
+### What this means for developers
+
+You don't need to be a functional consultant. But every development is for a module. A pricing exit is SD. A goods receipt check is MM. A custom report on profit is CO. Knowing the module tells you which tables, which tcodes and which consultant to ask.
+
+## Hands-on
+
+No hands-on in this lesson. Lessons 07 and 08 follow one sale and one purchase through the modules on a real system.
+
+## Tcodes and tools
+
+| Tcode | Module | What it does |
+| --- | --- | --- |
+| <Tcode title="Create Sales Order">VA01</Tcode> | SD | Create a sales order |
+| <Tcode title="Create Purchase Order">ME21N</Tcode> | MM | Create a purchase order |
+| <Tcode title="Goods Movement">MIGO</Tcode> | MM | Post a goods receipt or issue |
+| <Tcode title="Display Document">FB03</Tcode> | FI | Display an accounting document |
+| <Tcode title="Maintain Business Partner">BP</Tcode> | All | Customers and suppliers |
+
+## Common mistakes
+
+- **Treating modules as separate systems.** They share one database. A change in SD configuration can change what FI posts.
+- **Learning one module in isolation.** Most real problems sit between two modules.
+- **Assuming every company uses every module.** Many use FI, CO, SD and MM and nothing else.
+
+## Check yourself
+
+<details>
+<summary>1. Which module posts the revenue when a billing document is created?</summary>
+
+FI. The billing document is created in SD and posts automatically to FI.
+</details>
+
+<details>
+<summary>2. A manager asks which department spent the most on travel. Which module answers that?</summary>
+
+CO, through cost centres.
+</details>
+
+<details>
+<summary>3. Billing documents start posting to the wrong revenue account after an SD configuration change. Where would you look?</summary>
+
+At the account determination between SD and FI, the configuration that decides which general ledger account a billing document posts to.
+</details>
+
+## Next lesson
+
+Lesson 07, *Order to Cash*, follows one sale on a free system and goes live once its steps are verified. Until then, continue with [lesson 09: Transports](/guides/sap-basics/transports).

@@ -2,5 +2,101 @@
 title: "Master data and transactional data"
 summary: "Customers and materials versus the orders and invoices that use them."
 path: sap-basics
-status: upcoming
+status: live
+level: 0
+duration: 8
+prerequisites: [sap-basics/org-structure]
+tools: []
+appliesTo: [public-cloud, private-cloud, on-premise]
+lastVerified: 2026-12-11
 ---
+
+## Goal
+
+Tell master data from transactional data, name the main master data objects in S/4HANA, and explain why bad master data causes most "the system is broken" tickets.
+
+## Prerequisites
+
+[Lesson 04: Org structure](/guides/sap-basics/org-structure). No system needed.
+
+## The idea
+
+### One order, two kinds of data
+
+The bike shop orders 10 bicycles again. To create that sales order, SAP pulls in:
+
+- **the customer**: name, address, payment terms, which sales area they buy from
+- **the material**: the bicycle, its weight, its unit of measure, which plant makes it
+- **prices**: what this customer pays for this bicycle
+
+None of that is typed into the order. It already exists. The order only adds what is new today: 10 bicycles, delivery next Friday.
+
+That's the split:
+
+| | Master data | Transactional data |
+| --- | --- | --- |
+| What it is | Things the business keeps using | Events that happen once |
+| Examples | Customer, supplier, material, price, cost centre | Sales order, delivery, invoice, purchase order, payment |
+| How long it lives | Years | Created, completed, archived |
+| How often it changes | Rarely | Created all day |
+| Who owns it | Master data team, key users | Everyone doing the work |
+
+### The master data you'll meet first
+
+- **Business partner.** In S/4HANA, customers and suppliers are both **business partners**, maintained in <Tcode title="Maintain Business Partner">BP</Tcode>. The old customer and vendor tables (`KNA1`, `LFA1`) still exist and are kept in sync. The general business partner data is in `BUT000`.
+- **Material.** Anything you buy, make or sell. Maintained in <Tcode title="Create Material">MM01</Tcode>, displayed in <Tcode title="Display Material">MM03</Tcode>. It has views per org level: general data in `MARA`, plant data in `MARC`, stock per storage location in `MARD`.
+- **Prices.** Stored as **condition records**, for example a price per customer and material, maintained in <Tcode title="Create Condition">VK11</Tcode>.
+
+Notice the org levels from lesson 04 again: a material can be made in one plant and stored in another, so parts of its data are kept per plant and per storage location.
+
+### Transactional data points back to master data
+
+A sales order is stored in a header table `VBAK` and an item table `VBAP`. The item doesn't copy the whole material. It stores the material number and looks the rest up. Purchase orders work the same way (`EKKO`, `EKPO`), and so do accounting documents (`BKPF` header, and the **Universal Journal** `ACDOCA` for line items in S/4HANA).
+
+<Callout type="real-project">
+On projects, a large share of "the order won't save" or "the price is wrong" tickets are master data problems: a material not extended to the plant, a customer missing a sales area, a price record that expired yesterday. Check the master data before you debug the code.
+</Callout>
+
+## Hands-on
+
+No hands-on in this lesson. You'll display a material and a business partner on a real system once lesson 03 is live.
+
+## Tcodes and tools
+
+| Tcode or name | What it is | When you'll use it |
+| --- | --- | --- |
+| <Tcode title="Maintain Business Partner">BP</Tcode> | Customers and suppliers in S/4HANA | Every Order to Cash and Procure to Pay process |
+| <Tcode title="Display Material">MM03</Tcode> | Display a material | Checking material data per plant |
+| <Tcode title="Create Condition">VK11</Tcode> | Create a price condition record | Pricing questions |
+| `MARA`, `MARC`, `MARD` | Material: general, plant, storage location | Reading material data in code |
+| `VBAK`, `VBAP` | Sales order header and items | Reading orders in code |
+
+## Common mistakes
+
+- **Copying master data into custom tables.** Then you have two versions of the truth. Read the master data where it lives.
+- **Assuming a material exists everywhere.** A material is created per org level. It can exist in plant PEN1 and not in JHR1.
+- **Calling it a bug before checking master data.** Look at the customer, the material and the price first.
+
+## Check yourself
+
+<details>
+<summary>1. Is a purchase order master data or transactional data?</summary>
+
+Transactional. It's an event that happens once and refers to master data (supplier, material, prices).
+</details>
+
+<details>
+<summary>2. In S/4HANA, where do you maintain a new customer?</summary>
+
+As a business partner in transaction BP. The customer tables are kept in sync from there.
+</details>
+
+<details>
+<summary>3. A sales order fails for plant JHR1 but works for PEN1 with the same material. What do you check first?</summary>
+
+Whether the material is extended to plant JHR1, meaning whether it has plant data for JHR1. Missing plant data is a master data problem, not a code problem.
+</details>
+
+## Next lesson
+
+[The modules: FI, CO, MM, SD and friends](/guides/sap-basics/modules) — which part of SAP owns which data and process.

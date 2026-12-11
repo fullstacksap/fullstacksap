@@ -3,4 +3,82 @@ title: "Procure to Pay: following one purchase end to end"
 summary: "One purchase, from requisition to goods receipt, invoice and payment."
 path: sap-basics
 status: upcoming
+level: 0
+duration: 15
+prerequisites: [sap-basics/order-to-cash]
+tools: [s4-trial]
+appliesTo: [public-cloud, private-cloud, on-premise]
 ---
+
+{/* Stays upcoming until the hands-on is run end to end on the S/4HANA Cloud Public Edition basic trial. */}
+
+## Goal
+
+Follow one purchase from requisition to payment, and explain the three-way match between purchase order, goods receipt and invoice.
+
+## Prerequisites
+
+[Lesson 07: Order to Cash](/guides/sap-basics). The S/4HANA Cloud Public Edition basic trial.
+
+## The idea
+
+**Procure to Pay** (P2P) is the buying side of the business:
+
+| Step | Document | Module | Classic tcode |
+| --- | --- | --- | --- |
+| 1. Someone needs parts | Purchase requisition | MM | <Tcode title="Create Purchase Requisition">ME51N</Tcode> |
+| 2. Order from a supplier | Purchase order | MM | <Tcode title="Create Purchase Order">ME21N</Tcode> |
+| 3. Parts arrive | Goods receipt, which posts stock and its value | MM → FI | <Tcode title="Goods Movement">MIGO</Tcode> |
+| 4. Supplier invoices | Supplier invoice, which posts the payable | MM → FI | <Tcode title="Enter Incoming Invoice">MIRO</Tcode> |
+| 5. Pay | Payment run | FI | <Tcode title="Payment Run">F110</Tcode> |
+
+The **three-way match** compares the purchase order (what you ordered), the goods receipt (what arrived) and the invoice (what you're asked to pay). If they disagree beyond a tolerance, the invoice is blocked for payment.
+
+## Hands-on
+
+**Where:** S/4HANA Cloud Public Edition basic trial.
+
+1. Open an existing purchase order. TODO(verify): app name and demo data in the current trial.
+2. Find its goods receipt and supplier invoice in the purchase order history. TODO(verify): whether the trial data includes them.
+3. Compare quantities and amounts across the three documents.
+
+**Expected result:** you can explain whether the invoice matches the order and the receipt.
+
+## Tcodes and tools
+
+| Tcode or name | What it is |
+| --- | --- |
+| <Tcode title="Display Purchase Order">ME23N</Tcode> | Display a purchase order and its history |
+| <Tcode title="Goods Movement">MIGO</Tcode> | Goods receipt |
+| <Tcode title="Enter Incoming Invoice">MIRO</Tcode> | Supplier invoice |
+| `EKKO`, `EKPO` | Purchase order header and items |
+
+## Common mistakes
+
+- **Posting the invoice before the goods receipt** when the order requires goods-receipt-based invoice verification.
+- **Changing quantities on the invoice to make it match.** Find out why it doesn't match first.
+- **Forgetting the supplier is a business partner.** Lesson 05.
+
+## Check yourself
+
+<details>
+<summary>1. Which three documents take part in the three-way match?</summary>
+
+The purchase order, the goods receipt and the supplier invoice.
+</details>
+
+<details>
+<summary>2. Which step increases stock?</summary>
+
+The goods receipt.
+</details>
+
+<details>
+<summary>3. The supplier invoices 100 parts but only 80 arrived. What happens?</summary>
+
+The quantity differs from the goods receipt beyond tolerance, so the invoice is blocked for payment until someone resolves it.
+</details>
+
+## Next lesson
+
+[Transports: how a change reaches production](/guides/sap-basics/transports) — back to the technical side.

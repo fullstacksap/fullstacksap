@@ -2,5 +2,102 @@
 title: "DEV, QAS, PRD: why there are three of everything"
 summary: "Where changes are built, tested and used, and what a client number means."
 path: sap-basics
-status: upcoming
+status: live
+level: 0
+duration: 8
+prerequisites: [sap-basics/what-sap-is]
+tools: []
+appliesTo: [public-cloud, private-cloud, on-premise]
+lastVerified: 2026-12-11
 ---
+
+## Goal
+
+Explain why an SAP company runs at least three systems, what each one is for, and what the client number on the logon screen means.
+
+## Prerequisites
+
+[Lesson 01: What SAP actually is](/guides/sap-basics/what-sap-is). No system needed.
+
+## The idea
+
+### One careless change at 4 pm
+
+A consultant changes a pricing rule directly in the live system at 4 pm. At 4:05 nobody can save a sales order, because the rule now needs a field nobody fills in. Trucks wait at the warehouse. The company loses an afternoon of sales.
+
+That is why nobody changes a live SAP system directly. Instead, a company runs a **landscape**: several copies of SAP, each with one job.
+
+### The three systems
+
+| System | Short name | What happens there | Who uses it |
+| --- | --- | --- | --- |
+| Development | **DEV** | Developers and consultants build and configure | The project team |
+| Quality assurance | **QAS** (or QA, TST) | Changes are tested with realistic data | Testers, key users |
+| Production | **PRD** | The business runs: real orders, real money | Everyone in the company |
+
+A change is built in DEV, moved to QAS, tested, approved, and only then moved to PRD. The vehicle that carries the change is a **transport**, covered in lesson 09.
+
+Each system has a three-character **system ID (SID)**, for example `S4D`, `S4Q`, `S4P`. You'll see it on every screen and in every transport number.
+
+Bigger companies add more: a **sandbox** to try things that never move anywhere, a **pre-production** copy of PRD for final checks, or a **training** system.
+
+### Clients: several companies in one system
+
+When you log on to an SAP system you enter four things: system, **client**, user and language. The client is a three-digit number such as `100`.
+
+A **client** is a self-contained area inside one system with its own business data, users and most of its configuration. Two clients in the same system can't see each other's sales orders.
+
+Some things are **client-dependent**: customers, materials, orders, users and most configuration. Others are **cross-client**: programs, data dictionary objects and some technical settings. Those live once per system and every client sees them.
+
+<Callout type="gotcha">
+Change an ABAP program in DEV client 100 and it changes for every client in that system, because programs are cross-client. Change a pricing setting and it only changes in client 100. Mixing these up is a classic first-month mistake.
+</Callout>
+
+You'll often see more than one client in DEV: one where configuration is done (for example `100`) and one with test data for developers (for example `200`). SAP delivers client `000` as its own reference client. You don't work in it.
+
+### Cloud editions use the same idea
+
+In S/4HANA Cloud and on SAP BTP you'll hear "tenants" and "subaccounts" instead of systems and clients. The rule is the same: build and test somewhere safe, and only then move to production.
+
+## Hands-on
+
+No hands-on in this lesson. Lesson 03 is the first one where you click around a real system.
+
+## Tcodes and tools
+
+| Tcode or name | What it is | When you'll use it |
+| --- | --- | --- |
+| <Tcode title="Client administration">SCC4</Tcode> | Lists the clients in a system and their settings | When you want to know what a client is for |
+| System ID (SID) | Three-character name of a system | On every screen and transport number |
+| Transport | The package that carries a change from DEV to PRD | Lesson 09 |
+
+## Common mistakes
+
+- **Testing in DEV and calling it tested.** DEV has thin, made-up data. A change can work in DEV and fail in QAS on real-looking data. Test in QAS.
+- **Thinking a client is a separate system.** It isn't. Clients share programs and the database server. Only the business data and most configuration are separate.
+- **Configuring in the wrong client.** Configuration is client-dependent. If you configure in the test-data client, the transport won't contain it.
+- **"Just a small change in production."** There's no such thing. Even a one-character change goes through DEV and QAS.
+
+## Check yourself
+
+<details>
+<summary>1. Why can't a consultant change a pricing rule directly in PRD?</summary>
+
+Because PRD is where the business runs. A wrong change stops real work. Changes are built in DEV, tested in QAS and only then moved to PRD.
+</details>
+
+<details>
+<summary>2. You change an ABAP report in DEV client 100. Does client 200 in the same system see the change?</summary>
+
+Yes. Programs are cross-client, so every client in that system uses the changed version.
+</details>
+
+<details>
+<summary>3. A tester says "it works in DEV, so it will work in PRD." What could still break?</summary>
+
+DEV has little and artificial data. Real volumes, real master data and settings that only exist in QAS or PRD can make the change fail. That's what QAS testing is for.
+</details>
+
+## Next lesson
+
+Lesson 03, *Getting around: SAP GUI, Fiori and transaction codes*, walks you through a free SAP system. It goes live once its steps are verified on the current trial. Until then, continue with [lesson 04: Org structure](/guides/sap-basics/org-structure), because every screen you'll see asks for those units.

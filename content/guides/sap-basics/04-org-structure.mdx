@@ -2,5 +2,107 @@
 title: "Org structure: company code, plant, sales org"
 summary: "How SAP models a real company, and why almost every screen asks for these."
 path: sap-basics
-status: upcoming
+status: live
+level: 0
+duration: 9
+prerequisites: [sap-basics/system-landscape]
+tools: []
+appliesTo: [public-cloud, private-cloud, on-premise]
+lastVerified: 2026-12-11
 ---
+
+## Goal
+
+Name the main organisational units in SAP, say what each one represents in a real company, and explain why a sales order asks for a sales organisation and a plant.
+
+## Prerequisites
+
+[Lesson 02: DEV, QAS, PRD](/guides/sap-basics/system-landscape). No system needed.
+
+## The idea
+
+### A bike company with two countries
+
+Our bicycle manufacturer from lesson 01 has grown:
+
+- a company in Malaysia and one in Singapore, each with its own books
+- a factory in Penang and a warehouse in Johor
+- a sales team for shops and one for online orders
+
+SAP needs to know all of that before anyone can create an order, because every document has to land somewhere: which company earns the money, which site ships the goods, which team sold it. SAP models this with **organisational units**, set up once during the project.
+
+### The units you'll meet first
+
+| Unit | What it represents | Example | Key field |
+| --- | --- | --- | --- |
+| **Client** | The whole group, in one SAP system | `100` | `MANDT` |
+| **Company code** | A legal entity with its own balance sheet | `MY01`, `SG01` | `BUKRS` |
+| **Controlling area** | Where internal cost accounting happens | `A000` | `KOKRS` |
+| **Plant** | A site that makes or stores goods | `PEN1` (Penang factory) | `WERKS` |
+| **Storage location** | A place inside a plant where stock sits | `0001` (raw materials) | `LGORT` |
+| **Sales organisation** | The unit legally responsible for selling | `MY10` | `VKORG` |
+| **Distribution channel** | How you sell | `10` shops, `20` online | `VTWEG` |
+| **Division** | A product line | `00` bicycles | `SPART` |
+| **Purchasing organisation** | The unit that negotiates with suppliers | `MY50` | `EKORG` |
+
+Sales organisation + distribution channel + division together form a **sales area**. Every sales order belongs to exactly one sales area.
+
+### How they connect
+
+The units are assigned to each other, and those assignments decide where money and goods go:
+
+1. A **plant** belongs to one **company code**. So when Penang ships bikes, the Malaysian company's books record it.
+2. A **sales organisation** belongs to one company code. So revenue from that team lands in the right legal entity.
+3. A sales organisation can deliver from one or more **plants**.
+
+That's why a sales order asks for the sales area and, for each item, the plant. Without them SAP can't tell whose stock goes out and whose revenue comes in.
+
+<Callout type="real-project">
+Org structure is decided early and is very expensive to change later, because every document already posted refers to it. In design workshops, the company code and plant discussion often takes more time than any process.
+</Callout>
+
+### Where it's configured
+
+Org units are configuration, set up by functional consultants in the **IMG** (Implementation Guide), opened with <Tcode title="Customizing: Edit Project">SPRO</Tcode>. As a developer you rarely create them, but you read them all the time. Company codes are stored in table `T001`, plants in `T001W` and sales organisations in `TVKO`.
+
+## Hands-on
+
+No hands-on in this lesson. You'll see these fields on real screens in lesson 07, when you follow one sales order.
+
+## Tcodes and tools
+
+| Tcode or name | What it is | When you'll use it |
+| --- | --- | --- |
+| <Tcode title="Customizing: Edit Project">SPRO</Tcode> | Opens the IMG, where configuration lives | Looking up how a unit is set up |
+| `T001`, `T001W`, `TVKO` | Tables for company codes, plants, sales organisations | Reading org data in ABAP or CDS |
+| Sales area | Sales org + distribution channel + division | Every sales document |
+
+## Common mistakes
+
+- **Thinking a plant is a building.** A plant is whatever the company decides counts as a site for stock and costs. One building can hold two plants, and one plant can span two buildings.
+- **Mixing up company code and sales organisation.** Company code is the legal entity for accounting. Sales organisation is the selling unit. One company code can have several sales organisations.
+- **Hard-coding org values in code.** `IF bukrs = 'MY01'` breaks the day a new company is added. Read the value from configuration or a custom table instead.
+
+## Check yourself
+
+<details>
+<summary>1. Which unit represents a legal entity with its own balance sheet?</summary>
+
+The company code.
+</details>
+
+<details>
+<summary>2. A sales order is created for sales org MY10 and plant PEN1. How does SAP know which company's books get the revenue?</summary>
+
+The sales organisation is assigned to a company code, and the plant is assigned to a company code. Those assignments decide where the revenue and the goods movement are posted.
+</details>
+
+<details>
+<summary>3. The business opens a new online shop in Thailand. Your code checks `IF vkorg = 'MY10'` to apply a rule. What breaks?</summary>
+
+The rule silently doesn't apply to the new Thai sales organisation. Hard-coded org values have to be found and changed every time the structure grows. Keep such rules in configuration or a maintained table.
+</details>
+
+## Next lesson
+
+[Master data and transactional data](/guides/sap-basics/master-vs-transactional) — the customers and materials that every order is built from.

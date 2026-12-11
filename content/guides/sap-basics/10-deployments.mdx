@@ -2,5 +2,103 @@
 title: "On-premise, RISE and GROW: what changes for a developer"
 summary: "Public cloud, private cloud and on-premise, and the clean core levels A to D."
 path: sap-basics
-status: upcoming
+status: live
+level: 0
+duration: 10
+prerequisites: [sap-basics/transports]
+tools: []
+appliesTo: [public-cloud, private-cloud, on-premise]
+lastVerified: 2026-12-11
 ---
+
+## Goal
+
+Tell the three ways S/4HANA is run apart, say what each allows a developer to do, and explain the clean core levels A to D.
+
+## Prerequisites
+
+[Lesson 09: Transports](/guides/sap-basics/transports). No system needed.
+
+## The idea
+
+### Same software, three ways to run it
+
+A customer says "we're on S/4HANA". That isn't enough to start work. You need one more question: **how is it run?**
+
+| Deployment | Sold as | Who runs it | What you can change |
+| --- | --- | --- | --- |
+| **SAP S/4HANA Cloud Public Edition** | GROW with SAP | SAP, shared software for many customers | Only through released extension points and APIs |
+| **SAP S/4HANA Cloud Private Edition** | RISE with SAP | SAP runs it for this one customer | Much more, including classic ABAP, rated by clean core level |
+| **SAP S/4HANA on-premise** | Licence | The customer or their hosting partner | Everything, at the customer's own risk |
+
+SAP also uses newer names in some documents, such as SAP Cloud ERP for the cloud editions. You'll see both.
+
+### Why it matters for code
+
+**Public Edition** is upgraded by SAP on SAP's schedule for every customer at once. SAP can only do that if nobody has touched the inside. So you extend it only with **ABAP Cloud** (released APIs, RAP, CDS), key user tools, and side-by-side apps on SAP BTP. No modifications, no direct table writes, no classic reports.
+
+**Private Edition** and **on-premise** let you write classic ABAP too. That freedom is why upgrades there are big projects: every custom object has to be checked.
+
+### Clean core levels A to D
+
+In August 2025 SAP replaced its old 3-tier extensibility model with four **clean core levels**. Your extensions are rated by what they touch:
+
+| Level | What the extension uses | Clean core? |
+| --- | --- | --- |
+| **A** | ABAP Cloud with publicly released APIs, key user tools, side-by-side on BTP | Yes, the target |
+| **B** | Classic APIs and technologies that are documented and generally upgrade-stable, such as BAPIs and classic BAdIs | Yes |
+| **C** | SAP internal objects that are neither released nor classic APIs | Conditionally, with governance |
+| **D** | Not-recommended objects, modifications, direct writes to SAP tables, implicit enhancements | No |
+
+Public Edition only allows level A. Private Edition and on-premise allow all four, and the **ABAP Test Cockpit** (ATC) checks custom code against the levels.
+
+<Callout type="real-project">
+On Private Edition projects, "what level is this?" is now a standard review question. A level D finding usually means a redesign. Expect to explain why your code needs anything below level A.
+</Callout>
+
+### Side-by-side on BTP
+
+The fourth option isn't inside the ERP at all. You build an app on SAP BTP (with CAP or RAP in the BTP ABAP environment) and talk to S/4HANA through APIs and events. It works with every deployment, which is why so many lessons here start on BTP.
+
+## Hands-on
+
+No hands-on in this lesson.
+
+## Tcodes and tools
+
+| Tcode or name | What it is | When you'll use it |
+| --- | --- | --- |
+| ABAP Test Cockpit (ATC) | Static checks, including clean core levels | Before you release a transport |
+| Released APIs | APIs SAP promises to keep stable | Every level A extension |
+| SAP Business Accelerator Hub (api.sap.com) | Catalogue of SAP's public APIs | Finding the right API |
+
+## Common mistakes
+
+- **Assuming S/4HANA means cloud.** It could be any of the three. Ask.
+- **Bringing classic ABAP habits to Public Edition.** `SELECT` from a standard table you don't have access to, a modification, a classic dynpro: none of it is allowed.
+- **Treating level B as "bad".** Level B is clean core. It's fine to use a stable BAPI when no released API exists.
+- **Teaching "Tier 1/2/3".** That model was retired. Use levels A to D.
+
+## Check yourself
+
+<details>
+<summary>1. A customer is on GROW with SAP. Can you write a classic ABAP report that reads table VBAK directly?</summary>
+
+No. GROW means Public Edition, which only allows level A: ABAP Cloud with released APIs and CDS views.
+</details>
+
+<details>
+<summary>2. Your Private Edition extension calls a documented BAPI. Which level is that, and is it clean core?</summary>
+
+Level B, and yes, it counts as clean core.
+</details>
+
+<details>
+<summary>3. A developer implements an implicit enhancement in a standard SAP program. What happens at the next upgrade review?</summary>
+
+It's rated level D, not clean core. It may break at the upgrade, and reviewers will usually ask for it to be redesigned with released APIs, BAdIs or a side-by-side extension.
+</details>
+
+## Next lesson
+
+[Where developers fit: ABAP, Fiori, BTP and integration](/guides/sap-basics/where-developers-fit) — the technical roles, and which path to take after SAP Basics.
