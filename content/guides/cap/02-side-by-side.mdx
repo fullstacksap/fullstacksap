@@ -1,0 +1,108 @@
+---
+title: "The decision: why the booking app runs next to S/4HANA"
+summary: "Standard, in-app or side-by-side: the three options for HomeCrew's booking app, the trade-offs, and how to explain the choice."
+path: cap
+status: live
+level: 1
+duration: 9
+prerequisites: [cap/booking-process]
+tools: []
+appliesTo: [btp, public-cloud, private-cloud, on-premise]
+lastVerified: 2026-12-11
+---
+
+## Goal
+
+Choose where HomeCrew's booking app should live, using the clean core levels, and explain the choice in two sentences to someone who isn't a developer.
+
+## Prerequisites
+
+- [Lesson 01: The process](/guides/cap/booking-process)
+- [SAP Basics 10: On-premise, RISE and GROW](/guides/sap-basics/deployments) for the clean core levels A to D
+- No system needed.
+
+## The idea
+
+### Three ways to fix the same problem
+
+HomeCrew's IT head asks you: "Customers should book their own jobs. Do we do that in S/4HANA or somewhere else?" You have three options.
+
+| Option | What you'd build | Clean core level | Good | Bad |
+| --- | --- | --- | --- | --- |
+| **1. Standard S/4HANA** | Nothing. The call centre keeps typing service orders. | A | No new system | Doesn't fix any of the four problems |
+| **2. In-app extension** | Custom fields and logic inside S/4HANA with key-user tools or ABAP Cloud | A, if done with released APIs | Data stays in one place | Home customers would still need a way into the ERP |
+| **3. Side-by-side on SAP BTP** | A separate app on SAP BTP (now part of SAP Business AI Platform), written with CAP, that talks to S/4HANA through released APIs | A | Customers never touch the ERP; the app can change weekly without an ERP release | A second system to run, and data in two places |
+
+### Why option 3 wins here
+
+The deciding fact is **who uses it**. In-app extensions are for HomeCrew's own staff, people with an SAP user and a role. Booking is for home customers. Putting them in front of the ERP, even through a custom screen, means opening the ERP to the public.
+
+So the booking app runs beside S/4HANA:
+
+1. The app has **its own data**: booking requests, their status, the technician's name.
+2. When a booking is confirmed, the app creates the service order in S/4HANA through a **released API**. Find it on the SAP Business Accelerator Hub (api.sap.com).
+3. Customers and services are **master data that lives in S/4HANA**. The app reads them through APIs instead of keeping its own copy.
+
+That is a **level A** extension: it uses only released interfaces, so S/4HANA upgrades don't break it, on any of the three deployments.
+
+### The trade-offs you accept
+
+Option 3 isn't free. Say these out loud before anyone else does:
+
+- **Two systems to run.** The app needs monitoring, users and roles, and someone on call.
+- **Data in two places.** A booking lives in the app until it's handed to S/4HANA. If the hand-over fails, you need to see it and retry.
+- **Network in the middle.** If S/4HANA is down for an upgrade, the app still takes bookings and hands them over later.
+
+These are real costs, and they're the same costs every side-by-side app has. The lessons in this path build the app part. Handing bookings to S/4HANA comes in app 3, once you know remote services.
+
+<Callout type="tip">
+How to say it to a non-developer: "Customers book in a small app of our own, outside the ERP, so we never give the public a way into S/4HANA. Confirmed bookings go into S/4HANA through SAP's official interface, so upgrades don't break them."
+</Callout>
+
+### What you'll build first
+
+To learn CAP one idea at a time, this path starts with everything local. The app keeps its own small copy of customers and services as sample data, so you can build and test without any SAP system. Swapping the copy for the real S/4HANA APIs is a later step, and the production lesson at the end of this path says what changes.
+
+The ABAP Cloud path builds the same booking objects inside S/4HANA with RAP, so you can compare the two answers on the same problem.
+
+## Hands-on
+
+No hands-on in this lesson. The next lesson creates the project.
+
+## Tcodes and tools
+
+| Tool | What it is for | When you'll use it |
+| --- | --- | --- |
+| SAP Business Accelerator Hub (api.sap.com) | Find released S/4HANA APIs, for example for service orders and business partners | Before you design any side-by-side app |
+| CAP | The framework for the side-by-side app | The rest of this path |
+| SAP BTP | Where the app runs in production | The deploy lesson |
+
+## Common mistakes
+
+- **Choosing side-by-side because it's modern.** It's a cost. Pick it because of who uses the app or how often it changes, and say which.
+- **Copying master data into the app for good.** A local copy is fine for learning. In production, customers and services come from S/4HANA, or you'll have two versions of the truth.
+- **Forgetting the hand-over can fail.** Every side-by-side design needs an answer to "what if S/4HANA doesn't answer?"
+
+## Check yourself
+
+<details>
+<summary>1. Which fact about the booking app decides that it should run side-by-side?</summary>
+
+Its users are home customers outside the company. HomeCrew shouldn't open its ERP to them.
+</details>
+
+<details>
+<summary>2. The booking app creates service orders through a released S/4HANA API. Which clean core level is that?</summary>
+
+Level A: it only uses released interfaces.
+</details>
+
+<details>
+<summary>3. The app keeps its own copy of HomeCrew's customer list, filled once at go-live. Six months later, what has gone wrong?</summary>
+
+The copy is out of date. New customers and changed addresses exist only in S/4HANA, so bookings carry old addresses or fail for new customers. Read master data from S/4HANA through its APIs instead of copying it.
+</details>
+
+## Next lesson
+
+[Your first CAP project, on your laptop](/guides/cap/first-project) — create the booking app and start its server.

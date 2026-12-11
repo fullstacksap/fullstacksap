@@ -1,0 +1,113 @@
+---
+title: "Show the jobs in a Fiori elements app"
+summary: "Describe the dispatcher's job list with UI annotations and open it in CAP's Fiori preview, without writing UI code."
+path: cap
+status: live
+level: 1
+duration: 10
+prerequisites: [cap/authorization]
+tools: [local-cap, vscode]
+appliesTo: [btp]
+lastVerified: 2026-12-11
+---
+
+## Goal
+
+Describe a job list with UI annotations and see it as a Fiori elements list report, logged in as a dispatcher.
+
+## Prerequisites
+
+[Lesson 08: Who can do what](/guides/cap/authorization), with `cds watch` running, and an internet connection (the preview loads SAPUI5 from SAP's CDN).
+
+## The idea
+
+Nadia, the dispatcher in Penang, starts her day with one question: which jobs are open, for whom, and who's on them? She needs a table, not curl.
+
+**Fiori elements** builds standard SAP screens (list reports, object pages) from metadata. You don't write the UI. You **annotate** the service: "show these columns, with these labels". The annotations travel in the OData `$metadata`, and the Fiori app reads them from there.
+
+CAP includes a **Fiori preview** for development, so you can see the result before you create a real Fiori project.
+
+## Hands-on
+
+### 1. Describe the columns
+
+**Where:** `app/annotations.cds` (new file)
+**Free?** Yes, local (`local-cap`), plus SAPUI5 from SAP's public CDN.
+
+```cds
+using JobService from '../srv/job-service';
+
+annotate JobService.Bookings with @(
+  UI.LineItem: [
+    { Value: ID,            Label: 'Booking' },
+    { Value: customer.name, Label: 'Customer' },
+    { Value: service.name,  Label: 'Service' },
+    { Value: preferredDate, Label: 'Date' },
+    { Value: status,        Label: 'Status' },
+    { Value: technician,    Label: 'Technician' }
+  ]
+);
+```
+
+`customer.name` follows the association, so the list shows "Mr Tan" instead of `C1002`.
+
+### 2. Open the preview
+
+Open **http://localhost:4004**. Next to each entity there's a **Fiori preview** link. Open the one for `JobService` → `Bookings` (the URL is `/$fiori-preview/JobService/Bookings#preview-app`).
+
+The browser asks you to log in, because `JobService` requires the `Dispatcher` role. Enter user **nadia** and leave the password empty.
+
+**Expected:** a page titled *Preview ‒ List of JobService.Bookings* with a table of three bookings: Mr Tan's emergency call-out (`DONE`), and Puan Aisyah's chemical clean (`ASSIGNED`) and installation (`NEW`), with the columns Booking, Customer, Service, Date and Status. Dates show in your browser's format, for example `Dec 15, 2026`.
+
+If the **Technician** column is missing, your window is too narrow: the responsive table drops columns that don't fit. Make the window wider, or open the table settings (the gear icon above the table) to choose columns. At 1440 pixels wide it was dropped; at 1920 it showed.
+
+### 3. Check where the layout lives
+
+As nadia, open `http://localhost:4004/odata/v4/job/$metadata` and search for `UI.LineItem`. The column list is part of the service description. Any Fiori client reads it from there.
+
+<Callout type="gotcha">
+The preview shows a **Delete** button, because nothing in the annotations says bookings can't be deleted. Select a job, choose **Delete** and confirm: the app shows an error saying **Forbidden**. The server refused with `403`, because the `@restrict` from lesson 08 only grants `READ` and `UPDATE`. The UI and the rules are separate. The rules protect the data; a real app also hides buttons the user can't use.
+</Callout>
+
+The preview is a development tool. For a real app, generate a Fiori elements project with SAP Fiori tools in VS Code. It reads the same annotations, which is why they live in `app/` and not inside a UI project. The Fiori and UI5 path builds that app.
+
+## Tcodes and tools
+
+| Tool or term | What it is for | When you'll use it |
+| --- | --- | --- |
+| `UI.LineItem` | Columns of a list | Every list report |
+| `annotate <Service>.<Entity> with @(...)` | Add annotations without changing the model | All UI annotations |
+| `association.field` in a `Value` | Show a field of a linked entity | Names instead of IDs |
+| Fiori preview (`/$fiori-preview/...`) | CAP's built-in test UI | Checking annotations quickly |
+| SAP Fiori tools (VS Code) | Generates real Fiori elements apps | The Fiori and UI5 path |
+
+## Common mistakes
+
+- **Annotating the database entity instead of the service entity.** Annotate `JobService.Bookings`, the thing the UI calls.
+- **No `UI.LineItem`, then wondering why the list is empty.** Without it the list has no default columns.
+- **Treating the preview as the app.** It's for development only. Ship a Fiori project.
+- **Logging in as aisyah.** She isn't a dispatcher, so the service refuses her with `403` and the preview shows "App could not be opened because the SAPUI5 component of the application could not be loaded." The browser remembers the login, so open a private window to log in as nadia instead.
+
+## Check yourself
+
+<details>
+<summary>1. Where does the Fiori app get its column layout from?</summary>
+
+From the UI annotations in the service's OData `$metadata`.
+</details>
+
+<details>
+<summary>2. You write `{ Value: customer_ID }` instead of `{ Value: customer.name }`. What does Nadia see?</summary>
+
+The customer number, `C1002`, instead of "Mr Tan". `customer_ID` is the foreign key column; `customer.name` follows the association to the name.
+</details>
+
+<details>
+<summary>3. You annotate `homecrew.Bookings` in `db/schema.cds` with the line items and remove `app/annotations.cds`. Will the dispatcher's list still have columns?</summary>
+
+Yes. Annotations on a database entity are inherited by projections on it, so `JobService.Bookings` gets them too. That's why it works and why it's still a bad idea: `BookingService.Bookings` inherits the same dispatcher columns, and UI details end up in the data model. Keep UI annotations in `app/`, on the service entity.
+</details>
+
+## Next lesson
+
+[What changes for production](/guides/cap/production) — real users, SAP HANA Cloud, booking numbers and sample data, checked on your laptop.

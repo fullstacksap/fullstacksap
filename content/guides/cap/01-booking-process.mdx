@@ -1,0 +1,114 @@
+---
+title: "The process: Mr Tan books a plumber"
+summary: "How a home repair job runs from booking to invoice in S/4HANA, and where HomeCrew's process hurts."
+path: cap
+status: live
+level: 1
+duration: 9
+prerequisites: [sap-basics/where-developers-fit]
+tools: []
+appliesTo: [public-cloud, private-cloud, on-premise]
+lastVerified: 2026-12-11
+---
+
+## Goal
+
+Describe the service Order to Cash process for a home customer at HomeCrew, name the S/4HANA documents behind it, and say which part of it the app in this path fixes.
+
+## Prerequisites
+
+- [SAP Basics](/guides/sap-basics), up to [lesson 11: Where developers fit](/guides/sap-basics/where-developers-fit)
+- No system needed.
+
+## The idea
+
+### One leaking pipe
+
+Mr Tan lives in George Town. On a Tuesday evening the pipe under his kitchen sink starts leaking. He calls HomeCrew. Here is what happens today:
+
+1. **The call centre** takes the call, writes down his name, address and the problem, and promises someone tomorrow.
+2. **The call centre** later types the job into S/4HANA as a **service order** for the service `SVC-PLUMB-CALLOUT`.
+3. **The dispatcher** in Penang picks a technician who is free tomorrow and has the parts in the van. HomeCrew does this in **SAP Field Service Management** (FSM).
+4. **The technician** fixes the pipe, and records the hours and the parts used.
+5. That record becomes a **service confirmation** in S/4HANA.
+6. **Billing** releases the confirmation for billing. S/4HANA creates a billing document, and FI posts the receivable.
+7. Mr Tan pays.
+
+This is **Order to Cash for services**. It has the same shape as the goods version in SAP Basics, but there is nothing to deliver. The work is the product.
+
+### The documents in S/4HANA
+
+| Step | Document | Where you see it |
+| --- | --- | --- |
+| Job is booked | Service order | **Manage Service Orders** app |
+| Work is done | Service confirmation | **Manage Service Orders** (follow-up), or created from FSM |
+| Invoice | Billing document request, then billing document | **Release for Billing** app, then billing |
+| Money | Incoming payment | FI |
+
+Each document is created from the one before, so the document flow takes you from Mr Tan's invoice back to the original service order.
+
+In ECC, and in S/4HANA systems that still use the older Customer Service (CS) module, the same job is a service order created in <Tcode title="Create Order">IW31</Tcode>. You'll meet both on projects.
+
+### One number that tells you if it works
+
+HomeCrew's operations manager watches the **time from booking to technician on site**. A home customer with water on the kitchen floor doesn't care about anything else. Every step above that waits for a person adds to that number.
+
+### Where it hurts
+
+Look at steps 1 and 2 again. Four things go wrong:
+
+- **Typing twice.** The call centre writes the booking down, then types it into S/4HANA. Addresses get mistyped. A technician turns up at number 12 instead of 21.
+- **Office hours.** Mr Tan can only book while the call centre is open. A leak at 11 pm waits until morning.
+- **No status.** Mr Tan doesn't know if anyone is coming. He calls again, which costs the call centre another call.
+- **The wrong tool.** A service order has fields for contracts, warranties, cost centres and billing plans. A home booking needs a name, an address, a service, a date and a sentence about the problem.
+
+You can't fix this by giving Mr Tan a logon to S/4HANA. The ERP is for HomeCrew's staff, not for thousands of home customers on their phones.
+
+So HomeCrew wants a small app in front of the process: customers book a job themselves, dispatchers see new bookings and move them through to done, and confirmed bookings feed the service order in S/4HANA. That's **app 1**, and you build it in this path.
+
+<Callout type="real-project">
+Most custom apps around SAP start this way: a step where people type the same data twice, or a group of users who need a small slice of a process but shouldn't have the full system. When someone asks you to build something, ask which step it replaces and who stops typing.
+</Callout>
+
+## Hands-on
+
+No hands-on in this lesson. The next lesson decides where the app should live, and the one after that is your first build.
+
+## Tcodes and tools
+
+| Tcode, app or tool | What it is for | When you'll use it |
+| --- | --- | --- |
+| **Manage Service Orders** (Fiori) | Create and follow service orders and their confirmations in S/4HANA Service | Any service process question |
+| **Release for Billing** (Fiori) | Release completed service orders and confirmations for billing | When a done job isn't invoiced |
+| <Tcode title="Create Order">IW31</Tcode> | Create a service order in the older CS module | ECC and older S/4HANA set-ups |
+| SAP Field Service Management | Dispatch, technician mobile app | Who goes where, with which parts |
+
+## Common mistakes
+
+- **Starting from the screen, not the process.** Someone asks for "a booking form". Ask what happens to the booking after it's saved and who touches it next. The form is the easy part.
+- **Copying the whole service order into the app.** Home customers need five fields. The app collects those, and S/4HANA keeps the full service order.
+- **Ignoring the people who type today.** The call centre still takes phone bookings. The app has to work for them too, or you end up with two processes.
+
+## Check yourself
+
+<details>
+<summary>1. Which S/4HANA document records that the technician has done the work?</summary>
+
+The service confirmation. It's released for billing, which leads to the billing document.
+</details>
+
+<details>
+<summary>2. Why not give home customers a logon to S/4HANA so they can create their own service orders?</summary>
+
+S/4HANA is built for staff who know the process, and a service order has far more fields than a customer can fill in. HomeCrew would also be opening its ERP to thousands of outside users. A small app in front of it, which hands over only the bookings, is safer and simpler.
+</details>
+
+<details>
+<summary>3. HomeCrew launches online booking but the call centre keeps typing phone bookings into S/4HANA by hand. What breaks?</summary>
+
+There are now two ways into the process. Bookings from the phone don't show in the app, dispatchers work from two lists, and the "time to technician on site" number can't be measured the same way for both. The call centre should book through the same app.
+</details>
+
+## Next lesson
+
+[The decision: why the booking app runs next to S/4HANA](/guides/cap/side-by-side) — inside the ERP or beside it, and how to explain the choice.

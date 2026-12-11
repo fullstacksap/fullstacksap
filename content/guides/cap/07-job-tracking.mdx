@@ -1,0 +1,211 @@
+---
+title: "Track the job: a dispatcher service and allowed status changes"
+summary: "Add a second service for dispatchers, list open jobs, and let a job move only from NEW to ASSIGNED to IN_PROGRESS to DONE."
+path: cap
+status: live
+level: 1
+duration: 15
+prerequisites: [cap/handlers]
+tools: [local-cap, vscode]
+appliesTo: [btp]
+lastVerified: 2026-12-11
+---
+
+## Goal
+
+Give HomeCrew's dispatchers their own service on the same bookings, and write a handler that allows only the status changes the business allows.
+
+## Prerequisites
+
+[Lesson 06: Validate a booking](/guides/cap/handlers), with `cds watch` running.
+
+## The idea
+
+A booking from Mr Tan arrives as `NEW`. Then a dispatcher in Penang works it:
+
+```
+NEW ──> ASSIGNED ──> IN_PROGRESS ──> DONE
+ │          │
+ └──────────┴──> CANCELLED
+```
+
+1. **Assign** it to a technician. A job can't be `ASSIGNED` without a name.
+2. The technician **starts** it on site: `IN_PROGRESS`.
+3. The technician **finishes**: `DONE`. That's the moment S/4HANA gets a service confirmation, in a later app.
+4. Until work starts, the customer or HomeCrew can **cancel**.
+
+Everything else is wrong: a job can't jump from `NEW` to `DONE` (who did it?), and a `DONE` job can't go back to `NEW` (it's been billed). The dispatcher's screen will offer only the right moves, but screens can be bypassed, so the **service** has to enforce them.
+
+Two pieces do that:
+
+- an **enum type**, so only the five statuses exist at all
+- a `before('UPDATE')` handler that reads the current status from the database and checks the move
+
+Dispatchers also need things customers must not have: every booking, the customer's name, and the right to change status and technician. That's a second service, `JobService`, on the same entities.
+
+<Callout type="tip">
+This is a small status flow written by hand, on purpose, so you see how it works. App 2 (the job checklist) replaces it with CAP actions and Fiori buttons for each step, which is how you'd build a bigger flow.
+</Callout>
+
+## Hands-on
+
+### 1. Allow only five statuses
+
+**Where:** `db/schema.cds`
+**Free?** Yes, local (`local-cap`).
+
+Add a type below the `using` line:
+
+```cds
+type BookingStatus : String(12) enum { NEW; ASSIGNED; IN_PROGRESS; DONE; CANCELLED; }
+```
+
+and use it in `Bookings`:
+
+```cds
+      status        : BookingStatus default 'NEW' @assert.range;
+```
+
+`@assert.range` on an enum rejects any value that isn't one of the five.
+
+### 2. Add the dispatcher service
+
+**Where:** `srv/job-service.cds` (new file)
+
+```cds
+using { homecrew as hc } from '../db/schema';
+
+service JobService {
+            entity Bookings  as projection on hc.Bookings;
+  @readonly entity Customers as projection on hc.Customers;
+  @readonly entity Services  as projection on hc.Services;
+}
+```
+
+**Expected:** `cds watch` restarts and serves both `BookingService` at `/odata/v4/booking` and `JobService` at `/odata/v4/job`.
+
+### 3. List the open jobs
+
+**Where:** a second terminal
+
+```bash
+curl "http://localhost:4004/odata/v4/job/Bookings?\$filter=status%20ne%20'DONE'%20and%20status%20ne%20'CANCELLED'&\$orderby=preferredDate&\$select=ID,status,preferredDate,technician&\$expand=customer(\$select=name)"
+```
+
+**Expected:** bookings 2 (`ASSIGNED` to Kumar) and 3 (`NEW`), earliest date first, each with the customer's name. `$expand=customer` works here because `JobService` exposes `Customers`. In `BookingService` it didn't.
+
+### 4. Write the status rules
+
+**Where:** `srv/job-service.js` (new file)
+
+```js
+import cds from '@sap/cds'
+
+// Where a job may go next, from where it is now.
+const NEXT = {
+  NEW:         ['ASSIGNED', 'CANCELLED'],
+  ASSIGNED:    ['IN_PROGRESS', 'CANCELLED'],
+  IN_PROGRESS: ['DONE'],
+  DONE:        [],
+  CANCELLED:   [],
+}
+
+export default class JobService extends cds.ApplicationService {
+  init() {
+    const { Bookings } = this.entities
+
+    this.before('UPDATE', Bookings, async (req) => {
+      const { status } = req.data
+      if (!status) return
+
+      const job = await SELECT.one.from(req.subject).columns('status', 'technician')
+      if (!job) return req.reject(404, 'No such job.')
+      if (!NEXT[job.status].includes(status))
+        return req.reject(409, `A job in status ${job.status} can't move to ${status}.`, 'status')
+
+      if (status === 'ASSIGNED' && !(req.data.technician ?? job.technician))
+        req.error(400, 'Name the technician when you assign the job.', 'technician')
+    })
+
+    return super.init()
+  }
+}
+```
+
+`req.subject` is the row the request is about, here `Bookings(3)` from the URL. `req.reject` stops at once; `req.error` collects and lets other checks run. Status `409` means "conflict with the current state", which is exactly this case.
+
+### 5. Move a job through the flow
+
+```bash
+curl -X PATCH "http://localhost:4004/odata/v4/job/Bookings(3)" \
+  -H "content-type: application/json" -d '{"status":"ASSIGNED"}'
+```
+
+**Expected:** `"Name the technician when you assign the job."`, target `technician`.
+
+```bash
+curl -X PATCH "http://localhost:4004/odata/v4/job/Bookings(3)" \
+  -H "content-type: application/json" -d '{"status":"ASSIGNED","technician":"Kumar"}'
+```
+
+**Expected:** the booking comes back with `"status":"ASSIGNED"`, `"technician":"Kumar"`, and a new `modifiedAt`.
+
+```bash
+curl -X PATCH "http://localhost:4004/odata/v4/job/Bookings(2)" \
+  -H "content-type: application/json" -d '{"status":"DONE"}'
+```
+
+**Expected:** `"A job in status ASSIGNED can't move to DONE."`, code `409`. Send `"IN_PROGRESS"` instead and it's accepted.
+
+```bash
+curl -X PATCH "http://localhost:4004/odata/v4/job/Bookings(1)" \
+  -H "content-type: application/json" -d '{"status":"NEW"}'
+```
+
+**Expected:** `"A job in status DONE can't move to NEW."`
+
+<Callout type="gotcha">
+Leave out the `if (!job)` line and PATCH `Bookings(99)`. `job` is `undefined`, `job.status` throws a `TypeError`, and `cds watch` logs `Uncaught TypeError` and **shuts the server down** until you save a file again. CAP treats a programming error as a reason to stop, not as a bad request. Handle "not found" yourself.
+</Callout>
+
+## Tcodes and tools
+
+| Code or annotation | What it is for | When you'll use it |
+| --- | --- | --- |
+| `type X : String enum { A; B; }` | A fixed list of values | Statuses, categories |
+| `@assert.range` on an enum | Reject values outside the list | Every enum a client can write |
+| `req.subject` | The entity row the request is about | Reading the current state in `UPDATE` and `DELETE` |
+| `req.reject(status, message, target)` | Stop the request immediately | When further checks make no sense |
+| HTTP `PATCH` | Change some fields of one row | Every status change |
+| `409 Conflict` | The request clashes with the current state | Wrong status moves |
+
+## Common mistakes
+
+- **Trusting the screen.** If only the UI hides the "Done" button, anyone with curl can still send `DONE`. Enforce the flow in the service.
+- **Checking only the new status.** "Is `DONE` a valid status?" is the enum's job. "Can this job go to `DONE` now?" needs the current status from the database.
+- **Using `req.data` for the current status.** `req.data` is what the client sent, not what's stored. Read the stored row.
+- **Forgetting "not found".** See the gotcha.
+
+## Check yourself
+
+<details>
+<summary>1. A dispatcher sends `{"status":"FINISHED"}` to a `NEW` job. Which piece rejects it?</summary>
+
+The handler, because `FINISHED` isn't in the list of moves from `NEW`, so the request stops with a `409`. On a create, where the handler doesn't run, `@assert.range` on the enum rejects it with code `ASSERT_ENUM`.
+</details>
+
+<details>
+<summary>2. Why does `JobService` expose `Customers` when `BookingService` doesn't?</summary>
+
+Dispatchers need the customer's name to plan the job. Customers booking a job must not see HomeCrew's customer list. Each service exposes what its audience needs.
+</details>
+
+<details>
+<summary>3. Right now, could Mr Tan call `JobService` and mark his own job `DONE`? What do you expect, and what's missing?</summary>
+
+Yes. Nothing checks who is calling, so anyone who knows the URL can use `JobService`. The status rules would still apply, but the caller isn't checked. That's the next lesson: roles.
+</details>
+
+## Next lesson
+
+[Who can do what: roles for customers and dispatchers](/guides/cap/authorization) — lock `JobService` to dispatchers and let customers only read and create.

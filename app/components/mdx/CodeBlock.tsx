@@ -8,7 +8,12 @@ export default function CodeBlock(props: ComponentProps<"pre">) {
   const ref = useRef<HTMLPreElement>(null);
   const [copied, setCopied] = useState(false);
   const child = props.children as { props?: { className?: string } } | undefined;
-  const lang = child?.props?.className?.replace("language-", "") ?? "";
+  // Untagged fences carry only the inline-code class, which isn't a language.
+  const lang =
+    child?.props?.className
+      ?.split(" ")
+      .find((c) => c.startsWith("language-"))
+      ?.replace("language-", "") ?? "";
 
   async function copy() {
     const text = ref.current?.innerText ?? "";

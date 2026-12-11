@@ -1,0 +1,153 @@
+---
+title: "What changes for production"
+summary: "Real users and roles, SAP HANA Cloud, sample data and booking numbers: what's different when HomeCrew's app goes live, checked on your laptop."
+path: cap
+status: live
+level: 1
+duration: 14
+prerequisites: [cap/fiori-preview]
+tools: [local-cap]
+appliesTo: [btp]
+lastVerified: 2026-12-11
+---
+
+## Goal
+
+List what has to change before HomeCrew's booking app can go live, and see the production configuration CAP generates, without deploying anything.
+
+## Prerequisites
+
+[Lesson 09: Show the jobs in a Fiori elements app](/guides/cap/fiori-preview), with the `homecrew-bookings` project. Stop `cds watch` for steps 2 and 3.
+
+## The idea
+
+On your laptop the app has two made-up users, an in-memory database that resets on every restart, three sample bookings and one customer list in a CSV file. Each of those is a shortcut that's wrong in production:
+
+| On your laptop | In production | Why it matters |
+| --- | --- | --- |
+| Mocked users `aisyah` and `nadia` | Real logins through SAP BTP's identity services; roles come from role collections | Your `@requires` and `@restrict` rules stay the same; who gets the roles changes |
+| SQLite in memory | SAP HANA Cloud | Data has to survive a restart |
+| Sample customers and bookings in `db/data/` | No sample data; customers come from S/4HANA | Fake bookings must not reach production |
+| Booking number `max(ID) + 1` | A UUID or a database sequence | Two bookings in the same second would get the same number |
+| Any customer reads every booking | Each customer reads only their own | Mr Tan's address is personal data |
+| One person watching the terminal | Logs, alerts and someone on call | When a booking fails at 11 pm, someone has to know |
+
+CAP handles the first two with **profiles**: the same project runs with different settings in development and in production. You don't change your model or handlers for that. The rest are design changes that you make on purpose.
+
+## Hands-on
+
+### 1. Keep test data out of production
+
+**Where:** your terminal, in the project folder
+**Free?** Yes, local (`local-cap`).
+
+```bash
+mkdir -p test/data
+mv db/data/homecrew-Bookings.csv db/data/homecrew-Customers.csv test/data/
+cds watch
+```
+
+**Expected:** the data still loads, now partly from the new folder:
+
+```
+  > init from test/data/homecrew-Customers.csv
+  > init from test/data/homecrew-Bookings.csv
+  > init from db/data/homecrew-Services.csv
+```
+
+CAP loads `test/data/` during development, but a production build leaves it out. `Services` stays in `db/data/` for now, as HomeCrew's real price list. Stop `cds watch` with Ctrl+C.
+
+### 2. Add the production pieces
+
+```bash
+cds add hana,xsuaa
+npm install
+```
+
+**Expected:** `Successfully added features to your project`. Look at what changed:
+
+- `package.json` now depends on `@cap-js/hana` and `@sap/xssec`, and has a `"[production]"` block that sets `auth` to `xsuaa`.
+- A new file, `xs-security.json`, lists two **scopes** and two **role templates**: `Customer` and `Dispatcher`. CAP found them in your `@requires` and `@restrict` annotations. On BTP, an administrator builds role collections from these templates and assigns them to real people.
+
+`cds add` writes the files but doesn't install the new packages. That's why you run `npm install`.
+
+### 3. Compare development and production
+
+```bash
+cds env get requires.auth.kind
+cds env get requires.auth.kind --profile production
+cds env get requires.db.impl
+cds env get requires.db.impl --profile production
+```
+
+**Expected:** `mocked`, then `xsuaa`, then `@cap-js/sqlite`, then `@cap-js/hana`. Same project, two configurations. `cds watch` still uses the first of each.
+
+### 4. Look at a production build
+
+```bash
+cds build --production
+```
+
+**Expected:** `build completed`, and a `gen/` folder. Open `gen/db/src/gen/`:
+
+- `homecrew.Bookings.hdbtable` and friends: the tables, written for SAP HANA
+- `data/`: only `homecrew-Services.csv`. The test bookings and customers from step 1 aren't there.
+
+Run the same build before step 1 and `homecrew-Bookings.csv` is in `data/`, ready to be loaded into the production database. That's the mistake step 1 prevents.
+
+<Callout type="real-project">
+Sample data in `db/data/` is deployed with the app. On projects it's a classic way for "Test Customer 1" to appear in a production customer list. Keep anything fake in `test/data/` from day one.
+</Callout>
+
+`gen/` is build output. Don't edit it. `cds init` already put it in `.gitignore`.
+
+### The changes you make by design
+
+These need code or modelling, and later apps in the HomeCrew series teach them:
+
+1. **Booking numbers.** Switch the key to `cuid` from `@sap/cds/common` (a UUID), or use a database sequence, and show customers a short reference instead.
+2. **Own bookings only.** `@restrict` with a `where` condition on the logged-in user, in app 3.
+3. **Customers and services from S/4HANA.** A remote service on the released Business Partner API, reached through a BTP destination, in app 3. Until then the app can't be used by real customers.
+4. **Hand-over to S/4HANA.** Creating the service order when a booking is confirmed, and retrying when S/4HANA doesn't answer.
+5. **Personal data.** Names and addresses are personal data. Mark them, decide how long bookings are kept, and log who reads them.
+
+## Tcodes and tools
+
+| Command or file | What it is for | When you'll use it |
+| --- | --- | --- |
+| `test/data/` | Sample data loaded only in development | From the first CSV you write |
+| `cds add hana,xsuaa` | Add the SAP HANA Cloud and XSUAA configuration | Before the first deployment |
+| `xs-security.json` | The app's scopes and role templates for SAP BTP | Every app with roles |
+| `cds env get <key> --profile production` | Show a setting as production will see it | Checking a configuration |
+| `cds build --production` | Build the deployable artefacts into `gen/` | Before every deployment |
+
+## Common mistakes
+
+- **Deploying `db/data/` test files.** They go into SAP HANA Cloud with the app. Use `test/data/`.
+- **Forgetting `npm install` after `cds add`.** The build or the server fails with a missing `@cap-js/hana` or `@sap/xssec`.
+- **Changing `@requires` roles after go-live without telling the admin.** The role templates in `xs-security.json` change, and role collections built on the old names stop working.
+- **Going live before "own bookings only".** Every customer could read every address.
+
+## Check yourself
+
+<details>
+<summary>1. Where do the names `Customer` and `Dispatcher` in `xs-security.json` come from?</summary>
+
+From the roles in your `@requires` and `@restrict` annotations. `cds add xsuaa` collects them.
+</details>
+
+<details>
+<summary>2. `cds watch` still uses SQLite and mocked users after `cds add hana,xsuaa`. Why?</summary>
+
+The HANA and XSUAA settings apply to the `production` profile. `cds watch` runs in development.
+</details>
+
+<details>
+<summary>3. You skip step 1 and deploy. The next morning, what does Nadia see in her job list, and what else could go wrong?</summary>
+
+The three sample bookings mixed with real ones, including a `DONE` job for Mr Tan that never happened, and Puan Aisyah and Mr Tan as customers in the production database. Someone has to find and delete them by hand, in production.
+</details>
+
+## Next lesson
+
+Lesson 11, *Deploy to SAP BTP*, goes live once the BTP trial is back online. Until then, try [Lab 01: break a BTP landscape](/labs/btp-landscape) to see what a deployed CAP app depends on.

@@ -1,0 +1,183 @@
+---
+title: "Who can do what: roles for customers and dispatchers"
+summary: "Protect both services with @requires and @restrict, and test them on your laptop with your own mocked users."
+path: cap
+status: live
+level: 1
+duration: 14
+prerequisites: [cap/job-tracking]
+tools: [local-cap]
+appliesTo: [btp]
+lastVerified: 2026-12-11
+---
+
+## Goal
+
+Restrict `BookingService` to customers and `JobService` to dispatchers, decide which operations each role gets, and test it with different users on your laptop.
+
+## Prerequisites
+
+[Lesson 07: Track the job](/guides/cap/job-tracking), with `cds watch` running and both services from that lesson.
+
+## The idea
+
+At the end of lesson 07, anyone could mark any job `DONE`. HomeCrew wants:
+
+| Who | Role | `BookingService` | `JobService` |
+| --- | --- | --- | --- |
+| Not logged in | none | Read the price list only | Nothing |
+| Puan Aisyah, a customer | `Customer` | Read the price list, read and create bookings | Nothing |
+| Nadia, a dispatcher | `Dispatcher` | Nothing | Read bookings, change status and technician; never delete |
+
+In production, people log on through SAP BTP's identity services, and their **role collections** carry the roles (you saw this in [Lab 01](/labs/btp-landscape)). In CAP you declare who may do what in the model:
+
+- `@requires: 'Role'` on a service or entity: only users with that role get in.
+- `@restrict` on an entity: which **operations** (`READ`, `CREATE`, `UPDATE`, `DELETE`) each role gets.
+
+Locally there's no BTP. CAP uses **mocked authentication**: test users you define in `package.json`, who log in with HTTP basic auth and an empty password.
+
+## Hands-on
+
+### 1. Create two test users
+
+**Where:** `package.json`, add a `cds` section at the top level
+**Free?** Yes, local (`local-cap`).
+
+```json
+"cds": {
+  "requires": {
+    "auth": {
+      "users": {
+        "aisyah": { "roles": ["Customer"] },
+        "nadia": { "roles": ["Dispatcher"] }
+      }
+    }
+  }
+}
+```
+
+### 2. Protect the customer service
+
+**Where:** `srv/booking-service.cds`, replace the service block (keep the `annotate` at the end)
+
+```cds
+using { homecrew as hc } from '../db/schema';
+
+service BookingService {
+  @readonly entity Services as projection on hc.Services;
+
+  @restrict: [{ grant: ['READ', 'CREATE'], to: 'Customer' }]
+  entity Bookings as projection on hc.Bookings;
+}
+```
+
+`Services` has no restriction, so HomeCrew's price list stays public.
+
+### 3. Protect the dispatcher service
+
+**Where:** `srv/job-service.cds`
+
+```cds
+using { homecrew as hc } from '../db/schema';
+
+@requires: 'Dispatcher'
+service JobService {
+  @restrict: [{ grant: ['READ', 'UPDATE'], to: 'Dispatcher' }]
+  entity Bookings as projection on hc.Bookings;
+
+  @readonly entity Customers as projection on hc.Customers;
+  @readonly entity Services  as projection on hc.Services;
+}
+```
+
+**Expected:** `cds watch` restarts and prints `using auth strategy { kind: 'mocked' }`.
+
+### 4. Call it as different users
+
+**Where:** a second terminal. This prints only the HTTP status code.
+
+```bash
+J=http://localhost:4004/odata/v4/job
+B=http://localhost:4004/odata/v4/booking
+curl -s -o /dev/null -w "%{http_code}\n" $J/Bookings
+curl -s -o /dev/null -w "%{http_code}\n" -u aisyah: $J/Bookings
+curl -s -o /dev/null -w "%{http_code}\n" -u nadia: $J/Bookings
+curl -s -o /dev/null -w "%{http_code}\n" -u nadia: -X DELETE "$J/Bookings(1)"
+curl -s -o /dev/null -w "%{http_code}\n" $B/Services
+curl -s -o /dev/null -w "%{http_code}\n" $B/Bookings
+curl -s -o /dev/null -w "%{http_code}\n" -u aisyah: -X DELETE "$B/Bookings(1)"
+```
+
+**Expected, in order:**
+
+| Call | Status | Meaning |
+| --- | --- | --- |
+| `JobService` as nobody | `401` | Not logged in |
+| `JobService` as aisyah | `403` | Logged in, but not a dispatcher |
+| `JobService` as nadia | `200` | Dispatcher |
+| Delete a job as nadia | `403` | Dispatchers may read and update, not delete |
+| Price list as nobody | `200` | Public |
+| Bookings as nobody | `401` | Not logged in |
+| Delete a booking as aisyah | `403` | Customers may read and create, not delete |
+
+Now book as aisyah (use tomorrow's date):
+
+```bash
+curl -u aisyah: -X POST $B/Bookings -H "content-type: application/json" \
+  -d '{"customer_ID":"C1001","service_ID":"SVC-AC-CLEAN","address":"8 Jalan Cempaka, Petaling Jaya","preferredDate":"2026-12-12"}'
+```
+
+**Expected:** created, with `"createdBy":"aisyah"`. The `managed` aspect from lesson 04 records the real user now.
+
+<Callout type="real-project">
+401 and 403 are different problems. 401 means the user isn't authenticated, so look at login and tokens. 403 means they're known but lack a role, so look at role collections. Saying which one you see saves an hour in any support call.
+</Callout>
+
+### 5. Find the hole that's left
+
+```bash
+curl -u aisyah: "$B/Bookings?\$select=ID,address&\$filter=customer_ID%20eq%20'C1002'"
+```
+
+**Expected:** Mr Tan's booking, with his address. Puan Aisyah can read **every** customer's bookings. Roles answer "may this user read bookings?", not "which bookings?". Limiting her to her own needs `@restrict` with a `where` condition tied to the logged-in user, which comes in app 3 (the B2B customer portal). Until then, this app must not go live for customers.
+
+## Tcodes and tools
+
+| Code or term | What it is for | When you'll use it |
+| --- | --- | --- |
+| `@requires: 'Role'` | Only users with the role may use the service or entity | Every non-public service |
+| `@restrict: [{ grant: [...], to: 'Role' }]` | Which operations a role gets on an entity | When roles share a service but not rights |
+| `cds.requires.auth.users` in `package.json` | Your own mocked test users and roles | Local testing |
+| `-u nadia:` | Basic auth with user nadia and an empty password | curl tests |
+| 401 / 403 | Not authenticated / not authorised | Every access problem |
+
+## Common mistakes
+
+- **Testing only as the user who's allowed.** Always test as a user without the role, and as nobody. Those are the cases that protect you.
+- **Thinking a role limits rows.** `@restrict` with only `grant` and `to` decides operations, not which bookings. See step 5.
+- **Protecting only the UI.** Hiding a button isn't security. Put the rule on the service.
+- **Mixing up 401 and 403.** See the callout.
+
+## Check yourself
+
+<details>
+<summary>1. Nadia sends a PATCH to `BookingService`. What does she get, and why?</summary>
+
+`403`. `BookingService.Bookings` only grants `READ` and `CREATE`, and only to `Customer`. Nadia is logged in but has the `Dispatcher` role.
+</details>
+
+<details>
+<summary>2. Why is the price list readable without logging in?</summary>
+
+`BookingService.Services` has no `@requires` or `@restrict`, and the service itself has no `@requires`. Only `Bookings` is restricted.
+</details>
+
+<details>
+<summary>3. A tester logs in as nadia, changes a status, sees it work and says "security is done." What did they not test?</summary>
+
+The refusals: nobody (401), a customer calling `JobService` (403), nadia deleting a job (403), and a customer reading other customers' bookings, which still works (step 5).
+</details>
+
+## Next lesson
+
+[Show the jobs in a Fiori elements app](/guides/cap/fiori-preview) — a dispatcher's list of jobs from annotations, without UI code.

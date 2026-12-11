@@ -1,0 +1,174 @@
+---
+title: "Model bookings with CDS"
+summary: "Describe customers, services and bookings as entities, link them with associations, and load sample data from CSV."
+path: cap
+status: live
+level: 1
+duration: 14
+prerequisites: [cap/first-project]
+tools: [local-cap, vscode]
+appliesTo: [btp]
+lastVerified: 2026-12-11
+---
+
+## Goal
+
+Define HomeCrew's three entities in CDS, link bookings to customers and services, seed them with CSV data, and see CAP create and fill an in-memory database.
+
+## Prerequisites
+
+[Lesson 03: Your first CAP project](/guides/cap/first-project), with `cds watch` running in the `homecrew-bookings` folder.
+
+## The idea
+
+Mr Tan's booking from lesson 01 holds five things: who (Mr Tan), what (an emergency plumbing call-out), where (his address), when (tomorrow) and the problem (a leaking pipe). Two of those already exist before he books: Mr Tan is a customer, and the call-out is a service on HomeCrew's price list. The booking only **points** at them.
+
+That gives three **entities**:
+
+| Entity | One row is | In S/4HANA this would be |
+| --- | --- | --- |
+| `Customers` | Puan Aisyah, Mr Tan | Business partners (master data) |
+| `Services` | `SVC-PLUMB-CALLOUT`, `SVC-AC-CLEAN`, … | Service products (master data) |
+| `Bookings` | One job a customer asked for | The request that becomes a service order (transactional data) |
+
+In ABAP you'd define tables in the data dictionary. In CAP you write entities in CDS, and CAP creates the tables in whatever database it's connected to: SQLite on your laptop, SAP HANA Cloud in production. You don't write `CREATE TABLE`.
+
+A booking links to its customer and service with an **association**: a typed pointer. In the database, `customer : Association to Customers` becomes a foreign key column `customer_ID`.
+
+A **namespace** keeps names unique, the way a package prefix does. The entity `Bookings` in namespace `homecrew` becomes a table called `homecrew_Bookings`.
+
+## Hands-on
+
+### 1. Write the model
+
+**Where:** `db/schema.cds` (new file)
+**Free?** Yes, local (`local-cap`).
+
+```cds
+namespace homecrew;
+
+using { managed } from '@sap/cds/common';
+
+entity Customers {
+  key ID   : String(10);
+      name : String(80);
+      city : String(40);
+}
+
+entity Services {
+  key ID       : String(20);
+      name     : String(80);
+      trade    : String(10);
+      price    : Decimal(9,2);
+      currency : String(3);
+}
+
+entity Bookings : managed {
+  key ID            : Integer;
+      customer      : Association to Customers;
+      service       : Association to Services;
+      address       : String(200);
+      preferredDate : Date;
+      problem       : String(500);
+      status        : String(12) default 'NEW';
+      technician    : String(80);
+}
+```
+
+`: managed` adds four fields CAP fills by itself: `createdAt`, `createdBy`, `modifiedAt`, `modifiedBy`. For a booking, "when was this booked and by whom" is the first thing a dispatcher asks.
+
+### 2. Add sample data
+
+**Where:** `db/data/` (create the folder), three files
+
+`db/data/homecrew-Customers.csv`:
+
+```csv
+ID,name,city
+C1001,Puan Aisyah,Petaling Jaya
+C1002,Mr Tan,George Town
+```
+
+`db/data/homecrew-Services.csv`:
+
+```csv
+ID,name,trade,price,currency
+SVC-AC-CLEAN,Air-con chemical clean,AIRCON,180.00,MYR
+SVC-AC-INSTALL,Air-con installation,AIRCON,350.00,MYR
+SVC-PLUMB-CALLOUT,Emergency plumbing call-out,PLUMBING,120.00,MYR
+SVC-CLEAN-OFFICE,Office cleaning per visit,CLEANING,400.00,MYR
+```
+
+`db/data/homecrew-Bookings.csv`:
+
+```csv
+ID,customer_ID,service_ID,address,preferredDate,problem,status,technician
+1,C1002,SVC-PLUMB-CALLOUT,"21 Lorong Mawar, George Town",2026-12-10,Pipe under the kitchen sink is leaking,DONE,Faizal
+2,C1001,SVC-AC-CLEAN,"8 Jalan Cempaka, Petaling Jaya",2026-12-15,Bedroom air-con drips water,ASSIGNED,Kumar
+3,C1001,SVC-AC-INSTALL,"8 Jalan Cempaka, Petaling Jaya",2026-12-20,New unit for the living room,NEW,
+```
+
+The association columns are `customer_ID` and `service_ID`: the association name, an underscore, and the key of the target. Addresses with a comma are in double quotes.
+
+### 3. Watch the server pick it up
+
+**Where:** the terminal running `cds watch`
+
+**Expected:** it restarts and prints, among other lines:
+
+```
+[cds] - connect to db > sqlite { url: ':memory:' }
+  > init from db/data/homecrew-Services.csv
+  > init from db/data/homecrew-Customers.csv
+  > init from db/data/homecrew-Bookings.csv
+/> successfully deployed to in-memory database.
+```
+
+Then it says **No service definitions found in loaded models**. There's no service yet, so nothing is served over HTTP. That's the next lesson.
+
+On Node.js 22 you may also see `ExperimentalWarning: SQLite is an experimental feature`. It comes from Node.js, not from your model, and you can ignore it.
+
+<Callout type="tip">
+The database is **in memory**. Every restart rebuilds it from your CSV files, so you can't break anything permanently while you learn.
+</Callout>
+
+## Tcodes and tools
+
+| Tool or term | What it is for | When you'll use it |
+| --- | --- | --- |
+| `entity` | A table definition in CDS | Every model |
+| `key` | Marks the primary key field | Every entity |
+| `Association to X` | A link to another entity; stored as `<name>_ID` | Every reference to master data |
+| `managed` (from `@sap/cds/common`) | Adds created/modified at and by | Any transactional entity |
+| `db/data/<namespace>-<Entity>.csv` | Sample data, loaded on start | Local development |
+
+## Common mistakes
+
+- **Wrong CSV file name.** It must be `<namespace>-<Entity>.csv`, case included. `Bookings.csv` loads nothing, without an error.
+- **CSV column `customer` instead of `customer_ID`.** Columns are matched to database columns, and the association is stored as `customer_ID`. See question 3.
+- **Copying master data into the booking.** Don't add `customerName` to `Bookings`. Point at the customer. If the name changes, every booking shows the new one.
+- **Expecting data to survive a restart.** In-memory means it's rebuilt every time.
+
+## Check yourself
+
+<details>
+<summary>1. Which of HomeCrew's three entities is transactional data, and which are master data?</summary>
+
+`Bookings` is transactional: each one happens once. `Customers` and `Services` are master data that many bookings point to.
+</details>
+
+<details>
+<summary>2. What column does `service : Association to Services` create in the bookings table?</summary>
+
+`service_ID`, holding the key of the service, for example `SVC-AC-CLEAN`.
+</details>
+
+<details>
+<summary>3. You rename the CSV header `customer_ID` to `customer` and restart. What do you expect?</summary>
+
+The server doesn't start. `cds watch` prints `ERROR on server start` and `table homecrew_Bookings has no column named customer`. The database column is `customer_ID`, so the CSV header must be too. Compare that with a wrong file name, which fails silently.
+</details>
+
+## Next lesson
+
+[Expose bookings as an OData service](/guides/cap/service) — make the data reachable over HTTP.

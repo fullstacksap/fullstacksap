@@ -36,7 +36,7 @@ These keep the project trustworthy. A pull request that breaks one won't be merg
 
 1. **Never invent SAP facts.** If you aren't sure a tcode, limit, menu path or product name is current, write `TODO(verify): <what to check>` and list it in the PR.
 2. **Free systems only.** Every hands-on step must run on a free tool or trial listed in [`sap-free-resources`](.claude/skills/sap-free-resources/SKILL.md). No paid courses, no S-user-only SAP Notes as the only source.
-3. **Nothing from real projects.** No client names, no code, screenshots or documents from your employer or a customer. Rewrite examples with neutral names (`ZI_Book`, `bookshop`).
+3. **Nothing from real projects.** No client names, no code, screenshots or documents from your employer or a customer. Rewrite examples with the fictional HomeCrew case (`homecrew-case` skill), never a real company.
 4. **No SAP software or copyrighted material.** Don't link or upload unofficial copies of SAP software, trial images, leaked docs or paid course content.
 5. **Only images you have the right to share.** Your own screenshots of a trial system are fine.
 
