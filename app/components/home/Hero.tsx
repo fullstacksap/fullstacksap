@@ -5,7 +5,7 @@ import Link from "next/link";
 import { FaGithub } from "react-icons/fa6";
 import { SapMark } from "./SapMark";
 import SapDiagram from "./SapDiagram";
-import CodeMorph from "./CodeMorph";
+import CodeWindow from "./CodeWindow";
 import { SAP_FLOW } from "./sap-flow-steps";
 import HeroDots from "./HeroDots";
 
@@ -69,7 +69,7 @@ export default function Hero() {
         </div>
 
         <div className="min-w-0 lg:col-start-1 lg:row-start-3">
-          <CodeMorph steps={SAP_FLOW} label="From cf login to deployment" />
+          <CodeWindow steps={SAP_FLOW} label="From cf login to deployment" />
         </div>
       </div>
     </section>
