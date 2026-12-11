@@ -165,3 +165,12 @@ product symbols in share images.
 
 Check a new image with `curl localhost:3000/<route>/opengraph-image -o og.png`.
 
+## Progress
+
+Lesson progress lives in the browser (`lib/progress.ts`, localStorage key
+`fss-progress-v1`, `useSyncExternalStore`, synced across tabs). Components in
+`app/components/progress/`: `MarkDone` (end of every lesson), `TrackProgress`
+(path page: N of M, one segment per live lesson, Start/Continue button) and
+`LessonNumber` (number becomes a green check when done). Done uses the `live`
+token. When sign-in ships, the browser store is merged into the account.
+

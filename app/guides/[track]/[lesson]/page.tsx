@@ -9,6 +9,7 @@ import { getPublishedLessons } from "@/lib/guides";
 import { mdxComponents } from "@/lib/mdx-components";
 import type { Deployment } from "@/lib/guides";
 import JsonLd from "../../../components/JsonLd";
+import MarkDone from "../../../components/progress/MarkDone";
 import { ORGANIZATION, absoluteUrl, breadcrumbs, pageMetadata } from "@/lib/seo";
 
 const DEPLOYMENT_LABEL: Record<Deployment, string> = {
@@ -120,7 +121,11 @@ export default async function LessonPage({
         />
       </div>
 
-      <nav aria-label="Lesson navigation" className="mt-12 border-t border-border pt-6">
+      <div className="mt-12 border-t border-border pt-6">
+        <MarkDone track={track} lesson={lesson} />
+      </div>
+
+      <nav aria-label="Lesson navigation" className="mt-8">
         {/* "Next lesson" is the last section of every lesson (sap-lesson-author), so it isn't repeated here. */}
         <Link href={`/guides/${track}`} className={`inline-block text-[11px] text-brand hover:underline ${mono}`}>
           ← All {t.title} lessons
