@@ -1,0 +1,62 @@
+---
+title: "SAP in November 2026: learning SAP when the free systems go dark"
+description: "The ABAP Cloud Developer Trial was discontinued and the BTP trial went offline. What that means for anyone learning SAP, and how I'd learn now."
+date: 2026-12-01
+tags: [monthly, trials, learning, abap, cap]
+series: SAP this month
+---
+
+November was a bad month to be learning SAP.
+
+## What happened
+
+- **17 November:** SAP discontinued the **ABAP Cloud Developer Trial**, the Docker image that gave you a full ABAP system on your own machine. The images are gone, existing installations can't renew their licence, and SAP's FAQ says it won't return.
+- **Late November:** the **SAP BTP trial** went offline. SAP's trial page says the environment is temporarily offline, with no date for its return. The **ABAP environment trial** runs on it, so that's down too.
+- With the classic **AS ABAP Developer Edition** already withdrawn on 30 September, there is, for now, no free SAP system where you can write ABAP.
+
+The community reaction was loud and fair. Developers have learned on these systems for years, and
+many of them later recommended SAP to their employers.
+
+## What still works for free
+
+| What | Status | Good for |
+| --- | --- | --- |
+| CAP on your laptop | Works, no SAP account needed | Services, data models, OData, Fiori elements |
+| UI5 tooling and Fiori tools in VS Code | Works | Front ends against a local CAP service |
+| S/4HANA Cloud Public Edition basic trial | Available | Clicking through real processes: sales orders, purchase orders |
+| Integration Suite basic trial | Available | Guided tours of Cloud Integration |
+| Generative AI hub basic trial | Available | Prompting and orchestration basics |
+| SAP Learning free courses | Available | Theory and certification prep |
+
+## How I'd learn SAP now
+
+1. **Start with the business, not the code.** Use the S/4HANA basic trial to follow one sales order from start to finish. Every developer task later sits on that flow.
+2. **Build with CAP locally.** `npm i -g @sap/cds-dk`, `cds init`, `cds watch`. You get a real OData service on your laptop in minutes, and you learn CDS, which ABAP Cloud also uses.
+3. **Learn ABAP syntax with what's left.** Open-source tools can run ABAP language basics outside an SAP system. It's not RAP, but it's the language.
+4. **Read real code.** SAP-samples on GitHub has full projects for RAP, CAP and integration. Reading good code teaches you more than any tutorial.
+5. **Wait for the BTP trial, then move fast.** When it's back, write your steps down so you can rebuild in an afternoon.
+
+This is also why fullstacksap's lessons are local first. We can't control SAP's trials, but CAP and
+UI5 on your own machine don't go offline.
+
+## Also this month
+
+- SAP announced on 17 November that Thomas Saueressig will leave the executive board, staying until March 2027. Muhammad Alam leaves the same month, so two of the six board members change in early 2027.
+
+## A year in one paragraph
+
+2026 was the year SAP rebuilt its story around AI. BTP became part of SAP Business AI Platform. Joule
+moved from a chat box to a workspace. Integration went from moving messages to being the set of
+actions an agent can take. And the free systems that taught a generation of SAP developers got
+harder to reach. If you're learning now: learn the business, learn integration, and keep your skills
+portable.
+
+**PI/PO clock:** 13 months until mainstream maintenance ends on 31 December 2027.
+
+## Sources
+
+- [SAP BTP trial](https://www.sap.com/products/technology-platform/trial.html), SAP
+- [SAP free trials and downloads](https://www.sap.com/products/try-sap/trials-downloads.html), SAP
+- [Thomas Saueressig to depart SAP executive board](https://sapinsider.org/blogs/thomas-saueressig-to-depart-sap-executive-board/), SAPinsider, Nov 2026
+- [SAP-samples on GitHub](https://github.com/SAP-samples), SAP
+- [CAP documentation](https://cap.cloud.sap/docs/), SAP

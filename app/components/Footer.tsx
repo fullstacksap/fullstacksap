@@ -9,6 +9,7 @@ const COLUMNS = [
     links: [
       { label: "Guides", href: "/guides" },
       { label: "SAP Basics", href: "/guides/sap-basics" },
+      { label: "Blog", href: "/blog" },
       { label: "Labs", href: "/labs" },
     ],
   },

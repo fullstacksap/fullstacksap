@@ -1,0 +1,70 @@
+---
+title: "SAP in January 2026: a 15% drop, and why developers shouldn't panic"
+description: "Q4 results beat on profit, missed on cloud backlog, and the stock had its worst day since 2020. Meanwhile SAP's own models landed in the generative AI hub."
+date: 2026-02-01
+tags: [monthly, results, generative-ai-hub, business-data-cloud]
+series: SAP this month
+---
+
+On 29 January SAP shares fell more than 15% in a day. That was the worst single day since 2020. If you
+work in the ecosystem, your group chats noticed.
+
+## What actually happened
+
+SAP reported Q4 and full-year 2025. Most numbers were fine:
+
+- Profit and free cash flow beat the outlook.
+- Total cloud backlog reached a record €77.3 billion.
+- SAP said Business AI was part of two thirds of Q4 cloud order entry.
+- A buyback of up to €10 billion over two years.
+
+The number that moved the stock was **current cloud backlog**: the cloud revenue already contracted
+for the next 12 months. It grew 16%, or 25% at constant currency. Analysts wanted more. SAP also said
+that growth would slow slightly in 2026, and guided cloud revenue up 23–25%.
+
+Investors are nervous about every software company right now. The fear is simple: if AI agents can do
+the work, who pays for seats? SAP's answer is that its value is the process and the data, not the
+screen. Whether that is true will take years to settle.
+
+## Why I'm not worried as a developer
+
+Stock price and project demand are different things. The same results said customers keep moving
+ERP to the cloud, and every one of those moves needs integration, extensions and data work. That is
+our work, and none of it got smaller on 29 January.
+
+What did change is where the money is pointed. When two thirds of new cloud deals include AI, the
+projects you'll be staffed on will ask for AI somewhere. Usually it's a small part, sitting on top of
+a lot of ordinary integration and data work. Learn the ordinary part well.
+
+## SAP's own models are now in the generative AI hub
+
+SAP's Q4 AI release notes, published this month, confirmed three things developers can use:
+
+- **SAP-RPT-1** small and large are available in the **generative AI hub**, the part of SAP AI Core where you call large language models through one SAP-managed API. RPT-1 is built for tables: predictions on structured business data without training a model per use case.
+- The hub keeps adding frontier models from Mistral, OpenAI, Google and Anthropic, so you can switch models without rewriting your app.
+- The Joule Studio agent builder is listed as GA.
+
+On the data side, SAP said **SAP Snowflake** (Snowflake as part of SAP Business Data Cloud) would be
+generally available in Q1 2026, with zero-copy sharing through BDC Connect later in the first half.
+
+My take: RPT-1 is the most interesting of these for consultants. Most SAP data is tables, and
+"predict which invoices will be paid late" is a question customers ask on every finance project. A
+model that answers that without a data science project is useful.
+
+## The PI/PO clock: 23 months
+
+Nothing new from SAP this month, but the date didn't move: mainstream maintenance ends 31 December
+2027.
+
+## If you're learning SAP right now
+
+1. Read one quarterly statement yourself. It takes 15 minutes and tells you where SAP is putting its money.
+2. Understand what "current cloud backlog" means. You'll hear it in every SAP conversation this year.
+3. If you build on BTP, look at what the generative AI hub is. It's the door through which SAP apps call models.
+
+## Sources
+
+- [SAP Quarterly Statement Q4 2025](https://www.nasdaq.com/press-release/sap-quarterly-statement-q4-2025-2026-01-29), 29 Jan 2026
+- [SAP's Q4 cloud backlog spurs concerns](https://www.constellationr.com/insights/news/saps-q4-cloud-backlog-spurs-concerns), Constellation Research, 29 Jan 2026
+- [SAP tops estimates but cloud backlog miss rattles investors](https://siliconangle.com/?p=729376), SiliconANGLE, 29 Jan 2026
+- [SAP Business AI release highlights Q4 2025](https://news.sap.com/2026/01/sap-business-ai-release-highlights-q4-2025/), SAP News, Jan 2026

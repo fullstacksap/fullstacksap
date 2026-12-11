@@ -1,0 +1,60 @@
+---
+title: "SAP in April 2026: a calm quarter and a longer model menu"
+description: "Q1 backlog grew 25% at constant currency, a new Chief AI Officer published the quarter's AI releases, and the generative AI hub added the newest frontier models."
+date: 2026-05-01
+tags: [monthly, results, generative-ai-hub, joule]
+series: SAP this month
+---
+
+April was the calm before Sapphire. Two things are worth your time: the Q1 numbers, because they
+reset the mood from January, and the Q1 AI release notes, because they show what's actually shipped.
+
+## Q1: the backlog story recovered
+
+On 23 April SAP reported Q1 2026:
+
+- Current cloud backlog €21.9 billion, up 25% at constant currency.
+- Cloud revenue up 27% at constant currency, Cloud ERP Suite up 30%.
+- The shares went up this time.
+
+Christian Klein ended his statement by pointing at Sapphire as the place SAP would show its next
+step. When a CEO trails the next keynote in an earnings release, expect a big one.
+
+## Q1 AI releases, from a new Chief AI Officer
+
+The Q1 SAP Business AI release notes came out on 14 April, written by Jonathan von Rüden in his new
+role as Chief AI Officer. The developer-relevant parts:
+
+- **Generative AI hub** added OpenAI GPT 5.2, Gemini 3.0 Pro, and Anthropic's Claude Opus 4.6 and Sonnet 4.6.
+- **Prompt registry** got declarative orchestration configs, prompt optimisation and metadata filtering.
+- **Document grounding** can now pull content from Google Drive.
+- **Joule in SAP Datasphere** is generally available.
+- SAP counts more than 30 specialised agents and over 2,500 Joule skills, with the **AI Agent Hub** as the place to govern and find them.
+
+My take: a longer model list is nice, but it isn't why you'd use the generative AI hub. You use it
+because it gives you one SAP-managed endpoint, with logging, data masking and content filtering, and
+you can switch models without touching your code. When a customer's security team asks "where does
+our data go?", that's the answer you need, not a benchmark score.
+
+If you build CAP apps that call a model, use the hub through the SAP Cloud SDK for AI rather than
+calling a vendor API directly. You'll thank yourself when the customer changes models next year.
+
+## Integration Suite: pipelines and availability zones
+
+The April integration update covered a CI/CD pipeline for Cloud Integration and high availability.
+BTP's multi-cloud regions run across several availability zones, so a single data centre failure
+shouldn't take your tenant down. Worth knowing when someone asks for your disaster recovery story.
+
+**PI/PO clock:** 20 months until mainstream maintenance ends on 31 December 2027.
+
+## If you're learning SAP right now
+
+1. Learn what the generative AI hub is and isn't. It's a gateway with governance, not a model.
+2. Read the "IT and developers" section of each quarterly AI release note. It's short, and it's the only part about your tools.
+
+## Sources
+
+- [SAP announces Q1 2026 results](https://news.sap.com/2026/04/sap-announces-q1-2026-results/), SAP News, 23 Apr 2026
+- [SAP shares climb on cloud business resilience](https://www.morningstar.com/news/dow-jones/202604242899/sap-shares-climb-on-cloud-business-resilience), Dow Jones, 24 Apr 2026
+- [SAP Business AI release highlights Q1 2026](https://news.sap.com/2026/04/sap-business-ai-release-highlights-q1-2026/), SAP News, 14 Apr 2026
+- [SAP Integration Suite monthly update, 28 Apr 2026](https://assets.dm.ux.sap.com/sap-user-groups/pdfs/260428_sap_integration_suite_monthly_update.pdf), SAP user groups

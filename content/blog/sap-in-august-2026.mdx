@@ -1,0 +1,62 @@
+---
+title: "SAP in August 2026: a quiet month, so here is the PI/PO maths"
+description: "No big announcements in August. A good time to plan a PI/PO move properly: the dates that matter, the free tools, and the order I'd migrate interfaces in."
+date: 2026-09-01
+tags: [monthly, pi-po, integration-suite, migration]
+series: SAP this month
+---
+
+August was quiet. Europe was on holiday, TechEd and SAP Connect were still weeks away, and the news
+was mostly share buyback notices. So this month is a working post: how I'd think about a PI/PO move
+with 16 months of mainstream maintenance left.
+
+## The dates
+
+| Date | What happens |
+| --- | --- |
+| 31 Dec 2027 | Mainstream maintenance for SAP Process Orchestration 7.5 ends |
+| 1 Jan 2028 | Nothing switches off. PI/PO keeps running, without standard maintenance |
+| 31 Dec 2028 | BTP Neo environment shuts down, including Cloud Integration on Neo |
+| 31 Dec 2030 | End of the paid extended maintenance option |
+
+The 1 January 2028 line matters because some teams think the system stops. It doesn't. What stops is
+your support position: new legal changes, security fixes and adapter updates become your problem or
+an extra cost.
+
+## The free tools, in the order I'd use them
+
+1. **Migration assessment** in Integration Suite. Point it at your PI/PO system and it groups interfaces by complexity. It is far more accurate than a spreadsheet.
+2. **SAP Migration Factory.** A free assessment and plan from SAP. Good for getting a number your management will believe.
+3. **The migration tooling in Integration Suite.** It converts supported PI/PO objects into iFlows. SAP's Sapphire roadmap adds a migration agent for the conversion work in Q3.
+
+## The order I'd migrate in
+
+1. **Interfaces that touch the cloud already.** SuccessFactors, Ariba, Concur. They go through PI/PO for history, not for a reason.
+2. **Simple point-to-point, synchronous REST or SOAP.** Quick wins, and they train the team.
+3. **IDoc and file interfaces with mappings.** The bulk of the work. Decide between Cloud Integration and Edge Integration Cell per interface, based on where the systems are and what your security team allows.
+4. **BPM and ccBPM processes last.** They don't convert one to one. They need redesign, sometimes in SAP Build Process Automation, sometimes as plain iFlows.
+
+## One more deadline for learners
+
+SAP announced in the spring that the **AS ABAP Developer Edition**, the downloadable classic ABAP
+system many of us learned on, will be withdrawn from download and from the SAP Cloud Appliance
+Library on 30 September 2026. If you rely on it, export what you need now.
+
+## Coming up
+
+SAP Connect in Las Vegas runs 5 to 7 October, and TechEd in Berlin 27 to 29 October. Devtoberfest,
+SAP's free month of developer sessions, is scheduled for the autumn.
+
+## If you're learning SAP right now
+
+1. Learn what an IDoc is and how PI/PO moves it. Most migration work is IDocs.
+2. Build one iFlow end to end, even a trivial one. You'll understand every migration conversation after that.
+
+## Sources
+
+- [Integration Suite reference architecture: PI/PO migration](https://architecture.learning.sap.com/docs/ref-arch/9a5f7b59dc/1), SAP Architecture Center
+- [SAP PI/PO end of support 2027](https://leverx.com/en-gb/newsroom/sap-pi-po-to-integration-suite-migration-uk), LeverX
+- [Move from SAP Process Orchestration to the cloud](https://www.sap.com/products/technology-platform/integration-suite/migration.html), SAP
+- [Neo environment retirement, KBA 3365019](https://userapps.support.sap.com/sap/support/knowledge/en/3365019), SAP Support
+- [SAP free trials and downloads](https://www.sap.com/products/try-sap/trials-downloads.html), SAP
+- [SAP events](https://www.sap.com/events.html), SAP

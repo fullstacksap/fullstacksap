@@ -1,0 +1,64 @@
+---
+title: "SAP in July 2026: the integration layer becomes the agent layer"
+description: "Two acquisitions closed, the EU settled SAP's on-premise support case, Q2 calmed the market, and Integration Suite showed a new Integration Cell and an MCP Gateway."
+date: 2026-08-01
+tags: [monthly, integration-suite, mcp, results, eu]
+series: SAP this month
+---
+
+July was busy. The part I care most about came at the very end, in an Integration Suite update most
+people didn't read.
+
+## The month in five lines
+
+- **1 July:** the product reorganisation took effect. Christian Klein now runs the Autonomous Suite and the Business AI Platform directly.
+- **6 July:** SAP completed the acquisition of **Dremio**, the open lakehouse that will sit inside Business Data Cloud.
+- **9 July:** the **European Commission** accepted binding commitments from SAP on on-premise maintenance and support. No fine, no finding of infringement. The commitments apply worldwide, last ten years and are watched by a trustee. They cover on-premise only, not cloud.
+- **17 July:** SAP completed the acquisition of **Prior Labs**, a company that builds foundation models for tables.
+- **23 July:** Q2 results. Current cloud backlog €22.9 billion, up 26% at constant currency. The shares rose about 6%. SAP lowered its profit outlook to absorb the two acquisitions.
+
+The EU decision deserves a second look if you work with ECC customers. Their maintenance terms got
+more flexible, which takes some pressure off the "move to cloud by 2027" conversation. Expect some
+customers to slow down. That's not bad news for integration work, because a slower ERP move means
+PI/PO and hybrid landscapes stay around longer.
+
+## Integration Cell, API artifacts, MCP Gateway
+
+The 28 July Integration Suite update showed where the product is going:
+
+- **API-centric integration** merges parts of Cloud Integration and API Management.
+- A new runtime, the **Integration Cell**, is built for that merged model.
+- An **API artifact** becomes the building block: an API that carries both integration logic and API management qualities like policies and rate limits.
+- The **MCP Gateway** hosts and governs MCP servers for those APIs and other backends.
+
+No GA dates were given, so treat it as direction, not plan.
+
+Here's why I think it matters. Today an integration consultant builds an iFlow, then someone else
+wraps it in an API proxy, then someone else documents it. Three artefacts, three teams. In the new
+model you build one API artifact, and the MCP Gateway makes it callable by an agent with governance
+attached. The integration layer stops being the pipes behind the business and becomes the set of
+actions an agent is allowed to take.
+
+If that's right, the most valuable integration skill in 2027 is designing clean, well-described,
+least-privilege APIs. Mappings and adapters stay important, but they're no longer the whole job.
+
+## PI/PO: 17 months
+
+SAPinsider ran the numbers this month: about 17 months to the end of mainstream maintenance, not the
+53 months a 2030 plan pretends you have. Extended maintenance is a purchase, not a default. I agree
+with every word.
+
+## If you're learning SAP right now
+
+1. Learn what an API proxy and a policy are in API Management. It's going to merge with what you know about iFlows.
+2. Read the MCP specification's introduction. It's short and it's where SAP is aiming.
+
+## Sources
+
+- [SAP News Center: July 2026 press releases](https://news.sap.com/?p=104678), SAP
+- [SAP welcomes European Commission decision](https://news.sap.com/2026/07/sap-welcomes-european-commission-decision-concluding-investigation-on-premise-maintenance-support-policies/), SAP News, 9 Jul 2026
+- [SAP maintenance and support commitments effective 10 July 2026](https://support.sap.com/en/release-upgrade-maintenance/maintenance-information/on-premise-maintenance-and-support.html), SAP Support
+- [SAP announces Q2 and half-year 2026 results](https://news.sap.com/2026/07/sap-announces-q2-and-half-year-2026-results/), SAP News, 23 Jul 2026
+- [SAP's cloud is still booming](https://thenextweb.com/news/sap-q2-2026-cloud-beat-profit-guidance-cut-ai-enterprise-software), The Next Web
+- [SAP Integration Suite monthly update, 28 Jul 2026](https://assets.dm.ux.sap.com/sap-user-groups/pdfs/260728_sap_integration_suite_monthly_update.pdf), SAP user groups
+- [SAP PI/PO migration roadmap: why 2027 must be the baseline](https://sapinsider.org/articles/sap-pi-po-migration-roadmap-why-2027-must-be-the-baseline), SAPinsider
