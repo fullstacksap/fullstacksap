@@ -1,0 +1,74 @@
+---
+title: "SAP in December 2025: the agent builder ships, and TechEd's homework"
+description: "Joule Studio's agent builder went generally available, MCP showed up everywhere at TechEd, and PI/PO has two years of mainstream maintenance left."
+date: 2026-01-01
+tags: [monthly, joule, mcp, integration-suite, pi-po]
+series: SAP this month
+---
+
+December is usually quiet in SAP land. Projects freeze, people take leave, and the news is mostly
+things that were promised at TechEd in November finally landing. This December was the same, with
+one release that matters more than it looks.
+
+## Joule Studio's agent builder is generally available
+
+At TechEd Berlin in early November, SAP said the agent builder in Joule Studio would reach general
+availability (GA) in December. It did. GA means you can use it in production with SAP support, not
+only in a beta tenant.
+
+What you get:
+
+- Custom agents built in a low-code designer, grounded in SAP business data and the SAP Knowledge Graph
+- Agents that start on a system event, not only when a user types something
+- Extensions to the agents SAP ships, instead of rebuilding them
+- Monitoring for agents in one place
+
+My take: this is the first time "build your own agent on SAP" is a real product, not a demo. If you
+work on BTP, expect the first customer request for a custom agent in 2026. Learn how it is governed
+before you learn how to build one, because the governance questions come first in any project review.
+
+## TechEd's real theme was MCP
+
+Strip away the keynote language and TechEd 2025 had one message for developers: SAP is meeting you
+in the tools you already use.
+
+- **Local MCP servers for SAP Build.** MCP (Model Context Protocol) is the standard way to give an AI coding assistant tools and context. SAP shipped servers so assistants like Cursor, Claude Code and Cline understand CAP, UI5 and SAP Build projects. An ABAP MCP server was announced too.
+- **MCP Gateway in Integration Suite.** You can expose your own APIs and integration flows (iFlows) as MCP tools for agents. This one is for integration people like me.
+- **A2A support.** The agent-to-agent protocol lets SAP agents and non-SAP agents call each other.
+- **A VS Code extension pack for SAP Build** covering CAP, Fiori, UI5 and mobile.
+- **Two SAP models:** SAP-RPT-1 for structured business data, and SAP-ABAP-1, tuned for ABAP code.
+- **A free developer playground**, launched on the day.
+
+The MCP Gateway is the one I'm watching. For twenty years integration meant system A talks to system
+B. Now there is a third caller: an agent that needs a well-described, governed API. Most iFlows I see
+are not described well enough for that. That is work.
+
+## The PI/PO clock: 24 months
+
+On 1 January 2026 there are exactly two years left until mainstream maintenance for SAP Process
+Orchestration 7.5 ends on 31 December 2027. Extended maintenance to the end of 2030 exists, but you
+pay for it. The successor is SAP Integration Suite.
+
+Two more dates sit next to it:
+
+- The BTP **Neo** environment shuts down at the end of 2028. If your Cloud Integration tenant still runs on Neo, that is a second migration.
+- Customers who plan against 2030 are planning against the paid option, not the default.
+
+If you support a PI/PO landscape, the question for 2026 is not whether to move. It is which
+interfaces go first.
+
+## If you're learning SAP right now
+
+1. Don't skip the basics because the headlines are about agents. An agent that creates a sales order is useless to you if you don't know what a sales order is.
+2. Learn one integration tool properly. Integration Suite is where PI/PO people, agents and APIs all meet in 2026.
+3. Try an AI assistant with an MCP server on a small CAP project. It shows you where the tooling is going.
+
+Happy new year. One post like this on the 1st of every month.
+
+## Sources
+
+- [New agentic capabilities on SAP BTP for developers](https://news.sap.com/2025/11/new-agentic-capabilities-sap-btp-supercharge-developers/), SAP News, Nov 2025
+- [SAP expands its AI stack for developers](https://thenewstack.io/sap-expands-its-ai-stack-for-developers/), The New Stack, 5 Nov 2025
+- [SAP TechEd 2025: make AI real](https://www.computerweekly.com/news/366634044/SAP-TechEd-2025-Make-AI-real-grind-in-data), Computer Weekly
+- [New Joule Agents at SAP Connect](https://news.sap.com/2025/10/sap-connect-business-ai-new-joule-agents-embedded-intelligence/), SAP News, Oct 2025
+- [Integration Suite reference architecture: PI/PO migration](https://architecture.learning.sap.com/docs/ref-arch/9a5f7b59dc/1), SAP Architecture Center

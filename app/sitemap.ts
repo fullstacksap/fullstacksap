@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
 import { getPublishedLessons, isTrackOpen } from "@/lib/guides";
+import { getAllPosts } from "@/lib/blog";
 import { TRACKS } from "@/lib/tracks";
 import { absoluteUrl } from "@/lib/seo";
 
 /** Public pages only. Upcoming paths and lessons 404, so they stay out. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ["/", "/guides", "/labs", "/about", "/team", "/support"].map((p) => ({ url: absoluteUrl(p) }));
+  const pages = ["/", "/guides", "/labs", "/about", "/team", "/support", "/blog"].map((p) => ({ url: absoluteUrl(p) }));
 
   const guides = TRACKS.filter((t) => isTrackOpen(t.slug)).flatMap((t) => [
     { url: absoluteUrl(`/guides/${t.slug}`) },
@@ -15,5 +16,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
   ]);
 
-  return [...pages, ...guides];
+  const posts = getAllPosts().map((p) => ({
+    url: absoluteUrl(`/blog/${p.slug}`),
+    lastModified: p.frontmatter.date,
+  }));
+
+  return [...pages, ...guides, ...posts];
 }

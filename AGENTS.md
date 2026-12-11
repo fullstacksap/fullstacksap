@@ -46,7 +46,7 @@ lib/                     content loaders and config
   guides.ts  blog.ts  tracks.ts  site.ts  mdx-components.tsx
 content/
   guides/<path>/NN-<lesson>.mdx   lessons; NN sets the order
-  blog/<slug>.mdx                  paused: no routes, /blog redirects to /guides
+  blog/<slug>.mdx                  Ariff's posts (/blog, RSS at /blog/rss.xml)
 public/
   icon/                  SAP product symbols supplied by Ariff (never redrawn)
   certs/                 certification badge images supplied by Ariff
@@ -61,6 +61,15 @@ When a rule here changes, update CONTRIBUTING.md too: humans read that one.
 
 Lessons live in `content/guides/<path>/<NN>-<lesson>.mdx`. The `NN-` prefix is the
 order inside the path. Paths are registered in `lib/tracks.ts`.
+
+## Blog
+
+Posts in `content/blog/` are written as Ariff, in the first person, with the
+`sap-senior-voice` rules. "SAP this month" posts are dated the 1st and cover the
+month before: they may only use what was public by their date, and every post
+ends with a Sources list. Never invent experiences for Ariff (events attended,
+projects, clients). A post dated in the future stays hidden until a build on or
+after that date. Ariff reviews and merges blog PRs himself.
 
 ## Working rules
 

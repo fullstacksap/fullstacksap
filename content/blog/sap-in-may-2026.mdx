@@ -1,0 +1,75 @@
+---
+title: "SAP in May 2026: Sapphire, the Autonomous Enterprise, and BTP's new name"
+description: "SAP Business AI Platform now wraps BTP, Business Data Cloud and Business AI. Here's what Sapphire 2026 changes for developers and integration people, and what it doesn't."
+date: 2026-06-01
+tags: [monthly, sapphire, business-ai-platform, joule, integration-suite]
+series: SAP this month
+---
+
+Sapphire happened twice this year: Orlando on 12 May, Madrid on 19 to 21 May. The theme was the
+**Autonomous Enterprise**, where AI agents run parts of business processes and people supervise.
+
+There was a lot. Here's what matters if you build on SAP.
+
+## BTP is now part of SAP Business AI Platform
+
+The headline for developers: **SAP Business AI Platform** brings three things under one name and
+one governance model:
+
+- **SAP BTP**, the platform we build and integrate on
+- **SAP Business Data Cloud (BDC)**, the data layer
+- **SAP Business AI**, including AI Foundation, where the generative AI hub lives
+
+BTP did not disappear. Your global account, subaccounts, Cloud Foundry spaces, CAP apps and
+Integration Suite tenants are where they were. The cockpit and the documentation still say BTP. What
+changed is the box SAP sells it in, and the story: BTP is now the build-and-integrate part of an AI
+platform, not a platform on its own.
+
+How I'd explain it to a customer: "Same services, same accounts, new umbrella. The reason is that SAP
+wants every agent grounded in your data and governed in one place, and BTP alone didn't cover the
+data part."
+
+## The rest of the announcements, briefly
+
+- **Joule Work**: a new workspace where you state a goal and agents do the steps. Mobile app available now, desktop app in early adopter programme, general availability planned for the second half of 2026.
+- **SAP Autonomous Suite**: the cloud ERP suite reframed around more than 50 Joule Assistants that coordinate over 200 specialised agents.
+- **Joule Studio**, relaunched as a fully managed offering, with intent-based development: you describe what you need and it proposes processes, data and APIs.
+- **Industry AI**: seven industry solutions.
+- **Data**: SAP HANA Cloud becomes a core part of BDC, Reltio (master data) is integrated after its acquisition, and SAP agreed to buy Dremio, an open lakehouse.
+- **Models and partners**: deeper partnerships with Anthropic, AWS, Google Cloud, Microsoft, NVIDIA and Palantir. Forrester's write-up called Anthropic's Claude the primary reasoning model in the new stack, alongside SAP's own RPT-1.
+- **Migration agents** that analyse systems, fix custom code and test, which SAP says cut ERP migration effort by more than 35%.
+
+## What Sapphire means for integration
+
+The integration roadmap shown at and after Sapphire is the part I'll be living with:
+
+| Item | Planned GA |
+| --- | --- |
+| Agent-ready APIs (curated API sets for MCP servers) | Q2 2026 |
+| PI/PO migration agent that generates Groovy for converted artifacts | Q3 2026 |
+| Joule in Integration Suite generating iFlows and helping fix errors | Q3 2026 |
+| AI gateway on API Management and AI Core | Q4 2026 |
+| Real-time data ingestion for AI and app services | Q4 2026 |
+
+Two thoughts. First, the PI/PO migration agent is the item that will save actual money, because most
+migration cost is the boring conversion work. Second, every agent announced on stage needs APIs and
+events to act on. Integration is moving from back office to front of the AI story. If you're an
+integration consultant, this is a good year.
+
+**PI/PO clock:** 19 months until mainstream maintenance ends on 31 December 2027.
+
+## If you're learning SAP right now
+
+1. Don't relearn anything because of the rename. BTP skills are still BTP skills.
+2. Learn the three layers (apps, data, AI) and where BTP sits. It's how SAP will draw every architecture slide this year.
+3. Watch one Sapphire keynote on demand, then read the innovation news guide. The guide is where the GA dates are.
+
+## Sources
+
+- [SAP Sapphire: SAP unveils the Autonomous Enterprise](https://news.sap.com/2026/05/sap-sapphire-sap-unveils-autonomous-enterprise/), SAP News, 12 May 2026
+- [SAP Sapphire 2026 Innovation News Guide](https://www.sap.com/topics/events/sapphire/innovation-news-guide-2026), SAP
+- [SAP Business Data Cloud and the Autonomous Enterprise](https://news.sap.com/2026/05/sap-bdc-accelerate-autonomous-enterprise/), SAP News, May 2026
+- [SAP to acquire Dremio](https://news.sap.com/2026/05/sap-to-acquire-dremio/), SAP News, May 2026
+- [SAP Sapphire 2026: the Autonomous Enterprise is credible](https://www.forrester.com/blogs/sap-sapphire-2026-the-autonomous-enterprise-is-credible-but-it-comes-with-concentration-risk), Forrester
+- [SAP unveils agentic AI tools](https://www.techtarget.com/enterprise-software/news/366642871/SAP-unveils-agentic-AI-tools-to-partially-automate-ERP-suite), TechTarget
+- [SAP Integration Suite monthly update, 26 May 2026](https://assets.dm.ux.sap.com/sap-user-groups/pdfs/260526_sap_integration_suite_monthly_update.pdf), SAP user groups

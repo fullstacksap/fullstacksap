@@ -25,6 +25,7 @@ Everyone here follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 | A free SAP trial went offline, came back or changed its limits | **Free SAP system changed** issue |
 | A new lesson, or a lesson marked "Upcoming" | **Write or claim a lesson** issue, before you start writing |
 | A bug, accessibility problem or layout issue on the site | **Site bug** issue |
+| A wrong fact or broken link in a blog post | **Site bug** issue with the post URL. Posts are written by the maintainer, so we don't take new posts |
 | A new feature or a bigger site change | A [Discussion](https://github.com/rffgrayson/fullstacksap/discussions) first, so nobody builds something that won't be merged |
 
 New here? Look for [`good first issue`](https://github.com/rffgrayson/fullstacksap/issues?q=is%3Aopen+label%3A%22good+first+issue%22).

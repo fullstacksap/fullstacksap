@@ -1,0 +1,69 @@
+---
+title: "SAP in February 2026: integration's year starts quietly"
+description: "No keynote, no big launch. Instead: the Integration Suite roadmap for 2026, Groovy scripts moving to Camel 4, and free help for PI/PO and Neo migrations."
+date: 2026-03-01
+tags: [monthly, integration-suite, pi-po, neo, edge-integration-cell]
+series: SAP this month
+---
+
+February had no big SAP event. That suits me, because the most useful news this month was in the
+Integration Suite roadmap sessions, not in press releases.
+
+## Integration Suite in 2026: what's on the list
+
+SAP's integration team runs monthly update calls for customers and partners. The February decks and
+the community write-ups around them cover the same themes:
+
+- **Edge Integration Cell (EIC)**, the Integration Suite runtime you run in your own Kubernetes cluster. New this year: local OData API access, its own HANA database, shared Kubernetes clusters, and authentication that keeps working when the cloud connection is down.
+- **PI/PO migration**, including generating ABAP proxies in the backend without depending on PI.
+- **Event-driven architecture**, with Event Mesh and Advanced Event Mesh.
+- **AI inside the suite**: Joule, anomaly detection, API traffic prediction, script optimisation and a configuration agent.
+
+My take: EIC is the quiet star. Many PI/PO customers can't send every message through a public
+cloud, because of regulators, latency or plant networks. EIC is SAP's answer to "we need it on our
+own infrastructure", and it removes the most common reason to stay on PI/PO.
+
+## Your Groovy scripts need a check
+
+Cloud Integration runs on Apache Camel. SAP published design guidelines so Groovy scripts survive
+the move from Camel 3 to Camel 4.
+
+If you've written iFlows, you have Groovy scripts. Some of them call Camel APIs directly, because a
+blog post in 2019 showed you how. Those are the ones that break. Find them now:
+
+1. Search your packages for scripts that import `org.apache.camel` classes.
+2. Check them against the guidelines.
+3. Prefer the SAP-provided message API (`com.sap.gateway.ip.core.customdev.util.Message`) over Camel internals.
+
+## Free help for migrations
+
+Two programmes are worth knowing if you advise customers:
+
+- **SAP Migration Factory**: a free two-to-three-week assessment and plan for moving from PI/PO to Integration Suite.
+- **Evolve Neo**: free access to SAP experts for planning the move from Neo to Cloud Foundry. Neo services end on 31 December 2028.
+
+The migration assessment tool inside Integration Suite also reads your PI/PO landscape and sorts
+interfaces by how much work they'll be. Use it before anyone gives an estimate. I've never seen a
+hand-made PI/PO interface count that matched reality.
+
+## Elsewhere
+
+SAP's H2 2025 innovation guide planned the next generation of SAP Ariba, rebuilt on BTP with open
+APIs, for general availability in February 2026. Procurement is one more area where BTP is the
+integration layer.
+
+**PI/PO clock:** 22 months until mainstream maintenance ends on 31 December 2027.
+
+## If you're learning SAP right now
+
+1. Learn what an iFlow is, and the difference between Cloud Integration and Edge Integration Cell. You'll be asked in interviews this year.
+2. Learn enough Groovy to read a script. You don't need to be a Java developer.
+3. Read SAP's migration page once, so you know the words customers use.
+
+## Sources
+
+- [Integration Suite in 2025 and 2026](https://community.sap.com/t5/technology-blog-posts-by-members/integration-suite-in-2025-amp-2026/bc-p/14321575), SAP Community
+- [SAP Integration Suite monthly update, 24 Feb 2026](https://assets.dm.ux.sap.com/sap-user-groups/pdfs/260224_sap_integration_suite_monthly_update.pdf), SAP user groups
+- [Architect the future: SAP Integration Suite 2026](https://assets.dm.ux.sap.com/sap-user-groups/260203_architect_the_future_sap_integration_suite_2026.pdf), SAP, Feb 2026
+- [Move from SAP Process Orchestration to the cloud](https://www.sap.com/products/technology-platform/integration-suite/migration.html), SAP
+- [SAP Innovation Guide H2 2025](https://www.sap.com/topics/innovation-guide/h2), SAP

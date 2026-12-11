@@ -2,21 +2,21 @@ import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
 
+/**
+ * Blog posts: content/blog/<slug>.mdx. Written by Ariff, in the first person.
+ * A post dated in the future stays hidden until a build on or after that date.
+ */
 const BLOG_DIR = path.join(process.cwd(), "content/blog");
 
 export interface PostFrontmatter {
   title: string;
   description: string;
-  date: string; // ISO format: YYYY-MM-DD
+  date: string; // YYYY-MM-DD
   tags: string[];
-  platform?: string; // e.g. "fullstacksap" | "rffgrayson" | "substack" — your own taxonomy
-  canonicalUrl?: string; // set this if the canonical version lives elsewhere
+  /** Groups posts, e.g. "SAP this month". */
+  series?: string;
   draft?: boolean;
-  /** How much to trust the post. Shown as a tag on the home page. */
-  status?: PostStatus;
 }
-
-export type PostStatus = "Notes" | "Tested in my sandbox" | "Used on a project";
 
 export interface Post {
   slug: string;
@@ -25,46 +25,38 @@ export interface Post {
   readingTime: number; // minutes
 }
 
-function calculateReadingTime(content: string): number {
-  const wordsPerMinute = 200;
+export const POST_AUTHOR = { name: "Ariff Azman", path: "/team" };
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+function readPost(slug: string): Post {
+  const raw = fs.readFileSync(path.join(BLOG_DIR, `${slug}.mdx`), "utf8");
+  const { data, content } = matter(raw);
+  const fm = data as PostFrontmatter;
+  // gray-matter turns an unquoted YAML date into a Date.
+  if ((fm.date as unknown) instanceof Date) fm.date = (fm.date as unknown as Date).toISOString().slice(0, 10);
   const words = content.trim().split(/\s+/).length;
-  return Math.max(1, Math.ceil(words / wordsPerMinute));
+  return { slug, frontmatter: fm, content, readingTime: Math.max(1, Math.ceil(words / 220)) };
 }
 
-export function getPostSlugs(): string[] {
+/** Published posts, newest first. */
+export function getAllPosts(): Post[] {
   if (!fs.existsSync(BLOG_DIR)) return [];
   return fs
     .readdirSync(BLOG_DIR)
-    .filter((file) => file.endsWith(".mdx"))
-    .map((file) => file.replace(/\.mdx$/, ""));
-}
-
-export function getPostBySlug(slug: string): Post {
-  const fullPath = path.join(BLOG_DIR, `${slug}.mdx`);
-  const fileContents = fs.readFileSync(fullPath, "utf8");
-  const { data, content } = matter(fileContents);
-
-  return {
-    slug,
-    frontmatter: data as PostFrontmatter,
-    content,
-    readingTime: calculateReadingTime(content),
-  };
-}
-
-export function getAllPosts(): Post[] {
-  return getPostSlugs()
-    .map(getPostBySlug)
-    .filter((post) => !post.frontmatter.draft)
+    .filter((f) => f.endsWith(".mdx"))
+    .map((f) => readPost(f.replace(/\.mdx$/, "")))
+    .filter((p) => !p.frontmatter.draft && p.frontmatter.date <= today())
     .sort((a, b) => (a.frontmatter.date > b.frontmatter.date ? -1 : 1));
 }
 
-export function getAllTags(): string[] {
-  const tagSet = new Set<string>();
-  getAllPosts().forEach((post) => post.frontmatter.tags?.forEach((tag) => tagSet.add(tag)));
-  return Array.from(tagSet).sort();
-}
+export const getPost = (slug: string) => getAllPosts().find((p) => p.slug === slug);
 
-export function getPostsByTag(tag: string): Post[] {
-  return getAllPosts().filter((post) => post.frontmatter.tags?.includes(tag));
-}
+/** "1 Jan 2026" */
+export const formatDate = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
