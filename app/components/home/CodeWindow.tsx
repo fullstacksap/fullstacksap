@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTheme } from "next-themes";
 import { useReducedMotion } from "motion/react";
 import { Check, Copy } from "lucide-react";
 import type { HighlighterCore } from "shiki/core";
-import { ShikiMagicMove } from "shiki-magic-move/react";
+import { codeToKeyedTokens } from "shiki-magic-move/core";
+import { ShikiMagicMovePrecompiled } from "shiki-magic-move/react";
 import "shiki-magic-move/dist/style.css";
 import { cdsGrammar } from "@/lib/cds-grammar";
 import type { MorphStep } from "./sap-flow-steps";
@@ -75,6 +76,28 @@ export default function CodeWindow({ steps, label }: { steps: MorphStep[]; label
   const reduced = useReducedMotion();
   const step = steps[index];
   const ms = stepMs(step);
+  const theme = resolvedTheme === "light" ? "github-light-default" : "github-dark-default";
+
+  // Tokenise every step with its own language and the current theme.
+  // (The <ShikiMagicMove> wrapper keeps the lang and theme it mounted with,
+  // so later steps were highlighted as shell and never switched theme.)
+  const compiled = useMemo(
+    () =>
+      highlighter
+        ? steps.map((s) => codeToKeyedTokens(highlighter, s.code, { lang: s.lang, theme }, s.view === "editor"))
+        : null,
+    [highlighter, steps, theme]
+  );
+  const lineNumbers = step.view === "editor";
+  const morph = useMemo(
+    () => ({
+      duration: reduced ? 0 : 800,
+      easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+      stagger: 0,
+      lineNumbers,
+    }),
+    [reduced, lineNumbers]
+  );
 
   useEffect(() => {
     let alive = true;
@@ -152,20 +175,9 @@ export default function CodeWindow({ steps, label }: { steps: MorphStep[]; label
         </div>
 
         {/* Code */}
-        <div className="code-morph relative h-[clamp(184px,25svh,250px)] overflow-auto px-4 py-3 font-mono text-[12px] leading-[1.65]">
-          {highlighter ? (
-            <ShikiMagicMove
-              highlighter={highlighter}
-              lang={step.lang}
-              theme={resolvedTheme === "light" ? "github-light-default" : "github-dark-default"}
-              code={step.code}
-              options={{
-                duration: reduced ? 0 : 800,
-                easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-                stagger: 0,
-                lineNumbers: step.view === "editor",
-              }}
-            />
+        <div className="code-morph relative h-[clamp(184px,25svh,250px)] overflow-auto px-4 py-3 font-mono text-[12px] leading-[1.65] [font-variant-ligatures:none]">
+          {compiled ? (
+            <ShikiMagicMovePrecompiled steps={compiled} step={index} options={morph} />
           ) : (
             <pre className="whitespace-pre text-muted-foreground">{step.code}</pre>
           )}
