@@ -6,7 +6,7 @@ import { absoluteUrl } from "@/lib/seo";
 
 /** Public pages only. Upcoming paths and lessons 404, so they stay out. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ["/", "/guides", "/labs", "/about", "/team", "/support", "/blog"].map((p) => ({ url: absoluteUrl(p) }));
+  const pages = ["/", "/guides", "/labs", "/about", "/team", "/support", "/blog", "/labs/btp-landscape"].map((p) => ({ url: absoluteUrl(p) }));
 
   const guides = TRACKS.filter((t) => isTrackOpen(t.slug)).flatMap((t) => [
     { url: absoluteUrl(`/guides/${t.slug}`) },

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Section from "../components/Section";
-import Upcoming from "../components/Upcoming";
+import Link from "next/link";
 import Panel from "../components/home/Panel";
 import BtpLabPreview from "../components/home/BtpLabPreview";
 
@@ -33,7 +33,7 @@ export default function LabsPage() {
         <ul className="grid gap-4 md:grid-cols-2">
           {LABS.map((l) => (
             <li key={l.slug}>
-              <Upcoming>
+              <Link href={`/labs/${l.slug}`} className="block h-full rounded-xl transition-colors hover:border-foreground/30 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
                 <Panel caption={`fullstacksap.com/labs/${l.slug}`}>
                   <div className="border-b border-border p-5">
                     <p className="mb-1 font-mono text-[16px] font-bold">{l.title}</p>
@@ -41,7 +41,7 @@ export default function LabsPage() {
                   </div>
                   {l.preview}
                 </Panel>
-              </Upcoming>
+              </Link>
             </li>
           ))}
         </ul>
