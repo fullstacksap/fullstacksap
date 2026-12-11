@@ -1,0 +1,145 @@
+---
+title: "Add logic with event handlers"
+summary: "Change results after a read, and reject bad data before a write, in a few lines of JavaScript."
+path: cap
+status: live
+level: 1
+duration: 15
+prerequisites: [cap/service]
+tools: [local-cap, vscode]
+appliesTo: [btp]
+lastVerified: 2026-12-11
+---
+
+## Goal
+
+Write a handler that changes data after it's read, and one that validates data before it's written.
+
+## Prerequisites
+
+[Lesson 03: Expose it as an OData service](/guides/cap/service), with `cds watch` running.
+
+## The idea
+
+CAP already does reading, writing, filtering and paging. You add code only where the business has a rule. Every request is an **event** (`READ`, `CREATE`, `UPDATE`, `DELETE`, or your own action), and you hook into it:
+
+| Hook | Runs | Typical use |
+| --- | --- | --- |
+| `before` | Before CAP's default handling | Validate input, fill defaults |
+| `on` | Instead of the default | Call another system, custom actions |
+| `after` | After the default, with the result | Change or enrich what's returned |
+
+CAP finds your code by file name: `srv/cat-service.js` belongs to `srv/cat-service.cds`.
+
+## Hands-on
+
+### 1. Change results after a read
+
+**Where:** `srv/cat-service.js` (new file)
+
+```js
+import cds from '@sap/cds'
+
+export default class CatalogService extends cds.ApplicationService {
+  init() {
+    this.after('READ', 'Books', (books) => {
+      for (const book of books) {
+        if (book.stock > 111) book.title += ' -- 11% discount!'
+      }
+    })
+    return super.init()
+  }
+}
+```
+
+**Expected:** `cds watch` restarts and the service line now shows `impl: 'srv/cat-service.js'`. Reading `/odata/v4/catalog/Books` shows `The Raven -- 11% discount!`.
+
+### 2. Add an admin service you can write to
+
+**Where:** `srv/admin-service.cds` (new file)
+
+```cds
+using my.bookshop as my from '../db/schema';
+
+service AdminService {
+  entity Books as projection on my.Books;
+}
+```
+
+### 3. Reject bad data before a write
+
+**Where:** `srv/admin-service.js` (new file)
+
+```js
+import cds from '@sap/cds'
+
+export default class AdminService extends cds.ApplicationService {
+  init() {
+    this.before(['CREATE', 'UPDATE'], 'Books', (req) => {
+      if (req.data.stock < 0) req.error(400, 'Stock cannot be negative', 'stock')
+    })
+    return super.init()
+  }
+}
+```
+
+### 4. Test both cases
+
+```bash
+curl -X POST http://localhost:4004/odata/v4/admin/Books \
+  -H "content-type: application/json" -d '{"ID":9,"title":"x","stock":-1}'
+```
+
+**Expected:** `{"error":{"message":"Stock cannot be negative","code":"400","target":"stock",...}}`
+
+```bash
+curl -X POST http://localhost:4004/odata/v4/admin/Books \
+  -H "content-type: application/json" -d '{"ID":9,"title":"New","stock":4}'
+```
+
+**Expected:** the created book is returned.
+
+<Callout type="tip">
+`req.error` collects the error and CAP stops the request after the `before` handlers. The `target` (`'stock'`) tells a Fiori app which field to mark red.
+</Callout>
+
+## Tcodes and tools
+
+| Code | What it does |
+| --- | --- |
+| `this.before(event, entity, handler)` | Run before the default handling |
+| `this.after(event, entity, handler)` | Run after, with the result |
+| `this.on(event, entity, handler)` | Replace the default handling |
+| `req.data` | The incoming payload |
+| `req.error(status, message, target)` | Reject the request |
+
+## Common mistakes
+
+- **Forgetting `return super.init()`.** The service starts without CAP's default handlers.
+- **Validating in `after`.** By then the data is already written. Validate in `before`.
+- **Using `require` in a new project.** It's an ES module project. Use `import`.
+- **Changing data in an `after('READ')` handler and expecting it saved.** It only changes the response.
+
+## Check yourself
+
+<details>
+<summary>1. Which hook do you use to check that a price is positive before it's saved?</summary>
+
+`before`, on `CREATE` and `UPDATE`.
+</details>
+
+<details>
+<summary>2. How does CAP know which JavaScript file belongs to which service?</summary>
+
+By file name: `srv/admin-service.js` implements the service in `srv/admin-service.cds`.
+</details>
+
+<details>
+<summary>3. You put the stock check in `this.after('CREATE', ...)`. A book with stock -1 is posted. What happens?</summary>
+
+The book is saved first, then the handler runs. The error comes too late to stop the write. Move the check to `before`.
+</details>
+
+## Next lesson
+
+Lesson 05, *Show it in a Fiori elements app*, goes live once its preview steps are verified. Continue with [lesson 06: Who can do what](/guides/cap/authorization) — protect the admin service.

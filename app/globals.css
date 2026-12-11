@@ -395,6 +395,7 @@
   }
 
   .blog-inline-code {
+    overflow-wrap: anywhere; /* long JSON or URLs wrap instead of widening the page */
     background: var(--code-bg);
     color: var(--brand-text);
     padding: 0.15rem 0.45rem;

@@ -1,0 +1,96 @@
+---
+title: "Show it in a Fiori elements app"
+summary: "Add UI annotations and get a working list report from CAP's Fiori preview."
+path: cap
+status: upcoming
+level: 1
+duration: 10
+prerequisites: [cap/handlers]
+tools: [local-cap, vscode]
+appliesTo: [btp]
+---
+
+## Goal
+
+Describe a table layout with UI annotations and see it as a Fiori elements list report, without writing UI code.
+
+## Prerequisites
+
+[Lesson 04: Add logic with event handlers](/guides/cap/handlers), with `cds watch` running.
+
+## The idea
+
+**Fiori elements** builds standard SAP screens (list reports, object pages) from metadata. You don't write the UI. You **annotate** the service: "show these columns", "this field is the title". The annotations travel in the OData `$metadata`, and the Fiori app reads them.
+
+CAP includes a **Fiori preview** for development, so you can see the result before creating a real Fiori project.
+
+## Hands-on
+
+### 1. Add a line item annotation
+
+**Where:** `app/annotations.cds` (new file)
+
+```cds
+using CatalogService from '../srv/cat-service';
+
+annotate CatalogService.Books with @(
+  UI.LineItem: [
+    { Value: title },
+    { Value: stock },
+    { Value: price }
+  ]
+);
+```
+
+### 2. Open the preview
+
+Open **http://localhost:4004**. Next to each entity there's a **Fiori preview** link (for example `/$fiori-preview/CatalogService/Books#preview-app`). It loads SAPUI5 from SAP's CDN, so you need internet. It opens a sandbox Fiori launchpad with a **Browse Books** tile. Open the tile, then choose **Go**.
+
+**Expected:** a list report with Title, Stock and Price columns, and the discount text from lesson 04 on The Raven and Eleonora. TODO(verify): run the tile → Go → table steps in a desktop browser and confirm the columns and data.
+
+### 3. Check where the layout lives
+
+Open `/odata/v4/catalog/$metadata` and search for `UI.LineItem`. The layout is part of the service description. Any Fiori client reads it from there.
+
+<Callout type="gotcha">
+The preview is a development tool. For a real app, generate a Fiori elements project with SAP Fiori tools in VS Code, which uses the same annotations.
+</Callout>
+
+## Tcodes and tools
+
+| Tool or term | What it is |
+| --- | --- |
+| `UI.LineItem` | Columns of a list |
+| `annotate <Service>.<Entity> with @(...)` | Add annotations without changing the model |
+| Fiori preview | CAP's built-in test UI |
+| SAP Fiori tools (VS Code) | Generates real Fiori elements apps |
+
+## Common mistakes
+
+- **Annotating the database entity instead of the service entity.** Annotate `CatalogService.Books`, the thing the UI calls.
+- **Expecting data with no columns.** Without `UI.LineItem` the list has no default columns. Add the annotation.
+- **Shipping the preview.** It's for development only.
+
+## Check yourself
+
+<details>
+<summary>1. Where does a Fiori elements app get its column layout from?</summary>
+
+From the UI annotations in the service's OData `$metadata`.
+</details>
+
+<details>
+<summary>2. Why put annotations in `app/` and not in `db/schema.cds`?</summary>
+
+To keep UI concerns out of the data model, and because the annotations belong to the service the UI uses, not to the table.
+</details>
+
+<details>
+<summary>3. You annotate `my.bookshop.Books` and the preview of CatalogService shows no columns. Why?</summary>
+
+The annotation targets the database entity, not the service projection `CatalogService.Books` that the app reads.
+</details>
+
+## Next lesson
+
+[Who can do what: @requires and mocked users](/guides/cap/authorization) — protect the admin service.
