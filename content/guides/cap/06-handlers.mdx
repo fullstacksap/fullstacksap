@@ -1,0 +1,213 @@
+---
+title: "Validate a booking: annotations first, then a handler"
+summary: "Reject bookings with missing fields, unknown services or a date in the past, and number them on the server."
+path: cap
+status: live
+level: 1
+duration: 15
+prerequisites: [cap/service]
+tools: [local-cap, vscode]
+appliesTo: [btp]
+lastVerified: 2026-12-11
+---
+
+## Goal
+
+Make `BookingService` reject bad bookings: declare the simple rules with annotations, and write a `before` handler for HomeCrew's date rule and booking numbers.
+
+## Prerequisites
+
+[Lesson 05: Expose bookings as an OData service](/guides/cap/service), with `cds watch` running.
+
+## The idea
+
+At the end of lesson 05 you saved a booking for 2020 with no address and a booking number the customer chose. HomeCrew's rules say otherwise:
+
+1. A booking needs a customer, a service, an address and a date.
+2. The customer and the service must exist.
+3. The customer can't set the status or the technician. Dispatchers do that.
+4. Standard jobs are booked from tomorrow. Only an emergency call-out (`SVC-PLUMB-CALLOUT`) can be booked for today.
+5. HomeCrew gives the booking its number, not the customer.
+
+Rules 1 to 3 are the same in every app, so CAP has **annotations** for them. Rules 4 and 5 are HomeCrew's own, so they need code.
+
+Code goes into an **event handler**. Every request is an event (`READ`, `CREATE`, `UPDATE`, `DELETE`, or your own action), and you hook into it:
+
+| Hook | Runs | Typical use |
+| --- | --- | --- |
+| `before` | Before CAP's default handling | Validate input, fill in values |
+| `on` | Instead of the default | Call another system, custom actions |
+| `after` | After the default, with the result | Change or enrich what's returned |
+
+CAP finds your code by file name: `srv/booking-service.js` belongs to `srv/booking-service.cds`.
+
+## Hands-on
+
+### 1. Declare the simple rules on the model
+
+**Where:** `db/schema.cds`, the `Bookings` entity
+**Free?** Yes, local (`local-cap`).
+
+Change the four lines for `customer`, `service`, `address` and `preferredDate`:
+
+```cds
+entity Bookings : managed {
+  key ID            : Integer;
+      customer      : Association to Customers @mandatory @assert.target;
+      service       : Association to Services  @mandatory @assert.target;
+      address       : String(200)              @mandatory;
+      preferredDate : Date                     @mandatory;
+      problem       : String(500);
+      status        : String(12) default 'NEW';
+      technician    : String(80);
+}
+```
+
+`@mandatory` rejects a missing or empty value. `@assert.target` checks that the customer or service you point to exists.
+
+### 2. Keep status and technician away from customers
+
+**Where:** `srv/booking-service.cds`, add at the end
+
+```cds
+// Customers book. HomeCrew's dispatchers decide status and technician.
+annotate BookingService.Bookings with {
+  status     @readonly;
+  technician @readonly;
+}
+```
+
+This is on the **service**, not the model, because dispatchers will set both fields through their own service in lesson 07.
+
+### 3. Write the handler
+
+**Where:** `srv/booking-service.js` (new file)
+
+```js
+import cds from '@sap/cds'
+
+// HomeCrew works in Malaysia and Singapore, both UTC+8.
+const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kuala_Lumpur' })
+
+export default class BookingService extends cds.ApplicationService {
+  init() {
+    const { Bookings } = this.entities
+
+    this.before('CREATE', Bookings, async (req) => {
+      const { preferredDate, service_ID } = req.data
+      const emergency = service_ID === 'SVC-PLUMB-CALLOUT'
+
+      if (preferredDate < today() || (preferredDate === today() && !emergency))
+        req.error(400, 'Choose a date from tomorrow. Only emergency call-outs can be booked for today.', 'preferredDate')
+
+      const { max } = await SELECT.one.from(Bookings).columns('max(ID) as max')
+      req.data.ID = (max ?? 0) + 1
+    })
+
+    return super.init()
+  }
+}
+```
+
+**Expected:** `cds watch` restarts and the service line now shows `impl: 'srv/booking-service.js'`.
+
+`en-CA` is there for its date format: it prints `2026-12-11`, the same format as an OData date, so the two compare as plain text.
+
+<Callout type="gotcha">
+`new Date().toISOString().slice(0, 10)` looks like "today", but it's today in UTC. Between midnight and 8 am in Kuala Lumpur, UTC is still on yesterday, and an emergency booked at 7 am would be rejected. Always say whose "today" you mean.
+</Callout>
+
+### 4. Test every rule
+
+**Where:** a second terminal. Replace `2026-12-12` with **tomorrow's** date and `2026-12-11` with **today's**.
+
+```bash
+curl -X POST http://localhost:4004/odata/v4/booking/Bookings \
+  -H "content-type: application/json" \
+  -d '{"customer_ID":"C1002","service_ID":"SVC-AC-CLEAN","preferredDate":"2026-12-12"}'
+```
+
+**Expected:** `"code":"ASSERT_MANDATORY","target":"address"`. No code of yours ran; the annotation did it.
+
+```bash
+curl -X POST http://localhost:4004/odata/v4/booking/Bookings \
+  -H "content-type: application/json" \
+  -d '{"customer_ID":"C1001","service_ID":"SVC-NOPE","address":"8 Jalan Cempaka, Petaling Jaya","preferredDate":"2026-12-12"}'
+```
+
+**Expected:** `"Target with this key doesn't exist."`, code `ASSERT_TARGET`, target `service_ID`.
+
+```bash
+curl -X POST http://localhost:4004/odata/v4/booking/Bookings \
+  -H "content-type: application/json" \
+  -d '{"customer_ID":"C1002","service_ID":"SVC-AC-CLEAN","address":"21 Lorong Mawar, George Town","preferredDate":"2026-12-11"}'
+```
+
+**Expected:** `"Choose a date from tomorrow. Only emergency call-outs can be booked for today."` with target `preferredDate`. A dated-2020 booking gets the same answer.
+
+```bash
+curl -X POST http://localhost:4004/odata/v4/booking/Bookings \
+  -H "content-type: application/json" \
+  -d '{"customer_ID":"C1002","service_ID":"SVC-PLUMB-CALLOUT","address":"21 Lorong Mawar, George Town","preferredDate":"2026-12-11","problem":"Water heater pipe burst"}'
+```
+
+**Expected:** the emergency is accepted for today, with `"ID":4` and `"status":"NEW"`.
+
+```bash
+curl -X POST http://localhost:4004/odata/v4/booking/Bookings \
+  -H "content-type: application/json" \
+  -d '{"ID":99,"customer_ID":"C1001","service_ID":"SVC-AC-CLEAN","address":"8 Jalan Cempaka, Petaling Jaya","preferredDate":"2026-12-12","status":"DONE","technician":"Me"}'
+```
+
+**Expected:** created with `"ID":5`, `"status":"NEW"` and `"technician":null`. The server chose the number, and the read-only fields were dropped without an error.
+
+<Callout type="tip">
+`req.error` collects an error and CAP stops the request after all `before` handlers have run, so the customer sees every problem at once. The third argument (`'preferredDate'`) is the target: a Fiori app uses it to mark that field red.
+</Callout>
+
+<Callout type="real-project">
+`max(ID) + 1` is fine on your laptop. In production two customers booking in the same second can read the same `max` and get the same number, and the second insert fails. Real apps use a UUID key (`cuid` from `@sap/cds/common`) or a database sequence. The production lesson comes back to this.
+</Callout>
+
+## Tcodes and tools
+
+| Code or annotation | What it is for | When you'll use it |
+| --- | --- | --- |
+| `@mandatory` | Reject a missing or empty value | Every required field |
+| `@assert.target` | Reject a link to a row that doesn't exist | Associations to master data |
+| `@readonly` on an element | Ignore client input for that field | Fields the server or another role owns |
+| `this.before(event, entity, handler)` | Run before the default handling | Rules the annotations can't express |
+| `req.data` | The incoming payload | Reading and changing input |
+| `req.error(status, message, target)` | Reject the request, pointing at a field | Every validation |
+| `SELECT.one.from(...)` | Read one row inside a handler | Looking things up |
+
+## Common mistakes
+
+- **Writing code for what an annotation does.** A hand-written "address is required" check is code to maintain and test. Use `@mandatory`.
+- **Forgetting `return super.init()`.** The service starts without CAP's default handlers.
+- **Validating in `after`.** The insert has already run. An error there still rolls the request back, so nothing is kept, but the database did the work for nothing, and anything you did outside the database (an email, a call to S/4HANA) can't be rolled back. Validate in `before`.
+- **Comparing dates in UTC.** See the gotcha above. HomeCrew's customers live in UTC+8.
+
+## Check yourself
+
+<details>
+<summary>1. Which rule from the list needs code, and why can't an annotation do it?</summary>
+
+The date rule: "from tomorrow, except emergency call-outs today" depends on today's date and on which service was booked. Annotations check one field against a fixed rule. (Numbering the booking needs code too.)
+</details>
+
+<details>
+<summary>2. A customer sends `"status":"DONE"` when booking. What's saved, and which line decided that?</summary>
+
+`NEW`. The `status @readonly` annotation on `BookingService.Bookings` drops the value, and the model's default `'NEW'` fills it.
+</details>
+
+<details>
+<summary>3. You move the date check into `this.after('CREATE', Bookings, (data) => ...)` and test `data.preferredDate`. A customer books for 2020. What happens?</summary>
+
+The booking is saved. In CAP 10 (checked on 10.2), the `data` an `after('CREATE')` handler gets is only the keys, `[{ "ID": 5 }]`, so `data.preferredDate` is `undefined` and the check never fires. If you checked `req.data.preferredDate` instead, the error would roll the insert back, but only after the database had done it. Validation belongs in `before`.
+</details>
+
+## Next lesson
+
+[Track the job: a dispatcher service and allowed status changes](/guides/cap/job-tracking) — move bookings from NEW to DONE, and only in the right order.

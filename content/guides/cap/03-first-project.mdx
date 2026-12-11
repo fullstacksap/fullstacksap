@@ -1,0 +1,131 @@
+---
+title: "Your first CAP project, on your laptop"
+summary: "Install the CAP tools, create HomeCrew's booking project and start the server. No SAP account needed."
+path: cap
+status: live
+level: 1
+duration: 12
+prerequisites: [cap/side-by-side]
+tools: [local-cap, vscode]
+appliesTo: [btp]
+lastVerified: 2026-12-11
+---
+
+## Goal
+
+Create the `homecrew-bookings` CAP project on your own machine and start its development server.
+
+## Prerequisites
+
+- [Lesson 02: The decision](/guides/cap/side-by-side)
+- **Node.js** 20 or newer (`node --version`). Get it from nodejs.org.
+- A terminal and VS Code. No SAP account and no BTP trial.
+
+## The idea
+
+HomeCrew's booking app needs a database for bookings, an API that a booking screen and a dispatcher screen can call, rules that reject bad bookings, and logins with roles. You could write a Node.js server by hand: routes, a database layer, an OData API, authorisation. Or you describe *what* the data and services are, and a framework does the rest.
+
+That framework is **CAP**, the **SAP Cloud Application Programming Model**. You write two kinds of files:
+
+- **CDS** files (Core Data Services) that describe data models and services
+- small **handlers** in JavaScript (or Java) for rules the model can't express
+
+CAP turns that into a running server with a database and an **OData** API, which is the protocol Fiori apps and most SAP integrations use. On your laptop it uses SQLite, so nothing needs installing besides Node.js.
+
+## Hands-on
+
+### 1. Install the CAP command line
+
+**Where:** your terminal
+**Free?** Yes, local (`local-cap`). No SAP account needed.
+
+```bash
+npm i -g @sap/cds-dk
+cds --version
+```
+
+**Expected:** a version table that starts with `@sap/cds-dk`. This path was verified with `@sap/cds-dk` 10.2.1 and `@sap/cds` 10.2.2 on Node.js 22.
+
+### 2. Create the project
+
+```bash
+cds init homecrew-bookings --nodejs
+cd homecrew-bookings
+npm install
+```
+
+**Expected:** `Successfully initialized CAP project`, and a folder with `app/`, `db/`, `srv/` and `package.json`.
+
+<Callout type="gotcha">
+In CAP 10 (checked on 10.2), plain `cds init homecrew-bookings` creates a project **without a runtime**. It has no `package.json` and nothing to run. Add `--nodejs` (or `--java`), or run `cds add nodejs` inside the folder afterwards.
+</Callout>
+
+### 3. Start the development server
+
+```bash
+cds watch
+```
+
+**Expected:**
+
+```
+cds serve all --with-mocks --in-memory?
+( live reload enabled for browsers )
+
+    No models found in db/,srv/,app/,app/*.
+    Waiting for some to arrive...
+```
+
+That's correct: you haven't described any data yet. `cds watch` restarts by itself every time you save a file. Leave it running in its own terminal and stop it with Ctrl+C.
+
+### 4. Look around
+
+Open the folder in VS Code (`code .`). The parts you'll use:
+
+| Folder or file | What goes there in HomeCrew's app |
+| --- | --- |
+| `db/` | The data model: customers, services, bookings |
+| `srv/` | Services: one for customers who book, one for dispatchers, plus handlers |
+| `app/` | UI files and UI annotations |
+| `package.json` | Dependencies (`@sap/cds`, `@cap-js/sqlite`) and, later, test users |
+
+Look at `package.json`: it has `"type": "module"`. New CAP projects use **ES modules**, so your JavaScript uses `import`, not `require`.
+
+## Tcodes and tools
+
+| Tool | What it is for | When you'll use it |
+| --- | --- | --- |
+| `cds init <name> --nodejs` | Create a Node.js CAP project | Once per project |
+| `cds watch` | Dev server with live restart and in-memory SQLite | All the time |
+| `cds add <feature>` | Add capabilities later (`nodejs`, `hana`, `xsuaa`, `mta`, …) | When the project grows |
+| VS Code with the SAP CDS Language Support extension | Syntax help for CDS | Writing models |
+
+## Common mistakes
+
+- **Old Node.js.** CAP 10 needs a current Node.js LTS. Check `node --version` first.
+- **`cds init` without `--nodejs`.** You get a folder that can't run. See the callout above.
+- **Pasting old `require(...)` examples into a new project.** Many blog posts are older than ES modules in CAP. Use `import cds from '@sap/cds'`.
+
+## Check yourself
+
+<details>
+<summary>1. What two kinds of files do you write in CAP?</summary>
+
+CDS files for models and services, and handlers in JavaScript or Java for custom rules.
+</details>
+
+<details>
+<summary>2. You run `cds init homecrew-bookings` and then `cds watch`, and there's no package.json. What happened?</summary>
+
+In CAP 10, `cds init` without `--nodejs` or `--java` creates a project without a runtime. Run `cds add nodejs` in the folder, or recreate it with `--nodejs`.
+</details>
+
+<details>
+<summary>3. `cds watch` says "No models found". Is the setup broken?</summary>
+
+No. It means there are no CDS files yet. It starts serving as soon as you add a model.
+</details>
+
+## Next lesson
+
+[Model bookings with CDS](/guides/cap/model-data) — customers, services and bookings, and the links between them.

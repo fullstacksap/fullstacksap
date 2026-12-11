@@ -1,0 +1,166 @@
+---
+title: "Expose bookings as an OData service"
+summary: "Write the booking service, then query it with OData: filter, select, expand and count."
+path: cap
+status: live
+level: 1
+duration: 14
+prerequisites: [cap/model-data]
+tools: [local-cap, vscode]
+appliesTo: [btp]
+lastVerified: 2026-12-11
+---
+
+## Goal
+
+Expose HomeCrew's services and bookings through a `BookingService`, and query it with OData URLs from your browser or terminal.
+
+## Prerequisites
+
+[Lesson 04: Model bookings with CDS](/guides/cap/model-data), with `cds watch` running.
+
+## The idea
+
+The data model says what data exists. A **service** says what you show to whom. HomeCrew has two audiences for the same bookings table:
+
+- **Customers** like Mr Tan, who read the price list and book a job
+- **Dispatchers**, who see every booking and assign technicians
+
+So the app gets two services on one model. This lesson builds the customer one, `BookingService`. The dispatcher one comes in lesson 07.
+
+A service contains **projections**: views on entities. `@readonly` means clients can read but not create, change or delete. Customers may read the price list but never change it.
+
+CAP serves every service as **OData V4** by default. OData is a REST protocol with a standard query language in the URL: `$filter`, `$select`, `$expand`, `$count`. Fiori apps speak it, and so does SAP Integration Suite.
+
+## Hands-on
+
+### 1. Define the service
+
+**Where:** `srv/booking-service.cds` (new file)
+**Free?** Yes, local (`local-cap`).
+
+```cds
+using { homecrew as hc } from '../db/schema';
+
+service BookingService {
+  @readonly entity Services as projection on hc.Services;
+            entity Bookings as projection on hc.Bookings;
+}
+```
+
+**Expected:** `cds watch` restarts and prints:
+
+```
+[cds] - serving BookingService {
+  at: [ '/odata/v4/booking' ],
+  decl: 'srv/booking-service.cds:3'
+}
+[cds] - server listening on { url: 'http://localhost:4004' }
+```
+
+### 2. Open the welcome page
+
+Open **http://localhost:4004**. It lists `BookingService`, its two entities and a `$metadata` link that describes the service for clients.
+
+### 3. Query it
+
+**Where:** a second terminal (leave `cds watch` running in the first)
+
+The air-con services and their prices:
+
+```bash
+curl "http://localhost:4004/odata/v4/booking/Services?\$filter=trade%20eq%20'AIRCON'&\$select=name,price"
+```
+
+**Expected:** two services, the chemical clean at `"180.00"` and the installation at `"350.00"`. Each also carries its `ID`: OData always returns the key, even when you didn't select it. Prices come back as strings so no precision is lost.
+
+Bookings with the name of the booked service:
+
+```bash
+curl "http://localhost:4004/odata/v4/booking/Bookings?\$select=ID,status,preferredDate&\$expand=service(\$select=name)"
+```
+
+**Expected:** three bookings, each with a nested `"service":{"name":"Emergency plumbing call-out",...}`. `$expand` follows the association you modelled in lesson 04.
+
+How many bookings:
+
+```bash
+curl "http://localhost:4004/odata/v4/booking/Bookings/\$count"
+```
+
+**Expected:** `3`.
+
+### 4. Try what the service doesn't allow
+
+Change the price list:
+
+```bash
+curl -X POST http://localhost:4004/odata/v4/booking/Services \
+  -H "content-type: application/json" -d '{"ID":"SVC-X","name":"x"}'
+```
+
+**Expected:** an error with code `ENTITY_IS_READ_ONLY`. The `@readonly` annotation did that, with no code.
+
+Expand the customer:
+
+```bash
+curl "http://localhost:4004/odata/v4/booking/Bookings?\$expand=customer"
+```
+
+**Expected:** `Navigation property "customer" does not exist in "Bookings"`. `Customers` isn't in `BookingService`, so the service hides the link. That's on purpose: HomeCrew doesn't want its customer list readable through the public booking service.
+
+### 5. Book a job, and spot the problem
+
+```bash
+curl -X POST http://localhost:4004/odata/v4/booking/Bookings \
+  -H "content-type: application/json" \
+  -d '{"ID":4,"customer_ID":"C1002","service_ID":"SVC-AC-CLEAN","preferredDate":"2020-01-01"}'
+```
+
+**Expected:** the booking is created and returned, with `"status":"NEW"` from the default, `"createdBy":"anonymous"` and `"address":null`.
+
+Look at what you saved: a job for 2020, with no address, and a booking number the customer picked. Nothing stopped it. The next lesson adds the rules.
+
+## Tcodes and tools
+
+| URL part | What it does | Example |
+| --- | --- | --- |
+| `$filter` | Filter rows | `trade eq 'AIRCON'` |
+| `$select` | Pick fields (the key always comes too) | `name,price` |
+| `$expand` | Follow an association | `service($select=name)` |
+| `$orderby`, `$top`, `$skip` | Sort and page | `$orderby=price desc&$top=2` |
+| `$count` | Number of rows | `/Bookings/$count` |
+| `$metadata` | Service description for clients | `/odata/v4/booking/$metadata` |
+
+In a shell, escape `$` as `\$`, and write spaces in a URL as `%20`. In the browser's address bar you can type both as they are.
+
+## Common mistakes
+
+- **Spaces in a curl URL.** `curl "...?\$filter=trade eq 'AIRCON'"` fails with `URL rejected: Malformed input to a URL function`. Write `trade%20eq%20'AIRCON'`.
+- **Forgetting to escape `$` in the shell.** Inside double quotes, `$filter` becomes an empty shell variable and the filter silently disappears. Escape it as `\$filter` or use single quotes.
+- **Exposing the entity instead of a projection.** You lose the place to restrict fields later. Always project.
+- **Thinking read-only needs code.** `@readonly` is enough.
+
+## Check yourself
+
+<details>
+<summary>1. Why does HomeCrew's app have a service per audience instead of one service with everything?</summary>
+
+Customers and dispatchers need different views and permissions on the same data. Customers book and read the price list; dispatchers see every booking. The service is where you decide what each one sees.
+</details>
+
+<details>
+<summary>2. Write the URL for the two most expensive services, names only.</summary>
+
+`/odata/v4/booking/Services?$orderby=price desc&$top=2&$select=name`. In curl, escape the `$` signs and write the space as `%20`.
+</details>
+
+<details>
+<summary>3. A colleague adds `@readonly entity Customers as projection on hc.Customers;` to BookingService so `$expand=customer` works. What did they just publish?</summary>
+
+HomeCrew's whole customer list, to anyone who can call the booking service. The expand works, but every customer's name and city is now readable by every other customer.
+</details>
+
+## Next lesson
+
+[Validate a booking: annotations first, then a handler](/guides/cap/handlers) — reject bookings without an address or with a date in the past.

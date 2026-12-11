@@ -34,7 +34,7 @@ export const TRACKS: Track[] = [
     slug: "cap",
     area: "Development",
     title: "CAP",
-    description: "Node.js services with CAP, from cds init on your laptop to running on BTP.",
+    description: "Build HomeCrew's booking and job tracking app with CAP, from cds init on your laptop to production.",
   },
   {
     slug: "fiori",
