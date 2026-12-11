@@ -65,6 +65,7 @@ They're short, and reviews check against them:
 - [`sap-lesson-author`](.claude/skills/sap-lesson-author/SKILL.md): the 8 sections, frontmatter, levels, path order
 - [`sap-senior-voice`](.claude/skills/sap-senior-voice/SKILL.md): how the writing sounds, SAP product names, banned phrases
 - [`sap-free-resources`](.claude/skills/sap-free-resources/SKILL.md): which free systems exist right now and the link rules
+- [`homecrew-case`](.claude/skills/homecrew-case/SKILL.md): HomeCrew, the fictional company every example uses, with its org units and master data
 
 ### 3. Create the file
 
