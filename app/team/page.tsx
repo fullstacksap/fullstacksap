@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
-import { CONTACT, SOCIALS } from "@/lib/site";
+import { CONTACT, REPO, SOCIALS } from "@/lib/site";
 import SocialIcon from "../components/SocialIcon";
 
 export const metadata: Metadata = pageMetadata({
@@ -15,7 +15,6 @@ export const metadata: Metadata = pageMetadata({
 /* Not in the nav: reached from the founder's name on /about, like The Odin
    Project's /team page. Add people to the arrays below as the team grows. */
 
-const REPO = "https://github.com/rffgrayson/sap-portfolio";
 
 type Member = {
   name: string;
@@ -158,7 +157,7 @@ export default function TeamPage() {
           </p>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             <a
-              href={`${REPO}/issues`}
+              href={REPO.contributing}
               target="_blank"
               rel="noopener noreferrer"
               className="flex min-h-64 flex-col items-center justify-center rounded-xl border border-dashed border-border px-6 py-8 text-center transition-colors hover:border-brand/50"
@@ -177,7 +176,7 @@ export default function TeamPage() {
           <h2 className={h2}>Contributors</h2>
           <p className={intro}>
             Everyone who has fixed a typo, corrected a tcode or written a lesson. You can see them all on{" "}
-            <a href={`${REPO}/graphs/contributors`} target="_blank" rel="noopener noreferrer" className={link}>
+            <a href={REPO.contributors} target="_blank" rel="noopener noreferrer" className={link}>
               GitHub
             </a>
             .
@@ -192,7 +191,7 @@ export default function TeamPage() {
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <a
-              href={`${REPO}/issues`}
+              href={REPO.contributing}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex h-11 items-center rounded-lg bg-primary px-5 text-[15px] font-medium text-primary-foreground hover:opacity-90"

@@ -1,0 +1,165 @@
+# Contributing to Full Stack SAP
+
+Thanks for helping. Every fixed tcode and every new lesson makes the path a bit
+easier for the next person who starts from zero.
+
+This guide covers:
+
+1. [What we're looking for](#what-were-looking-for)
+2. [Ground rules](#ground-rules)
+3. [Fix a mistake in a lesson](#fix-a-mistake-in-a-lesson) (5 minutes, no setup)
+4. [Write a lesson](#write-a-lesson)
+5. [Change the site](#change-the-site)
+6. [Pull requests](#pull-requests)
+7. [Using AI tools](#using-ai-tools)
+8. [Licensing of your contribution](#licensing-of-your-contribution)
+
+Questions that aren't bugs go to [Discussions](https://github.com/rffgrayson/sap-portfolio/discussions).
+Everyone here follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## What we're looking for
+
+| Contribution | Where to start |
+| --- | --- |
+| A wrong tcode, menu path, name or link in a lesson | Edit the file on GitHub, or open a **Lesson mistake** issue |
+| A free SAP trial went offline, came back or changed its limits | **Free SAP system changed** issue |
+| A new lesson, or a lesson marked "Upcoming" | **Write or claim a lesson** issue, before you start writing |
+| A bug, accessibility problem or layout issue on the site | **Site bug** issue |
+| A new feature or a bigger site change | A [Discussion](https://github.com/rffgrayson/sap-portfolio/discussions) first, so nobody builds something that won't be merged |
+
+New here? Look for [`good first issue`](https://github.com/rffgrayson/sap-portfolio/issues?q=is%3Aopen+label%3A%22good+first+issue%22).
+
+## Ground rules
+
+These keep the project trustworthy. A pull request that breaks one won't be merged.
+
+1. **Never invent SAP facts.** If you aren't sure a tcode, limit, menu path or product name is current, write `TODO(verify): <what to check>` and list it in the PR.
+2. **Free systems only.** Every hands-on step must run on a free tool or trial listed in [`sap-free-resources`](.claude/skills/sap-free-resources/SKILL.md). No paid courses, no S-user-only SAP Notes as the only source.
+3. **Nothing from real projects.** No client names, no code, screenshots or documents from your employer or a customer. Rewrite examples with neutral names (`ZI_Book`, `bookshop`).
+4. **No SAP software or copyrighted material.** Don't link or upload unofficial copies of SAP software, trial images, leaked docs or paid course content.
+5. **Only images you have the right to share.** Your own screenshots of a trial system are fine.
+
+## Fix a mistake in a lesson
+
+You don't need to install anything.
+
+1. Open the lesson on GitHub: `content/guides/<path>/NN-<lesson>.mdx`.
+2. Click the pencil icon. GitHub forks the repo for you.
+3. Make the change. Keep it small: one fix per pull request is easiest to review.
+4. Say in the description **how you know** it's right: a link to SAP Help, a screenshot from a trial, the release you checked.
+5. Click **Propose changes**, then **Create pull request**.
+
+## Write a lesson
+
+### 1. Claim it
+
+Open a **Write or claim a lesson** issue with the path, the lesson and a short
+outline. A maintainer replies and assigns it to you, so two people don't write
+the same lesson. If you go quiet for three weeks, the lesson is freed up again.
+
+### 2. Read the three style guides
+
+They're short, and reviews check against them:
+
+- [`sap-lesson-author`](.claude/skills/sap-lesson-author/SKILL.md): the 8 sections, frontmatter, levels, path order
+- [`sap-senior-voice`](.claude/skills/sap-senior-voice/SKILL.md): how the writing sounds, SAP product names, banned phrases
+- [`sap-free-resources`](.claude/skills/sap-free-resources/SKILL.md): which free systems exist right now and the link rules
+
+### 3. Create the file
+
+Lessons live in `content/guides/<path>/NN-<lesson>.mdx`. `NN` is the order inside
+the path. Upcoming lessons already have a file with `status: upcoming`, so you
+usually fill in an existing file.
+
+```yaml
+---
+title: "DEV, QAS, PRD: why there are three of everything"
+summary: "One line a beginner understands, shown on cards and in search results."
+path: sap-basics
+status: upcoming            # set to live only after the hands-on works end to end
+level: 0                    # 0-5, see sap-lesson-author
+duration: 12                # minutes, reading + hands-on
+prerequisites: [sap-basics/what-sap-is]
+tools: [s4-trial]           # ids from sap-free-resources; [] for concept lessons
+appliesTo: [public-cloud, private-cloud, on-premise]
+lastVerified: 2026-12-09    # the date you last ran the hands-on
+---
+```
+
+Every lesson has the same 8 sections, in this order: **Goal, Prerequisites, The
+idea, Hands-on, Tcodes and tools, Common mistakes, Check yourself, Next lesson.**
+One idea per lesson, 5–15 minutes. If it needs two ideas, split it.
+
+In short, the voice is:
+
+- Concrete first. Open with a tcode, an error or a real situation, then explain.
+- Name the tcode, app or menu path for every action.
+- Opinions only with a reason ("Use RAP here, because…").
+- Short sentences, second person, present tense. Explain each acronym once.
+- No hype words, no emoji, no "simply" or "just".
+
+### 4. Check it
+
+Run the site (see the [README](README.md#run-it-locally)) and open your lesson at
+`http://localhost:3000/guides/<path>/<lesson>`. Then work through the review
+checklist at the end of `sap-lesson-author`.
+
+A lesson can be merged as `upcoming` with `TODO(verify)` notes. It goes `live`
+once every hands-on step has been run on a free system on the `lastVerified` date.
+
+## Change the site
+
+You need **Node.js 20.9+** and **Bun 1.x**.
+
+```bash
+git clone https://github.com/<you>/sap-portfolio.git
+cd sap-portfolio
+bun install
+bun dev
+```
+
+Read [`fullstacksap-design`](.claude/skills/fullstacksap-design/SKILL.md) before
+touching UI. The short version:
+
+- Colours are CSS variables in `app/globals.css`. Use tokens (`bg-card`, `text-muted-foreground`), never a hex value in a component.
+- Tailwind + shadcn/ui only. No MUI and no second styling system.
+- Check **dark and light** themes, at **1440px and 390px** wide, with no horizontal scroll.
+- Every page exports metadata through `pageMetadata()` in `lib/seo.ts`.
+- Every element must teach or navigate. If it only decorates, leave it out.
+
+## Pull requests
+
+1. Branch from `main`. Name it after what it does: `lesson/sap-basics-02-system-landscape`, `fix/lesson-01-tcode`, `feat/path-map`.
+2. Keep one change per pull request.
+3. Run the checks. CI runs the same three, and they must pass:
+   ```bash
+   bun run typecheck
+   bun run lint
+   bun run build
+   ```
+4. Fill in the pull request template. For UI changes, add before/after screenshots at 1440px and 390px.
+5. A maintainer reviews. Expect questions about sources. That's the job, not distrust.
+
+Never push to `main` directly. Maintainers merge.
+
+## Using AI tools
+
+AI assistants are welcome. [`AGENTS.md`](AGENTS.md) and the skills in
+`.claude/skills/` give tools like Claude Code, Codex and Cursor the same rules
+written here.
+
+You're responsible for what you submit:
+
+- Run every hands-on step yourself. A lesson that was only generated, never run, will be sent back.
+- Check every SAP fact against a source. Models confidently invent tcodes and menu paths.
+- Say in the pull request which parts an AI wrote.
+
+## Licensing of your contribution
+
+By opening a pull request you agree that:
+
+- code you contribute is released under the [MIT License](LICENSE), and
+- lessons and other writing in `content/` are released under [CC BY 4.0](content/LICENSE).
+
+You keep your copyright. You're credited on GitHub's [contributors page](https://github.com/rffgrayson/sap-portfolio/graphs/contributors),
+which the site's [Team page](https://fullstacksap.com/team) links to.

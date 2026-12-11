@@ -50,8 +50,14 @@ content/
 public/
   icon/                  SAP product symbols supplied by Ariff (never redrawn)
   certs/                 certification badge images supplied by Ariff
+assets/fonts/            fonts for generated share images (OFL)
+.github/                 CI, issue and PR templates, CODEOWNERS
 .claude/skills/          the four skills listed above
 ```
+
+Contributor-facing docs: `README.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`,
+`SECURITY.md`. Code is MIT (`LICENSE`), lessons are CC BY 4.0 (`content/LICENSE`).
+When a rule here changes, update CONTRIBUTING.md too: humans read that one.
 
 Lessons live in `content/guides/<path>/<NN>-<lesson>.mdx`. The `NN-` prefix is the
 order inside the path. Paths are registered in `lib/tracks.ts`.
@@ -59,7 +65,8 @@ order inside the path. Paths are registered in `lib/tracks.ts`.
 ## Working rules
 
 - Work on a branch and open a PR. Never push to `main`. Ariff merges.
-- Before every PR: `npx tsc --noEmit`, `bun run lint`, `bun run build` must pass.
+- Before every PR: `bun run typecheck`, `bun run lint`, `bun run build` must pass
+  (CI runs the same three).
   If Turbopack fails on `next/font/google`, delete `.next` and rebuild.
 - Check changed pages at 1440px and 390px wide. No horizontal scroll.
 - Every page exports metadata through `pageMetadata()` in `lib/seo.ts` (title,

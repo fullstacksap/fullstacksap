@@ -3,6 +3,17 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://fullstacks
 
 export const SITE_NAME = "Full Stack SAP";
 
+/** The public repo, and the pages contributors land on. */
+export const REPO_URL = "https://github.com/rffgrayson/sap-portfolio";
+export const REPO = {
+  home: REPO_URL,
+  newIssue: `${REPO_URL}/issues/new/choose`,
+  contributing: `${REPO_URL}/blob/main/CONTRIBUTING.md`,
+  contributors: `${REPO_URL}/graphs/contributors`,
+  discussions: `${REPO_URL}/discussions`,
+  goodFirstIssues: `${REPO_URL}/issues?q=is%3Aopen+label%3A%22good+first+issue%22`,
+};
+
 export const CONTACT = {
   email: "Ariffazman485@gmail.com",
   cal: "https://cal.com/rffgrayson",

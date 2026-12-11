@@ -1,0 +1,38 @@
+name: Lesson mistake
+description: A wrong tcode, menu path, name, link or explanation in a lesson.
+title: "[Lesson] "
+labels: ["lesson", "mistake"]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: Lesson URL
+      placeholder: https://fullstacksap.com/guides/sap-basics/what-sap-is
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What's wrong
+      description: Quote the sentence or step.
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: What it should say
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: How you know
+      description: A link to SAP Help, SAP Learning or SAP Community, a screenshot from a trial system, or the release you checked.
+    validations:
+      required: true
+  - type: checkboxes
+    id: pr
+    attributes:
+      label: Fix
+      options:
+        - label: I'd like to open the pull request myself

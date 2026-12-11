@@ -1,0 +1,55 @@
+name: Write or claim a lesson
+description: Claim an upcoming lesson, or propose a new one, before you start writing.
+title: "[Write] "
+labels: ["lesson", "new lesson"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks. Please read [CONTRIBUTING.md](https://github.com/rffgrayson/sap-portfolio/blob/main/CONTRIBUTING.md#write-a-lesson) and the three style guides it links before you start writing.
+  - type: dropdown
+    id: path
+    attributes:
+      label: Learning path
+      options:
+        - SAP Basics
+        - ABAP basics
+        - "ABAP Cloud: RAP and CDS"
+        - CAP
+        - Fiori and UI5
+        - Integration Suite
+        - SAP Business AI
+        - PI/PO (elective)
+        - BTP administration (elective)
+    validations:
+      required: true
+  - type: input
+    id: lesson
+    attributes:
+      label: Lesson
+      description: The upcoming lesson's title or file (e.g. 02-system-landscape), or a new title.
+    validations:
+      required: true
+  - type: textarea
+    id: outline
+    attributes:
+      label: Outline
+      description: The goal in one sentence, the example you'll open with, and the hands-on steps.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Free system for the hands-on
+      description: Which free tool or trial from sap-free-resources the steps run on, or "concept only".
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Ground rules
+      options:
+        - label: I'll run every hands-on step myself on a free system before marking it live
+          required: true
+        - label: No client names, internal code or material from real projects
+          required: true

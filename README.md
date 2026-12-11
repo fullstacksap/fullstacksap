@@ -1,67 +1,140 @@
-# fullstacksap.com
+<div align="center">
 
-Notes and a growing learning path for modern SAP development.
+# Full Stack SAP
 
-## What is this?
+**Free, open-source SAP guides for people starting from zero.**
+What SAP is first, then ABAP, CAP, Fiori, integration and BTP, one lesson at a time.
 
-fullstacksap.com is two things:
+[fullstacksap.com](https://fullstacksap.com) · [Start with lesson 01](https://fullstacksap.com/guides/sap-basics/what-sap-is) · [Contribute](CONTRIBUTING.md) · [Discussions](https://github.com/rffgrayson/sap-portfolio/discussions)
 
-**Field notes** — real problems from real SAP implementation work: CPI iFlow bugs,
-RAP vs CAP decisions, ABAP habits that break in the cloud era, and other things
-that were hard enough to be worth writing down. Written for other SAP developers
-and consultants who already know the domain, not as tutorials.
+[![CI](https://github.com/rffgrayson/sap-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/rffgrayson/sap-portfolio/actions/workflows/ci.yml)
+[![Code: MIT](https://img.shields.io/badge/code-MIT-0070f2)](LICENSE)
+[![Lessons: CC BY 4.0](https://img.shields.io/badge/lessons-CC%20BY%204.0-0070f2)](content/LICENSE)
+[![Good first issues](https://img.shields.io/github/issues/rffgrayson/sap-portfolio/good%20first%20issue?label=good%20first%20issues&color=34d399)](https://github.com/rffgrayson/sap-portfolio/issues?q=is%3Aopen+label%3A%22good+first+issue%22)
 
-**Tutorials** — a growing, structured set of guides for developers navigating
-SAP's shift to the cloud era: ABAP Cloud, RAP, CDS, Integration Suite, Fiori,
-BTP. Built for people who don't have a clear starting point yet.
+<img src=".github/assets/home.png" alt="The Full Stack SAP home page: a map of how SAP systems connect, next to a code window stepping from cf login to a RAP validation." width="860">
 
-SAP has changed a lot. ABAP runs in the cloud now. Data models are defined in
-CDS. Services are built with RAP and CAP. Integrations live in the Integration
-Suite. But most learning resources haven't caught up — locked behind
-certifications, scattered across documentation, or still teaching Classic ABAP
-patterns that no longer apply. The tutorials section is an attempt to close
-that gap, one topic at a time. The blog is where the harder, messier, more
-specific problems live.
+</div>
 
-## Who is this for?
+## Why this exists
 
-- SAP developers and consultants who want real-world writeups, not marketing
-- Classic ABAP developers transitioning to ABAP Cloud / RAP
-- Junior SAP developers with no clear starting point for BTP
-- Anyone exploring CAP, CPI, or Fiori without a structured path
+Most SAP learning material assumes you already work at a company with an SAP
+system, an S-user and a senior to ask. If you don't, you get scattered docs,
+paid courses and forum threads from 2014.
 
-## Blog
+Full Stack SAP is one path through it:
 
-Real problems from real projects. Currently covers:
+- **Starts at zero.** Lesson 01 explains what SAP is before any tcode appears.
+- **One lesson at a time.** Every lesson ends with the next one. You never ask "what now?".
+- **Free systems only.** Every hands-on step names the free tool or trial it runs on. If nothing free can do it, the lesson says so.
+- **Written by people who do the work.** Real tcodes, real errors, real gotchas. No marketing.
 
-- CAP authorization context & custom handlers
-- CPI exception subprocess behavior
-- Currency decimal precision bugs in Fiori
-- RAP managed BO draft handling
-- RAP vs CAP — a BTP project decision
-- Old ABAP habits and the Clean Core transition
+## Learning paths
 
-More posts go up whenever something's worth writing down — no fixed schedule.
+| # | Path | What you learn |
+| --- | --- | --- |
+| 00 | [SAP Basics](https://fullstacksap.com/guides/sap-basics) | What SAP is, the system landscape, navigation, Order to Cash and Procure to Pay |
+| 01 | ABAP basics | Syntax, the data dictionary, internal tables, the debugger |
+| 02 | ABAP Cloud: RAP and CDS | CDS view entities, behaviour definitions, OData services, clean core |
+| 03 | CAP | Node.js services from `cds init` to deployed on BTP |
+| 04 | Fiori and UI5 | Fiori elements on RAP and CAP, then freestyle UI5 |
+| 05 | Integration Suite | iFlows, adapters, mappings, monitoring, API Management |
+| 06 | SAP Business AI | Joule, generative AI hub, CAP with an LLM |
+| — | Electives | PI/PO for existing landscapes, BTP administration |
 
-## Tutorials
+SAP Basics is open. The other paths are being written, and you can help
+(see [Contributing](#contributing)). The site shows which lessons are live.
 
-Structured, beginner-friendly guides — new and growing. Currently early stage;
-topics are added as they're written, not released as a finished roadmap.
+## The free SAP landscape, honestly
 
-## Philosophy
+Checked on 9 Dec 2026. Free SAP access changed a lot in late 2026:
 
-**Opinionated over comprehensive.** There are a hundred ways to approach SAP
-BTP. Where the tutorials take a stance, it's a considered one, not an attempt
-to cover everything.
+| System | Status |
+| --- | --- |
+| SAP BTP trial, ABAP environment trial | Offline since late Nov 2026, no return date |
+| ABAP Cloud Developer Trial (Docker) | Discontinued on 17 Nov 2026 |
+| S/4HANA Cloud Public Edition basic trial | Available |
+| Integration Suite, generative AI hub basic trials | Available |
 
-**Honest over marketing.** When something is overly complex, when the tooling
-is immature, or when the SAP documentation is just bad — that gets said
-plainly.
+So the lessons are **local first**: CAP and UI5 run on your laptop with no
+SAP account. The basic trials are used for "look and click" lessons. Steps
+that need the BTP trial are written and wait as `upcoming` until it's back.
+The full table lives in [`sap-free-resources`](.claude/skills/sap-free-resources/SKILL.md).
+If you notice a change, [tell us](https://github.com/rffgrayson/sap-portfolio/issues/new/choose).
 
-**Written from real work.** Everything here comes from actual implementation
-and AMS experience, not secondhand material.
+## Run it locally
 
-## Getting started
+You need **Node.js 20.9+** and **[Bun](https://bun.sh) 1.x**.
 
-Browse `/blog` for real-project writeups, or `/tutorials` for structured
-guides as they're published.
+```bash
+git clone https://github.com/rffgrayson/sap-portfolio.git
+cd sap-portfolio
+bun install
+bun dev            # http://localhost:3000
+```
+
+Before opening a pull request:
+
+```bash
+bun run typecheck
+bun run lint
+bun run build
+```
+
+`NEXT_PUBLIC_SITE_URL` is the only setting, and it's optional. It defaults to
+`https://fullstacksap.com`. See [`.env.example`](.env.example).
+
+## How the repo is laid out
+
+```
+content/guides/<path>/NN-<lesson>.mdx   the lessons (NN = order in the path)
+lib/tracks.ts                           the list of learning paths
+app/                                    Next.js routes and site components
+components/ui/                          shadcn/ui primitives
+.claude/skills/                         the style guides (voice, lessons, design, free resources)
+```
+
+Stack: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4,
+shadcn/ui, MDX, Bun.
+
+## Contributing
+
+You don't need to know React to help. The most useful contributions are:
+
+1. **Fix a mistake in a lesson.** A wrong tcode or an outdated menu path. Click the pencil on GitHub and open a pull request.
+2. **Write a lesson.** Pick an upcoming one and claim it in an issue first.
+3. **Report a trial change.** If a free SAP system goes up or down, open a "Free SAP system changed" issue.
+4. **Improve the site.** Bugs, accessibility, performance.
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for the details, and
+[look for `good first issue`](https://github.com/rffgrayson/sap-portfolio/issues?q=is%3Aopen+label%3A%22good+first+issue%22)
+if you want a small first step. Questions go to
+[Discussions](https://github.com/rffgrayson/sap-portfolio/discussions).
+
+### Using an AI assistant
+
+[`AGENTS.md`](AGENTS.md) and the skills in [`.claude/skills/`](.claude/skills)
+are written for AI coding assistants (Claude Code, Codex, Cursor and others),
+but they are the same rules humans follow. AI help is fine. You are still
+responsible for running every hands-on step yourself.
+
+## License
+
+- **Code** (everything outside `content/`): [MIT](LICENSE)
+- **Lessons and writing** in `content/`: [CC BY 4.0](content/LICENSE). Reuse them anywhere, including commercially, as long as you credit Full Stack SAP and link back.
+
+Not covered by either licence:
+
+- SAP, S/4HANA, SAP BTP, ABAP, Fiori and the other SAP product names, logos and product symbols (`public/icon/`) and certification badges (`public/certs/`) are trademarks of SAP SE. Full Stack SAP is an independent community project and is **not affiliated with, endorsed by or sponsored by SAP SE**.
+- Photos of people (`public/ariff*.jpg`).
+
+## Credits
+
+The About and Team pages follow the layout of [The Odin Project](https://www.theodinproject.com),
+whose community-first approach this project tries to copy. UI pieces come from
+[shadcn/ui](https://ui.shadcn.com), [React Bits](https://reactbits.dev) and
+[Magic UI](https://magicui.design). The code window uses
+[shiki-magic-move](https://github.com/shikijs/shiki-magic-move).
+
+Started by [Ariff Azman](https://fullstacksap.com/team), maintained with
+[everyone who contributes](https://github.com/rffgrayson/sap-portfolio/graphs/contributors).

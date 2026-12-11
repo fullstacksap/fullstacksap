@@ -1,5 +1,6 @@
 "use client";
 
+import { REPO_URL } from "@/lib/site";
 import { useState } from "react";
 import Link from "next/link";
 import { FaGithub } from "react-icons/fa6";
@@ -12,7 +13,6 @@ import HeroDots from "./HeroDots";
 const pill =
   "inline-flex h-12 items-center justify-center rounded-full px-6 font-mono text-[14px] transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
-export const REPO_URL = "https://github.com/rffgrayson/sap-portfolio";
 
 /**
  * Landing hero. "SAP" in the headline is the original 3D mark: click it and
