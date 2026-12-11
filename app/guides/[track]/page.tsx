@@ -5,6 +5,8 @@ import { TRACKS, getTrack } from "@/lib/tracks";
 import { getLessons, isTrackOpen } from "@/lib/guides";
 import Section from "../../components/Section";
 import Upcoming from "../../components/Upcoming";
+import LessonNumber from "../../components/progress/LessonNumber";
+import TrackProgress from "../../components/progress/TrackProgress";
 import JsonLd from "../../components/JsonLd";
 import { ORGANIZATION, absoluteUrl, breadcrumbs, pageMetadata } from "@/lib/seo";
 
@@ -27,10 +29,10 @@ export async function generateMetadata({ params }: { params: Promise<{ track: st
   });
 }
 
-function LessonRow({ n, title, summary }: { n: number; title: string; summary: string }) {
+function LessonRow({ n, title, summary, num }: { n: number; title: string; summary: string; num?: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-[3rem_minmax(0,1fr)] gap-4 py-5 pr-32">
-      <span className={`pt-1 text-[12px] text-brand ${mono}`}>{String(n).padStart(2, "0")}</span>
+    <div className="grid grid-cols-[3rem_minmax(0,1fr)] gap-4 py-5 pr-4 md:pr-32">
+      <span className={`pt-1 text-[12px] text-brand ${mono}`}>{num ?? String(n).padStart(2, "0")}</span>
       <div>
         <p className="mb-1 text-lg font-semibold">{title}</p>
         <p className="text-muted-foreground">{summary}</p>
@@ -81,6 +83,10 @@ export default async function TrackPage({ params }: { params: Promise<{ track: s
           </Link>
         }
       >
+        <TrackProgress
+          track={track}
+          lessons={live.map((l) => ({ slug: l.slug, title: l.frontmatter.title, order: l.order }))}
+        />
         <ol className="border-t border-border">
           {lessons.map((l) => (
             <li key={l.slug} className="border-b border-border">
@@ -93,8 +99,12 @@ export default async function TrackPage({ params }: { params: Promise<{ track: s
                   href={`/guides/${track}/${l.slug}`}
                   className="relative block transition-colors hover:bg-card/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
-                  <LessonRow n={l.order} {...l.frontmatter} />
-                  <span className={`absolute top-1/2 right-4 -translate-y-1/2 text-[10.5px] text-dim ${mono}`}>
+                  <LessonRow
+                    n={l.order}
+                    {...l.frontmatter}
+                    num={<LessonNumber track={track} lesson={l.slug} n={l.order} />}
+                  />
+                  <span className={`absolute top-1/2 right-4 hidden -translate-y-1/2 text-[10.5px] text-dim md:block ${mono}`}>
                     {l.readingTime} min →
                   </span>
                 </Link>
