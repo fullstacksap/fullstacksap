@@ -1,0 +1,102 @@
+---
+title: "Who can do what: @requires and mocked users"
+summary: "Protect a service with one annotation, and test it locally with CAP's built-in test users."
+path: cap
+status: live
+level: 1
+duration: 10
+prerequisites: [cap/handlers]
+tools: [local-cap]
+appliesTo: [btp]
+lastVerified: 2026-12-11
+---
+
+## Goal
+
+Restrict a service to a role and test it with different users on your laptop.
+
+## Prerequisites
+
+[Lesson 04: Add logic with event handlers](/guides/cap/handlers), with `cds watch` running and the `AdminService` from that lesson.
+
+## The idea
+
+Right now anyone can change books through `AdminService`. In production, users log on through SAP BTP's identity services, and their **role collections** decide what they may do (you saw this in [Lab 01](/labs/btp-landscape)). In CAP you declare the rule in the model with `@requires`.
+
+Locally there's no BTP. CAP uses **mocked authentication**: a few built-in test users. `alice` has the `admin` role, `bob` doesn't. You log in with HTTP basic auth and an empty password.
+
+## Hands-on
+
+### 1. Require a role
+
+**Where:** `srv/admin-service.cds`
+
+```cds
+using my.bookshop as my from '../db/schema';
+
+@requires: 'admin'
+service AdminService {
+  entity Books as projection on my.Books;
+}
+```
+
+### 2. Call it as three different users
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" http://localhost:4004/odata/v4/admin/Books
+curl -s -o /dev/null -w "%{http_code}\n" -u bob: http://localhost:4004/odata/v4/admin/Books
+curl -s -o /dev/null -w "%{http_code}\n" -u alice: http://localhost:4004/odata/v4/admin/Books
+```
+
+**Expected:**
+
+| User | Status | Meaning |
+| --- | --- | --- |
+| none | `401` | Not logged in |
+| `bob` | `403` | Logged in, but without the `admin` role |
+| `alice` | `200` | Has the role |
+
+`CatalogService` has no `@requires`, so it stays open.
+
+<Callout type="real-project">
+401 and 403 are different problems. 401 means the user isn't authenticated, so look at login and tokens. 403 means they're known but lack a role, so look at role collections. Saying which one you see saves an hour in any support call.
+</Callout>
+
+## Tcodes and tools
+
+| Tool or term | What it is |
+| --- | --- |
+| `@requires: 'role'` | Only users with the role may use the service or entity |
+| Mocked auth | Local test users, used automatically by `cds watch` |
+| `-u alice:` | Basic auth with user alice and an empty password |
+| 401 / 403 | Not authenticated / not authorised |
+
+## Common mistakes
+
+- **Testing only as alice.** Always test as a user without the role too. That's the case that protects you.
+- **Mixing up 401 and 403.** See the callout.
+- **Protecting only the UI.** Hiding a button isn't security. Put `@requires` on the service.
+
+## Check yourself
+
+<details>
+<summary>1. What does `@requires: 'admin'` on a service do?</summary>
+
+Only users with the `admin` role can call any part of that service. Others get 401 if not logged in, or 403 if logged in without the role.
+</details>
+
+<details>
+<summary>2. bob gets 403. Is he logged in?</summary>
+
+Yes. 403 means he's authenticated but doesn't have the required role.
+</details>
+
+<details>
+<summary>3. A tester says "the admin page works, so security is done." They only tested as alice. What's missing?</summary>
+
+A test with a user who lacks the role, such as bob, to prove access is refused.
+</details>
+
+## Next lesson
+
+Lesson 07, *Deploy to SAP BTP*, is written once the BTP trial is back online. Until then, keep building locally, or try [Lab 01](/labs/btp-landscape) to see what a deployed CAP app depends on.

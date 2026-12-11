@@ -1,0 +1,115 @@
+---
+title: "Expose it as an OData service"
+summary: "Write a service definition, then query it with OData filters, selects and counts."
+path: cap
+status: live
+level: 1
+duration: 14
+prerequisites: [cap/model-data]
+tools: [local-cap, vscode]
+appliesTo: [btp]
+lastVerified: 2026-12-11
+---
+
+## Goal
+
+Expose the `Books` entity through a read-only service and query it with OData URLs from your browser or terminal.
+
+## Prerequisites
+
+[Lesson 02: Model your data with CDS](/guides/cap/model-data), with `cds watch` running.
+
+## The idea
+
+The data model says what data exists. A **service** says what you show to whom. That split matters: the same `Books` table can appear in a read-only catalogue for customers and in an editable admin service for staff.
+
+A service usually contains **projections**: views on entities. `@readonly` means clients can read but not create, change or delete.
+
+CAP serves every service as **OData V4** by default. OData is a REST protocol with a standard query language in the URL: `$filter`, `$select`, `$top`, `$count`. Fiori apps speak it, and so does SAP Integration Suite.
+
+## Hands-on
+
+### 1. Define the service
+
+**Where:** `srv/cat-service.cds` (new file)
+
+```cds
+using my.bookshop as my from '../db/schema';
+
+service CatalogService {
+  @readonly entity Books as projection on my.Books;
+}
+```
+
+**Expected:** `cds watch` restarts and prints `serving CatalogService { at: [ '/odata/v4/catalog' ] }` and `server listening on { url: 'http://localhost:4004' }`.
+
+### 2. Open the welcome page
+
+Open **http://localhost:4004**. It lists your service, its entities and a `$metadata` link that describes the service for clients.
+
+### 3. Query it
+
+**Where:** browser or a second terminal
+
+```bash
+curl "http://localhost:4004/odata/v4/catalog/Books?\$filter=stock gt 100&\$select=title,stock"
+```
+
+**Expected:** only The Raven (333) and Eleonora (555), with only the fields you asked for.
+
+```bash
+curl "http://localhost:4004/odata/v4/catalog/Books/\$count"
+```
+
+**Expected:** `5`.
+
+### 4. Try to write to a read-only entity
+
+```bash
+curl -X POST http://localhost:4004/odata/v4/catalog/Books \
+  -H "content-type: application/json" -d '{"ID":1,"title":"x"}'
+```
+
+**Expected:** an error with code `ENTITY_IS_READ_ONLY`. The `@readonly` annotation did that, with no code.
+
+## Tcodes and tools
+
+| URL part | What it does | Example |
+| --- | --- | --- |
+| `$filter` | Filter rows | `stock gt 100` |
+| `$select` | Pick fields | `title,stock` |
+| `$top` / `$skip` | Paging | `$top=2` |
+| `$count` | Number of rows | `/Books/$count` |
+| `$metadata` | Service description for clients | `/odata/v4/catalog/$metadata` |
+
+In a shell, escape `$` as `\$`, or put the whole URL in single quotes.
+
+## Common mistakes
+
+- **Forgetting to escape `$` in the shell.** `$filter` becomes an empty shell variable and the filter silently disappears.
+- **Exposing the entity instead of a projection.** You lose the place to restrict fields later. Always project.
+- **Thinking read-only needs code.** `@readonly` is enough.
+
+## Check yourself
+
+<details>
+<summary>1. Why define a service at all, instead of exposing the data model directly?</summary>
+
+Because different consumers need different views and permissions on the same data. The service is where you decide what each one sees.
+</details>
+
+<details>
+<summary>2. Write the URL for the two most expensive books, titles only.</summary>
+
+`/odata/v4/catalog/Books?$orderby=price desc&$top=2&$select=title`
+</details>
+
+<details>
+<summary>3. A colleague's filter returns every row. Their command was `curl "...Books?$filter=stock gt 100"`. What went wrong?</summary>
+
+In double quotes the shell treated `$filter` as a variable and replaced it with nothing, so no filter reached the server. Escape it as `\$filter` or use single quotes.
+</details>
+
+## Next lesson
+
+[Add logic with event handlers](/guides/cap/handlers) — change what the service returns and reject bad data.
