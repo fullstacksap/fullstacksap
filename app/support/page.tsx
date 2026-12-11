@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { Star, GitPullRequest, Megaphone, HandHeart } from "lucide-react";
 import Section from "../components/Section";
 import Upcoming from "../components/Upcoming";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Support us",
-  description: "How to help keep Full Stack SAP free and growing: star, contribute, share.",
-  alternates: { canonical: "/support" },
-};
+  description:
+    "How to help keep Full Stack SAP free and growing: star, contribute, share.",
+  path: "/support",
+});
 
 const REPO = "https://github.com/rffgrayson/sap-portfolio";
 

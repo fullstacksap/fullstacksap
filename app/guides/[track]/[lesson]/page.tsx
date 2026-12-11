@@ -8,6 +8,8 @@ import { TRACKS, getTrack } from "@/lib/tracks";
 import { getPublishedLessons } from "@/lib/guides";
 import { mdxComponents } from "@/lib/mdx-components";
 import type { Deployment } from "@/lib/guides";
+import JsonLd from "../../../components/JsonLd";
+import { ORGANIZATION, absoluteUrl, breadcrumbs, pageMetadata } from "@/lib/seo";
 
 const DEPLOYMENT_LABEL: Record<Deployment, string> = {
   "public-cloud": "Public Cloud",
@@ -37,11 +39,15 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { track, lesson } = await params;
   const l = find(track, lesson);
-  return {
+  return pageMetadata({
     title: l?.frontmatter.title ?? "Lesson",
-    description: l?.frontmatter.summary,
-    alternates: { canonical: `/guides/${track}/${lesson}` },
-  };
+    description: l?.frontmatter.summary ?? "",
+    path: `/guides/${track}/${lesson}`,
+    type: "article",
+    modifiedTime: l?.frontmatter.lastVerified,
+    section: getTrack(track)?.title,
+    ownImage: true,
+  });
 }
 
 export default async function LessonPage({
@@ -53,9 +59,35 @@ export default async function LessonPage({
   const t = getTrack(track);
   const l = find(track, lesson);
   if (!t || !l) notFound();
+  const fm = l.frontmatter;
+  const url = `/guides/${track}/${lesson}`;
 
   return (
     <article className="blog-post">
+      <JsonLd
+        data={[
+          {
+            "@type": "LearningResource",
+            name: fm.title,
+            description: fm.summary,
+            url: absoluteUrl(url),
+            inLanguage: "en",
+            learningResourceType: "Lesson",
+            isAccessibleForFree: true,
+            // Levels 0-5 from the sap-lesson-author skill.
+            educationalLevel: (fm.level ?? 0) <= 1 ? "Beginner" : (fm.level ?? 0) <= 3 ? "Intermediate" : "Advanced",
+            ...(fm.duration ? { timeRequired: `PT${fm.duration}M` } : {}),
+            ...(fm.lastVerified ? { dateModified: fm.lastVerified } : {}),
+            isPartOf: { "@type": "Course", name: t.title, url: absoluteUrl(`/guides/${track}`) },
+            publisher: ORGANIZATION,
+          },
+          breadcrumbs([
+            { name: "Guides", path: "/guides" },
+            { name: t.title, path: `/guides/${track}` },
+            { name: fm.title, path: url },
+          ]),
+        ]}
+      />
       <header className="blog-post-header">
         <p className={`mb-4 text-[11px] text-brand ${mono}`}>
           <Link href={`/guides/${track}`} className="hover:underline">

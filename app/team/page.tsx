@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { CONTACT, SOCIALS } from "@/lib/site";
 import SocialIcon from "../components/SocialIcon";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Team",
-  description: "The people who build and maintain Full Stack SAP.",
-  alternates: { canonical: "/team" },
-};
+  description:
+    "The people who build and maintain Full Stack SAP.",
+  path: "/team",
+});
 
 /* Not in the nav: reached from the founder's name on /about, like The Odin
    Project's /team page. Add people to the arrays below as the team grows. */

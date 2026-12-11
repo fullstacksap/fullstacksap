@@ -150,3 +150,18 @@ layout ideas from ui-layouts.com's Animated Beam examples. Copy it into
 - Images have real `alt` text; decorative layers are `aria-hidden`.
 - Motion: everything that moves stops under `prefers-reduced-motion`.
 - Tap targets at least 40px tall on mobile.
+
+## Share images
+
+Open Graph images are drawn by `lib/og.tsx` (1200x630, `next/og`) with the dark
+tokens hard-coded, because `next/og` can't read CSS variables. Fonts come from
+`assets/fonts/` (JetBrains Mono 400/800, Inter 400, OFL). Layout: brand line,
+blue mono eyebrow, mono 800 title, Inter summary, footer rule. No SAP logos or
+product symbols in share images.
+
+- Site: `app/opengraph-image.tsx`
+- Path: `app/guides/[track]/opengraph-image.tsx` ("Learning path · N lessons live")
+- Lesson: `app/guides/[track]/[lesson]/opengraph-image.tsx` ("<Path> · Lesson NN")
+
+Check a new image with `curl localhost:3000/<route>/opengraph-image -o og.png`.
+

@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Section from "../components/Section";
 import Upcoming from "../components/Upcoming";
 import Panel from "../components/home/Panel";
 import BtpLabPreview from "../components/home/BtpLabPreview";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Labs",
-  description: "Interactive SAP models you can break on purpose, starting with a BTP landscape.",
-  alternates: { canonical: "/labs" },
-};
+  description:
+    "Interactive SAP models you can break on purpose, starting with a BTP landscape.",
+  path: "/labs",
+});
 
 const LABS = [
   {
