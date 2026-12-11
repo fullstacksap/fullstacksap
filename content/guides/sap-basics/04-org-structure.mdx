@@ -21,44 +21,57 @@ Name the main organisational units in SAP, say what each one represents in a rea
 
 ## The idea
 
-### A bike company with two countries
+### HomeCrew, two countries, four sites
 
-Our bicycle manufacturer from lesson 01 has grown:
+HomeCrew from lesson 01 isn't one office. It has:
 
-- a company in Malaysia and one in Singapore, each with its own books
-- a factory in Penang and a warehouse in Johor
-- a sales team for shops and one for online orders
+- a company in Malaysia and one in Singapore, each with its own books and currency
+- a central warehouse and workshop in Kuala Lumpur, and branches in Penang, Johor Bahru and Singapore
+- stock in each warehouse, and a little stock in every technician's van
+- three trades (air-con, plumbing, cleaning) and three ways of selling: contracts with businesses, jobs for home customers, and online bookings
 
 SAP needs to know all of that before anyone can create an order, because every document has to land somewhere: which company earns the money, which site ships the goods, which team sold it. SAP models this with **organisational units**, set up once during the project.
 
 ### The units you'll meet first
 
-| Unit | What it represents | Example | Key field |
+These are HomeCrew's values. Every lesson on this site uses them.
+
+| Unit | What it represents | HomeCrew | Key field |
 | --- | --- | --- | --- |
 | **Client** | The whole group, in one SAP system | `100` | `MANDT` |
-| **Company code** | A legal entity with its own balance sheet | `MY01`, `SG01` | `BUKRS` |
-| **Controlling area** | Where internal cost accounting happens | `A000` | `KOKRS` |
-| **Plant** | A site that makes or stores goods | `PEN1` (Penang factory) | `WERKS` |
-| **Storage location** | A place inside a plant where stock sits | `0001` (raw materials) | `LGORT` |
-| **Sales organisation** | The unit legally responsible for selling | `MY10` | `VKORG` |
-| **Distribution channel** | How you sell | `10` shops, `20` online | `VTWEG` |
-| **Division** | A product line | `00` bicycles | `SPART` |
-| **Purchasing organisation** | The unit that negotiates with suppliers | `MY50` | `EKORG` |
+| **Company code** | A legal entity with its own balance sheet | `HC01`, `HC02` | `BUKRS` |
+| **Controlling area** | Where internal cost accounting happens | `HC00` | `KOKRS` |
+| **Plant** | A site that stores goods or does work | `HCKL`, `HCPG`, `HCJB`, `HCSG` | `WERKS` |
+| **Storage location** | A place inside a plant where stock sits | `0001`, `V001` | `LGORT` |
+| **Sales organisation** | The unit legally responsible for selling | `HC10`, `HC20` | `VKORG` |
+| **Distribution channel** | How you sell | `10`, `20`, `30` | `VTWEG` |
+| **Division** | A product line | `10`, `20`, `30` | `SPART` |
+| **Purchasing organisation** | The unit that negotiates with suppliers | `HC50` | `EKORG` |
 
-Sales organisation + distribution channel + division together form a **sales area**. Every sales order belongs to exactly one sales area.
+What the codes mean:
+
+- **Company codes:** `HC01` is HomeCrew Sdn Bhd in Malaysia, in MYR. `HC02` is HomeCrew Pte Ltd in Singapore, in SGD.
+- **Plants:** `HCKL` is the Kuala Lumpur warehouse and workshop, `HCPG` Penang, `HCJB` Johor Bahru, `HCSG` Singapore.
+- **Storage locations:** `0001` is the main warehouse in a plant. `V001`, `V002` and so on are technicians' vans, one storage location per van.
+- **Sales organisations:** `HC10` sells in Malaysia, `HC20` in Singapore.
+- **Distribution channels:** `10` B2B contracts, `20` home customers, `30` online booking.
+- **Divisions:** `10` air-con, `20` plumbing, `30` cleaning.
+- **Purchasing organisation:** `HC50` buys centrally for both countries.
+
+Sales organisation + distribution channel + division together form a **sales area**. Every sales order belongs to exactly one sales area. Seri Indah Mall's order for 50 air-con units sits in sales area `HC10` / `10` / `10`: Malaysia, B2B contracts, air-con.
 
 ### How they connect
 
 The units are assigned to each other, and those assignments decide where money and goods go:
 
-1. A **plant** belongs to one **company code**. So when Penang ships bikes, the Malaysian company's books record it.
-2. A **sales organisation** belongs to one company code. So revenue from that team lands in the right legal entity.
-3. A sales organisation can deliver from one or more **plants**.
+1. A **plant** belongs to one **company code**. `HCKL` belongs to `HC01`, so when Kuala Lumpur ships units, the Malaysian company's books record it.
+2. A **sales organisation** belongs to one company code. `HC10` belongs to `HC01`, so revenue from Malaysian sales lands in the Malaysian entity.
+3. A sales organisation can deliver from one or more **plants**. `HC10` ships from `HCKL`, `HCPG` and `HCJB`.
 
 That's why a sales order asks for the sales area and, for each item, the plant. Without them SAP can't tell whose stock goes out and whose revenue comes in.
 
 <Callout type="real-project">
-Org structure is decided early and is very expensive to change later, because every document already posted refers to it. In design workshops, the company code and plant discussion often takes more time than any process.
+Org structure is decided early and is very expensive to change later, because every document already posted refers to it. In design workshops, the company code and plant discussion often takes more time than any process. A question like "is each van its own storage location?" sounds small and decides how stock is counted for years.
 </Callout>
 
 ### Where it's configured
@@ -81,7 +94,7 @@ No hands-on in this lesson. You'll see these fields on real screens in lesson 07
 
 - **Thinking a plant is a building.** A plant is whatever the company decides counts as a site for stock and costs. One building can hold two plants, and one plant can span two buildings.
 - **Mixing up company code and sales organisation.** Company code is the legal entity for accounting. Sales organisation is the selling unit. One company code can have several sales organisations.
-- **Hard-coding org values in code.** `IF bukrs = 'MY01'` breaks the day a new company is added. Read the value from configuration or a custom table instead.
+- **Hard-coding org values in code.** `IF bukrs = 'HC01'` breaks the day a new company is added. Read the value from configuration or a custom table instead.
 
 ## Check yourself
 
@@ -92,15 +105,15 @@ The company code.
 </details>
 
 <details>
-<summary>2. A sales order is created for sales org MY10 and plant PEN1. How does SAP know which company's books get the revenue?</summary>
+<summary>2. A sales order is created for sales org HC10 and plant HCPG. How does SAP know which company's books get the revenue?</summary>
 
 The sales organisation is assigned to a company code, and the plant is assigned to a company code. Those assignments decide where the revenue and the goods movement are posted.
 </details>
 
 <details>
-<summary>3. The business opens a new online shop in Thailand. Your code checks `IF vkorg = 'MY10'` to apply a rule. What breaks?</summary>
+<summary>3. HomeCrew opens in Thailand with a new sales organisation. Your code checks `IF vkorg = 'HC10'` to apply a rule. What breaks?</summary>
 
-The rule silently doesn't apply to the new Thai sales organisation. Hard-coded org values have to be found and changed every time the structure grows. Keep such rules in configuration or a maintained table.
+The rule silently doesn't apply to the new Thai sales organisation, and nobody notices until a Thai order behaves differently. Hard-coded org values have to be found and changed every time the structure grows. Keep such rules in configuration or a maintained table.
 </details>
 
 ## Next lesson

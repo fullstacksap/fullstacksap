@@ -23,7 +23,7 @@ Tell the three ways S/4HANA is run apart, say what each allows a developer to do
 
 ### Same software, three ways to run it
 
-A customer says "we're on S/4HANA". That isn't enough to start work. You need one more question: **how is it run?**
+You join HomeCrew's SAP team, and the IT head says "we're on S/4HANA". That isn't enough to start work. You need one more question: **how is it run?**
 
 | Deployment | Sold as | Who runs it | What you can change |
 | --- | --- | --- | --- |
@@ -60,6 +60,8 @@ On Private Edition projects, "what level is this?" is now a standard review ques
 
 The fourth option isn't inside the ERP at all. You build an app on SAP BTP (with CAP or RAP in the BTP ABAP environment) and talk to S/4HANA through APIs and events. It works with every deployment, which is why so many lessons here start on BTP.
 
+HomeCrew uses it for the things S/4HANA isn't made for. Home customers booking a repair on their phone shouldn't log on to the ERP, so the booking app runs on BTP and hands confirmed jobs to S/4HANA through released APIs. That app is level A, whichever edition HomeCrew runs. You build it in the CAP path.
+
 ## Hands-on
 
 No hands-on in this lesson.
@@ -82,7 +84,7 @@ No hands-on in this lesson.
 ## Check yourself
 
 <details>
-<summary>1. A customer is on GROW with SAP. Can you write a classic ABAP report that reads table VBAK directly?</summary>
+<summary>1. HomeCrew is on GROW with SAP. Can you write a classic ABAP report that reads table VBAK directly?</summary>
 
 No. GROW means Public Edition, which only allows level A: ABAP Cloud with released APIs and CDS views.
 </details>

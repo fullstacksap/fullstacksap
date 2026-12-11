@@ -20,17 +20,19 @@ None. You don't need an account or a system for this lesson.
 
 ## The idea
 
-### Start with one bicycle order
+### Start with one air-con order
 
-A bike shop orders 10 bicycles from a manufacturer. Inside the manufacturer, five teams touch that order:
+Meet **HomeCrew**, the company every lesson on this site follows. It's fictional: a trade services firm in Malaysia and Singapore with about 600 technicians who install and fix air-conditioning, repair plumbing and clean buildings. It also sells the equipment.
+
+Seri Indah Mall orders 50 air-con units from HomeCrew. Inside HomeCrew, five teams touch that order:
 
 1. **Sales** records it: who, what, how many, at what price. In SAP that's <Tcode title="Create Sales Order">VA01</Tcode>.
-2. **The warehouse** checks stock in <Tcode title="Stock Overview">MMBE</Tcode>, then picks and ships the bikes with a delivery in <Tcode title="Create Outbound Delivery">VL01N</Tcode>.
-3. **Finance** bills the shop in <Tcode title="Create Billing Document">VF01</Tcode> and records the money when it arrives.
-4. **Purchasing** sees stock is low and orders parts from a supplier.
+2. **The warehouse** in Kuala Lumpur checks stock in <Tcode title="Stock Overview">MMBE</Tcode>, then picks and ships the units with a delivery in <Tcode title="Create Outbound Delivery">VL01N</Tcode>.
+3. **Finance** bills the mall in <Tcode title="Create Billing Document">VF01</Tcode> and records the money when it arrives.
+4. **Purchasing** sees stock is now low and orders more units from the manufacturer.
 5. **Management** wants this month's sales and margin.
 
-Now give each team its own spreadsheet. Sales types the order. The warehouse types it again. Finance types it a third time. Someone types 100 instead of 10, and nobody notices until the shop gets the wrong invoice.
+Now give each team its own spreadsheet. Sales types the order. The warehouse types it again. Finance types it a third time. Someone types 500 instead of 50, and nobody notices until the mall gets the wrong invoice.
 
 SAP removes the retyping. Every team works in **one system on one database**. Sales creates the order once. The delivery is created *from* the order, and the invoice is created *from* the delivery. Each document points back to the one before it, so you can follow a number all the way back to where it started.
 
@@ -46,7 +48,7 @@ A system like that is called **ERP**, short for **Enterprise Resource Planning**
 
 ### Why companies put up with it
 
-SAP is expensive and hard to change. Big companies still pick it for three reasons:
+SAP is expensive and hard to change. A small plumbing business would use a job app and an accounting tool, and it would be right to. HomeCrew runs SAP because of its size: two countries, hundreds of technicians, contracts with malls and hospitals, and a warehouse full of stock. Companies like that pick SAP for three reasons:
 
 - **One version of the truth.** Stock, sales and profit come from the same records, so the numbers agree.
 - **Processes out of the box.** The standard flows have been refined over decades. You configure them; you don't write them.
@@ -104,7 +106,7 @@ So every team works on the same data in one system, entered once, with each step
 </details>
 
 <details>
-<summary>2. A delivery shows 100 bikes but the sales order says 10. In a single SAP system, how could you find where it went wrong?</summary>
+<summary>2. A delivery shows 500 air-con units but the sales order says 50. In a single SAP system, how could you find where it went wrong?</summary>
 
 Follow the document chain. The delivery was created from the sales order, so you can open the order, see the documents that came after it, and compare quantities step by step.
 </details>

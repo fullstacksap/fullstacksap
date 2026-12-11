@@ -35,6 +35,7 @@ learner asks: HomeCrew runs SAP because of its scale and its contracts.
 | Client | `100` | Production client |
 | Company code | `HC01` | HomeCrew Sdn Bhd, Malaysia, MYR |
 | Company code | `HC02` | HomeCrew Pte Ltd, Singapore, SGD |
+| Controlling area | `HC00` | One controlling area for both company codes |
 | Plant | `HCKL` | Kuala Lumpur central warehouse and workshop |
 | Plant | `HCPG` | Penang branch |
 | Plant | `HCJB` | Johor Bahru branch |

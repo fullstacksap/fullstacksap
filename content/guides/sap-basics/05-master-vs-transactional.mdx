@@ -23,13 +23,13 @@ Tell master data from transactional data, name the main master data objects in S
 
 ### One order, two kinds of data
 
-The bike shop orders 10 bicycles again. To create that sales order, SAP pulls in:
+Seri Indah Mall orders 50 air-con units again. To create that sales order, SAP pulls in:
 
-- **the customer**: name, address, payment terms, which sales area they buy from
-- **the material**: the bicycle, its weight, its unit of measure, which plant makes it
-- **prices**: what this customer pays for this bicycle
+- **the customer**: Seri Indah Mall Management, its address, payment terms, and the sales area it buys from
+- **the material**: `AC-15-INV`, the 1.5 HP inverter split unit, with its weight, unit of measure and the plants that stock it
+- **prices**: what this mall pays for this unit under its contract
 
-None of that is typed into the order. It already exists. The order only adds what is new today: 10 bicycles, delivery next Friday.
+None of that is typed into the order. It already exists. The order only adds what is new today: 50 units, delivery next Friday.
 
 That's the split:
 
@@ -43,11 +43,11 @@ That's the split:
 
 ### The master data you'll meet first
 
-- **Business partner.** In S/4HANA, customers and suppliers are both **business partners**, maintained in <Tcode title="Maintain Business Partner">BP</Tcode>. The old customer and vendor tables (`KNA1`, `LFA1`) still exist and are kept in sync. The general business partner data is in `BUT000`.
-- **Material.** Anything you buy, make or sell. Maintained in <Tcode title="Create Material">MM01</Tcode>, displayed in <Tcode title="Display Material">MM03</Tcode>. It has views per org level: general data in `MARA`, plant data in `MARC`, stock per storage location in `MARD`.
+- **Business partner.** In S/4HANA, customers and suppliers are both **business partners**, maintained in <Tcode title="Maintain Business Partner">BP</Tcode>. Seri Indah Mall Management and Mr Tan, a home customer, are business partners. So is CoolBreeze Manufacturing, which makes HomeCrew's air-con units. The old customer and vendor tables (`KNA1`, `LFA1`) still exist and are kept in sync. The general business partner data is in `BUT000`.
+- **Material.** Anything you buy, stock or sell. Maintained in <Tcode title="Create Material">MM01</Tcode>, displayed in <Tcode title="Display Material">MM03</Tcode>. It has views per org level: general data in `MARA`, plant data in `MARC`, stock per storage location in `MARD`. HomeCrew's materials include `AC-15-INV`, `WH-30` (a water heater) and `CHEM-5L` (cleaning solution). Services it sells, like `SVC-AC-CLEAN` for an air-con chemical clean, are set up as materials too, just without stock.
 - **Prices.** Stored as **condition records**, for example a price per customer and material, maintained in <Tcode title="Create Condition">VK11</Tcode>.
 
-Notice the org levels from lesson 04 again: a material can be made in one plant and stored in another, so parts of its data are kept per plant and per storage location.
+Notice the org levels from lesson 04 again: `AC-15-INV` can be stocked in `HCKL` and not in `HCJB`, and its stock is counted per storage location, down to a single van.
 
 ### Transactional data points back to master data
 
@@ -74,7 +74,7 @@ No hands-on in this lesson. You'll display a material and a business partner on 
 ## Common mistakes
 
 - **Copying master data into custom tables.** Then you have two versions of the truth. Read the master data where it lives.
-- **Assuming a material exists everywhere.** A material is created per org level. It can exist in plant PEN1 and not in JHR1.
+- **Assuming a material exists everywhere.** A material is created per org level. It can exist in plant `HCKL` and not in `HCJB`.
 - **Calling it a bug before checking master data.** Look at the customer, the material and the price first.
 
 ## Check yourself
@@ -92,9 +92,9 @@ As a business partner in transaction BP. The customer tables are kept in sync fr
 </details>
 
 <details>
-<summary>3. A sales order fails for plant JHR1 but works for PEN1 with the same material. What do you check first?</summary>
+<summary>3. An order for `WH-30` fails for plant HCJB but works for HCKL. What do you check first?</summary>
 
-Whether the material is extended to plant JHR1, meaning whether it has plant data for JHR1. Missing plant data is a master data problem, not a code problem.
+Whether the material is extended to plant HCJB, meaning whether it has plant data for HCJB. Missing plant data is a master data problem, not a code problem.
 </details>
 
 ## Next lesson

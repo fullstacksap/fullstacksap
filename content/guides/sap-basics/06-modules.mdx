@@ -21,15 +21,15 @@ Say what the main SAP modules do, which one owns which part of a process, and wh
 
 ## The idea
 
-### Who touches the bike order?
+### Who touches the mall's order?
 
-Go back to our 10 bicycles. Each step belongs to a different part of SAP:
+Seri Indah Mall ordered 50 air-con units, and the units have to be installed too. Each step belongs to a different part of SAP:
 
 1. The sales order is **SD** (Sales and Distribution).
-2. Checking and moving stock is **MM** (Materials Management), with the warehouse sometimes in **EWM** (Extended Warehouse Management).
-3. Building the bikes in the factory is **PP** (Production Planning).
+2. Checking stock, moving it and buying more from CoolBreeze is **MM** (Materials Management), with the warehouse sometimes in **EWM** (Extended Warehouse Management).
+3. The installation job, and the technician's hours on it, are **Service**.
 4. The invoice and the money are **FI** (Financial Accounting).
-5. "Did this order make a profit?" is **CO** (Controlling).
+5. "Did this order make a profit after the installation hours?" is **CO** (Controlling).
 
 These areas are called **modules**. It's an old word. SAP's own documents now talk about lines of business, but every consultant still says "I'm an SD consultant" or "that's an FI question".
 
@@ -41,10 +41,13 @@ These areas are called **modules**. It's an old word. SAP's own documents now ta
 | **CO** Controlling | Cost centres, internal orders, profitability | "Which department spent this?" |
 | **SD** Sales and Distribution | Quotes, sales orders, deliveries, billing | "Why is the price wrong?" |
 | **MM** Materials Management | Purchasing, stock, inventory valuation | "Why hasn't the stock arrived?" |
-| **PP** Production Planning | Planning and manufacturing orders | "When will the bikes be built?" |
+| **Service** | Service orders, confirmations, service contracts | "Which jobs are done but not billed?" |
+| **PM** Plant Maintenance | Maintaining the company's own equipment | "When was this machine serviced?" |
+| **PP** Production Planning | Planning and manufacturing orders | "When will the batch be built?" |
 | **QM** Quality Management | Inspections | "Did this batch pass?" |
-| **PM** Plant Maintenance | Maintaining machines | "When was this machine serviced?" |
 | **EWM** Extended Warehouse Management | Detailed warehouse processes | "Which bin is this pallet in?" |
+
+Service grew out of the old **CS** (Customer Service) module. In S/4HANA it's called **SAP S/4HANA Service**, and you'll hear both names. HomeCrew lives on it. HomeCrew doesn't manufacture anything, so it has no use for PP. A factory would.
 
 HR is usually **SAP SuccessFactors** in the cloud now. Procurement often adds **SAP Ariba**. Both connect to the ERP through integration, which is why integration is its own career path.
 
@@ -62,7 +65,7 @@ When a business user says "SD and FI don't match", the problem is almost always 
 
 ### What this means for developers
 
-You don't need to be a functional consultant. But every development is for a module. A pricing exit is SD. A goods receipt check is MM. A custom report on profit is CO. Knowing the module tells you which tables, which tcodes and which consultant to ask.
+You don't need to be a functional consultant. But every development is for a module. A pricing exit is SD. A check on van stock at goods receipt is MM. A report on job profitability is CO, with data from Service. Knowing the module tells you which tables, which tcodes and which consultant to ask.
 
 ## Hands-on
 
@@ -82,7 +85,7 @@ No hands-on in this lesson. Lessons 07 and 08 follow one sale and one purchase t
 
 - **Treating modules as separate systems.** They share one database. A change in SD configuration can change what FI posts.
 - **Learning one module in isolation.** Most real problems sit between two modules.
-- **Assuming every company uses every module.** Many use FI, CO, SD and MM and nothing else.
+- **Assuming every company uses every module.** Many use FI, CO, SD and MM and nothing else. HomeCrew adds Service and skips PP.
 
 ## Check yourself
 
@@ -93,7 +96,7 @@ FI. The billing document is created in SD and posts automatically to FI.
 </details>
 
 <details>
-<summary>2. A manager asks which department spent the most on travel. Which module answers that?</summary>
+<summary>2. HomeCrew's finance head asks which branch spent the most on van fuel. Which module answers that?</summary>
 
 CO, through cost centres.
 </details>
