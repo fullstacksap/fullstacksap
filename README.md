@@ -16,7 +16,7 @@ What SAP is first, then ABAP, CAP, Fiori, integration and BTP, one lesson at a t
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.png">
     <source media="(prefers-color-scheme: light)" srcset=".github/assets/hero-light.png">
-    <img src=".github/assets/hero-dark.png" alt="Connecting the dots in SAP: the Full Stack SAP hero with the learning path in order (SAP Basics, ABAP basics, ABAP Cloud, CAP, Fiori and UI5, Integration Suite, SAP Business AI, PI/PO, BTP administration) next to a map of how SAP systems connect, from SAP ECC and PI/PO on-premise to S/4HANA, CPI, CAP and Fiori on SAP BTP." width="860">
+    <img src=".github/assets/hero-dark.png" alt="Connecting the dots in SAP: the fullstackSAP hero with the learning path in order (SAP Basics, ABAP basics, ABAP Cloud, CAP, Fiori and UI5, Integration Suite, SAP Business AI, PI/PO, BTP administration) next to a map of how SAP systems connect, from SAP ECC and PI/PO on-premise to S/4HANA, CPI, CAP and Fiori on SAP BTP." width="860">
   </picture>
 </a>
 
