@@ -102,6 +102,10 @@ Reuse these. Build a new one only when none fits, and add it to this list.
 | `CodeBlock` | `app/components/mdx/CodeBlock.tsx` | Renders every fenced code block. |
 | `ProfileCard` | `components/reactbits/` | About page only. |
 | `Hero`, `SapMark`, `SapDiagram` | `app/components/home/` | Landing hero. "SAP" in the headline is the 3D mark; clicking it lights the Stripe-style system map (zones, routed lines, labelled pills, three link types: integration / migration / development). Click again to reset. |
+| `HeroHeadline` | `app/components/home/HeroHeadline.tsx` | The H1: two React Bits `StrokeText` lines (blue outline draws, fill wipes in, redraws on hover). One font size for both lines, fitted to the container; real text in an sr-only span. |
+| `RotatingPaths` | `app/components/home/RotatingPaths.tsx` | Last word of the hero intro, React Bits `RotatingText` through the paths. Pauses on hover; static list under reduced motion; screen readers get the list once. |
+| `CaseFile` | `app/components/home/CaseFile.tsx` | Landing: HomeCrew situations mapped to the path that solves each (CountUp stats from content files). Only open paths link; one link to /guides for the full list. Don't put `TrackGrid` on the landing page: that is /guides. |
+| `WhyNow` | `app/components/home/WhyNow.tsx` | Landing: dated SAP changes, what each means, the path that covers it, and a source link. Every date needs a source; re-check before editing. |
 | `CodeWindow` | `app/components/home/CodeWindow.tsx` | One window whose chrome follows the step: terminal (`zsh — cwd`, `$` prompt, no line numbers) or editor (VS Code-style file tabs with type badge, line numbers). Code morphs between steps (shiki-magic-move + shiki JS engine, CDS grammar in `lib/cds-grammar.ts`). Time per step scales with line count; pauses on hover/focus; segmented progress bar jumps; copy on hover (terminal copies only the `$` commands). Steps in `sap-flow-steps.ts`: real commands, real file paths (abapGit names for ABAP), max 9 lines. No breadcrumb row. |
 
 ## System-to-system diagrams (Animated Beam)
@@ -166,6 +170,14 @@ nothing loops except the hero map and the code window.
 - Social icons (GitHub, LinkedIn, X): `react-icons/fa6` via `app/components/SocialIcon.tsx`, never hand-drawn paths.
 - SAP product symbols: only the files in `public/icon/`.
 - Certification badges: only the files in `public/certs/`.
+
+## Landing page
+
+Each section has one job and one destination. Hero (the only "Get started"), the
+HomeCrew case (why each technology exists), Why now (what changed and what it
+means), Labs, FAQ (only questions a beginner can't answer from the rest of the
+page). Don't add a section that links to /guides again, repeats another page's
+content, or states the obvious ("it's free", "it's for beginners"): link to it.
 
 ## Banned
 
