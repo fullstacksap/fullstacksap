@@ -14,7 +14,7 @@ This guide covers:
 7. [Using AI tools](#using-ai-tools)
 8. [Licensing of your contribution](#licensing-of-your-contribution)
 
-Questions that aren't bugs go to [Discussions](https://github.com/rffgrayson/fullstacksap/discussions).
+Questions that aren't bugs go to [Discussions](https://github.com/fullstacksap/fullstacksap/discussions).
 Everyone here follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## What we're looking for
@@ -26,9 +26,9 @@ Everyone here follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 | A new lesson, or a lesson marked "Upcoming" | **Write or claim a lesson** issue, before you start writing |
 | A bug, accessibility problem or layout issue on the site | **Site bug** issue |
 | A wrong fact or broken link in a blog post | **Site bug** issue with the post URL. Posts are written by the maintainer, so we don't take new posts |
-| A new feature or a bigger site change | A [Discussion](https://github.com/rffgrayson/fullstacksap/discussions) first, so nobody builds something that won't be merged |
+| A new feature or a bigger site change | A [Discussion](https://github.com/fullstacksap/fullstacksap/discussions) first, so nobody builds something that won't be merged |
 
-New here? Look for [`good first issue`](https://github.com/rffgrayson/fullstacksap/issues?q=is%3Aopen+label%3A%22good+first+issue%22).
+New here? Look for [`good first issue`](https://github.com/fullstacksap/fullstacksap/issues?q=is%3Aopen+label%3A%22good+first+issue%22).
 
 ## Ground rules
 
@@ -163,5 +163,5 @@ By opening a pull request you agree that:
 - code you contribute is released under the [MIT License](LICENSE), and
 - lessons and other writing in `content/` are released under [CC BY 4.0](content/LICENSE).
 
-You keep your copyright. You're credited on GitHub's [contributors page](https://github.com/rffgrayson/fullstacksap/graphs/contributors),
+You keep your copyright. You're credited on GitHub's [contributors page](https://github.com/fullstacksap/fullstacksap/graphs/contributors),
 which the site's [Team page](https://fullstacksap.com/team) links to.
