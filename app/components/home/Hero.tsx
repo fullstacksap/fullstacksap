@@ -3,12 +3,14 @@
 import { REPO_URL } from "@/lib/site";
 import { useState } from "react";
 import Link from "next/link";
+import { useReducedMotion } from "motion/react";
 import { FaGithub } from "react-icons/fa6";
 import { SapMark } from "./SapMark";
 import SapDiagram from "./SapDiagram";
 import CodeWindow from "./CodeWindow";
 import { SAP_FLOW } from "./sap-flow-steps";
 import HeroDots from "./HeroDots";
+import { useSapSound } from "./useSapSound";
 
 const pill =
   "inline-flex h-12 items-center justify-center rounded-full px-6 font-mono text-[14px] transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
@@ -16,10 +18,19 @@ const pill =
 
 /**
  * Landing hero. "SAP" in the headline is the original 3D mark: click it and
- * the system map on the right connects. Click again to reset.
+ * the system map on the right connects. Click again to reset. A short click
+ * sound plays on connect and on reset, except under prefers-reduced-motion.
  */
 export default function Hero() {
   const [on, setOn] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const playOn = useSapSound("/sounds/sap-on.mp3");
+  const playOff = useSapSound("/sounds/sap-off.mp3");
+
+  const toggle = () => {
+    if (!reduceMotion) (on ? playOff : playOn)();
+    setOn(!on);
+  };
 
   return (
     <section className="relative overflow-hidden px-5 pt-28 pb-16 md:px-8 md:pt-32 lg:flex lg:h-svh lg:min-h-[640px] lg:items-center lg:pt-16 lg:pb-4">
@@ -35,7 +46,7 @@ export default function Hero() {
             type="button"
             aria-pressed={on}
             aria-label={on ? "SAP: disconnect the system map" : "SAP: connect the system map"}
-            onClick={() => setOn((v) => !v)}
+            onClick={toggle}
             className="mt-5 mb-10 block w-[68%] max-w-105 cursor-pointer rounded-lg lg:mt-[1.5svh] lg:mb-[3svh] lg:w-[min(60%,29svh)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <SapMark lit={on} />

@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks. Please read [CONTRIBUTING.md](https://github.com/rffgrayson/fullstacksap/blob/main/CONTRIBUTING.md#write-a-lesson) and the three style guides it links before you start writing.
+        Thanks. Please read [CONTRIBUTING.md](https://github.com/fullstacksap/fullstacksap/blob/main/CONTRIBUTING.md#write-a-lesson) and the three style guides it links before you start writing.
   - type: dropdown
     id: path
     attributes:
