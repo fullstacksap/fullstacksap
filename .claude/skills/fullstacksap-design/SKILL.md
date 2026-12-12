@@ -18,7 +18,7 @@ Rule of thumb: **every element must teach or navigate.** If it only decorates, c
 - The name is **fullstackSAP**: one word, lowercase "fullstack", uppercase "SAP".
   Never "Full Stack SAP", "FullstackSAP" or "fullstack/sap". "SAP" is blue
   (`text-brand`) wherever the name is set as a logo; in running text it stays plain.
-- The mark is the angular F: an italic F in two pieces, the stem a lighter facet.
+- The mark is the angular F: a forward-leaning F in two pieces (top bar; middle bar with a stem that tapers to a point), with a lighter facet on the lower piece. Colours: `#0070f2`, facet `#8ec2ff` (`#a9d0ff` on the blue tile).
   Files in `public/brand/`: `mark.svg` (no background), `icon.svg` (white F on a
   blue tile: favicon, app icon, avatar), `wordmark-light.svg` / `wordmark-dark.svg`
   (mark + name, text outlined so no font is needed), `icon-192.png`, `icon-512.png`.
