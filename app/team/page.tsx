@@ -8,7 +8,7 @@ import SocialIcon from "../components/SocialIcon";
 export const metadata: Metadata = pageMetadata({
   title: "Team",
   description:
-    "The people who build and maintain Full Stack SAP.",
+    "The people who build and maintain fullstackSAP.",
   path: "/team",
 });
 
@@ -87,7 +87,7 @@ export default function TeamPage() {
         <header className="text-center">
           <h1 className="font-sans text-[clamp(32px,4.4vw,48px)] font-bold tracking-tight">Meet the team</h1>
           <p className="mx-auto mt-5 max-w-2xl text-[18px] leading-[1.7] text-muted-foreground">
-            Full Stack SAP is run by people who want SAP to be easier to learn. Right now that&apos;s a team of one,
+            fullstackSAP is run by people who want SAP to be easier to learn. Right now that&apos;s a team of one,
             and there&apos;s room for more.
           </p>
           <nav aria-label="Team sections" className="mt-8 flex justify-center gap-8">
@@ -107,7 +107,7 @@ export default function TeamPage() {
         <section id="core" className="scroll-mt-24 pt-20">
           <h2 className={h2}>Core</h2>
           <p className={intro}>
-            The core team sets the direction of Full Stack SAP: which paths come next, how lessons are written, and
+            The core team sets the direction of fullstackSAP: which paths come next, how lessons are written, and
             what gets published.
           </p>
           <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">

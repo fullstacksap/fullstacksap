@@ -1,6 +1,6 @@
 # Code of Conduct
 
-Full Stack SAP is for people starting out. Many of them are asking their first
+fullstackSAP is for people starting out. Many of them are asking their first
 SAP question in public. Make that feel safe.
 
 ## Expected

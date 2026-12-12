@@ -13,6 +13,19 @@ reference for system-to-system flows.
 
 Rule of thumb: **every element must teach or navigate.** If it only decorates, cut it.
 
+## Brand
+
+- The name is **fullstackSAP**: one word, lowercase "fullstack", uppercase "SAP".
+  Never "Full Stack SAP", "FullstackSAP" or "fullstack/sap". "SAP" is blue
+  (`text-brand`) wherever the name is set as a logo; in running text it stays plain.
+- The mark is the angular F: a forward-leaning F in two pieces (top bar; middle bar with a stem that tapers to a point), with a lighter facet on the lower piece. Colours: `#0070f2`, facet `#8ec2ff` (`#a9d0ff` on the blue tile).
+  Files in `public/brand/`: `mark.svg` (no background), `icon.svg` (white F on a
+  blue tile: favicon, app icon, avatar), `wordmark-light.svg` / `wordmark-dark.svg`
+  (mark + name, text outlined so no font is needed), `icon-192.png`, `icon-512.png`.
+  `app/icon.svg`, `app/apple-icon.png` and `public/favicon.ico` are made from `icon.svg`.
+- In components use `BrandMark` and `BrandName` from `app/components/Brand.tsx`.
+- Don't redraw, recolour or stretch the mark. Edit the SVG and regenerate the PNGs.
+
 ## Tokens
 
 All colours are CSS variables in `app/globals.css` and mapped to Tailwind via

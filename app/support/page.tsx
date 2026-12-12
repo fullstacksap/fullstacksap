@@ -9,7 +9,7 @@ import Upcoming from "../components/Upcoming";
 export const metadata: Metadata = pageMetadata({
   title: "Support us",
   description:
-    "How to help keep Full Stack SAP free and growing: star, contribute, share.",
+    "How to help keep fullstackSAP free and growing: star, contribute, share.",
   path: "/support",
 });
 
@@ -47,7 +47,7 @@ export default function SupportPage() {
         id="support"
         eyebrow="Support us"
         title="Help keep SAP learning free."
-        intro="Full Stack SAP is free and open source, built for the community. These are the ways you can help."
+        intro="fullstackSAP is free and open source, built for the community. These are the ways you can help."
       >
         <ul className="grid gap-3 md:grid-cols-2">
           {WAYS.map(({ icon: Icon, title, text, href, cta }) => (

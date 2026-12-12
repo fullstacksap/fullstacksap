@@ -27,11 +27,13 @@ type OgProps = {
 };
 
 export async function ogImage({ eyebrow, title, description }: OgProps) {
-  const [mono400, mono800, inter400] = await Promise.all([
+  const [mono400, mono800, inter400, markSvg] = await Promise.all([
     font("jetbrains-mono-latin-400-normal.woff"),
     font("jetbrains-mono-latin-800-normal.woff"),
     font("inter-latin-400-normal.woff"),
+    readFile(join(process.cwd(), "public/brand/mark.svg")),
   ]);
+  const mark = `data:image/svg+xml;base64,${markSvg.toString("base64")}`;
   const titleSize = title.length > 48 ? 60 : title.length > 28 ? 70 : 84;
 
   return new ImageResponse(
@@ -52,8 +54,12 @@ export async function ogImage({ eyebrow, title, description }: OgProps) {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 14, fontFamily: "JetBrains Mono", fontSize: 24 }}>
-          <div style={{ width: 14, height: 14, borderRadius: 3, backgroundColor: C.primary }} />
-          <span style={{ color: C.fg, fontWeight: 800 }}>Full Stack SAP</span>
+          {/* eslint-disable-next-line @next/next/no-img-element -- next/og renders plain img */}
+          <img src={mark} width={30} height={30} alt="" />
+          <span style={{ display: "flex", fontWeight: 800 }}>
+            <span style={{ color: C.fg }}>fullstack</span>
+            <span style={{ color: C.brand }}>SAP</span>
+          </span>
           <span style={{ color: C.dim }}>/ fullstacksap.com</span>
         </div>
 

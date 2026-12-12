@@ -1,6 +1,6 @@
 # Security
 
-Full Stack SAP is a static site. There are no user accounts yet (the Sign in
+fullstackSAP is a static site. There are no user accounts yet (the Sign in
 page is a placeholder) and no database, so the attack surface is small. Things
 worth reporting:
 

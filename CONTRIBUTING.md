@@ -1,4 +1,4 @@
-# Contributing to Full Stack SAP
+# Contributing to fullstackSAP
 
 Thanks for helping. Every fixed tcode and every new lesson makes the path a bit
 easier for the next person who starts from zero.
@@ -128,6 +128,7 @@ touching UI. The short version:
 - Check **dark and light** themes, at **1440px and 390px** wide, with no horizontal scroll.
 - Every page exports metadata through `pageMetadata()` in `lib/seo.ts`.
 - Every element must teach or navigate. If it only decorates, leave it out.
+- The name is **fullstackSAP** (one word, "SAP" in capitals). Logo files are in `public/brand/`.
 
 ## Pull requests
 

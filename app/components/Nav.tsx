@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import ThemeToggle from "./ThemeToggle";
+import { BrandMark, BrandName } from "./Brand";
 
 const NAV_LINKS = [
   { label: "Guides", href: "/guides" },
@@ -32,11 +33,13 @@ export default function Nav() {
       )}
     >
       <nav aria-label="Main" className="mx-auto flex h-16 max-w-300 items-center gap-3 sm:gap-6 px-5 md:px-8">
-        <Link href="/" className="flex shrink-0 items-center gap-2 font-mono text-[14px] font-bold tracking-tight">
-          <span aria-hidden className="size-2.5 bg-brand" />
-          <span className="hidden sm:inline">fullstack</span>
-          <span className="sm:hidden">fs</span>
-          <span className="text-dim">/</span>sap
+        <Link
+          href="/"
+          aria-label="fullstackSAP home"
+          className="flex h-10 shrink-0 items-center gap-2 rounded-md font-mono text-[14px] font-extrabold tracking-tight focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          <BrandMark />
+          <BrandName className="hidden sm:inline" />
         </Link>
 
         <ul className="flex min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none]">

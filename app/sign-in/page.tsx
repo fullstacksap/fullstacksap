@@ -4,7 +4,7 @@ import { FaGithub, FaGoogle } from "react-icons/fa6";
 
 export const metadata: Metadata = {
   title: "Sign in",
-  description: "Accounts are coming to Full Stack SAP.",
+  description: "Accounts are coming to fullstackSAP.",
   robots: { index: false },
 };
 
