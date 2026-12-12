@@ -60,7 +60,7 @@ export default function Hero() {
         <div className="min-w-0 lg:col-start-1 lg:row-start-2">
           <p style={step(2)} className="enter mb-9 max-w-xl text-[18px] leading-relaxed text-muted-foreground lg:mb-[3svh] lg:text-[17px]">
             A free, open-source path into SAP, one lesson at a time. Start at what SAP actually is, then learn{" "}
-            <RotatingPaths />.
+            <RotatingPaths />
           </p>
 
           <div style={step(3)} className="enter mb-12 flex flex-wrap gap-3 lg:mb-[3.5svh]">
