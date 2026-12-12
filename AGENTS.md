@@ -1,5 +1,7 @@
 # fullstacksap.com — agent guide
 
+The project is called **fullstackSAP** (one word, "SAP" in capitals), never "Full Stack SAP".
+
 **Always read the relevant skill in `.claude/skills/` before working.**
 
 | You are about to… | Read first |
@@ -49,6 +51,7 @@ content/
   guides/<path>/NN-<lesson>.mdx   lessons; NN sets the order
   blog/<slug>.mdx                  Ariff's posts (/blog, RSS at /blog/rss.xml)
 public/
+  brand/                 fullstackSAP logo: mark, app icon, wordmarks (see fullstacksap-design)
   icon/                  SAP product symbols supplied by Ariff (never redrawn)
   certs/                 certification badge images supplied by Ariff
 assets/fonts/            fonts for generated share images (OFL)

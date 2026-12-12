@@ -1,6 +1,6 @@
 import { OG_CONTENT_TYPE, OG_SIZE, ogImage } from "@/lib/og";
 
-export const alt = "Full Stack SAP: learn SAP development for free, step by step";
+export const alt = "fullstackSAP: learn SAP development for free, step by step";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 

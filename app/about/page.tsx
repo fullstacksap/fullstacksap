@@ -11,7 +11,7 @@ import { SapMark } from "../components/home/SapMark";
 export const metadata: Metadata = pageMetadata({
   title: "About",
   description:
-    "Full Stack SAP is a free, open-source path into SAP development, built for and with the community.",
+    "fullstackSAP is a free, open-source path into SAP development, built for and with the community.",
   path: "/about",
 });
 
@@ -61,9 +61,9 @@ export default function AboutPage() {
     <main className="pt-28 md:pt-36">
       {/* ── Intro ── */}
       <section className="px-5 text-center md:px-8">
-        <h1 className="font-sans text-[clamp(32px,4.4vw,48px)] font-bold tracking-tight">About Full Stack SAP</h1>
+        <h1 className="font-sans text-[clamp(32px,4.4vw,48px)] font-bold tracking-tight">About fullstackSAP</h1>
         <p className="mx-auto mt-6 max-w-3xl text-[18px] leading-[1.75] text-muted-foreground">
-          Full Stack SAP is the resource we wish we&apos;d had when we started learning SAP. It&apos;s for people
+          fullstackSAP is the resource we wish we&apos;d had when we started learning SAP. It&apos;s for people
           teaching themselves who still want a high-quality path, without an expensive course or access to a company
           system.
         </p>
@@ -71,7 +71,7 @@ export default function AboutPage() {
 
       {/* ── What you can expect ── */}
       <section className="px-5 pt-24 md:px-8">
-        <h2 className={`${h2} text-center`}>What you can expect at Full Stack SAP</h2>
+        <h2 className={`${h2} text-center`}>What you can expect at fullstackSAP</h2>
         <ul className="mx-auto mt-14 grid max-w-5xl gap-x-16 gap-y-16 md:grid-cols-2">
           {EXPECT.map(({ icon: Icon, title, text }) => (
             <li key={title} className="text-center">
@@ -87,7 +87,7 @@ export default function AboutPage() {
 
       {/* ── Overview ── */}
       <section className="px-5 pt-24 md:px-8">
-        <h2 className={`${h2} text-center`}>Overview of Full Stack SAP</h2>
+        <h2 className={`${h2} text-center`}>Overview of fullstackSAP</h2>
         <dl className="mx-auto mt-10 grid max-w-4xl gap-10 text-center sm:grid-cols-3">
           {stats.map((s) => (
             <div key={s.label}>
@@ -102,10 +102,10 @@ export default function AboutPage() {
       <section className="mt-24 bg-secondary/60 px-5 py-20 md:px-8">
         <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <div className={card}>
-            <h2 className={`${h2} mb-6`}>Origin of Full Stack SAP</h2>
+            <h2 className={`${h2} mb-6`}>Origin of fullstackSAP</h2>
             <div className={prose}>
               <p>
-                Full Stack SAP is a free, open-source SAP development curriculum you can take entirely online. It
+                fullstackSAP is a free, open-source SAP development curriculum you can take entirely online. It
                 exists because the material for learning SAP is spread across product docs, forum threads, paid
                 courses and colleagues who are too busy to explain.
               </p>
@@ -113,7 +113,7 @@ export default function AboutPage() {
                 <Link href="/team" className={link}>
                   Ariff Azman
                 </Link>{" "}
-                founded Full Stack SAP in 2026. It&apos;s built in the open so it can grow beyond one person, with a
+                founded fullstackSAP in 2026. It&apos;s built in the open so it can grow beyond one person, with a
                 hands-on approach and lessons that are checked and dated, so the content stays current.
               </p>
             </div>
@@ -130,7 +130,7 @@ export default function AboutPage() {
                 a free resource, or write a new lesson.
               </p>
               <p>
-                Full Stack SAP gets better with every contribution. If you want to help, find out{" "}
+                fullstackSAP gets better with every contribution. If you want to help, find out{" "}
                 <a href={REPO.contributing} target="_blank" rel="noopener noreferrer" className={link}>
                   how to contribute
                 </a>

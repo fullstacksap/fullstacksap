@@ -1,7 +1,7 @@
 import { OG_CONTENT_TYPE, OG_SIZE, ogImage } from "@/lib/og";
 import { formatDate, getAllPosts, getPost } from "@/lib/blog";
 
-export const alt = "Full Stack SAP blog post";
+export const alt = "fullstackSAP blog post";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 

@@ -16,7 +16,7 @@ import { ORGANIZATION, SITE_DESCRIPTION, pageMetadata } from "@/lib/seo";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Full Stack SAP — learn SAP development for free, step by step",
+  title: "fullstackSAP — learn SAP development for free, step by step",
   absoluteTitle: true,
   description: SITE_DESCRIPTION,
   path: "/",
@@ -51,7 +51,7 @@ export default function Home() {
       <section className="px-5 md:px-8">
         <div className="mx-auto grid max-w-300 grid-cols-1 items-center gap-10 border-t border-border py-16 lg:grid-cols-2 lg:gap-16">
           <div>
-            <p className="label mb-4 text-dim">What is Full Stack SAP?</p>
+            <p className="label mb-4 text-dim">What is fullstackSAP?</p>
             <h2 className="mb-5 text-[clamp(26px,3.2vw,40px)] leading-[1.1] font-bold">One ordered path instead of fifty tabs.</h2>
             <div className="max-w-lg space-y-4 text-[16.5px] leading-relaxed text-muted-foreground">
               <p>

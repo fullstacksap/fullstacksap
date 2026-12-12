@@ -2,7 +2,7 @@ import { OG_CONTENT_TYPE, OG_SIZE, ogImage } from "@/lib/og";
 import { getPublishedLessons, isTrackOpen } from "@/lib/guides";
 import { TRACKS, getTrack } from "@/lib/tracks";
 
-export const alt = "Full Stack SAP learning path";
+export const alt = "fullstackSAP learning path";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 

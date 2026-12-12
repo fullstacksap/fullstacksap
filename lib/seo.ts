@@ -9,7 +9,7 @@ type PageMeta = {
   description: string;
   /** Path from the site root, e.g. "/about". */
   path: string;
-  /** Use the title as-is, without the " · Full Stack SAP" suffix. */
+  /** Use the title as-is, without the " · fullstackSAP" suffix. */
   absoluteTitle?: boolean;
   type?: "website" | "article";
   /** ISO date, for lessons (frontmatter `lastVerified`). */
@@ -31,7 +31,7 @@ const DEFAULT_IMAGE = {
   url: "/opengraph-image",
   width: 1200,
   height: 630,
-  alt: "Full Stack SAP: learn SAP development for free, step by step",
+  alt: "fullstackSAP: learn SAP development for free, step by step",
 };
 
 export function pageMetadata({

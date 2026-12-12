@@ -1,6 +1,12 @@
 <div align="center">
 
-# Full Stack SAP
+<a href="https://fullstacksap.com">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/brand/wordmark-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="public/brand/wordmark-light.svg">
+    <img src="public/brand/wordmark-light.svg" alt="fullstackSAP" height="56">
+  </picture>
+</a>
 
 **Free, open-source SAP guides for people starting from zero.**
 What SAP is first, then ABAP, CAP, Fiori, integration and BTP, one lesson at a time.
@@ -16,7 +22,7 @@ What SAP is first, then ABAP, CAP, Fiori, integration and BTP, one lesson at a t
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.png">
     <source media="(prefers-color-scheme: light)" srcset=".github/assets/hero-light.png">
-    <img src=".github/assets/hero-dark.png" alt="Connecting the dots in SAP: the Full Stack SAP hero with the learning path in order (SAP Basics, ABAP basics, ABAP Cloud, CAP, Fiori and UI5, Integration Suite, SAP Business AI, PI/PO, BTP administration) next to a map of how SAP systems connect, from SAP ECC and PI/PO on-premise to S/4HANA, CPI, CAP and Fiori on SAP BTP." width="860">
+    <img src=".github/assets/hero-dark.png" alt="Connecting the dots in SAP: the fullstackSAP hero with the learning path in order (SAP Basics, ABAP basics, ABAP Cloud, CAP, Fiori and UI5, Integration Suite, SAP Business AI, PI/PO, BTP administration) next to a map of how SAP systems connect, from SAP ECC and PI/PO on-premise to S/4HANA, CPI, CAP and Fiori on SAP BTP." width="860">
   </picture>
 </a>
 
@@ -28,7 +34,7 @@ Most SAP learning material assumes you already work at a company with an SAP
 system, an S-user and a senior to ask. If you don't, you get scattered docs,
 paid courses and forum threads from 2014.
 
-Full Stack SAP is one path through it:
+fullstackSAP is one path through it:
 
 - **Starts at zero.** Lesson 01 explains what SAP is before any tcode appears.
 - **One lesson at a time.** Every lesson ends with the next one. You never ask "what now?".
@@ -127,11 +133,11 @@ responsible for running every hands-on step yourself.
 ## License
 
 - **Code** (everything outside `content/`): [MIT](LICENSE)
-- **Lessons and writing** in `content/`: [CC BY 4.0](content/LICENSE). Reuse them anywhere, including commercially, as long as you credit Full Stack SAP and link back.
+- **Lessons and writing** in `content/`: [CC BY 4.0](content/LICENSE). Reuse them anywhere, including commercially, as long as you credit fullstackSAP and link back.
 
 Not covered by either licence:
 
-- SAP, S/4HANA, SAP BTP, ABAP, Fiori and the other SAP product names, logos and product symbols (`public/icon/`) and certification badges (`public/certs/`) are trademarks of SAP SE. Full Stack SAP is an independent community project and is **not affiliated with, endorsed by or sponsored by SAP SE**.
+- SAP, S/4HANA, SAP BTP, ABAP, Fiori and the other SAP product names, logos and product symbols (`public/icon/`) and certification badges (`public/certs/`) are trademarks of SAP SE. fullstackSAP is an independent community project and is **not affiliated with, endorsed by or sponsored by SAP SE**.
 - Photos of people (`public/ariff*.jpg`).
 
 ## Credits
