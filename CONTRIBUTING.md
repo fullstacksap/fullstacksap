@@ -128,6 +128,7 @@ touching UI. The short version:
 - Check **dark and light** themes, at **1440px and 390px** wide, with no horizontal scroll.
 - Every page exports metadata through `pageMetadata()` in `lib/seo.ts`.
 - Every element must teach or navigate. If it only decorates, leave it out.
+- Motion uses the tokens and patterns in the design skill's Motion section, and everything stops under `prefers-reduced-motion`.
 - The name is **fullstackSAP** (one word, "SAP" in capitals). Logo files are in `public/brand/`.
 
 ## Pull requests

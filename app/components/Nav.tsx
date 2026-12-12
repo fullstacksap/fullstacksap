@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { MotionConfig, motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import ThemeToggle from "./ThemeToggle";
 import { BrandMark, BrandName } from "./Brand";
@@ -42,6 +43,7 @@ export default function Nav() {
           <BrandName className="hidden sm:inline" />
         </Link>
 
+        <MotionConfig reducedMotion="user">
         <ul className="flex min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none]">
           {NAV_LINKS.map((l) => {
             const active = pathname.startsWith(l.href);
@@ -51,16 +53,26 @@ export default function Nav() {
                   href={l.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "block rounded-md px-1.5 py-1.5 text-[13.5px] sm:px-3 sm:text-[14px] text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                    "relative block rounded-md px-1.5 py-1.5 text-[13.5px] sm:px-3 sm:text-[14px] text-muted-foreground transition-colors duration-(--dur-fast) hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                     active && "text-foreground"
                   )}
                 >
-                  {l.label}
+                  {/* One pill shared by all links: it slides to the page you open. */}
+                  {active && (
+                    <motion.span
+                      layoutId="nav-active"
+                      aria-hidden
+                      className="absolute inset-0 rounded-md border border-border bg-hover"
+                      transition={{ type: "tween", duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                    />
+                  )}
+                  <span className="relative">{l.label}</span>
                 </Link>
               </li>
             );
           })}
         </ul>
+        </MotionConfig>
 
         <div className="ml-auto flex shrink-0 items-center gap-2">
           <Link

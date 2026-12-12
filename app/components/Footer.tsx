@@ -84,7 +84,7 @@ export default function Footer() {
 
       <p
         aria-hidden
-        className="pointer-events-none -mb-[0.22em] text-center font-mono text-[clamp(56px,13.5vw,200px)] leading-none font-extrabold tracking-[-0.06em] text-wordmark select-none"
+        className="reveal-rise pointer-events-none -mb-[0.22em] text-center font-mono text-[clamp(56px,13.5vw,200px)] leading-none font-extrabold tracking-[-0.06em] text-wordmark select-none"
       >
         fullstackSAP
       </p>

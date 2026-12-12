@@ -22,7 +22,7 @@ export default function Section({
     <section id={id} aria-labelledby={title ? `${id}-title` : undefined} className={`px-5 md:px-8 ${className}`}>
       <div className="mx-auto w-full max-w-300 border-t border-border pt-14 pb-6">
         {(eyebrow || title || action) && (
-          <header className="mb-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+          <header className="reveal mb-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
             <div className="max-w-2xl">
               {eyebrow && <p className="label mb-4 text-dim">{eyebrow}</p>}
               {title && (
@@ -35,7 +35,7 @@ export default function Section({
             {action}
           </header>
         )}
-        {children}
+        {children && <div className="reveal">{children}</div>}
       </div>
     </section>
   );

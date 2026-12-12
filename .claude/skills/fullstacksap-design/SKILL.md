@@ -124,6 +124,32 @@ layout ideas from ui-layouts.com's Animated Beam examples. Copy it into
 - In lessons, a `SystemFlow` replaces a paragraph only when it shows a real
   flow the lesson explains. Never decorative.
 
+## Motion
+
+Motion explains a change: what appeared, what switched, where you went. It never
+decorates. Tokens in `app/globals.css`: `--ease-out` (cubic-bezier(0.22, 1, 0.36, 1)),
+`--dur-fast` 150ms (hovers), `--dur-base` 280ms (page change, nav pill),
+`--dur-slow` 520ms (entrances, theme reveal). Distances 8–16px. No bounce, no blur,
+nothing loops except the hero map and the code window.
+
+| Moment | How | Where |
+| --- | --- | --- |
+| Theme switch | View Transition: new theme revealed in a circle from the toggle | `ThemeToggle.tsx` |
+| Page change | New page fades and lifts 8px; the first page of a visit skips it | `app/template.tsx`, `PageTransition.tsx`, `.page-enter` |
+| Current page | One hairline pill slides between nav links (motion `layoutId`) | `Nav.tsx` |
+| First load | Hero pieces enter in reading order, 70ms apart | `.enter` + `style={step(n)}` in `Hero.tsx` |
+| Scroll | Section header and body rise 16px as they enter; CSS scroll-driven, done within 160px | `.reveal` in `Section.tsx` |
+| Footer | Wordmark lifts into place | `.reveal-rise` |
+
+- All of it sits inside `@media (prefers-reduced-motion: no-preference)` (motion
+  components use `MotionConfig reducedMotion="user"`). With reduced motion the page
+  is complete and static, and the theme swaps instantly.
+- Browsers without View Transitions or scroll-driven animations get the same page,
+  just without that animation. Never hide content behind JS to animate it in.
+- Don't put `position: sticky`/`fixed` inside a `.reveal` block: the transform
+  breaks them.
+- New motion uses these tokens and patterns. Add a row here when you add one.
+
 ## Backgrounds
 
 - Landing hero only: React Bits **Dot Grid** (`components/reactbits/DotGrid.tsx`,
