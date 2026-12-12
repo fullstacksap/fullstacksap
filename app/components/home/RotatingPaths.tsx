@@ -8,7 +8,8 @@ import RotatingText from "@/components/reactbits/RotatingText";
 const PATHS = ["ABAP", "RAP", "CAP", "CPI", "PI/PO", "BTP", "Business AI", "the functional side"];
 
 /**
- * The rotating last word of the hero intro (React Bits RotatingText). Screen
+ * The rotating last word of the hero intro (React Bits RotatingText), on a
+ * SAP-blue pill that resizes to each word. Screen
  * readers get the whole list once; with reduced motion the list is shown as plain
  * text instead of rotating. Pauses on hover.
  */
@@ -29,7 +30,9 @@ export default function RotatingPaths() {
           staggerDuration={0.018}
           staggerFrom="first"
           pauseOnHover
-          mainClassName="inline-flex overflow-hidden align-bottom font-mono font-semibold text-brand"
+          highlight
+          highlightColor="var(--primary)"
+          mainClassName="inline-flex align-baseline font-mono font-semibold text-primary-foreground"
           splitLevelClassName="overflow-hidden pb-0.5"
         />
       </span>
