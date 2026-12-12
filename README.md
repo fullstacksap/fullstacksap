@@ -12,7 +12,13 @@ What SAP is first, then ABAP, CAP, Fiori, integration and BTP, one lesson at a t
 [![Lessons: CC BY 4.0](https://img.shields.io/badge/lessons-CC%20BY%204.0-0070f2)](content/LICENSE)
 [![Good first issues](https://img.shields.io/github/issues/fullstacksap/fullstacksap/good%20first%20issue?label=good%20first%20issues&color=34d399)](https://github.com/fullstacksap/fullstacksap/issues?q=is%3Aopen+label%3A%22good+first+issue%22)
 
-<img src=".github/assets/home.png" alt="The Full Stack SAP home page: a map of how SAP systems connect, next to a code window stepping from cf login to a RAP validation." width="860">
+<a href="https://fullstacksap.com">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/hero-light.png">
+    <img src=".github/assets/hero-dark.png" alt="Connecting the dots in SAP: the Full Stack SAP hero with the learning path in order (SAP Basics, ABAP basics, ABAP Cloud, CAP, Fiori and UI5, Integration Suite, SAP Business AI, PI/PO, BTP administration) next to a map of how SAP systems connect, from SAP ECC and PI/PO on-premise to S/4HANA, CPI, CAP and Fiori on SAP BTP." width="860">
+  </picture>
+</a>
 
 </div>
 
