@@ -3,10 +3,22 @@ import type { ReactNode } from "react";
 
 const QUESTIONS: { q: string; a: ReactNode }[] = [
   {
-    q: "Is it really free?",
+    q: "Do I need access to an SAP system?",
+    a: "Not to start. SAP Basics needs no install, and CAP and Fiori run on your own laptop. The BTP and ABAP environment trials have been offline since November 2026, and SAP discontinued the ABAP Cloud Developer Trial (the Docker one) on 17 November 2026. Lessons that need a trial say which one, and open when it's back.",
+  },
+  {
+    q: "Why learn PI/PO if it's being replaced?",
+    a: "Because 2027 ends mainstream maintenance, not PI/PO itself. Systems keep running, extended maintenance goes to 2030, and every migration to Integration Suite starts with someone reading the old interfaces.",
+  },
+  {
+    q: "How is this different from SAP Learning?",
+    a: "SAP Learning is the official source, and the lessons here link to it. This site adds one ordered path across products, with the gotchas you only meet on real projects.",
+  },
+  {
+    q: "Can I contribute?",
     a: (
       <>
-        Yes. Every lesson, no account, no paywall. The site itself is open source on{" "}
+        Yes. Found a mistake or want a topic covered? Open an issue or a pull request on{" "}
         <a
           href={REPO_URL}
           target="_blank"
@@ -18,22 +30,6 @@ const QUESTIONS: { q: string; a: ReactNode }[] = [
         .
       </>
     ),
-  },
-  {
-    q: "Do I need access to an SAP system?",
-    a: "Not to start. SAP Basics needs nothing, and CAP and Fiori run on your own laptop. ABAP and BTP lessons use SAP's free trials. As of December 2026 the BTP trial is offline, so those lessons open when it's back, and each one says which free system it uses.",
-  },
-  {
-    q: "Who is it for?",
-    a: "People with no SAP background who want to become SAP developers, and developers moving from classic ABAP to ABAP Cloud, CAP and BTP.",
-  },
-  {
-    q: "How is this different from SAP Learning?",
-    a: "SAP Learning is the official source, and the lessons here link to it. This site adds one ordered path across products, with the gotchas you only meet on real projects.",
-  },
-  {
-    q: "Can I contribute?",
-    a: "Yes. Found a mistake or want a topic covered? Open an issue or a pull request on GitHub.",
   },
 ];
 

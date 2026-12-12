@@ -10,6 +10,8 @@ import SapDiagram from "./SapDiagram";
 import CodeWindow from "./CodeWindow";
 import { SAP_FLOW } from "./sap-flow-steps";
 import HeroDots from "./HeroDots";
+import HeroHeadline from "./HeroHeadline";
+import RotatingPaths from "./RotatingPaths";
 import { useSapSound } from "./useSapSound";
 
 /** First-load entrance step (see .enter in globals.css). */
@@ -41,9 +43,7 @@ export default function Hero() {
       {/* Phone order: headline, intro, map, terminal. Desktop: map in its own sticky column. */}
       <div className="relative mx-auto grid w-full max-w-300 grid-cols-1 gap-x-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="min-w-0 lg:col-start-1 lg:row-start-1">
-          <h1 style={step(0)} className="enter text-balance text-[clamp(40px,6vw,76px)] leading-[0.98] font-extrabold tracking-[-0.045em] lg:text-[clamp(34px,min(5vw,6.1svh),72px)]">
-            Connecting the dots in<span className="sr-only"> SAP</span>
-          </h1>
+          <HeroHeadline />
 
           <button
             type="button"
@@ -59,8 +59,8 @@ export default function Hero() {
 
         <div className="min-w-0 lg:col-start-1 lg:row-start-2">
           <p style={step(2)} className="enter mb-9 max-w-xl text-[18px] leading-relaxed text-muted-foreground lg:mb-[3svh] lg:text-[17px]">
-            A free, open-source path into SAP development. Start at what SAP actually is, then build up to ABAP, CAP,
-            integration and BTP, one lesson at a time.
+            A free, open-source path into SAP, one lesson at a time. Start at what SAP actually is, then learn{" "}
+            <RotatingPaths />.
           </p>
 
           <div style={step(3)} className="enter mb-12 flex flex-wrap gap-3 lg:mb-[3.5svh]">
