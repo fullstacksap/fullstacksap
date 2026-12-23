@@ -1,0 +1,269 @@
+---
+title: "Your first UI5 view and controller"
+summary: "A page of your own: XML for what you see, JavaScript for what happens, and a model between them."
+path: fiori
+status: live
+level: 2
+duration: 30
+prerequisites: [fiori/actions]
+tools: [local-cap]
+appliesTo: [btp, public-cloud, private-cloud]
+lastVerified: 2026-12-23
+---
+
+## Goal
+
+Write a small freestyle UI5 page where changing a number changes a price, and explain the three parts that make it work.
+
+## Prerequisites
+
+[Lesson 05: Buttons that move a job](/guides/fiori/actions). The `homecrew-bookings` project, with `cds watch` running. You need a little JavaScript: functions and objects.
+
+## The idea
+
+Puan Aisyah wants to know what two hours cost before she books. No list report does that, so you write the page.
+
+A UI5 page has three parts, and keeping them apart is the whole skill:
+
+| Part | File | Question it answers |
+| --- | --- | --- |
+| **View** | `App.view.xml` | What's on the screen? |
+| **Controller** | `App.controller.js` | What happens when she presses something? |
+| **Model** | An object in memory, or a service | What are the values right now? |
+
+The glue is **data binding**. In the view you write `value="{ui>/hours}"`: *this field shows `hours` from the model called `ui`*. Change the model and the screen follows. Change the field and the model follows. You never write "find the text field and put 180 in it".
+
+That's the difference from plain JavaScript pages. You change the *data*, and the screen is a picture of the data.
+
+There's a fourth file for texts, `i18n.properties` ("i18n" is *internationalisation*: i, 18 letters, n). Texts live there and not in the view, so translating the app doesn't mean touching it.
+
+## Hands-on
+
+### 1. Create the folders
+
+**Where:** a terminal in `homecrew-bookings`
+**Free?** Yes, local (`local-cap`).
+
+```bash
+mkdir -p app/book/webapp/view app/book/webapp/controller app/book/webapp/i18n
+```
+
+### 2. The page that loads UI5
+
+**Where:** `app/book/webapp/index.html`
+
+```html
+<!DOCTYPE html>
+<html style="height: 100%">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book a job</title>
+  <script
+    id="sap-ui-bootstrap"
+    src="https://ui5.sap.com/1.148.15/resources/sap-ui-core.js"
+    data-sap-ui-theme="sap_horizon"
+    data-sap-ui-resource-roots='{"homecrew.book": "./"}'
+    data-sap-ui-async="true"
+    data-sap-ui-compat-version="edge"
+    data-sap-ui-frame-options="trusted"
+    data-sap-ui-on-init="module:sap/ui/core/ComponentSupport"></script>
+</head>
+<body class="sapUiBody" style="height: 100%">
+  <div data-sap-ui-component data-name="homecrew.book" data-id="container"
+       data-settings='{"id": "homecrew.book"}' data-height="100%" style="height: 100%"></div>
+</body>
+</html>
+```
+
+It's the same page as Nadia's, with another name. One difference: the class `sapUiSizeCompact` is gone. Aisyah is on a phone, so buttons should be finger-sized.
+
+### 3. Component and manifest
+
+**Where:** `app/book/webapp/Component.js`
+
+```js
+sap.ui.define(["sap/ui/core/UIComponent"], function (UIComponent) {
+  "use strict";
+  return UIComponent.extend("homecrew.book.Component", {
+    metadata: { manifest: "json", interfaces: ["sap.ui.core.IAsyncContentCreation"] }
+  });
+});
+```
+
+**Where:** `app/book/webapp/manifest.json`
+
+```json
+{
+  "_version": "1.65.0",
+  "sap.app": {
+    "id": "homecrew.book",
+    "type": "application",
+    "i18n": "i18n/i18n.properties",
+    "title": "{{appTitle}}",
+    "applicationVersion": {
+      "version": "1.0.0"
+    }
+  },
+  "sap.ui5": {
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": {
+        "sap.m": {}
+      }
+    },
+    "rootView": {
+      "viewName": "homecrew.book.view.App",
+      "type": "XML",
+      "id": "app"
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "homecrew.book.i18n.i18n",
+          "supportedLocales": [
+            ""
+          ],
+          "fallbackLocale": ""
+        }
+      }
+    }
+  }
+}
+```
+
+`rootView` says which view to show first. There are no routes, because the app has one page.
+
+### 4. The texts
+
+**Where:** `app/book/webapp/i18n/i18n.properties`
+
+```properties
+appTitle=Book a job
+askPrice=What will it cost?
+hours=Hours
+answer=About {0} MYR for {1} hours
+```
+
+`{0}` and `{1}` are places that the code fills in.
+
+### 5. The view
+
+**Where:** `app/book/webapp/view/App.view.xml`
+
+```xml
+<mvc:View
+    controllerName="homecrew.book.controller.App"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    displayBlock="true">
+  <App>
+    <Page title="{i18n>appTitle}" class="sapUiContentPadding">
+      <Panel headerText="{i18n>askPrice}">
+        <VBox alignItems="Start">
+          <Label text="{i18n>hours}" labelFor="hours" />
+          <StepInput id="hours" min="1" max="12" value="{ui>/hours}" change=".onHoursChange" width="10rem" />
+          <Text id="answer" text="{ui>/answer}" class="sapUiSmallMarginTop" />
+        </VBox>
+      </Panel>
+    </Page>
+  </App>
+</mvc:View>
+```
+
+Read three bindings:
+
+- `{i18n>hours}` takes a text from the i18n model.
+- `{ui>/hours}` takes the number from the `ui` model.
+- `change=".onHoursChange"` isn't a binding. It's the name of a function in the controller. The dot means "in *my* controller". Always write it.
+
+### 6. The controller
+
+**Where:** `app/book/webapp/controller/App.controller.js`
+
+```js
+sap.ui.define([
+  "sap/ui/core/mvc/Controller",
+  "sap/ui/model/json/JSONModel"
+], function (Controller, JSONModel) {
+  "use strict";
+
+  const RATE = 90;
+
+  return Controller.extend("homecrew.book.controller.App", {
+    onInit() {
+      this.getView().setModel(new JSONModel({ hours: 2, answer: "" }), "ui");
+      this.onHoursChange();
+    },
+
+    async onHoursChange() {
+      const ui = this.getView().getModel("ui");
+      const texts = await this.getOwnerComponent().getModel("i18n").getResourceBundle();
+      const hours = ui.getProperty("/hours");
+      ui.setProperty("/answer", texts.getText("answer", [hours * RATE, hours]));
+    }
+  });
+});
+```
+
+`onInit` runs once, when the view is created. It makes the `ui` model with two values. `onHoursChange` reads the hours *from the model* and writes the answer *to the model*. It never touches the screen.
+
+`sap.ui.define` lists what the file needs and hands it over in the same order. First name, first parameter.
+
+### 7. Try it
+
+Open **http://localhost:4004/book/webapp/index.html**.
+
+**Expected:** "Book a job", a number field with 2, and *About 180 MYR for 2 hours*. Press **+**: *About 270 MYR for 3 hours*.
+
+### 8. Watch the binding work
+
+In the browser, press `F12`, open the **Console** and paste:
+
+```js
+sap.ui.require("sap/ui/core/Element").getElementById("container-homecrew.book---app").getModel("ui").setProperty("/hours", 8)
+```
+
+**Expected:** the field jumps to 8. You changed the data, and the screen followed. The price still shows the old value, because setting a value in code doesn't fire `change`. Press **+** once and it's right again.
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| `{model>/path}` | Bind a control to a value | Everywhere in views |
+| `JSONModel` | Values that live only on the page | Screen state, not business data |
+| `i18n.properties` | All texts of the app | From the first label |
+| `Ctrl+Alt+Shift+S` | Opens the UI5 diagnostics window on any UI5 page | See controls and bindings |
+| [UI5 Demo Kit](https://ui5.sap.com/) | API of every control | What does `StepInput` offer? |
+
+## Common mistakes
+
+- **A typo in `press=".onSave"`.** Nothing happens when you press, and the console stays quiet. When a button is dead, compare the names letter by letter.
+- **Mixing up the parameters in `sap.ui.define`.** The list says `Controller, JSONModel` and the function says `JSONModel, Controller`. The error is "is not a constructor".
+- **Setting texts from code with `setText`.** It works once. Then two places decide the text, and they disagree. Change the model.
+- **Putting a `Page` directly in the view.** It needs an `App` around it for its height. Without one, you see the title bar and nothing below.
+
+## Check yourself
+
+<details>
+<summary>1. Which file do you change to move the price above the number field?</summary>
+
+Only the view. What's on the screen and in which order is the view's job.
+</details>
+
+<details>
+<summary>2. Why does the controller write to `/answer` and not to the text control?</summary>
+
+Because the text control is bound to `/answer`. The controller stays free of the screen, so you can rearrange the view without breaking the code.
+</details>
+
+<details>
+<summary>3. You write `change=".onHourChange"`, without the `s`. The page opens. What happens when Aisyah presses +?</summary>
+
+The number goes up and the price stays the same. UI5 found no function with that name, so nothing is connected to the event. No error appears, neither on the page nor in the console.
+</details>
+
+## Next lesson
+
+[Bind the page to a service](/guides/fiori/odata-binding) — The price is a number in your code. Next, real data from the service.
