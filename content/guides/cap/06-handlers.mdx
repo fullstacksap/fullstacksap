@@ -63,7 +63,7 @@ entity Bookings : managed {
 }
 ```
 
-`@mandatory` rejects a missing or empty value. `@assert.target` checks that the customer or service you point to exists.
+`@mandatory` rejects a missing or empty value. `@assert.target` checks that the service you point to exists. It can only check entities that are part of the same OData service. `BookingService` has `Services` but not `Customers`, so an unknown customer number still gets through here, and CAP says so in the log: *Cross-service checks for the @assert.target constraint are not supported.*
 
 ### 2. Keep status and technician away from customers
 

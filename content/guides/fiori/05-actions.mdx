@@ -1,0 +1,201 @@
+---
+title: "Buttons that move a job"
+summary: "Assign, start, finish and cancel. The service decides which button works, and checks again when it's pressed."
+path: fiori
+status: live
+level: 2
+duration: 30
+prerequisites: [fiori/object-page, cap/job-tracking]
+tools: [local-cap]
+appliesTo: [btp, public-cloud, private-cloud]
+lastVerified: 2026-12-23
+---
+
+## Goal
+
+Add four buttons that move a job through its life, available only when the move is allowed.
+
+## Prerequisites
+
+[Lesson 04: An object page for one job](/guides/fiori/object-page). The object page from that lesson. The rules for status changes come from [What a job may do next](/guides/cap/job-tracking).
+
+## The idea
+
+Nadia could change the status by typing `ASSIGNED` in a field. She'd also be able to type `DONE` on a job nobody has visited. What she really does is *assign*, *start*, *finish* or *cancel*. Those are verbs, so give her verbs.
+
+In OData a verb is an **action**. An action belongs to one booking, may ask for input, and returns the changed booking.
+
+Two things decide what a button does, and you need both:
+
+1. **`@Core.OperationAvailable`** tells the app when the button makes sense. On a `NEW` job, *Finish* is greyed out.
+2. **The rule in the service** checks again when the call arrives. Someone else may have finished the job a second ago, and `curl` doesn't care about grey buttons.
+
+The first is good manners. The second is the lock.
+
+You already wrote the second one: the `NEXT` table in `srv/job-service.js`. The new actions don't repeat it. They update the booking *through the service*, so the rule runs as before.
+
+## Hands-on
+
+### 1. Declare the actions
+
+**Where:** `srv/job-service.cds` (replace the file)
+**Free?** Yes, local (`local-cap`).
+
+```cds
+using { homecrew as hc } from '../db/schema';
+
+@requires: 'Dispatcher'
+service JobService {
+  @restrict: [{
+    grant: ['READ', 'UPDATE', 'assign', 'startWork', 'finish', 'cancelJob'],
+    to   : 'Dispatcher'
+  }]
+  entity Bookings as select from hc.Bookings {
+    *,
+    // 1 red, 2 orange, 3 green, 5 blue: the colours Fiori knows
+    case status
+      when 'NEW'         then 2
+      when 'IN_PROGRESS' then 5
+      when 'DONE'        then 3
+      when 'CANCELLED'   then 1
+      else 0
+    end as statusColor : Integer
+  } actions {
+    action assign(technician : String(80) @mandatory @title: 'Technician') returns Bookings;
+    action startWork() returns Bookings;
+    action finish()    returns Bookings;
+    action cancelJob() returns Bookings;
+  };
+
+  @readonly entity Customers as projection on hc.Customers;
+  @readonly entity Services  as projection on hc.Services;
+}
+```
+
+`assign` takes a technician, and `@mandatory` means it can't be empty. The four action names are in `grant` too. Without them, CAP says no to everyone.
+
+### 2. Write one handler for four buttons
+
+**Where:** `srv/job-service.js`, inside `init()`, just before `return super.init()`
+
+```js
+    // Each button is an update through this service, so the rules above always run.
+    const move = (status) => async (req) => {
+      const { ID } = req.params[0]
+      await this.update(Bookings, ID).with({ status, ...req.data })
+      return this.read(Bookings, ID)
+    }
+    this.on('assign', Bookings, move('ASSIGNED'))
+    this.on('startWork', Bookings, move('IN_PROGRESS'))
+    this.on('finish', Bookings, move('DONE'))
+    this.on('cancelJob', Bookings, move('CANCELLED'))
+```
+
+`req.params[0]` holds the key of the booking the button belongs to. `req.data` holds the input, so for `assign` it's the technician.
+
+The important word is **`this`**. `this.update` goes through the service, so your `before('UPDATE')` check runs. A plain `UPDATE(Bookings)` would go straight to the database and skip it.
+
+### 3. Put the buttons on the page
+
+**Where:** `app/annotations.cds`, right after the `UI.HeaderInfo` block
+
+```cds
+  UI.Identification: [
+    { $Type: 'UI.DataFieldForAction', Action: 'JobService.assign',    Label: 'Assign' },
+    { $Type: 'UI.DataFieldForAction', Action: 'JobService.startWork', Label: 'Start work' },
+    { $Type: 'UI.DataFieldForAction', Action: 'JobService.finish',    Label: 'Finish' },
+    { $Type: 'UI.DataFieldForAction', Action: 'JobService.cancelJob', Label: 'Cancel job' }
+  ],
+```
+
+And at the very end of the file:
+
+```cds
+// Offer only the moves that are allowed right now.
+annotate JobService.Bookings with actions {
+  assign    @Core.OperationAvailable: ($self.status = 'NEW');
+  startWork @Core.OperationAvailable: ($self.status = 'ASSIGNED');
+  finish    @Core.OperationAvailable: ($self.status = 'IN_PROGRESS');
+  cancelJob @Core.OperationAvailable: ($self.status = 'NEW' or $self.status = 'ASSIGNED')
+            @Common.IsActionCritical;
+};
+```
+
+`$self` is the booking on the screen. `@Common.IsActionCritical` makes the app ask "are you sure?" before it cancels.
+
+### 4. Assign a job
+
+Reload as nadia and open the job from 20 December. It's `NEW`.
+
+**Expected:** *Assign* and *Cancel job* work, *Start work* and *Finish* are grey.
+
+Press **Assign**. A dialog asks for the technician. Type `Kumar` and confirm.
+
+**Expected:** the status changes to `ASSIGNED`, the technician is filled in, and now *Start work* is the one you can press.
+
+You wrote no dialog. Fiori elements saw that the action has an input and built one.
+
+### 5. Go around the buttons
+
+With job 3 now `ASSIGNED`, try to finish it without starting:
+
+```bash
+curl -s -u nadia: -H "Content-Type: application/json" -d "{}" \
+  "http://localhost:4004/odata/v4/job/Bookings(3)/JobService.finish"
+```
+
+**Expected:** an error with code `409` and the text `A job in status ASSIGNED can't move to DONE.`
+
+Now as a customer:
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" -u aisyah: -H "Content-Type: application/json" -d "{}" \
+  "http://localhost:4004/odata/v4/job/Bookings(3)/JobService.startWork"
+```
+
+**Expected:** `403`.
+
+<Callout type="tip">
+There's no Edit button on this page, and that's on purpose. Dispatchers change a job only through verbs with rules. If you later want an Edit button in Fiori elements, look up CAP's **draft** support (`@odata.draft.enabled`) first. Editing in these pages is built on it.
+</Callout>
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| `actions { … }` in CDS | Declare verbs on an entity | Approve, cancel, send, release |
+| `UI.DataFieldForAction` | Put an action on the page as a button | Header or table toolbar |
+| `@Core.OperationAvailable` | Grey out a button by status | Every status button |
+| `@Common.IsActionCritical` | Ask before running | Cancel, delete, post |
+| `this.on('assign', …)` | The code behind the button | One per action |
+
+## Common mistakes
+
+- **Trusting the grey button.** It's a hint for the screen. The check in the service is the rule.
+- **Forgetting the action in `@restrict`.** The button shows, and pressing it gives 403.
+- **Writing to the database directly in the handler.** You skip your own checks. Go through `this`.
+- **One action called `changeStatus` with the status as input.** You're back to typing `DONE`, with a dialog around it.
+
+## Check yourself
+
+<details>
+<summary>1. Where does the "Technician" dialog come from?</summary>
+
+From the action's parameter `technician` with its `@title`. Fiori elements builds a dialog for any action that needs input.
+</details>
+
+<details>
+<summary>2. Why does `finish` on an assigned job fail, although the `finish` handler has no `if` in it?</summary>
+
+The handler updates through the service, and the `before('UPDATE')` check looks up the move in the `NEXT` table.
+</details>
+
+<details>
+<summary>3. You replace `this.update(Bookings, ID)` with `UPDATE(Bookings, ID)`. All four buttons still work in the app. What did you break?</summary>
+
+The check. On the page you can't see it, because the wrong buttons are grey. But a `curl` call can now finish a job nobody started, and so can a colleague's page that's five minutes old.
+</details>
+
+## Next lesson
+
+[Your first UI5 view and controller](/guides/fiori/first-ui5-view) — Nadia is done. Next is Puan Aisyah's side: a page you write yourself.

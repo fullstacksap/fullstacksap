@@ -1,0 +1,130 @@
+---
+title: "What Fiori is, and what UI5 is"
+summary: "Fiori is the design, UI5 is the library, Fiori elements writes the page for you. Know which one a job needs."
+path: fiori
+status: live
+level: 1
+duration: 15
+prerequisites: [sap-basics/what-sap-is, cap/first-project]
+tools: []
+appliesTo: [public-cloud, private-cloud, btp]
+---
+
+## Goal
+
+Tell Fiori, SAPUI5 and Fiori elements apart, and pick the right one for a screen someone asks you to build.
+
+## Prerequisites
+
+[SAP Basics](/guides/sap-basics/what-sap-is) if SAP is new to you. For the hands-on lessons you'll need the app from the CAP path, starting with [Your first CAP project](/guides/cap/first-project).
+
+## The idea
+
+Nadia, the dispatcher at HomeCrew, wants a list of jobs she can filter, open and assign. Puan Aisyah, a customer, wants to book an air-con clean from her phone. Both screens are "a Fiori app". You'd build them in different ways.
+
+Four names get mixed up all the time:
+
+| Name | What it is | Example |
+| --- | --- | --- |
+| **SAP Fiori** | The design rules: how SAP screens look and behave | "Status goes in the header, in colour" |
+| **SAPUI5** | The JavaScript library with the controls | A table, a date picker, a button |
+| **Fiori elements** | Ready-made page types inside SAPUI5. You describe the data, it builds the page | List report, object page |
+| **Fiori launchpad** | The home page with tiles, where people open their apps | The first screen after logging in to S/4HANA |
+
+There's also **OpenUI5**, the open-source part of SAPUI5. It has the core and most controls. Fiori elements is only in SAPUI5.
+
+### Two ways to build
+
+**Fiori elements** reads your OData service. The service carries **annotations**: "these are the columns", "this is the title", "this field is the status and it's orange". Fiori elements turns them into a page with filters, sorting, export and navigation. You write almost no JavaScript.
+
+**Freestyle UI5** is you writing the page: an XML view with controls, and a JavaScript controller that reacts.
+
+| | Fiori elements | Freestyle UI5 |
+| --- | --- | --- |
+| You write | Annotations | Views and controllers |
+| Good for | Lists, details, simple editing | Anything that isn't a list or a detail page |
+| When SAP improves the page type | You get it with the UI5 upgrade | You rebuild it yourself |
+| Cost of an unusual request | High. You work against the template | Normal |
+
+The senior habit is to **start with Fiori elements and leave it only for a reason**. Most office screens are a list and a page behind it.
+
+<Callout type="tip">
+"Can it look a bit different?" is the question that turns a two-day app into a two-month app. Ask what the user is trying to *do* before you leave the template.
+</Callout>
+
+## Hands-on
+
+No system needed. This is the decision you'll make on every project.
+
+### 1. Sort six requests
+
+HomeCrew sent you these. For each one, write **elements** or **freestyle**, and one reason.
+
+1. Dispatchers see all jobs, filter by date and status, open one, assign a technician.
+2. Customers book a job on their phone in three fields.
+3. Finance looks up a paid invoice and downloads it.
+4. A wall screen in the dispatch office shows today's jobs on a map and refreshes every minute.
+5. The price list admin edits service names and prices.
+6. Technicians sign on the glass when the work is done, with the customer's finger as the pen.
+
+<details>
+<summary>One good answer</summary>
+
+1. **Elements.** A list report and an object page. You build exactly this in lessons 02 to 05.
+2. **Freestyle.** A small, focused form for people who don't know SAP. Lessons 06 to 08.
+3. **Elements.** A list with filters and a details page.
+4. **Freestyle.** No page type looks like a wall map.
+5. **Elements.** A table with editing.
+6. **Freestyle**, at least the signature part. You can also add one custom section to an elements page.
+
+Four of six could start from a template if the signature becomes a custom section. That ratio is normal.
+</details>
+
+### 2. Look at the real controls
+
+**Where:** the [UI5 Demo Kit](https://ui5.sap.com/)
+**Free?** Yes, no login.
+
+Open **Samples** and search for `Object Page`. Open one sample and find the button that shows its code. Everything you see on a Fiori screen is in this catalogue, with the code next to it.
+
+**Expected:** a running sample and its XML view. You'll have this site open every day you write UI5.
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| [UI5 Demo Kit](https://ui5.sap.com/) | Every control, with samples and API | Daily |
+| `@UI` annotations | Describe a page to Fiori elements | Lessons 02 to 05 |
+| <Tcode title="Opens the Fiori launchpad from SAP GUI">/UI2/FLP</Tcode> | Open the launchpad on an S/4HANA system | When you're in SAP GUI and need the tiles |
+| `F12` in the browser | Network tab, console, errors | Every bug |
+
+## Common mistakes
+
+- **Saying "Fiori" when you mean "UI5".** Fiori is the design. A UI5 app can break every Fiori rule and still run.
+- **Starting freestyle because it feels like more control.** You also take over the filter bar, the export, the keyboard support and every upgrade.
+- **Promising a pixel-perfect mock-up on Fiori elements.** The template decides the layout. Show users a running list report before anyone draws.
+- **Assuming OpenUI5 has everything.** `sap.fe`, the Fiori elements library, isn't in it.
+
+## Check yourself
+
+<details>
+<summary>1. Nadia opens a page with tiles, picks "Jobs", and gets a list with filters. Name each of the three things she saw.</summary>
+
+The tiles are the **Fiori launchpad**. The list with filters is a **Fiori elements list report**. The table and buttons in it are **SAPUI5** controls.
+</details>
+
+<details>
+<summary>2. Two apps show the same list. One is Fiori elements, one is freestyle. SAP ships a better export dialog in the next UI5 version. What happens to each app?</summary>
+
+The Fiori elements app gets it with the upgrade, because the page type brings its own export. The freestyle app changes only if the developer used a control that includes that dialog, or builds it.
+</details>
+
+<details>
+<summary>3. A manager wants the job list with a different row layout for every trade. You build it in Fiori elements anyway. What goes wrong?</summary>
+
+A list report has one set of columns for all rows. You'd pile up custom code inside the template, which is the hardest place to maintain it. Either agree on one layout, or go freestyle and accept the cost.
+</details>
+
+## Next lesson
+
+[Your first Fiori elements app](/guides/fiori/first-elements-app) — Lesson 02 gives Nadia her job list with four small files.

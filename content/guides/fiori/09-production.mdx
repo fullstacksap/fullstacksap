@@ -1,0 +1,129 @@
+---
+title: "What changes when it goes live"
+summary: "From localhost to the launchpad: where the files live, who logs people in, and what to check before anyone gets a tile."
+path: fiori
+status: live
+level: 2
+duration: 15
+prerequisites: [fiori/booking-form]
+tools: []
+appliesTo: [btp, public-cloud, private-cloud]
+---
+
+## Goal
+
+Name the pieces between your `webapp` folder and a tile on someone's launchpad, and say what each one does.
+
+## Prerequisites
+
+[Lesson 08: A form that shows what's wrong](/guides/fiori/booking-form). Both apps from this path.
+
+## The idea
+
+On your laptop, one process does everything: it serves the pages, runs the service and checks a password that's empty. In production those are separate jobs, done by separate parts.
+
+| Job | On your laptop | On SAP BTP | On S/4HANA |
+| --- | --- | --- | --- |
+| Store the app's files | `app/` folder | HTML5 Application Repository | The ABAP system (a BSP application) |
+| Log people in | Mocked users | Identity Authentication and XSUAA | The S/4HANA login |
+| Forward calls to the service | Not needed | Application Router, using a destination | Not needed, same system |
+| Show the tile | Not there | SAP Build Work Zone | Fiori launchpad |
+| Decide who sees the tile | Not there | Role collections | Business roles and catalogs |
+
+### The parts with odd names
+
+- **HTML5 Application Repository** is a store for the finished files. The files are the same for everyone, so they don't need your server.
+- **Application Router** (*approuter*) is the front door. It sends people to the login, then passes their calls on with proof of who they are. In many BTP setups you use SAP's **managed** one and never see it.
+- **A destination** is a saved address with login details. The app says "the service", and the destination says where that is. That's why your manifest has `/odata/v4/booking/` and not a full address.
+- **SAP Build Work Zone** is the launchpad on BTP.
+
+### What a tile really is
+
+A tile doesn't open an address. It opens an **intent**: a business object and a verb, such as `Booking-manage`. The launchpad looks up which app does that *for this user*. That's how one tile can lead to different apps for different roles, and why "the tile is there but nothing opens" is usually a role problem.
+
+### One bundle, not twenty files
+
+Remember the 404 for `Component-preload.js`? In production you build the app, and the build packs all views and controllers into that one file. The app starts with one request where it used to need one per file.
+
+## Hands-on
+
+You can't deploy for free right now: SAP's BTP trial is offline, with a return planned for 2027. You *can* do the part that goes wrong most often, which is finding what isn't ready.
+
+### 1. Review our two apps
+
+Go through `app/jobs` and `app/book` with this list. Write down every point where the answer is no.
+
+| # | Question |
+| --- | --- |
+| 1 | Are all texts in `i18n.properties`, or are some in the view, the manifest or the annotations? |
+| 2 | Does any file contain `localhost` or a full address of the service? |
+| 3 | Is a customer number, a user or a price written in the code? |
+| 4 | Does the service itself make sure people see only their own data? |
+| 5 | Is the UI5 version fixed? |
+| 6 | Does the page work at 390 pixels wide, and with only a keyboard? |
+
+<details>
+<summary>What we found</summary>
+
+1. **Partly.** The booking app is clean. The dispatcher app has its title in the manifest and its labels in `annotations.cds`. Fine for one language. For two, CAP reads texts from an `_i18n` folder.
+2. **No addresses.** Good. The service address is relative.
+3. **Yes, two.** `CUSTOMER = "C1001"` and `RATE = 90` in `App.controller.js`. The first one is a security problem, the second a wrong price waiting to happen.
+4. **No.** Aisyah sees Mr Tan's booking. This blocks go-live.
+5. **Yes**, to `1.148.15`. Someone still has to raise it from time to time, because old versions are removed from SAP's servers.
+6. The booking form works at 390 pixels. Try the keyboard yourself: `Tab` through the form and press `Space` on the button.
+
+Point 4 stops the release. Point 3 is fixed together with it, because the service then knows who's calling.
+</details>
+
+### 2. Draw the path of one click
+
+On paper, draw what happens when Aisyah taps the *Book a job* tile on her phone, up to the first row from the database. Use these words: launchpad, intent, HTML5 Application Repository, Application Router, destination, CAP service, SAP HANA Cloud.
+
+<details>
+<summary>One good answer</summary>
+
+Launchpad → the tile's intent `Booking-create` → the app's files come from the HTML5 Application Repository → the page asks for `/odata/v4/booking/Services` → the Application Router adds who she is and looks up the destination → the CAP service checks her role → SAP HANA Cloud returns the rows → back the same way.
+
+Seven stations. When "the app doesn't work", you're asking *which station*. [Lab 01](/labs/btp-landscape) lets you break them one at a time.
+</details>
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| <Tcode title="Opens the Fiori launchpad">/UI2/FLP</Tcode> | Open the launchpad on S/4HANA | Testing your tile |
+| <Tcode title="Launchpad designer, client-specific">/UI2/FLPD_CUST</Tcode> | The older tool for tiles and catalogs | Older systems |
+| <Tcode title="Activate and maintain OData V2 services">/IWFND/MAINT_SERVICE</Tcode> | Switch on a V2 service | Tile opens, no data |
+| <Tcode title="SAP Gateway V4 administration">/IWFND/V4_ADMIN</Tcode> | Publish V4 service groups | The same for V4 |
+| <Tcode title="User maintenance">SU01</Tcode> | See which roles a user has | "I don't see the tile" |
+
+## Common mistakes
+
+- **A full service address in the manifest.** It works in one system and breaks in the next. Keep it relative and let the destination do its job.
+- **Testing only as yourself.** Developers have every role. Log in as a user with one role before you say it works.
+- **Forgetting the browser cache.** The user still has yesterday's version. Reload without cache before you start debugging.
+- **"It's behind a login, so it's safe."** A login says who someone is. Whether they may see Mr Tan's address is a rule you write in the service.
+
+## Check yourself
+
+<details>
+<summary>1. Why does the manifest say `/odata/v4/booking/` and not `https://…`?</summary>
+
+Because the same files run in development, test and production. The Application Router and the destination add the real address for each system.
+</details>
+
+<details>
+<summary>2. The tile is there for Nadia but not for her new colleague. Is that a bug in the app?</summary>
+
+Almost never. The colleague is missing the role that brings the tile. Compare the roles of both users before you open the code.
+</details>
+
+<details>
+<summary>3. You go live with the customer number still fixed in `App.controller.js`. The app passes every test you do as Aisyah. What happens on day one?</summary>
+
+Every customer books as Puan Aisyah. Mr Tan's booking gets her number, so the calls, the technician and the invoice go to her. The app reports no error at all, and that's what makes it expensive.
+</details>
+
+## Next lesson
+
+That's the Fiori path. Both apps end with buttons and a form. Pick your next path in the [curriculum](/guides).

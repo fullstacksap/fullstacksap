@@ -1,0 +1,193 @@
+---
+title: "An object page for one job"
+summary: "Click a row, see one job: a header with its status, sections for the job and the customer."
+path: fiori
+status: live
+level: 2
+duration: 25
+prerequisites: [fiori/list-report]
+tools: [local-cap]
+appliesTo: [btp, public-cloud, private-cloud]
+lastVerified: 2026-12-23
+---
+
+## Goal
+
+Add a details page with a header, a coloured status and two sections, and connect it to the list.
+
+## Prerequisites
+
+[Lesson 03: A list report Nadia can use](/guides/fiori/list-report). The list report from that lesson.
+
+## The idea
+
+A technician calls Nadia: "I'm at Jalan Cempaka, what was the problem again?" She needs one job, all of it, in one place. That's an **object page**.
+
+Every object page is built from the same parts:
+
+| Part | Annotation | For a job |
+| --- | --- | --- |
+| Title | `UI.HeaderInfo` | "Air-con chemical clean", under it "Puan Aisyah" |
+| Key number in the header | `UI.HeaderFacets` + `UI.DataPoint` | Status, in colour |
+| Sections | `UI.Facets` | "Job" and "Customer" |
+| Fields in a section | `UI.FieldGroup` | Date, technician, problem |
+
+`Facets` is the list of sections. Each one *points at* a `FieldGroup` with `Target: '@UI.FieldGroup#Job'`. The part after `#` is a name you choose, called a **qualifier**. It lets you have several field groups on one entity.
+
+The page also needs an address. In the manifest you add a second **route**: `Bookings({key})`. When Nadia clicks job 2, the address becomes `…#/Bookings(2)`. She can send that link to a colleague.
+
+## Hands-on
+
+### 1. Describe the page
+
+**Where:** `app/annotations.cds`
+**Free?** Yes, local (`local-cap`).
+
+Replace the `UI.HeaderInfo` block with these lines:
+
+```cds
+  UI.HeaderInfo: {
+    TypeName      : 'Job',
+    TypeNamePlural: 'Jobs',
+    Title         : { Value: service.name },
+    Description   : { Value: customer.name }
+  },
+  UI.HeaderFacets: [
+    { $Type: 'UI.ReferenceFacet', Target: '@UI.DataPoint#Status' }
+  ],
+  UI.DataPoint #Status: { Value: status, Title: 'Status', Criticality: statusColor },
+  UI.Facets: [
+    { $Type: 'UI.ReferenceFacet', Label: 'Job',      Target: '@UI.FieldGroup#Job' },
+    { $Type: 'UI.ReferenceFacet', Label: 'Customer', Target: '@UI.FieldGroup#Customer' }
+  ],
+  UI.FieldGroup #Job: { Data: [
+    { Value: ID },
+    { Value: preferredDate },
+    { Value: technician },
+    { Value: problem }
+  ] },
+  UI.FieldGroup #Customer: { Data: [
+    { Value: customer.name, Label: 'Name' },
+    { Value: address },
+    { Value: customer.city, Label: 'City' }
+  ] },
+```
+
+`UI.SelectionFields` and everything after it stays. Then change the line for `problem` near the bottom, so long texts wrap:
+
+```cds
+  problem       @title: 'Problem' @UI.MultiLineText;
+```
+
+### 2. Add the route and the page
+
+**Where:** `app/jobs/webapp/manifest.json` (replace the `routing` part)
+
+```json
+    "routing": {
+      "routes": [
+        {
+          "name": "JobList",
+          "pattern": ":?query:",
+          "target": "JobList"
+        },
+        {
+          "name": "JobPage",
+          "pattern": "Bookings({key}):?query:",
+          "target": "JobPage"
+        }
+      ],
+      "targets": {
+        "JobList": {
+          "type": "Component",
+          "id": "JobList",
+          "name": "sap.fe.templates.ListReport",
+          "options": {
+            "settings": {
+              "contextPath": "/Bookings",
+              "initialLoad": "Enabled",
+              "navigation": {
+                "Bookings": {
+                  "detail": {
+                    "route": "JobPage"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "JobPage": {
+          "type": "Component",
+          "id": "JobPage",
+          "name": "sap.fe.templates.ObjectPage",
+          "options": {
+            "settings": {
+              "contextPath": "/Bookings"
+            }
+          }
+        }
+      }
+    }
+```
+
+There are two new things: the `JobPage` route with its `ObjectPage` target, and the `navigation` block inside `JobList`. The `navigation` block is what makes a row clickable.
+
+### 3. Open a job
+
+Reload the app as nadia and click the job from 15 December.
+
+**Expected:**
+
+- The title **Air-con chemical clean**, with **Puan Aisyah** under it.
+- **Status: ASSIGNED** in the header.
+- A *Job* section with booking 2, the date, Kumar and "Bedroom air-con drips water".
+- A *Customer* section with the name, the address and Petaling Jaya.
+
+Look at the address in the browser. Copy it into a new tab: the same job opens.
+
+### 4. See what it asked for
+
+Open `F12` → **Network**, reload the page, and click the `$batch` request that mentions `Bookings(2)`.
+
+**Expected:** a `$select` with exactly the fields on the page, plus `customer` and `service` pulled in with `$expand`. You never wrote that request. Fiori elements read your annotations and asked for what it needs.
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| `UI.HeaderInfo` | Title and subtitle of a page | Every object page |
+| `UI.Facets` | The sections, in order | Every object page |
+| `UI.FieldGroup #Name` | The fields of one section | One per section |
+| `UI.DataPoint #Name` | One value worth showing big | Status, total, due date |
+| `navigation` in the manifest | Make rows open a page | When clicking does nothing |
+
+## Common mistakes
+
+- **The section is missing and there's no error.** The `Target` and the qualifier don't match. `#Job` and `#job` are two different names.
+- **The row isn't clickable.** The route exists but the `navigation` block is missing, or its route name has a typo.
+- **Copying a database table into one section.** Forty fields in the order of the table help nobody. Group them by the question they answer.
+- **Using the ID as the title.** "Booking 2" tells Nadia nothing. The service and the customer do.
+
+## Check yourself
+
+<details>
+<summary>1. What are the two halves that make a section appear?</summary>
+
+A `UI.FieldGroup` with a qualifier, and an entry in `UI.Facets` whose `Target` points at exactly that qualifier.
+</details>
+
+<details>
+<summary>2. The page shows `customer.city`, but the booking only stores `customer_ID`. Where does the city come from?</summary>
+
+From the association. Fiori elements adds `$expand=customer` to its request, and CAP joins the customer.
+</details>
+
+<details>
+<summary>3. You rename `UI.FieldGroup #Customer` to `#Client` and forget the facet. What does Nadia see?</summary>
+
+The Job section, and no customer details. The facet points at something that doesn't exist, so there's nothing to draw. She'll call and say "the address is gone".
+</details>
+
+## Next lesson
+
+[Buttons that move a job](/guides/fiori/actions) — Nadia can read a job. She still can't assign it. Next, buttons.
