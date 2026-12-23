@@ -1,0 +1,132 @@
+---
+title: "Users, roles and role collections"
+summary: "From the word in the developer's code to the person who may press the button, in four steps."
+path: btp-admin
+status: live
+level: 2
+duration: 25
+prerequisites: [btp-admin/destinations-cloud-connector, btp-admin/account-model, cap/authorization]
+tools: []
+appliesTo: [btp]
+---
+
+## Goal
+
+Follow a permission from the code to a person, and answer "why don't I see this button?".
+
+## Prerequisites
+
+[Lesson 03: Destinations and the Cloud Connector](/guides/btp-admin/destinations-cloud-connector). Subaccounts from [Global account, subaccount, space](/guides/btp-admin/account-model). [Who can do what](/guides/cap/authorization) shows the developer's side.
+
+## The idea
+
+Nadia's new colleague logs in to the job app and gets "Forbidden". The developer says: "Works for me." Both are right.
+
+BTP asks two questions one after the other, and different parts answer them:
+
+1. **Who are you?** That's the **identity provider**. It checks the password. On BTP that's usually HomeCrew's own **SAP Cloud Identity Services**, connected to the company's directory.
+2. **What may you do?** That's the authorization service, **XSUAA** for most apps. It looks up the person's roles.
+
+"Forbidden" (`403`) is about question 2: we know you, and you may not. `401` is about question 1.
+
+### Four steps from the code to the person
+
+| Step | Who makes it | Example |
+| --- | --- | --- |
+| **Scope** | The developer, in `xs-security.json` | `Dispatcher` |
+| **Role template** | The developer, same file | `Dispatcher` contains that scope |
+| **Role collection** | The admin, in the cockpit | "HomeCrew Dispatchers KL" contains that role, and maybe others |
+| **Assignment** | The admin | Nadia, or better: the group "Dispatch KL" |
+
+The first two come with the app when it's deployed. The other two are your work, and no deployment does them for you. That's why an app that works in DEV is "broken" for everyone on the first morning in PROD.
+
+### Groups, not people
+
+You can assign role collections to single users. With five users that's fine. With 600 technicians it isn't. Connect the role collection to a **group** from the company's directory. Then HR puts a new colleague in the group on the first day, and takes them out on the last. The last day is the important one.
+
+## Hands-on
+
+No system needed.
+
+### 1. The chain for the new colleague
+
+He gets "Forbidden" in the job app, on PROD. Write the questions you'd ask, in order, from the person back to the code.
+
+<details>
+<summary>Our order</summary>
+
+1. Is he in the right subaccount's app, and logged in with his company user? The same person can exist twice, once from the company's identity provider and once from SAP's.
+2. Is he in the group, or does he have the role collection?
+3. Does the role collection contain the role from *this* app? After a deletion and a new deployment it may point to nothing.
+4. Has he logged out and in again? The rights are fixed in his session when he logs in.
+5. Does the role contain the scope that the code asks for?
+
+It's nearly always 2 or 4.
+</details>
+
+### 2. Design the role collections
+
+HomeCrew has dispatchers in Kuala Lumpur and Penang, one supervisor, and an outside auditor who may read everything in March. The app has the roles `Dispatcher` and `JobViewer`. Write down the role collections and who gets them.
+
+<details>
+<summary>One good answer</summary>
+
+| Role collection | Contains | Assigned to |
+| --- | --- | --- |
+| `HC Dispatch` | `Dispatcher` | The groups "Dispatch KL" and "Dispatch Penang" |
+| `HC Supervision` | `Dispatcher`, `JobViewer` | The supervisor's group |
+| `HC Audit` | `JobViewer` | The auditor, with an end date in the calendar |
+
+Should Penang see only Penang's jobs? That isn't a new role collection for each city. It's an **attribute** of the user, or a rule in the service. With 30 branches, you'll be glad about it.
+</details>
+
+### 3. Who's an admin?
+
+Write down how many people should have the role collection *Subaccount Administrator* in PROD.
+
+<details>
+<summary>Our answer</summary>
+
+Two or three with names, and never one. With one, a holiday becomes an outage. With twenty, nobody can say who changed the destination. Developers get it in DEV and not in PROD.
+</details>
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| Cockpit → Security → Users | What a person has | "Why can't I…?" |
+| Cockpit → Security → Role Collections | Build and assign them | After each first deployment |
+| Cockpit → Security → Trust Configuration | Which identity providers may log in | Once, at the start |
+| SAP Cloud Identity Services administration | Users, groups, two-factor login | People and passwords |
+| `xs-security.json` | The developer's list of scopes | When a role seems empty |
+
+## Common mistakes
+
+- **Assigning people one by one.** Nobody removes them when they leave.
+- **Forgetting to log out and in again.** You change the roles five times, and each time "it still doesn't work".
+- **Administrator for everyone "during the project".** The project ends. The rights don't.
+- **Leaving SAP's default identity provider on in PROD.** Then anyone with an SAP user can at least reach the login. Use your own.
+
+## Check yourself
+
+<details>
+<summary>1. `401` or `403`: which one is solved by a role collection?</summary>
+
+`403`. The person is known and may not do it. With `401`, the login itself failed.
+</details>
+
+<details>
+<summary>2. Which parts of the chain come with the deployment, and which don't?</summary>
+
+Scopes and role templates come with it. Role collections made by hand and the assignment to people don't.
+</details>
+
+<details>
+<summary>3. A dispatcher leaves HomeCrew on Friday. HR removes her from the company directory. Her role collection was assigned to her *personally*, and her login was from SAP's default identity provider. Can she still open the job app on Monday?</summary>
+
+Yes. HR's step touches only the company's directory. Her SAP user still exists, and it still has the role. With the company's own identity provider and groups, the same step on Friday would have locked her out everywhere.
+</details>
+
+## Next lesson
+
+You now know the four things behind most BTP support calls: the wrong room, a missing entitlement, a broken destination, a missing role. Try to find each one in [Lab 01](/labs/btp-landscape).
