@@ -2,15 +2,13 @@
 title: "Procure to Pay: following one purchase end to end"
 summary: "One purchase, from requisition to goods receipt, invoice and payment."
 path: sap-basics
-status: upcoming
+status: live
 level: 0
 duration: 15
 prerequisites: [sap-basics/order-to-cash]
-tools: [s4-trial]
+tools: []
 appliesTo: [public-cloud, private-cloud, on-premise]
 ---
-
-{/* Stays upcoming until the hands-on is run end to end on the S/4HANA Cloud Public Edition basic trial. */}
 
 ## Goal
 
@@ -18,7 +16,7 @@ Follow one purchase from requisition to payment, and explain the three-way match
 
 ## Prerequisites
 
-[Lesson 07: Order to Cash](/guides/sap-basics/order-to-cash). The S/4HANA Cloud Public Edition basic trial.
+[Lesson 07: Order to Cash](/guides/sap-basics/order-to-cash). No SAP system needed.
 
 ## The idea
 
@@ -34,17 +32,50 @@ Follow one purchase from requisition to payment, and explain the three-way match
 
 The **three-way match** compares the purchase order (what you ordered), the goods receipt (what arrived) and the invoice (what you're asked to pay). If they disagree beyond a tolerance, the invoice is blocked for payment.
 
+### Why there's an account in the middle
+
+The units often arrive days before the invoice. SAP books the goods receipt straight away: inventory value up, and the other side goes to a holding account called **GR/IR** (goods receipt/invoice receipt). When the invoice comes, GR/IR is emptied and the payable to CoolBreeze appears.
+
+| Step | Stock | Accounting |
+| --- | --- | --- |
+| Requisition, purchase order | Nothing | Nothing. A purchase order is a promise too |
+| Goods receipt | Up | Inventory value up, GR/IR |
+| Supplier invoice | Nothing | GR/IR cleared, payable to the supplier up |
+| Payment run | Nothing | Payable down, bank down |
+
+An amount stuck in GR/IR means one half is missing: goods without an invoice, or an invoice without goods. Finance checks that account at every month end.
+
+### Buying work instead of goods
+
 Buying work is different. When HomeCrew pays Tukang Pro Services, a subcontractor, for a job, nothing arrives in the warehouse. Instead, someone at HomeCrew confirms the work was done, in a **service entry sheet**, and that confirmation takes the place of the goods receipt in the match.
 
 ## Hands-on
 
-**Where:** S/4HANA Cloud Public Edition basic trial.
+**Where:** paper or a calculator. No SAP system needed.
 
-1. Open an existing purchase order. TODO(verify): app name and demo data in the current trial.
-2. Find its goods receipt and supplier invoice in the purchase order history. TODO(verify): whether the trial data includes them.
-3. Compare quantities and amounts across the three documents.
+You're the three-way match. HomeCrew ordered from CoolBreeze at MYR 900 per `AC-15-INV`. To keep it simple, the tolerance here is zero: any difference blocks. Real companies configure a small tolerance.
 
-**Expected result:** you can explain whether the invoice matches the order and the receipt.
+| Case | Ordered | Received | Invoiced |
+| --- | --- | --- | --- |
+| 1 | 50 at 900 | 50 | 50 at 900 = 45,000 |
+| 2 | 50 at 900 | 48 | 50 at 900 = 45,000 |
+| 3 | 50 at 900 | 50 | 50 at 920 = 46,000 |
+| 4 | 50 at 900 | 0 | 50 at 900 = 45,000 |
+
+For each case: pay or block, what kind of difference is it, and who do you call?
+
+**You should have:**
+
+1. **Pay.** All three agree.
+2. **Block, quantity.** 2 units, MYR 1,800, are invoiced but not received. Call the warehouse first: they may be on the next truck.
+3. **Block, price.** MYR 20 × 50 = 1,000 too much. Call the buyer: did they agree a new price and forget to change the purchase order?
+4. **Block, quantity.** Nothing has arrived. Paying now means paying on trust.
+
+The system finds the difference. A person decides what it means. When you build an app or an interface around invoices, that split is the one to keep.
+
+<Callout type="tip">
+Want to click through it as well? SAP offers a 30-day basic trial of S/4HANA Cloud Public Edition on [sap.com](https://www.sap.com/products/erp/s4hana/trial.html), a shared system with SAP's own demo company and guided tours. You don't need it for this lesson. Names and numbers differ from HomeCrew's.
+</Callout>
 
 ## Tcodes and tools
 
@@ -54,6 +85,8 @@ Buying work is different. When HomeCrew pays Tukang Pro Services, a subcontracto
 | <Tcode title="Goods Movement">MIGO</Tcode> | Goods receipt |
 | <Tcode title="Enter Incoming Invoice">MIRO</Tcode> | Supplier invoice |
 | `EKKO`, `EKPO` | Purchase order header and items |
+| `EKBE` | Purchase order history: receipts and invoices per item |
+| <Tcode title="Release Blocked Invoices">MRBR</Tcode> | Release invoices blocked by the three-way match |
 
 ## Common mistakes
 

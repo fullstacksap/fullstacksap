@@ -8,14 +8,14 @@ description: The allowed free SAP systems, courses and references for fullstacks
 Every hands-on step must work **without a company system and without paying.**
 If it can't, the lesson says so plainly and gives the closest free alternative.
 
-## Status as of 2026-12-09 (re-check before each path launch)
+## Status as of 2026-12-23 (re-check before each path launch)
 
 The free landscape changed in late 2026. Lessons must not assume any SAP trial
 is up.
 
 | What | Status | Source checked |
 | --- | --- | --- |
-| **SAP BTP trial** (advanced, 90 days; log in at least once every 30 days or it can be deleted) | **Offline** since late Nov 2026. SAP's trial page and the "SAP trial environments current availability" community post say it's temporarily offline, with no date. | sap.com BTP trial page; SAP Community |
+| **SAP BTP trial** (advanced, 90 days; log in at least once every 30 days or it can be deleted) | **Offline** since late Nov 2026. SAP's trial page and the "SAP trial environments current availability" community post say it's temporarily offline. On 10 Dec 2026 SAP said the trials return "as soon as possible in 2027", without a date, and that **existing trial accounts and content will not be restored**. | sap.com BTP trial page; SAP Community "Update on SAP Trial Environments" |
 | **ABAP environment trial** (shared ABAP Cloud system, set up from the BTP trial with the "Prepare an Account for ABAP Trial" booster) | **Offline** with the BTP trial. It's the free ABAP option SAP itself recommends. | SAP Community; developers.sap.com |
 | **ABAP Cloud Developer Trial** (Docker / Cloud Appliance Library, classic ABAP + SAP GUI) | **Discontinued 17 Nov 2026.** No downloads, no licence renewals, and SAP says it won't return. Don't link it, and don't point readers to unofficial re-uploads. | SAP Community "Discontinuation of the ABAP Cloud Developer Trial" |
 | **SAP S/4HANA Cloud Public Edition basic trial** | Available. Shared tenant with demo data and guided tours, 14 or 30 days depending on the region page, extendable. No key-user, configuration or BTP integration. | sap.com S/4HANA trial page |
@@ -29,7 +29,7 @@ is up.
 1. **Local first.** These run on your own laptop with no SAP account, and they are the default for hands-on:
    - **CAP** (Node.js): `npm i -g @sap/cds-dk`, `cds init`, `cds watch` with SQLite. The full CAP path works locally up to deployment.
    - **UI5 / Fiori elements**: UI5 tooling and Fiori tools in VS Code, running against a local CAP service or a mock server.
-   - **ABAP syntax practice**: the open-source abaplint/open-abap tooling can run ABAP in the browser or Node. It's a community tool, not SAP, and covers language basics only. TODO(verify) the current playground URL before linking.
+   - **ABAP language** (`local-abap`): the open-source `@abaplint/transpiler-cli` turns ABAP into JavaScript and runs it in Node.js, including ABAP SQL on SQLite and ABAP Unit. It's a community tool, not SAP. It covers the language, not SAP's tables, screens, RAP or the debugger. The ABAP basics path is built on it; say what a real system does differently.
 2. **Basic trials for "look and click".** Use the S/4HANA Cloud Public Edition basic trial for navigation, Fiori launchpad and Order to Cash / Procure to Pay walk-throughs (SAP Basics lessons 03, 07, 08). Use the Integration Suite and generative AI hub basic trials for guided tours.
 3. **BTP and ABAP environment trials when they return.** Write those steps in full, mark the lesson `status: upcoming` while the trial is down, and add a `gotcha` callout with the status date when it's live again.
 4. **Screenshots + explanation** where no free system exists (classic SAP GUI, PI/PO, Cloud Connector to a real backend). Say plainly that it's read-only.
@@ -49,6 +49,8 @@ is up.
 | `api-hub` | SAP Business Accelerator Hub (api.sap.com) | Exploring and calling S/4HANA APIs |
 | `adt` | Eclipse + ABAP Development Tools (tools.hana.ondemand.com) | ABAP development against `abap-trial` |
 | `vscode` | VS Code + SAP extensions | CAP, UI5 |
+| `local-abap` | Open-source ABAP transpiler on Node.js | The ABAP language, ABAP SQL, ABAP Unit |
+| `local-node` | Node.js scripts and npm tools | Mappings, small checks |
 
 ## Learning and reference sources
 

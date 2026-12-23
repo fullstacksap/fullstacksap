@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 const QUESTIONS: { q: string; a: ReactNode }[] = [
   {
     q: "Do I need access to an SAP system?",
-    a: "Not to start. SAP Basics needs no install, and CAP and Fiori run on your own laptop. The BTP and ABAP environment trials have been offline since November 2026, and SAP discontinued the ABAP Cloud Developer Trial (the Docker one) on 17 November 2026. Lessons that need a trial say which one, and open when it's back.",
+    a: "Not to start. SAP Basics needs no install, and CAP, Fiori and ABAP basics run on your own laptop. SAP took its BTP and ABAP trials offline in November 2026 and says they return in 2027, with new accounts: old ones aren't restored. Lessons that need a real SAP system say so.",
   },
   {
     q: "Why learn PI/PO if it's being replaced?",

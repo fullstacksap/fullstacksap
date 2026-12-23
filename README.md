@@ -59,18 +59,18 @@ SAP Basics is open. The other paths are being written, and you can help
 
 ## The free SAP landscape, honestly
 
-Checked on 9 Dec 2026. Free SAP access changed a lot in late 2026:
+Checked on 23 Dec 2026. Free SAP access changed a lot in late 2026:
 
 | System | Status |
 | --- | --- |
-| SAP BTP trial, ABAP environment trial | Offline since late Nov 2026, no return date |
+| SAP BTP trial, ABAP environment trial | Offline since late Nov 2026. SAP says 2027, no date; old accounts and content are not restored |
 | ABAP Cloud Developer Trial (Docker) | Discontinued on 17 Nov 2026 |
 | S/4HANA Cloud Public Edition basic trial | Available |
 | Integration Suite, generative AI hub basic trials | Available |
 
-So the lessons are **local first**: CAP and UI5 run on your laptop with no
-SAP account. The basic trials are used for "look and click" lessons. Steps
-that need the BTP trial are written and wait as `upcoming` until it's back.
+So the lessons are **local first**: CAP, UI5 and the ABAP language run on
+your laptop with no SAP account. The basic trials are optional extras. Steps
+that need the BTP or ABAP trial wait as `upcoming` until someone can run them.
 The full table lives in [`sap-free-resources`](.claude/skills/sap-free-resources/SKILL.md).
 If you notice a change, [tell us](https://github.com/fullstacksap/fullstacksap/issues/new/choose).
 
