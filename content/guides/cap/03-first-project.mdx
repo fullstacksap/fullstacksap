@@ -18,7 +18,7 @@ Create the `homecrew-bookings` CAP project on your own machine and start its dev
 ## Prerequisites
 
 - [Lesson 02: The decision](/guides/cap/side-by-side)
-- **Node.js** 20 or newer (`node --version`). Get it from nodejs.org.
+- **Node.js** 22.12 or newer (`node --version`), which CAP 10 requires. Get it from nodejs.org.
 - A terminal and VS Code. No SAP account and no BTP trial.
 
 ## The idea
@@ -102,7 +102,7 @@ Look at `package.json`: it has `"type": "module"`. New CAP projects use **ES mod
 
 ## Common mistakes
 
-- **Old Node.js.** CAP 10 needs a current Node.js LTS. Check `node --version` first.
+- **Old Node.js.** CAP 10 needs Node.js 22.12 or newer. Check `node --version` first.
 - **`cds init` without `--nodejs`.** You get a folder that can't run. See the callout above.
 - **Pasting old `require(...)` examples into a new project.** Many blog posts are older than ES modules in CAP. Use `import cds from '@sap/cds'`.
 
