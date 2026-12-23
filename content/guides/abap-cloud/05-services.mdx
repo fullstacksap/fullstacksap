@@ -1,0 +1,137 @@
+---
+title: "Open the door: services on a business object"
+summary: "Two small objects turn a business object into an API. And an honest comparison: when RAP, when CAP?"
+path: abap-cloud
+status: live
+level: 2
+duration: 25
+prerequisites: [abap-cloud/rap-logic]
+tools: []
+appliesTo: [public-cloud, private-cloud, on-premise, btp]
+---
+
+## Goal
+
+Name the pieces between a RAP object and a browser, and choose between RAP and CAP for a new app.
+
+## Prerequisites
+
+[Lesson 04: Inside the rules](/guides/abap-cloud/rap-logic). The business object from that lesson.
+
+## The idea
+
+The job object works, and nobody outside ABAP can reach it. Two small pieces open the door:
+
+1. **Service definition**: *what* you show. A list of entities, with public names.
+2. **Service binding**: *how* you show it. As OData V4 for a Fiori app, as OData V4 for an API, or as V2 for older apps.
+
+```cds
+@EndUserText.label: 'HomeCrew: jobs'
+define service ZHC_Job_UI {
+  expose ZHC_R_Job as Jobs;
+}
+```
+
+That's the whole definition. The binding is a form in ADT: you choose the type, activate it and press **Publish**. From that moment there's an address that speaks OData, with all your rules behind it.
+
+### One more layer in real projects
+
+Between the object and the service, projects put a **projection**: views and a behavior definition that show only a part. The dispatchers' app needs the assign action. The customers' API doesn't, and mustn't have it. One object, two projections, two doors.
+
+| Layer | HomeCrew |
+| --- | --- |
+| Table | `ZHC_JOB` |
+| Root view and behavior | `ZHC_R_Job`: all rules |
+| Projection A | For dispatchers: everything, with the action |
+| Projection B | For partners: read and create only |
+| Service definition and binding | One for each projection |
+
+### RAP or CAP?
+
+Both give you a data model, rules and an OData service with a Fiori app. So which one?
+
+| Ask | RAP | CAP |
+| --- | --- | --- |
+| Where does it run? | Inside S/4HANA, or in the BTP ABAP environment | On BTP, or anywhere with Node.js or Java |
+| Which language? | ABAP | JavaScript, TypeScript or Java |
+| Whose data does it need? | S/4HANA's, in the same step and the same save | Its own, plus S/4HANA through APIs |
+| Who uses it? | Employees who already work in SAP | Also customers and partners outside |
+| Who maintains it? | An ABAP team | A web team |
+
+The strongest argument for RAP is **the same save**. If a job and an S/4HANA document must be saved together or not at all, stay inside the system. The strongest argument for CAP is **distance**. HomeCrew's customers should never log in to the system that holds the accounts.
+
+Neither one is "the modern one". SAP develops both.
+
+## Hands-on
+
+No system needed. This decision comes up in the first workshop of every project.
+
+### 1. RAP or CAP?
+
+HomeCrew S/4HANA Private Edition, one ABAP team of four people, two web developers. For each app, choose and give the reason that decides it.
+
+1. Home customers book a repair on their phone.
+2. When a technician reports a job as done, the hours must be posted to the project in the same moment.
+3. Purchasing wants an extra approval on purchase orders over 50,000 MYR.
+4. A portal where subcontractors accept jobs and upload their invoices.
+
+<details>
+<summary>One good answer</summary>
+
+1. **CAP.** Thousands of people from outside, own data, and no reason to be near the accounts.
+2. **RAP.** The same save. If the posting fails, the report must fail too.
+3. **Neither, at first.** Standard S/4HANA has flexible workflows for purchase orders. Look at the standard before you build anything.
+4. **CAP.** Partners from outside, and files. It sends the approved invoice to S/4HANA through an API.
+</details>
+
+### 2. Follow one click
+
+Nadia opens the jobs app and assigns Kumar. Put these in the order in which they work: behavior implementation, service binding, table, Fiori elements, projection, transactional buffer.
+
+<details>
+<summary>Answer</summary>
+
+Fiori elements → service binding → projection → behavior implementation → transactional buffer → table.
+
+When something's wrong, walk along that line. Does the address answer? Does the projection have the action? Was the method called? Was it saved?
+</details>
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| ADT: Service Binding → Preview | Opens a Fiori elements app on your service | The first look at each object |
+| <Tcode title="SAP Gateway V4 administration">/IWFND/V4_ADMIN</Tcode> | Publish V4 services in later systems | Test and production |
+| <Tcode title="SAP Gateway error log">/IWFND/ERROR_LOG</Tcode> | The reason behind a failed request | "Error 500" |
+| Communication arrangement | Lets another system call your API, in cloud systems | API bindings |
+
+## Common mistakes
+
+- **Showing the root view directly.** Then every consumer sees everything, and you can't change anything without breaking somebody. Use projections.
+- **One service for the app and for partners.** They change at different speeds. Two doors.
+- **Choosing by taste.** "We like JavaScript" loses against "it must be saved together".
+- **Forgetting to publish in the next system.** The transport brings the objects. The V4 service group still has to be published there.
+
+## Check yourself
+
+<details>
+<summary>1. What's the difference between a service definition and a service binding?</summary>
+
+The definition says what is shown. The binding says in which protocol and for whom, and it holds the address.
+</details>
+
+<details>
+<summary>2. Why does the partner's projection leave out the assign action?</summary>
+
+Because what isn't in the projection can't be called. It's safer than a check that somebody might forget.
+</details>
+
+<details>
+<summary>3. HomeCrew builds the "job done, post the hours" app in CAP. The app saves the job, then calls S/4HANA to post the hours. One evening S/4HANA is down for ten minutes. What do you have in the morning?</summary>
+
+Jobs that are done, without hours in the project. Nobody rolled anything back, because two systems can't share one save. You can repair it with retries and an outbox, and in RAP the problem wouldn't exist.
+</details>
+
+## Next lesson
+
+The next lesson runs all of this on a real system. It goes live when SAP's ABAP trial is back. Until then, [CAP](/guides/cap/booking-process) lets you build and run the same ideas on your laptop.
