@@ -1,0 +1,141 @@
+---
+title: "IDocs: how SAP sends its documents"
+summary: "What an IDoc is, the five settings behind it, and how to read a status number at a glance."
+path: pi-po
+status: live
+level: 2
+duration: 35
+prerequisites: [pi-po/esr-and-directory]
+tools: []
+appliesTo: [on-premise, private-cloud]
+---
+
+## Goal
+
+Explain an IDoc's three parts, list the settings that make one leave SAP, and find out why one got stuck.
+
+## Prerequisites
+
+[Lesson 02: How one interface is built](/guides/pi-po/esr-and-directory). The ICO from that lesson. The IDoc side is the same with Integration Suite, so this lesson helps you there too.
+
+## The idea
+
+When HomeCrew creates an invoice, S/4HANA has to tell the bank portal about it. SAP's oldest and still most common way is the **IDoc**, the *Intermediate Document*. It's a container with a fixed form that SAP stores in its database *before* it sends it. That's the good thing about IDocs: whatever happens on the way, there's a record.
+
+### Three parts
+
+| Part | Content | Compare it with |
+| --- | --- | --- |
+| **Control record** | From whom, to whom, what kind | The envelope |
+| **Data records** | The invoice itself, in **segments** | The letter |
+| **Status records** | What happened to it, step by step | The tracking page |
+
+An IDoc has a **basic type** (the form, such as `INVOIC02`) and a **message type** (the meaning, such as `INVOIC`). One form can carry several meanings.
+
+### How it leaves SAP
+
+Five settings stand between "invoice saved" and "IDoc sent". When one is missing, nothing leaves:
+
+| Setting | Tcode | Question it answers |
+| --- | --- | --- |
+| Logical system | `BD54` | What are the systems called? |
+| RFC destination | `SM59` | How do I reach the middleware, technically? |
+| Port | `WE21` | Which door do IDocs use, and which RFC destination is behind it? |
+| Partner profile | `WE20` | For this partner and this message type: send it? Through which port? At once or collected? |
+| Trigger | Output control or a distribution model (`BD64`) | When should one be created? |
+
+The partner profile `WE20` is where most problems are. Learn that screen first.
+
+### Status numbers
+
+You'll know these by heart after a week:
+
+| Outbound | Means | Inbound | Means |
+| --- | --- | --- | --- |
+| `30` | Ready, waiting to be sent | `64` | Arrived, waiting to be processed |
+| `03` | Handed over to the port | `53` | Document posted. Done |
+| `02` | Could not hand it over | `51` | Error in the application |
+| `26` | Error in the structure | `56` | IDoc with errors added, often no partner profile |
+
+Outbound numbers are below 50, inbound numbers are 50 and above. That alone tells you the direction.
+
+Watch out for **`03`**. It means "SAP handed it over". It doesn't mean "it arrived".
+
+## Hands-on
+
+You need an SAP system for the screens, and there's no free one with these settings. Do the exercise on paper. If you have a development system at work, the look-only parts of step 1 are safe.
+
+### 1. Read an IDoc
+
+In `WE02`, choose a date and press Execute. Open one IDoc.
+
+- On the left you see the three parts from above.
+- Open **Status records** and read them from the bottom up. That's the story of this IDoc, in order.
+- Open the last one. The reason for an error is there, often behind the long text.
+
+### 2. Five support calls
+
+For each call, write what the status means and what you do next.
+
+1. Ten invoices are at `30` since midnight.
+2. One invoice is at `03`, and the bank says it never came.
+3. An incoming order is at `51`: *"Customer C1003 is blocked"*.
+4. An incoming order is at `56`.
+5. An order is at `64` for an hour, and all the others too.
+
+<details>
+<summary>How we'd do it</summary>
+
+1. The partner profile says "collect", and the job that sends the collected ones didn't run. Look at the job (program `RSEOUT00`) in `SM37`. Then send them.
+2. SAP did its part. First `SM58`, in case the handover is hanging there. Then the middleware's monitor. After that, the bank.
+3. Not a technical error. Somebody in sales has to decide about the block. After that, process the IDoc again with `BD87`. **Don't change the IDoc to make it pass.**
+4. SAP doesn't know this sender for this message. Compare the control record with `WE20`, letter by letter.
+5. It arrived and nobody processes it. The partner profile says "by background program" and the job (`RBDAPP01`) isn't running.
+</details>
+
+### 3. Draw the chain
+
+Draw the way of an invoice from "saved" to "bank has it", with every station and the tcode or tool where you can see it. Keep the drawing. It's the first thing we open when something's missing.
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| <Tcode title="Display IDocs">WE02</Tcode> or <Tcode title="IDoc lists">WE05</Tcode> | Find and read IDocs | First stop |
+| <Tcode title="Partner profiles">WE20</Tcode> | Who gets what, and how | Most problems end here |
+| <Tcode title="Ports">WE21</Tcode> | The door and its RFC destination | New connections |
+| <Tcode title="Process IDocs again">BD87</Tcode> | Repeat failed ones, or push waiting ones | After the cause is fixed |
+| <Tcode title="IDoc test tool">WE19</Tcode> | Copy an IDoc and send it again, changed | Development only |
+| <Tcode title="IDoc documentation">WE60</Tcode> | What each segment and field means | Writing a mapping |
+| <Tcode title="Transactional RFC errors">SM58</Tcode> | Handovers that hang | Status `03` and nothing arrived |
+
+## Common mistakes
+
+- **Repeating with `BD87` before fixing the cause.** You get the same error, and now two status lines.
+- **Using `WE19` in production.** It creates a real, new IDoc. The customer gets two invoices.
+- **Reading `03` as "delivered".** It left the house. Nothing more.
+- **Correcting data inside the IDoc.** The next one has the same mistake, and the two systems no longer agree.
+
+## Check yourself
+
+<details>
+<summary>1. An IDoc has status `53`. Direction and result?</summary>
+
+Inbound, because it's 50 or above, and successful: the document is posted.
+</details>
+
+<details>
+<summary>2. Which setting decides whether an IDoc is sent at once or collected?</summary>
+
+The outbound part of the partner profile, in `WE20`.
+</details>
+
+<details>
+<summary>3. After a system copy from production to test, someone creates a test invoice. The next day a real customer calls about it. What was forgotten?</summary>
+
+The RFC destination and the port still pointed at the production middleware. After every copy, the addresses in `SM59` have to be changed *before* anyone works on the system.
+</details>
+
+## Next lesson
+
+[When a message doesn't arrive](/guides/pi-po/monitoring) — The IDoc left SAP. Now follow it through PI, and find out what to do when it stops there.

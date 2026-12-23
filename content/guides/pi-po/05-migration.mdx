@@ -1,0 +1,141 @@
+---
+title: "From PI/PO to Integration Suite"
+summary: "What to count first, what moves by itself, what doesn't, and why the dead interfaces are good news."
+path: pi-po
+status: live
+level: 2
+duration: 25
+prerequisites: [pi-po/monitoring, pi-po/esr-and-directory, integration-suite/iflow-anatomy]
+tools: []
+appliesTo: [on-premise, btp]
+---
+
+## Goal
+
+Sort a list of interfaces for migration, choose a way for each one, and name the parts that no tool does for you.
+
+## Prerequisites
+
+[Lesson 04: When a message doesn't arrive](/guides/pi-po/monitoring). How an interface is built, from [How one interface is built](/guides/pi-po/esr-and-directory), and [Inside an iFlow](/guides/integration-suite/iflow-anatomy).
+
+## The idea
+
+HomeCrew has 312 interfaces and until the end of 2027. The first idea is always: "Is there a tool?" There is. SAP has a **migration assessment** that looks at your PI/PO and sorts your interfaces, and **migration tooling** that creates iFlows from existing configurations. Both are part of Integration Suite.
+
+They're useful, and they don't do the project for you. In the assessment, each interface gets one of these results:
+
+| Result | Means | It doesn't mean |
+| --- | --- | --- |
+| **Ready to migrate** | The tool knows all the parts | That it runs without a test |
+| **Adjustment required** | Some parts need your hand | That it's hard |
+| **Evaluation required** | Look at it yourself | That it's impossible |
+
+SAP says it in its own documentation: "ready to migrate" isn't a promise that the tool does everything.
+
+### Count first
+
+The best hour of a migration is the first one. Put all interfaces in a list and ask three questions about each:
+
+1. **Did it run in the last 12 months?** (Twelve, because of year-end closing.) If not, find an owner. If there's no owner, switch it off.
+2. **Is there a standard now?** S/4HANA has APIs that didn't exist when the interface was built, and SAP offers ready-made packages.
+3. **What's left?** That's what you migrate.
+
+It's common that a good part of the list is gone after question 1. Each dead interface you find is work you don't do, don't test and don't pay for.
+
+### What moves well, and what doesn't
+
+| Usually fine | Needs a person |
+| --- | --- |
+| XSLT mappings | Java mappings with their own libraries |
+| Simple message mappings | User-defined functions that read files or databases |
+| HTTP, SOAP, SFTP, IDoc channels | Files on a local folder of the PI server |
+| Plain sender to receiver | Long-running processes (BPM) |
+
+**Local folders** are the classic surprise. PI stands in the data centre and can read `D:\interfaces`. The cloud can't. For systems that must stay reachable inside the company there's the **Cloud Connector**, and the **Edge Integration Cell**, which runs Integration Suite's flows inside your own network.
+
+### Copy or redesign?
+
+Copying keeps the behaviour, and everyone can compare old and new. Redesigning gets rid of ten years of patches. The rule we'd use: **copy the simple ones, redesign the few that hurt**. Doing both at once with all 312 is how projects end up with two platforms in 2030.
+
+## Hands-on
+
+Paper exercise. This is a real workshop, only smaller.
+
+### 1. Sort eight interfaces
+
+For each one, write **switch off**, **use a standard**, **copy** or **redesign**, and one reason.
+
+| # | Interface | Facts |
+| --- | --- | --- |
+| 1 | Stock file from the warehouse to S/4HANA | Every hour, simple mapping, SFTP |
+| 2 | Price list to an old web shop | Last message in March 2023 |
+| 3 | Invoices to the bank portal | 900 a day, XSLT, HTTP |
+| 4 | Employees to the canteen system | A file in a local folder on the PI server |
+| 5 | Orders from malls | Java mapping, 4,000 lines, author has left |
+| 6 | Exchange rates into S/4HANA | Built in 2012 |
+| 7 | Year-end report to the auditors | Runs once a year, in January |
+| 8 | Approval of large orders | BPM process with three steps by people |
+
+<details>
+<summary>One good answer</summary>
+
+1. **Copy.** The perfect first candidate.
+2. **Switch off**, after asking once more. The shop is probably gone.
+3. **Copy**, and test carefully, because there's money in it. Run old and new side by side for a week and compare the results.
+4. **Redesign** the transport: an SFTP server, or the Edge Integration Cell. The mapping can stay.
+5. **Redesign.** Don't translate 4,000 lines. Write down what it does, with the business, and build it new. Much of it will be for customers who left.
+6. **Use a standard.** Look for a ready-made one first.
+7. **Copy**, and mind the date. If you ask in June whether it ran "recently", you'd switch it off.
+8. **Redesign**, and not as an iFlow. People approving things belongs in a workflow tool, such as SAP Build Process Automation.
+</details>
+
+### 2. Plan the proof
+
+For interface 3, write down how you prove that new equals old, before you switch.
+
+<details>
+<summary>What we'd do</summary>
+
+Take 200 real invoices, including the strange ones: credit notes, foreign currency, special characters, very long texts. Send each through both platforms, with the receiver replaced by a file. Compare the results automatically, line by line. Every difference is either a bug or a decision, and somebody from finance signs the decisions.
+</details>
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| Migration Assessment | Reads your PI/PO and sorts the interfaces | The first week |
+| Migration tooling in Cloud Integration | Creates an iFlow from an ICO | For the simple ones |
+| Edge Integration Cell | Runs iFlows inside your own network | Local systems, sensitive data |
+| [SAP Business Accelerator Hub](https://api.sap.com/) | Ready-made packages | Question 2 |
+| Message monitor, last 12 months | What's still alive? | Question 1 |
+
+## Common mistakes
+
+- **Starting with the hardest one "to learn the most".** Start with a simple one that matters to somebody. You need a success and a routine.
+- **Trusting "ready to migrate" without a test.** It's about parts, not about results.
+- **Forgetting the partners.** 40 companies have your old address and your old certificate. Changing them takes longer than your mappings.
+- **Leaving both running "for safety".** One day both send the invoice. Decide on a switch date for each interface, with a way back.
+
+## Check yourself
+
+<details>
+<summary>1. Why look at 12 months and not at 3?</summary>
+
+Because of interfaces that run once a year, such as year-end reports.
+</details>
+
+<details>
+<summary>2. What does the Edge Integration Cell solve?</summary>
+
+It runs Integration Suite's flows inside your own network, close to systems that the cloud can't or mustn't reach.
+</details>
+
+<details>
+<summary>3. The assessment says 280 of 312 are "ready to migrate". The manager reports "90% done". What's the real state of the project?</summary>
+
+Nothing has been moved or tested. 280 say that a tool can create a draft. Every one of them still needs an address, a user, a certificate on the other side, a comparison with the old result, and a switch date. The work is mostly there.
+</details>
+
+## Next lesson
+
+That's what can be taught without a system. The next lessons need one, and they're marked as upcoming. If you'd like to build the new world, go on with [Integration Suite](/guides/integration-suite/why-integration).

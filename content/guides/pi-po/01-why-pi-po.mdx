@@ -1,0 +1,122 @@
+---
+title: "What PI/PO is and why it's still everywhere"
+summary: "One server in the middle of a thousand interfaces. What it does, which parts it has, and why you should learn it in 2026."
+path: pi-po
+status: live
+level: 1
+duration: 20
+prerequisites: [integration-suite/why-integration]
+tools: []
+appliesTo: [on-premise, private-cloud]
+---
+
+## Goal
+
+Say what PI/PO does, name its main parts, and explain why companies still run it and why they're leaving.
+
+## Prerequisites
+
+[Why systems need something in between](/guides/integration-suite/why-integration).
+
+## The idea
+
+HomeCrew put in its first integration platform years before there was a cloud to put it in. It stands in the company's own data centre and moves orders, invoices and stock figures between SAP and everything else. Hundreds of interfaces, day and night. Nobody talks about it until it stops.
+
+That platform is **SAP PI**, *Process Integration*. Together with SAP's older tools for processes and rules it's called **SAP PO**, *Process Orchestration*. People say "PI", "PO", "PI/PO" or even its first name, "XI", and mostly mean the same server.
+
+It does the same jobs as Integration Suite: connect, transform, route, handle errors, watch. The words are different:
+
+| Job | In PI/PO | In Integration Suite |
+| --- | --- | --- |
+| Where you describe the structures and mappings | **Enterprise Services Repository** (ESR) | Inside the iFlow, or as a reusable artifact |
+| Where you say who talks to whom | **Integration Directory** (ID) | Inside the iFlow |
+| One configured interface | **Integrated Configuration** (ICO) | iFlow |
+| The part that speaks a protocol | **Communication channel** with an adapter | Channel with an adapter |
+| The list of systems | **System Landscape Directory** (SLD) | Not needed |
+| Watching messages | **Message monitor** (`/pimon`) | Monitor Message Processing |
+
+### Why learn it now?
+
+SAP's regular support for PI/PO 7.5 ends on **31 December 2027**. Companies can pay for extended support until the end of **2030**. So this is a platform with an end date, and that's exactly why people who understand it are needed: someone has to keep it running until then, and someone has to move hundreds of interfaces off it.
+
+You can't move an interface you can't read. This path teaches you to read them.
+
+### Two generations
+
+Older systems have two engines, one in ABAP and one in Java. This is called **dual-stack**, and messages can pass through both. Newer ones have only the Java part. Ask this first on a new project, because it decides where you look for a message.
+
+| | Dual-stack PI | Java-only PO or AEX |
+| --- | --- | --- |
+| Messages run through | ABAP and Java engine, or only Java with an ICO | Java |
+| You search in | `SXMB_MONI` **and** the message monitor | The message monitor |
+
+## Hands-on
+
+There's no free PI/PO system that you can run at home. These lessons are for reading, and for having open next to a real system if your work gives you one.
+
+### 1. Ask the five questions
+
+On your first day with an existing PI/PO landscape, find the answers to these. If you have no system, write down whom you'd ask.
+
+1. Dual-stack or Java-only?
+2. Which release and support package?
+3. How many ICOs, and how many had a message in the last 90 days?
+4. Who gets the alerts, and does anybody read them?
+5. Is there a migration plan with a date?
+
+<details>
+<summary>Why these five</summary>
+
+1 decides where you search. 2 decides what's supported and which migration tools work. 3 is usually a surprise: a good part of the interfaces is dead, and you don't migrate the dead. 4 tells you how problems are found today, often by an angry phone call. 5 decides whether you repair something or replace it.
+</details>
+
+### 2. Translate a sentence
+
+A colleague says: *"The ICO for the invoice IDoc fails in the receiver channel. The mapping is fine, I tested it in the ESR."* Say it in your own words, without PI terms.
+
+<details>
+<summary>One good answer</summary>
+
+"The interface that sends invoices out of SAP breaks at the last step, when it tries to reach the other system. The translation from our format to theirs works." So you'd look at the address, the password, the network, or the other side.
+</details>
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| `http://<host>:<port>/dir` | Start page for the ESR, the Directory and the SLD | Every day |
+| `http://<host>:<port>/pimon` | Monitoring start page | Every day |
+| `http://<host>:<port>/nwa` | Administration of the Java server | Certificates, logs, destinations |
+| <Tcode title="Messages in the ABAP engine">SXMB_MONI</Tcode> | Find a message on a dual-stack PI, and proxies on any SAP system | "It's not in the message monitor" |
+| <Tcode title="Test the connection to the SLD">SLDCHECK</Tcode> | Can this system reach the landscape directory? | After a system copy |
+
+## Common mistakes
+
+- **Searching in one engine only.** On dual-stack, a message can be stuck in the other one.
+- **"It ends in 2027, so I don't touch it."** It carries the invoices until the day it's replaced.
+- **Changing a shared object for one interface.** A structure in the ESR may be used by twenty others. Look at *Where-Used* first.
+- **Promising that extended support is automatic.** It's an option that somebody has to buy.
+
+## Check yourself
+
+<details>
+<summary>1. What's the difference between the ESR and the Integration Directory?</summary>
+
+The ESR describes *what* is exchanged: structures and mappings. The Directory says *who* exchanges it with whom, and through which channels.
+</details>
+
+<details>
+<summary>2. HomeCrew hasn't bought extended support. What changes on 1 January 2028?</summary>
+
+Nothing visible. The server runs on. But there are no more regular corrections, also not for security, and that's a risk on a server that sees every invoice.
+</details>
+
+<details>
+<summary>3. A manager plans the migration like this: "312 interfaces, two days each". What's wrong with the plan before anyone starts?</summary>
+
+He counts interfaces that nobody uses, and he thinks they're all alike. Some take an hour. Others have ten years of special rules in a mapping that nobody understands any more. Sort them first.
+</details>
+
+## Next lesson
+
+[How one interface is built](/guides/pi-po/esr-and-directory) — Next, what's inside the ESR, and how one interface is put together from its pieces.
