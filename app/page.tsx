@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Section from "./components/Section";
-import Upcoming from "./components/Upcoming";
 import Feature from "./components/home/Feature";
 import Panel from "./components/home/Panel";
 import BtpLabPreview from "./components/home/BtpLabPreview";
@@ -65,11 +64,9 @@ export default function Home() {
             href="/labs"
             cta="see labs"
             preview={
-              <Upcoming label="First lab · upcoming">
-                <Panel caption="fullstacksap.com/labs/btp-landscape">
-                  <BtpLabPreview />
-                </Panel>
-              </Upcoming>
+              <Panel caption="fullstacksap.com/labs/btp-landscape">
+                <BtpLabPreview />
+              </Panel>
             }
           />
         </div>

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Section from "../../components/Section";
 import BtpLandscapeLab from "../../components/labs/BtpLandscapeLab";
+import { TRACK } from "../../components/labs/btpTrack.mjs";
+import type { Track } from "../../components/labs/BtpTrack";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -23,7 +25,7 @@ export default function BtpLandscapeLabPage() {
         intro={
           <>
             Most BTP tickets are not code bugs. A role is missing, a destination has the wrong name, a Cloud Connector
-            dropped. Switch off one piece at a time and learn the symptom it causes. Then try <em>Mystery fault</em>: you
+            dropped. Below, the ball is one request and every gate is a piece it needs. Drop a gate, see where the request stops, and learn the symptom it causes. Then try <em>Mystery fault</em>: you
             get only the symptom and have to name the piece.
           </>
         }
@@ -33,7 +35,7 @@ export default function BtpLandscapeLabPage() {
           </Link>
         }
       >
-        <BtpLandscapeLab />
+        <BtpLandscapeLab track={TRACK as Track} />
         <p className="mt-10 max-w-2xl text-[14px] leading-relaxed text-dim">
           This is a model, not a live system. The symptoms are described, not quoted, because exact messages change
           between releases. The checks are the ones you&apos;d run on a real subaccount.

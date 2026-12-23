@@ -11,6 +11,7 @@ The project is called **fullstackSAP** (one word, "SAP" in capitals), never "Ful
 | Write or restructure a lesson or learning path | `sap-lesson-author` + `sap-senior-voice` |
 | Add a hands-on step or an external link | `sap-free-resources` |
 | Write any example, sample data, scenario or exercise | `homecrew-case` |
+| Build or change a lab | `sap-3d-lab` |
 
 ## Mission
 
@@ -46,6 +47,7 @@ app/                     routes (App Router)
 components/ui/           shadcn primitives
 components/reactbits/    React Bits components (keep the source header comment)
 lib/                     content loaders and config
+  anatomy/               vendored isometric drawing kit for labs (MIT; don't edit)
   guides.ts  blog.ts  tracks.ts  site.ts  mdx-components.tsx
 content/
   guides/<path>/NN-<lesson>.mdx   lessons; NN sets the order
@@ -56,7 +58,7 @@ public/
   certs/                 certification badge images supplied by Ariff
 assets/fonts/            fonts for generated share images (OFL)
 .github/                 CI, issue and PR templates, CODEOWNERS
-.claude/skills/          the five skills listed above
+.claude/skills/          the six skills listed above
 ```
 
 Contributor-facing docs: `README.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`,
