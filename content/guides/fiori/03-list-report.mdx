@@ -1,0 +1,185 @@
+---
+title: "A list report Nadia can use"
+summary: "Pick the filters, sort by date, colour the status and take away the button nobody should press."
+path: fiori
+status: live
+level: 2
+duration: 25
+prerequisites: [fiori/first-elements-app]
+tools: [local-cap]
+appliesTo: [btp, public-cloud, private-cloud]
+lastVerified: 2026-12-23
+---
+
+## Goal
+
+Give a list report useful filters, a sensible order and coloured statuses, all from annotations.
+
+## Prerequisites
+
+[Lesson 02: Your first Fiori elements app](/guides/fiori/first-elements-app). The app from that lesson, with `cds watch` running.
+
+## The idea
+
+Nadia opens the list at 7:30. Her questions are always the same: *what's new, what's today, who's free?* The plain list shows the jobs. It doesn't answer the questions.
+
+You answer them with annotations. Each one describes the data, and the list report decides how to draw it:
+
+| Annotation | What Nadia gets |
+| --- | --- |
+| `UI.SelectionFields` | The filters shown at the top |
+| `UI.PresentationVariant` | The order when the page opens |
+| `Criticality` on a column | Colour on the status |
+| `@title` | One label for a field, used everywhere |
+| `Capabilities.DeleteRestrictions` | No Delete button |
+
+### Colour is data
+
+The annotation can't say "orange". It points at a **number** in the row, and the number means a colour:
+
+| Number | Meaning | Colour |
+| --- | --- | --- |
+| 0 | Neutral | Grey |
+| 1 | Negative | Red |
+| 2 | Critical | Orange |
+| 3 | Positive | Green |
+| 5 | Information | Blue |
+
+So the service has to work out the number for every booking. A `case` in the service does it, in one place. If an app on another device shows the same jobs, it gets the same colours.
+
+## Hands-on
+
+### 1. Let the service work out the colour
+
+**Where:** `srv/job-service.cds` (replace the file)
+**Free?** Yes, local (`local-cap`).
+
+```cds
+using { homecrew as hc } from '../db/schema';
+
+@requires: 'Dispatcher'
+service JobService {
+  @restrict: [{ grant: ['READ', 'UPDATE'], to: 'Dispatcher' }]
+  entity Bookings as select from hc.Bookings {
+    *,
+    // 1 red, 2 orange, 3 green, 5 blue: the colours Fiori knows
+    case status
+      when 'NEW'         then 2
+      when 'IN_PROGRESS' then 5
+      when 'DONE'        then 3
+      when 'CANCELLED'   then 1
+      else 0
+    end as statusColor : Integer
+  };
+
+  @readonly entity Customers as projection on hc.Customers;
+  @readonly entity Services  as projection on hc.Services;
+}
+```
+
+`as projection on` became `as select from`, because a `case` needs a real select. `*` keeps every field you had.
+
+The colours follow what Nadia has to do. `NEW` is orange because someone is waiting for her. `DONE` is green because nobody is. `ASSIGNED` stays grey: fine, nothing to do.
+
+### 2. Describe the list
+
+**Where:** `app/annotations.cds` (replace the file)
+
+```cds
+using JobService from '../srv/job-service';
+
+annotate JobService.Bookings with @(
+  UI.HeaderInfo: {
+    TypeName      : 'Job',
+    TypeNamePlural: 'Jobs'
+  },
+  UI.SelectionFields: [ status, preferredDate, technician ],
+  UI.LineItem: [
+    { Value: ID,            Label: 'Booking' },
+    { Value: customer.name, Label: 'Customer' },
+    { Value: service.name,  Label: 'Service' },
+    { Value: preferredDate },
+    { Value: status, Criticality: statusColor },
+    { Value: technician }
+  ],
+  UI.PresentationVariant: {
+    SortOrder     : [ { Property: preferredDate, Descending: false } ],
+    Visualizations: [ '@UI.LineItem' ]
+  },
+  Capabilities.DeleteRestrictions.Deletable: false
+) {
+  ID            @title: 'Booking';
+  preferredDate @title: 'Date';
+  status        @title: 'Status';
+  technician    @title: 'Technician';
+  address       @title: 'Address';
+  problem       @title: 'Problem';
+  statusColor   @UI.Hidden;
+}
+```
+
+The second block, after `) {`, gives each field its label once. That's why `preferredDate` in the table no longer needs one. `statusColor` is hidden, so nobody sees a column with the number 2 in it.
+
+### 3. Look at it
+
+Reload **http://localhost:4004/jobs/webapp/index.html** as nadia.
+
+**Expected:**
+
+- Three filters: Status, Date, Technician.
+- The oldest date first: Mr Tan's plumbing job from 10 December at the top.
+- `DONE` in green, `ASSIGNED` in grey, `NEW` in orange.
+- No Delete button.
+
+Type `NEW` in the Status filter and press **Go**. One job is left.
+
+### 4. Check that Delete is really gone
+
+A missing button isn't protection. Ask the service directly:
+
+```bash
+curl -i -X DELETE -u nadia: "http://localhost:4004/odata/v4/job/Bookings(1)"
+```
+
+**Expected:** `405 Method Not Allowed`. CAP reads the same annotation and refuses the call. One line took away the button and closed the door behind it.
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| `UI.SelectionFields` | Default filters | Every list report |
+| `UI.PresentationVariant` | Default sort order | Every list report |
+| `Criticality` | Colour for a value | Statuses, due dates, stock |
+| `Capabilities.*Restrictions` | Say what a client may not do | Read-only or no-delete lists |
+| `/odata/v4/job/$metadata` | See the annotations as the app sees them | When a page ignores your annotation |
+
+## Common mistakes
+
+- **Ten filters.** People use two or three. The rest are still there under *Adapt Filters*.
+- **Colouring everything.** If every row is orange, orange means nothing. Colour only what needs action.
+- **Working out the colour in the app.** The next app will do it differently. Put it in the service.
+- **`Criticality: 2` as a fixed number.** Every row turns orange. Point it at a field.
+
+## Check yourself
+
+<details>
+<summary>1. Where does the text "Date" above the date column come from now?</summary>
+
+From `@title: 'Date'` on `preferredDate`, in the second block of the annotations. The filter bar uses the same one.
+</details>
+
+<details>
+<summary>2. Nadia says "I filter by customer all the time". What do you change?</summary>
+
+Add the field to `UI.SelectionFields`, for example `customer_ID`. Nothing in the app folder changes.
+</details>
+
+<details>
+<summary>3. HomeCrew adds a status `ON_HOLD`. You add it to the list of allowed values and nothing else. What does Nadia see?</summary>
+
+`ON_HOLD` in grey, because the `case` falls through to `else 0`. No error, no warning. She'd miss jobs that are waiting for a spare part, which is why a new status is never only one change.
+</details>
+
+## Next lesson
+
+[An object page for one job](/guides/fiori/object-page) — Clicking a row does nothing yet. Next, the page behind it.
