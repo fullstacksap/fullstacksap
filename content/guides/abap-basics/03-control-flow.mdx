@@ -1,0 +1,156 @@
+---
+title: "Decisions and loops"
+summary: "IF, CASE, COND and SWITCH, and the loops that don't run over a table."
+path: abap-basics
+status: live
+level: 1
+duration: 15
+prerequisites: [abap-basics/data-types]
+tools: [local-abap]
+appliesTo: [private-cloud, on-premise]
+lastVerified: 2026-12-23
+---
+
+## Goal
+
+Make a program decide with `IF` and `CASE`, write short decisions with `COND` and `SWITCH`, and repeat work with `DO` and `WHILE`.
+
+## Prerequisites
+
+[Lesson 02: Data types](/guides/abap-basics/data-types).
+
+## The idea
+
+A job comes in: air-con, 5 hours. Two questions: how big is it, and who goes? The first is about **ranges** (more than 4 hours, more than 8). The second is about **one value** (which trade).
+
+- **`IF`** is for conditions: ranges, several fields, "and" and "or".
+- **`CASE`** is for one variable with a list of values.
+
+Both are statements: they do something. Often you only want a **value**, such as the hourly rate. For that, ABAP has two expressions you can put on the right side of an `=`:
+
+| | Compares one variable | Checks conditions |
+| --- | --- | --- |
+| Statement, does something | `CASE` | `IF` |
+| Expression, gives a value | `SWITCH` | `COND` |
+
+The expressions came with ABAP 7.40. In older programs you'll see long `IF` blocks that only fill one variable. Both are correct. The expression is shorter and shows at a glance that it fills one thing.
+
+## Hands-on
+
+### 1. Write and run it
+
+**Where:** `src/zhc_control.prog.abap`
+**Free?** Yes, local (`local-abap`).
+
+```abap
+REPORT zhc_control.
+
+DATA(trade) = `AIRCON`.
+DATA(hours) = 5.
+
+IF hours > 8.
+  WRITE / `Two-day job`.
+ELSEIF hours > 4.
+  WRITE / `Full-day job`.
+ELSE.
+  WRITE / `Half-day job`.
+ENDIF.
+
+CASE trade.
+  WHEN `AIRCON`.
+    WRITE / `Send Kumar`.
+  WHEN `PLUMBING` OR `CLEANING`.
+    WRITE / `Send Faizal`.
+  WHEN OTHERS.
+    WRITE / `Ask the dispatcher`.
+ENDCASE.
+
+DATA(rate) = SWITCH i( trade WHEN `AIRCON` THEN 90 WHEN `PLUMBING` THEN 80 ELSE 60 ).
+DATA(size) = COND string( WHEN hours > 8 THEN `large` WHEN hours > 4 THEN `medium` ELSE `small` ).
+WRITE / |{ size } job, { hours } hours at { rate }: { hours * rate }|.
+
+DO 3 TIMES.
+  WRITE / |Reminder { sy-index }|.
+ENDDO.
+
+DATA(left) = hours.
+WHILE left > 0.
+  left = left - 2.
+ENDWHILE.
+WRITE / |Left after the loop: { left }|.
+```
+
+```bash
+npm run abap zhc_control
+```
+
+**Expected:**
+
+```
+Full-day job
+Send Kumar
+medium job, 5 hours at 90: 450
+Reminder 1
+Reminder 2
+Reminder 3
+Left after the loop: -1
+```
+
+### 2. Read the parts that surprise people
+
+- In `SWITCH i( ... )` the `i` is the type of the result. In `COND string( ... )` it's `string`. Write `#` when ABAP can work the type out itself.
+- `sy-index` counts the rounds of a `DO` or `WHILE`. It's one of the **system fields**: variables ABAP fills for you, all starting with `sy-`.
+- `Left after the loop: -1`. The value goes 5, 3, 1, -1. The condition is checked **before** each round, and 1 is still greater than 0, so the loop ran once more.
+
+### 3. Change it
+
+1. Set `trade` to `` `ROOFING` ``. Which lines change, and what is the rate?
+2. Set `hours` to 8. Is that a full day or two days? Look at the comparison sign before you run it.
+
+**You should see:** `Ask the dispatcher` and a rate of 60, both from the "everything else" branch. With 8 hours: `Full-day job`, because 8 is not greater than 8.
+
+<Callout type="tip">
+Always write `WHEN OTHERS`. One day HomeCrew adds roofing, and a `CASE` without it does nothing at all: no technician, no message, no error. Make the unexpected case visible.
+</Callout>
+
+## Tcodes and tools
+
+| Statement | What it is for | When you'll use it |
+| --- | --- | --- |
+| `IF` / `ELSEIF` / `ELSE` | Conditions | Every program |
+| `CASE` / `WHEN OTHERS` | One variable, many values | Status and type fields |
+| `COND`, `SWITCH` | A value that depends on something | Filling one field |
+| `DO n TIMES`, `WHILE` | Repeat | Rarely: most ABAP loops run over tables |
+| `EXIT`, `CONTINUE` | Leave the loop, or skip to the next round | Inside any loop |
+| `IS INITIAL` | "Is it empty?" for any type | Checking input |
+
+## Common mistakes
+
+- **`ELSE IF` as two words.** It opens a second `IF` that needs its own `ENDIF`. Write `ELSEIF`.
+- **`COND` without `ELSE`.** If nothing matches you get the empty value of the type: 0, or an empty text.
+- **An endless `WHILE`.** If nothing in the loop changes the condition, it never stops. A real system cancels a dialog program after a time limit, with a `TIME_OUT` dump.
+- **Checking "empty" with `= ''`.** Use `IS INITIAL`. It works for numbers, dates and tables too.
+
+## Check yourself
+
+<details>
+<summary>1. You need the text "urgent" when a job is an emergency or due today. `COND` or `SWITCH`?</summary>
+
+`COND`, because there are two different conditions. `SWITCH` compares one variable with fixed values.
+</details>
+
+<details>
+<summary>2. What does `sy-index` contain in the second round of `DO 3 TIMES`?</summary>
+
+2.
+</details>
+
+<details>
+<summary>3. A `SWITCH i( ... )` for the rate lists only `AIRCON`, with no `ELSE`. What is the rate for a plumbing job, and what does the customer see?</summary>
+
+0, the empty value of an integer, because nothing matched. The customer gets a free job, and nothing in the program complains.
+</details>
+
+## Next lesson
+
+[Structures and internal tables](/guides/abap-basics/internal-tables) — the feature that makes ABAP different: tables inside your program.
