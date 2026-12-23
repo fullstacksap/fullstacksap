@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Check, RotateCcw, Shuffle, X } from "lucide-react";
+import BtpTrack, { type Track } from "./BtpTrack";
 import { PIECES, SCENARIO, type Piece } from "./btpLab";
 
 type Mode = "explore" | "mystery";
@@ -24,7 +25,7 @@ function Text({ s }: { s: string }) {
   );
 }
 
-export default function BtpLandscapeLab() {
+export default function BtpLandscapeLab({ track }: { track: Track }) {
   const [off, setOff] = useState<Set<string>>(new Set());
   const [mode, setMode] = useState<Mode>("explore");
   const [mystery, setMystery] = useState<string | null>(null);
@@ -34,14 +35,14 @@ export default function BtpLandscapeLab() {
     mode === "mystery" ? PIECES.find((p) => p.id === mystery) : PIECES.find((p) => off.has(p.id));
   const brokenIndex = broken ? PIECES.indexOf(broken) : -1;
 
-  function toggle(id: string) {
+  const toggle = useCallback((id: string) => {
     setOff((s) => {
       const n = new Set(s);
       if (n.has(id)) n.delete(id);
       else n.add(id);
       return n;
     });
-  }
+  }, []);
   function newMystery() {
     const pick = PIECES[Math.floor(Math.random() * PIECES.length)];
     setMode("mystery");
@@ -55,7 +56,21 @@ export default function BtpLandscapeLab() {
     setGuess(null);
   }
 
+  // A hidden fault keeps every gate up and the ball parked, so the machine never gives the answer away.
+  const hidden = mode === "mystery" && guess === null;
+  const closed = PIECES.map((p) => (mode === "mystery" ? guess !== null && p.id === mystery : off.has(p.id)));
+
   return (
+    <div className="space-y-8">
+      <BtpTrack
+        track={track}
+        closed={closed}
+        hidden={hidden}
+        onGate={(i) => {
+          if (mode === "explore") toggle(PIECES[i].id);
+          else if (guess === null) setGuess(PIECES[i].id);
+        }}
+      />
     <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       {/* Pieces, in request order */}
       <section aria-labelledby="pieces" className="min-w-0">
@@ -131,7 +146,7 @@ export default function BtpLandscapeLab() {
           })}
         </ol>
         {mode === "explore" && (
-          <p className="mt-3 text-[13px] text-dim">Untick a piece to break it. The request stops at the first broken one.</p>
+          <p className="mt-3 text-[13px] text-dim">Untick a piece, or click its gate, to break it. The request stops at the first broken one.</p>
         )}
       </section>
 
@@ -196,6 +211,7 @@ export default function BtpLandscapeLab() {
           )}
         </div>
       </section>
+    </div>
     </div>
   );
 }

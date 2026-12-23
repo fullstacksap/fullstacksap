@@ -58,7 +58,7 @@ Open a **Write or claim a lesson** issue with the path, the lesson and a short
 outline. A maintainer replies and assigns it to you, so two people don't write
 the same lesson. If you go quiet for three weeks, the lesson is freed up again.
 
-### 2. Read the three style guides
+### 2. Read the style guides
 
 They're short, and reviews check against them:
 
@@ -66,6 +66,7 @@ They're short, and reviews check against them:
 - [`sap-senior-voice`](.claude/skills/sap-senior-voice/SKILL.md): how the writing sounds, SAP product names, banned phrases
 - [`sap-free-resources`](.claude/skills/sap-free-resources/SKILL.md): which free systems exist right now and the link rules
 - [`homecrew-case`](.claude/skills/homecrew-case/SKILL.md): HomeCrew, the fictional company every example uses, with its org units and master data
+- [`sap-3d-lab`](.claude/skills/sap-3d-lab/SKILL.md): how a lab works (break a piece, read the symptom, find the check) and how its machine is drawn
 
 ### 3. Create the file
 

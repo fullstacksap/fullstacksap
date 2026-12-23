@@ -1,0 +1,57 @@
+/* Isometric lab figures (anatomy kit). Kit classes, mapped to this site's tokens. */
+.anatomy {
+  --an-paper: var(--card);
+  --an-0: #dcdcd9;
+  --an-1: #e5e5e2;
+  --an-2: #ededea;
+  --an-3: #f4f4f1;
+  --an-top: #ffffff;
+  --an-hi: #26262a;
+  --an-mid: #8a8a8f;
+  --an-lo: #b4b4b8;
+  --an-faint: #d4d4d6;
+  --an-halo: rgba(138, 138, 128, 0.32);
+}
+.dark .anatomy {
+  --an-0: #131316;
+  --an-1: #19191d;
+  --an-2: #202025;
+  --an-3: #27272d;
+  --an-top: #2d2d34;
+  --an-hi: #ededee;
+  --an-mid: #8a8a94;
+  --an-lo: #5c5c66;
+  --an-faint: #3d3d45;
+  --an-halo: rgba(0, 0, 0, 0.85);
+}
+.anatomy svg path,
+.anatomy svg circle { vector-effect: non-scaling-stroke; }
+.anatomy .iso-fill { fill: var(--an-paper); }
+.anatomy .iso-shade[data-shade="0"] { fill: var(--an-0); }
+.anatomy .iso-shade[data-shade="1"] { fill: var(--an-1); }
+.anatomy .iso-shade[data-shade="2"] { fill: var(--an-2); }
+.anatomy .iso-shade[data-shade="3"] { fill: var(--an-3); }
+.anatomy .iso-top { fill: var(--an-top); }
+.anatomy .iso-halo { fill: var(--an-halo); filter: blur(9px); }
+.anatomy .iso-line { fill: none; stroke: var(--an-lo); stroke-width: 0.7px; stroke-linecap: round; stroke-linejoin: round; }
+.anatomy .iso-line[data-tone="hi"] { stroke: var(--an-hi); }
+.anatomy .iso-line[data-tone="mid"] { stroke: var(--an-mid); }
+.anatomy .iso-line[data-tone="faint"] { stroke: var(--an-faint); }
+.anatomy .iso-dots circle { fill: var(--an-hi); opacity: 0.45; }
+.anatomy .iso-face-text { fill: var(--an-mid); font-family: var(--font-mono); letter-spacing: 0.04em; }
+.anatomy .iso-face-text[data-tone="hi"] { fill: var(--an-hi); }
+
+/* Lab 01: the ball track */
+.anatomy .track-ball { fill: var(--primary); stroke: var(--brand-text); stroke-width: 1px; }
+.anatomy .track-shine { fill: #ffffff; opacity: 0.55; }
+.anatomy .track-void { fill: var(--an-0); }
+.anatomy .track-lamp { fill: var(--an-0); stroke: var(--an-mid); stroke-width: 0.7px; transition: fill 150ms; }
+.anatomy .track-lamp[data-state="passed"] { fill: var(--live); }
+.anatomy .track-lamp[data-state="stopped"] { fill: var(--destructive); }
+.anatomy [data-down] .track-blade .iso-edge { stroke: var(--destructive); stroke-width: 1.6px; }
+.anatomy [data-mouth]:not([data-on]) { display: none; }
+.anatomy .track-hit { fill: transparent; cursor: pointer; }
+.anatomy .track-hit:hover { fill: var(--hover); }
+@media (prefers-reduced-motion: no-preference) {
+  .anatomy [data-blade] { transition: transform 220ms cubic-bezier(0.5, 0, 0.75, 0); }
+}

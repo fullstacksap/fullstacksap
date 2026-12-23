@@ -100,6 +100,7 @@ Reuse these. Build a new one only when none fits, and add it to this list.
 | **SystemFlow** | MDX and landing | Animated Beam diagram for system-to-system flows (see below). Landing version: `app/components/home/SapLandscape.tsx`. |
 | `Callout`, `Tcode` | `lib/mdx-components.tsx` | Available in every MDX file without importing. |
 | `CodeBlock` | `app/components/mdx/CodeBlock.tsx` | Renders every fenced code block. |
+| `BtpTrack` | `app/components/labs/BtpTrack.tsx` | Lab 01's machine: a ball rolls through seven gates and stops at the first broken one. New labs follow the `sap-3d-lab` skill. |
 | `ProfileCard` | `components/reactbits/` | About page only. |
 | `Hero`, `SapMark`, `SapDiagram` | `app/components/home/` | Landing hero. "SAP" in the headline is the 3D mark; clicking it lights the Stripe-style system map (zones, routed lines, labelled pills, three link types: integration / migration / development). Click again to reset. |
 | `HeroHeadline` | `app/components/home/HeroHeadline.tsx` | The H1: two React Bits `StrokeText` lines (blue outline draws, fill wipes in, redraws on hover). One font size for both lines, fitted to the container; real text in an sr-only span. |
