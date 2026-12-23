@@ -1,0 +1,137 @@
+---
+title: "Destinations and the Cloud Connector"
+summary: "How an app in the cloud reaches a system in the basement, without opening the firewall."
+path: btp-admin
+status: live
+level: 2
+duration: 30
+prerequisites: [btp-admin/entitlements, btp-admin/account-model]
+tools: []
+appliesTo: [btp, private-cloud, on-premise]
+---
+
+## Goal
+
+Follow a call from a BTP app to a system in the company network, name the settings on the way, and find the broken one.
+
+## Prerequisites
+
+[Lesson 02: Entitlements, quotas and what things cost](/guides/btp-admin/entitlements). Subaccounts from [Global account, subaccount, space](/guides/btp-admin/account-model).
+
+## The idea
+
+The booking app needs prices from HomeCrew's S/4HANA. That system stands in the company network, and nobody on the internet can reach it. That's good and should stay that way. So how does the app get in?
+
+It doesn't. The company network calls *out*, and keeps the line open.
+
+### The Cloud Connector
+
+The **Cloud Connector** is a small program that HomeCrew installs in its own network. It opens a secure connection from inside to one subaccount. Through that tunnel, the subaccount can send requests back. No port in the firewall is opened from outside.
+
+It also has a list of what may be reached, and the list starts **empty**. For each system you say:
+
+| Setting | Question | Example |
+| --- | --- | --- |
+| **Internal host** | What's the real name inside? | `s4prod.homecrew.example:44300` |
+| **Virtual host** | What do we call it outside? | `s4-prices:443` |
+| **Resources** | Which paths may be used? | `/sap/opu/odata4/homecrew/prices/` |
+
+The virtual name hides the real one. And the list of paths is your protection. If only `/prices/` is open, nobody reaches the rest, even with a correct password.
+
+### The destination
+
+A **destination** is a saved address with login data, stored in the subaccount. The app says "call `S4_PRICES`". It knows neither the address nor the password.
+
+| Field | Value |
+| --- | --- |
+| Name | `S4_PRICES` |
+| URL | `http://s4-prices:443` |
+| Proxy type | **OnPremise**: go through the Cloud Connector. The other value is *Internet* |
+| Authentication | How to log in, for example with a technical user, or as the person who's using the app |
+
+In DEV the same name points to the test system. In PROD it points to the real one. **The app stays the same, only the destination differs.**
+
+### Who is calling?
+
+With a technical user, S/4HANA sees one name for all requests. That's fine for a price list. For anything where it matters *who* did it, use **principal propagation**: the person's identity travels along, and S/4HANA checks that person's own rights. It takes more work to set up, and auditors love it.
+
+## Hands-on
+
+### 1. Draw the way
+
+No system needed. Draw the way of one request from the booking app to S/4HANA with these stations: app, destination, Cloud Connector, firewall, S/4HANA. Write at each station which name is used, the virtual or the real one.
+
+<details>
+<summary>Answer</summary>
+
+App ("`S4_PRICES`") → destination (`s4-prices:443`, OnPremise) → tunnel, opened from the inside through the firewall → Cloud Connector (is `s4-prices` in the list? is the path allowed?) → `s4prod.homecrew.example:44300` → S/4HANA checks the user.
+
+The real name appears only after the Cloud Connector.
+</details>
+
+### 2. Find the broken station
+
+Match each symptom with a station and a first check.
+
+1. All apps in the subaccount lost the connection at 14:05.
+2. Only this path fails with `403`, and other paths on the same system work.
+3. `401` from S/4HANA, since the first of the month.
+4. It works in DEV. In PROD the app says it can't find the destination.
+5. The destination's connection check is fine, and the app still gets an empty list.
+
+<details>
+<summary>How we'd do it</summary>
+
+1. **Cloud Connector.** Is the program running, and is it connected to the subaccount? One cause for all.
+2. **Cloud Connector, resources.** The path isn't in the list, or "subpaths" isn't ticked.
+3. **Login data.** On the first of the month, passwords expire. Check the technical user in `SU01`.
+4. **Destination.** It was never created in the PROD subaccount, or its name differs by one letter.
+5. **S/4HANA.** The connection works. The user probably isn't allowed to see this data, and an empty list is how that looks.
+</details>
+
+### 3. Break it yourself
+
+In [Lab 01](/labs/btp-landscape), break the Cloud Connector and watch which parts stop, and which don't.
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| Cockpit → Connectivity → Destinations | Create and check destinations | Each new connection |
+| Cockpit → Connectivity → Cloud Connectors | Is one connected? | First look in an outage |
+| Cloud Connector administration (`https://<host>:8443`) | Systems, paths, logs | On the company's side |
+| <Tcode title="User maintenance">SU01</Tcode> | Is the technical user locked or expired? | `401` |
+| <Tcode title="ICM monitor">SMICM</Tcode> | Did the request reach the ABAP system at all? | "S/4HANA doesn't answer" |
+| <Tcode title="HTTP services">SICF</Tcode> | Is the service active? | `403` or `404` from ABAP |
+
+## Common mistakes
+
+- **Opening `/` with all subpaths "to get it working".** Now everything on that system can be reached. Nobody ever closes it again.
+- **Writing `https://` in the destination.** With *OnPremise* the address must start with `http://`. The tunnel is encrypted anyway, and the Cloud Connector can still use HTTPS for the last part.
+- **One technical user for all apps.** When its password expires, everything stops, and in the log you can't tell who did what.
+- **One Cloud Connector on somebody's server.** It's part of production now. Install a second one as a shadow, and watch it.
+- **Expecting the connection check to test everything.** It mostly tells you that something answers at that address. It doesn't test your path or your rights.
+
+## Check yourself
+
+<details>
+<summary>1. Why doesn't HomeCrew have to open its firewall for incoming calls?</summary>
+
+Because the Cloud Connector opens the connection from the inside. The requests travel back through the same tunnel.
+</details>
+
+<details>
+<summary>2. The same app runs in DEV and PROD and calls different systems. Where's the difference?</summary>
+
+In the destination of each subaccount. It has the same name and another address.
+</details>
+
+<details>
+<summary>3. The Cloud Connector's list has the path `/sap/opu/odata4/homecrew/` with all subpaths. A developer publishes a new service under that path, for tests, showing all employees' salaries. What has happened?</summary>
+
+It can be reached from the cloud at once, and nobody approved it. Only the user's rights in S/4HANA are still in the way. Open exact paths, so that a new service needs a decision.
+</details>
+
+## Next lesson
+
+[Users, roles and role collections](/guides/btp-admin/roles-and-users) — The systems know each other. The last question is about people: who may do what?

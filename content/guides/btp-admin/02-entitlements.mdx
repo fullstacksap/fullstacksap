@@ -1,0 +1,127 @@
+---
+title: "Entitlements, quotas and what things cost"
+summary: "Why a service isn't in the list, what a plan is, and how to avoid the invoice that nobody expected."
+path: btp-admin
+status: live
+level: 1
+duration: 20
+prerequisites: [btp-admin/account-model]
+tools: []
+appliesTo: [btp]
+---
+
+## Goal
+
+Explain entitlement, quota, plan and instance, and find out why a service is missing in a subaccount.
+
+## Prerequisites
+
+[Lesson 01: Global account, subaccount, space](/guides/btp-admin/account-model). Global account and subaccount from that lesson.
+
+## The idea
+
+A developer opens the list of services in `booking-dev`, looks for SAP HANA Cloud, and it isn't there. The company bought it. Everyone is puzzled.
+
+Between "HomeCrew bought it" and "the app uses it" there are four steps:
+
+| Step | Word | Compare it with |
+| --- | --- | --- |
+| 1 | **Entitlement**: the global account has a right to this service in this plan | The company has a contract with a car rental |
+| 2 | **Assignment**: a subaccount gets some of it, its **quota** | This team may take two cars |
+| 3 | **Instance**: someone creates one in the subaccount | A car stands in front of the door |
+| 4 | **Binding** or **service key**: an app gets the login data | Someone has the key |
+
+Our developer is stuck at step 2. The contract exists, and his team has no share of it. That's the reason in nine of ten "the service is missing" calls.
+
+### Plans
+
+A service comes in **plans**, such as *free*, *standard* or *extended*. A plan decides what's inside, what it costs and sometimes what's missing. The plan name in the assignment must be exactly the one you need. "We have AI Core" doesn't help if you have the wrong plan of it.
+
+### What costs money
+
+| Costs nothing by itself | Can cost money |
+| --- | --- |
+| An entitlement | A running instance |
+| Assigning quota | Storage and traffic |
+| An empty subaccount | Each call, for some services |
+
+An entitlement is permission, not use. The bill starts with instances and calls. In consumption contracts, an instance that nobody uses keeps costing until somebody deletes it. **"Stopped" isn't always "free"**: storage often goes on.
+
+## Hands-on
+
+Paper exercise, because the trial is offline. The steps are the same as in the real cockpit.
+
+### 1. Find the missing step
+
+For each call, name the step (1 to 4) that's missing.
+
+1. "SAP HANA Cloud isn't in the list of services."
+2. "The instance is there, but my app says *no credentials found*."
+3. "It's in the list, but only with the plan *free*, and we need *standard*."
+4. "The admin says it can't be assigned, there's nothing left."
+
+<details>
+<summary>Answers</summary>
+
+1. **Step 2.** Assign it to this subaccount.
+2. **Step 4.** Create a binding, or run the deployment that does it.
+3. **Step 2** again, for the other plan.
+4. **Step 1.** The quota is used up, or it isn't in the contract. Look first whether another subaccount holds some that it doesn't use.
+</details>
+
+### 2. The invoice
+
+HomeCrew's bill doubled in one month. Nobody deployed anything new. Write down five places where you'd look, in order.
+
+<details>
+<summary>Our list</summary>
+
+1. The usage page of the global account: *which service* went up?
+2. For that service: *which subaccount*?
+3. Instances in sandboxes and in projects that have ended.
+4. Services that are paid by the call: is there a loop, a retry without an end, a test that runs every minute?
+5. A changed size: somebody made a database bigger for a test and never made it smaller.
+
+It's usually 3 or 4. And whatever it is, set a budget alert, so that next time you hear it from the system and not from finance.
+</details>
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| Cockpit → Global account → Entitlements | Give subaccounts their share | "The service isn't there" |
+| Cockpit → Subaccount → Service Marketplace | What this subaccount may use | The developer's view |
+| Cockpit → Usage and costs | Who uses what | Every month |
+| `cf services`, `cf service <name>` | Instances and their state | On the command line |
+| [SAP Discovery Center](https://discovery-center.cloud.sap/) | Plans, prices and regions | Before you promise anything |
+
+## Common mistakes
+
+- **Giving every subaccount everything.** Then nobody can say who needs what, and there's nothing left for production.
+- **Creating an instance by hand in production.** The next one will be a little different. Let the deployment create it.
+- **Never deleting.** Put an owner and an end date on each sandbox.
+- **Testing a paid service in a loop.** The bill counts calls, not good intentions.
+
+## Check yourself
+
+<details>
+<summary>1. What's the difference between an entitlement and an instance?</summary>
+
+An entitlement is the right to use a service. An instance is the running thing, and it can cost money.
+</details>
+
+<details>
+<summary>2. Why should the deployment create the instances, and not a person?</summary>
+
+So that DEV, TEST and PROD are the same, and you can build them again.
+</details>
+
+<details>
+<summary>3. Before going live, someone removes the *free* plan of SAP HANA Cloud from the subaccount and assigns a paid plan, "so we're on the paid one now". The app still uses the old database. What did he change?</summary>
+
+The permission, and nothing else. The running database is an instance with its own plan. It has to be upgraded or replaced, and the data must come along. Assigning a plan never changes what's already running.
+</details>
+
+## Next lesson
+
+[Destinations and the Cloud Connector](/guides/btp-admin/destinations-cloud-connector) — The app runs in its room. Now it has to talk to S/4HANA, which stands behind a firewall.

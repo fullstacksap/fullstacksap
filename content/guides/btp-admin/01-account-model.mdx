@@ -1,0 +1,134 @@
+---
+title: "Global account, subaccount, space: who holds what"
+summary: "The boxes inside boxes of SAP BTP, why HomeCrew needs three of them, and what you can't undo later."
+path: btp-admin
+status: live
+level: 1
+duration: 25
+prerequisites: [sap-basics/system-landscape]
+tools: []
+appliesTo: [btp]
+---
+
+## Goal
+
+Draw the account structure of a BTP customer, and decide how many subaccounts a project needs.
+
+## Prerequisites
+
+[Development, test, production](/guides/sap-basics/system-landscape). Nothing to install.
+
+## The idea
+
+A developer at HomeCrew finishes the booking app and asks: "Where do I put it?" The answer isn't "on BTP". BTP is a set of boxes inside boxes, and it matters a lot which one you choose, because each box has its own users, its own bill and its own rules.
+
+SAP BTP is now part of **SAP Business AI Platform**, but the cockpit and the documentation still say BTP, and so do we.
+
+| Box | What it is | At HomeCrew |
+| --- | --- | --- |
+| **Global account** | The contract with SAP. What you've bought is here | One: HomeCrew |
+| **Directory** | A folder for subaccounts. Optional | "Customer apps", "Integration" |
+| **Subaccount** | A closed room with its own region, users and services | Booking DEV, Booking TEST, Booking PROD |
+| **Environment** | A place inside the room where programs run | Cloud Foundry, Kyma or ABAP |
+| **Space** | A corner of Cloud Foundry | `app` |
+
+Remember this picture: the **global account is the wallet**, and the **subaccount is the room**. You pay with one and work in the other.
+
+### The subaccount is the wall
+
+What's in one subaccount can't see what's in another. It has its own users with their roles, its own destinations, its own service instances, its own Cloud Connector. That's what makes it the right border between test and production: a mistake in DEV can't reach PROD, because there's a wall and not only a rule.
+
+### What you can't change later
+
+- **The region.** A subaccount runs in one data centre, for example in Singapore or Frankfurt. To move it, you build a new one.
+- **The provider.** AWS, Azure or Google, which comes with the region. Not every service exists in every region.
+- **The subdomain.** It's part of the login address.
+
+So those three deserve ten minutes of thought. Everything else you can fix.
+
+## Hands-on
+
+SAP's free trial is offline, with a return planned for 2027. This is a design exercise, and you can play with a finished landscape in [Lab 01](/labs/btp-landscape).
+
+### 1. Design HomeCrew's account
+
+HomeCrew wants to run two things on BTP: the **booking app** for customers, and **Integration Suite** for its interfaces. There's a small team for each. Customers are in Malaysia and Singapore. Draw the global account, the directories and the subaccounts, with names and regions.
+
+<details>
+<summary>One good answer</summary>
+
+| Directory | Subaccount | Region |
+| --- | --- | --- |
+| Customer apps | `booking-dev` | Singapore |
+| | `booking-test` | Singapore |
+| | `booking-prod` | Singapore |
+| Integration | `integration-dev` | Singapore |
+| | `integration-prod` | Singapore |
+
+Three reasons behind it. Different teams get different rooms. Test and production never share one. And the region is near the users, after checking that the services you need exist there and that the law allows the data to be there.
+
+Two stages for integration are common in small teams, because a tenant costs money. Three are better.
+</details>
+
+### 2. One room or two?
+
+For each request, decide: same subaccount or a new one?
+
+1. The booking app gets a second small service for reminders.
+2. An outside company builds a warranty portal and needs admin rights for its work.
+3. Marketing wants to try an AI service for two weeks.
+4. HomeCrew's Singapore company must keep its customer data in Singapore, and the Malaysian one is in another region.
+
+<details>
+<summary>Answers</summary>
+
+1. **Same.** Same team, same users, same life.
+2. **New.** You can't give someone admin rights for half a room.
+3. **New**, with a name like `sandbox-marketing` and an end date. When the time is up, delete the room with everything in it.
+4. **New.** The region belongs to the subaccount.
+</details>
+
+### 3. Break a landscape
+
+Open [Lab 01](/labs/btp-landscape), choose the mystery mode and find the broken part. Notice how each part belongs to a subaccount.
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| BTP cockpit | The website where you manage all of this | Every day |
+| `btp` command line | The same with commands, for repeatable work | Third subaccount and later |
+| `cf` command line | Work inside Cloud Foundry | Deploying apps |
+| Terraform provider for SAP BTP | Write the account structure as code | Many subaccounts |
+| [SAP Discovery Center](https://discovery-center.cloud.sap/) | Which service exists in which region | Before you create a subaccount |
+
+## Common mistakes
+
+- **One subaccount for everything.** It works until the first person needs admin rights for only one app.
+- **Choosing the region of the head office.** Choose the one near the users and the data, with the services you need.
+- **Names like `test2` and `new-final`.** Agree on a pattern on day one: `<app>-<stage>`.
+- **Trying things out in a project's subaccount.** Have a sandbox, and empty it every quarter.
+
+## Check yourself
+
+<details>
+<summary>1. Where's the contract with SAP: global account or subaccount?</summary>
+
+In the global account. Subaccounts get their share from there.
+</details>
+
+<details>
+<summary>2. Why isn't it enough to separate test and production by two spaces in one subaccount?</summary>
+
+Because both share the same users' roles, destinations and trust settings. A changed destination for a test would change production too.
+</details>
+
+<details>
+<summary>3. HomeCrew creates its production subaccount in Frankfurt, because the example in the documentation did. The app goes live with 4,000 customers. In March, the legal team says that the data must stay in Singapore. What now?</summary>
+
+A new subaccount in Singapore, with new service instances, a data migration, new addresses and a new test. The region can't be changed. Ten minutes at the start would have saved two months.
+</details>
+
+## Next lesson
+
+[Entitlements, quotas and what things cost](/guides/btp-admin/entitlements) — You have a room. It's empty, and it stays empty until somebody assigns something to it.
