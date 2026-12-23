@@ -1,0 +1,229 @@
+---
+title: "CDS views: name your data once"
+summary: "A view with readable names, a second view on top, and a program that reads them, all running on your laptop."
+path: abap-cloud
+status: live
+level: 2
+duration: 35
+prerequisites: [abap-cloud/abap-cloud, abap-basics/abap-sql]
+tools: [local-abap]
+appliesTo: [public-cloud, private-cloud, on-premise, btp]
+lastVerified: 2026-12-23
+---
+
+## Goal
+
+Write a CDS view entity with a join, build a second one on it, and read both with ABAP SQL.
+
+## Prerequisites
+
+[Lesson 01: What ABAP Cloud is, and why the core stays clean](/guides/abap-cloud/abap-cloud). The `homecrew-abap` workspace from [ABAP SQL](/guides/abap-basics/abap-sql), with the tables `ZHC_JOB` and `ZHC_TECH`.
+
+## The idea
+
+The table `ZHC_JOB` has a field `TECH_ID`. Every report that shows jobs also wants the technician's name. So every report joins the two tables. One of them uses the wrong join and loses the jobs without a technician. Now two reports show different numbers and there's a meeting about it.
+
+A **CDS view** (Core Data Services) puts that join in one place, with names that people understand. Everyone reads the view.
+
+You write it in a small language of its own:
+
+```cds
+define view entity ZHC_I_Job
+  as select from zhc_job
+{
+  key job_id as JobID
+}
+```
+
+It looks like a `SELECT`, and it is one. It's stored in the system, and the database runs it. Your program gets the result, not the raw rows.
+
+Three habits to learn from the start:
+
+- **Good names.** `job_id` becomes `JobID`. People outside ABAP will read these names, in Fiori and in APIs.
+- **Views on views.** A basic view close to the table, and small views on top for one purpose each. SAP builds S/4HANA like that: names starting with `I_` are the reusable layer, names with `C_` are for one consumer.
+- **Annotations.** Lines with `@` describe the view: its label, who may read it, how Fiori should show it.
+
+If you've done the CAP path, this feels familiar. Both are called CDS and they share the idea, but the syntax isn't the same. This one lives in the ABAP system.
+
+### Associations
+
+In a real system you'd often write an **association** in place of the join:
+
+```cds
+  association [0..1] to zhc_tech as _Technician
+    on $projection.TechnicianID = _Technician.tech_id
+```
+
+It says "a job *can have* one technician". The database joins only when somebody asks for a technician's field. For a view with 60 fields and ten related tables, that makes a big difference. Our local tool can't run associations, so the hands-on uses a join.
+
+## Hands-on
+
+### 1. The basic view
+
+**Where:** `homecrew-abap/src/zhc_i_job.ddls.asddls`
+**Free?** Yes, local (`local-abap`). The open-source tool turns this view into a real database view in SQLite.
+
+```cds
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'HomeCrew: jobs'
+define view entity ZHC_I_Job
+  as select from zhc_job as Job
+    left outer join zhc_tech as Technician on Technician.tech_id = Job.tech_id
+{
+  key Job.job_id      as JobID,
+      Job.plant       as Plant,
+      Job.trade       as Trade,
+      Job.status      as Status,
+      Job.tech_id     as TechnicianID,
+      Technician.name as TechnicianName,
+      Job.hours       as Hours
+}
+```
+
+`left outer join` keeps the jobs that have no technician yet. Remember that word for step 4.
+
+### 2. A view for one purpose
+
+**Where:** `src/zhc_c_openjobs.ddls.asddls`
+
+```cds
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'HomeCrew: open jobs'
+define view entity ZHC_C_OpenJobs
+  as select from ZHC_I_Job
+{
+  key JobID,
+      Plant,
+      Trade,
+      Status,
+      TechnicianName,
+      Hours
+}
+where Status <> 'DONE'
+```
+
+It reads from the first view, not from the table. The rule "open means not DONE" now exists once.
+
+### 3. Read it
+
+**Where:** `src/zhc_cds.prog.abap`
+
+```abap
+REPORT zhc_cds.
+
+TYPES: BEGIN OF ty_plant,
+         plant TYPE zhc_job-plant,
+         jobs  TYPE i,
+       END OF ty_plant.
+DATA per_plant TYPE STANDARD TABLE OF ty_plant WITH EMPTY KEY.
+
+DATA techs TYPE STANDARD TABLE OF zhc_tech WITH EMPTY KEY.
+DATA rows  TYPE STANDARD TABLE OF zhc_job WITH EMPTY KEY.
+
+techs = VALUE #( ( tech_id = 'T01' name = 'Faizal' ) ( tech_id = 'T02' name = 'Kumar' ) ).
+rows  = VALUE #(
+  ( job_id = '000001' trade = 'PLUMBING' plant = 'HCPG' tech_id = 'T01' hours = 2 status = 'DONE' )
+  ( job_id = '000002' trade = 'AIRCON'   plant = 'HCKL' tech_id = 'T02' hours = 3 status = 'ASSIGNED' )
+  ( job_id = '000003' trade = 'AIRCON'   plant = 'HCKL'                 hours = 6 status = 'NEW' )
+  ( job_id = '000004' trade = 'CLEANING' plant = 'HCSG' tech_id = 'T01' hours = 4 status = 'ASSIGNED' ) ).
+INSERT zhc_tech FROM TABLE techs.
+INSERT zhc_job FROM TABLE rows.
+
+SELECT JobID, Trade, Status, TechnicianName
+  FROM ZHC_C_OpenJobs
+  ORDER BY JobID
+  INTO TABLE @DATA(jobs).
+WRITE / |Open jobs: { lines( jobs ) }|.
+LOOP AT jobs INTO DATA(job).
+  WRITE / |  { job-jobid } { job-trade } { job-status } { COND #( WHEN job-technicianname IS INITIAL THEN `nobody yet` ELSE job-technicianname ) }|.
+ENDLOOP.
+
+SELECT Plant, COUNT( * ) AS jobs
+  FROM ZHC_C_OpenJobs
+  GROUP BY Plant
+  ORDER BY Plant
+  INTO TABLE @per_plant.
+LOOP AT per_plant INTO DATA(p).
+  WRITE / |{ p-plant }: { p-jobs }|.
+ENDLOOP.
+```
+
+A view is read like a table. The program doesn't know that there's a join inside.
+
+```bash
+npm run abap zhc_cds
+```
+
+**Expected:**
+
+```text
+Open jobs: 3
+  000002 AIRCON ASSIGNED Kumar
+  000003 AIRCON NEW nobody yet
+  000004 CLEANING ASSIGNED Faizal
+HCKL: 2
+HCSG: 1
+```
+
+### 4. Lose a job
+
+In `zhc_i_job.ddls.asddls`, change `left outer join` to `inner join` and run it again.
+
+**Expected:**
+
+```text
+Open jobs: 2
+  000002 AIRCON ASSIGNED Kumar
+  000004 CLEANING ASSIGNED Faizal
+HCKL: 1
+HCSG: 1
+```
+
+Job 3 is gone, and it's the only one that nobody is working on. No error, no warning. It's also gone from the *second* view, which you didn't touch. That's the power of views on views, in both directions: fix it once and it's right everywhere, break it once and it's wrong everywhere.
+
+Change it back.
+
+<Callout type="tip">
+In this local tool, `case` and `count(*)` *inside* a view don't work yet. In a real system they do. Here, count in the program, as we did with `per_plant`.
+</Callout>
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| ADT: New → Data Definition | Create a view | On a real system |
+| `F8` in ADT | Show the data of a view | After every change |
+| `I_SalesOrder`, `I_BusinessPartner` | Released views from SAP | In place of the tables behind them |
+| `@AccessControl.authorizationCheck` | Whether a separate access rule is expected | Every view |
+| <Tcode title="Table display">SE16N</Tcode> | Look at the data, also of many views | Quick checks |
+
+## Common mistakes
+
+- **`inner join` by habit.** Ask first: may the other side be missing? If yes, use a left outer join.
+- **One view for everything.** With 200 fields, nobody dares to change it. Small views on a shared basic one.
+- **Keeping the table's names.** `TECH_ID` in the view means `TECH_ID` in the app and in the API. This is the moment to give it a good name.
+- **`#NOT_REQUIRED` in production.** It means "no access rule here". Fine for practice. For HomeCrew's customer addresses it isn't.
+
+## Check yourself
+
+<details>
+<summary>1. What do you gain when ten programs read the view and not the tables?</summary>
+
+The join and the rules exist once. A correction reaches all ten without touching them.
+</details>
+
+<details>
+<summary>2. Why does the second view read from `ZHC_I_Job` and not from `zhc_job`?</summary>
+
+Because the names and the join are already there. If the table changes, only the basic view has to follow.
+</details>
+
+<details>
+<summary>3. Someone adds the field `TechnicianName` to the `ORDER BY` of a report on the view with the `inner join`. The list looks perfectly sorted. What will the dispatcher complain about on Monday?</summary>
+
+Not about sorting. New jobs without a technician aren't in the list at all, so nobody assigns them, and customers start to call. The screen looks fine, and that's why it takes until Monday.
+</details>
+
+## Next lesson
+
+[RAP: a business object that knows its rules](/guides/abap-cloud/rap-object) — You can read jobs. Next, an object that also knows how to change them.
