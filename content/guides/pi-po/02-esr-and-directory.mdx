@@ -1,0 +1,139 @@
+---
+title: "How one interface is built"
+summary: "Follow HomeCrew's stock update from data type to channel, and learn which object holds which answer."
+path: pi-po
+status: live
+level: 2
+duration: 30
+prerequisites: [pi-po/why-pi-po]
+tools: []
+appliesTo: [on-premise]
+---
+
+## Goal
+
+Name the objects behind one PI interface in the right order, and know which one to open for a given change.
+
+## Prerequisites
+
+[Lesson 01: What PI/PO is and why it's still everywhere](/guides/pi-po/why-pi-po). The names ESR, Integration Directory and ICO from that lesson.
+
+## The idea
+
+An iFlow is one drawing. A PI interface is about ten objects that point at each other. That scares people at first. There's a simple order in it: **first what, then how it's translated, then who**.
+
+Our example: every hour, HomeCrew's warehouse system sends stock figures as a file. S/4HANA wants them as a web service call.
+
+### In the ESR: what, and how it's translated
+
+| # | Object | Question | Example |
+| --- | --- | --- | --- |
+| 1 | **Software component** and **namespace** | Whose is it? | `HC_INTEGRATION`, `urn:homecrew:stock` |
+| 2 | **Data type** | Which fields? | Plant, product, quantity |
+| 3 | **Message type** | What's the outer element called? | `MT_StockUpdate` |
+| 4 | **Service interface** | Incoming or outgoing? Does the sender wait? | `SI_StockUpdate_Out_Async` |
+| 5 | **Message mapping** | Which field goes where? | Their file to our structure |
+| 6 | **Operation mapping** | Which mapping belongs between these two interfaces? | Connects 4, 5 and the target interface |
+
+An IDoc or a WSDL already has its structure. Then you import it, and 2 and 3 aren't needed.
+
+### In the Integration Directory: who
+
+| # | Object | Question |
+| --- | --- | --- |
+| 7 | **Communication component** | Which system is this? |
+| 8 | **Communication channel** | How do we reach it? Which folder, which address, which user? |
+| 9 | **Integrated Configuration** (ICO) | The sender with its channel, the receiver with its channel, and the operation mapping between them |
+
+The ICO is the best place to start reading. It names everything else. Open it and follow the links.
+
+### Outbound and inbound
+
+This confuses everyone once. The names are from the view of **the application**, not of PI. The warehouse *sends*, so its interface is **outbound**. S/4HANA *receives*, so its interface is **inbound**. PI in the middle doesn't count.
+
+### Change lists
+
+What you save is visible only to you, until you **activate** your change list. If a colleague says "I changed it and nothing happens", ask that first.
+
+## Hands-on
+
+No free system, so this is a paper exercise. If you have access to a real PI, open any ICO and do step 2 there. Reading doesn't break anything.
+
+### 1. Which object do you open?
+
+For each request, write the number from the tables above.
+
+1. The warehouse moves its files to a new folder.
+2. The warehouse adds a field `BATCH` to the file, and S/4HANA wants it.
+3. S/4HANA's password for the interface changes.
+4. The quantity should be rounded to whole numbers.
+5. A second warehouse sends the same file from another server.
+
+<details>
+<summary>Answers</summary>
+
+1. **8**, the sender channel. Nothing else.
+2. **2** (the field in both structures) and **5** (the new line in the mapping).
+3. **8**, the receiver channel.
+4. **5**, the message mapping.
+5. **7, 8 and 9**: a new component, a new channel, a new ICO. The ESR objects are used again, and that's the reason for the split.
+</details>
+
+Look at the pattern. Technical changes happen in the Directory, and content changes in the ESR.
+
+### 2. Document one interface
+
+Pick one ICO (or our stock example) and fill in this table. It's the first thing you need for a migration.
+
+| Question | Answer |
+| --- | --- |
+| Sender system and adapter | |
+| Receiver system and adapter | |
+| Does the sender wait? | |
+| Type of mapping: message mapping, XSLT, Java | |
+| Special rules in the mapping | |
+| Messages per day, and size | |
+| Who calls when it's missing? | |
+
+The last line is the hardest one to fill in, and the most useful.
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| ESR → Message Mapping → Test tab | Run a mapping with a real message | Before every activation |
+| ESR → Where-Used List | Who else uses this object? | Before every change |
+| Directory → ICO | The map of one interface | Start here |
+| CTS+ or file export | Move objects from development to production | Every release |
+| NetWeaver Developer Studio (NWDS) | The same objects in Eclipse, and more modern flows | On newer releases |
+
+## Common mistakes
+
+- **Forgetting to activate.** Saved isn't active.
+- **Reading "outbound" as "out of PI".** It's out of the application.
+- **Copying an interface together with its mistakes.** Many landscapes have five nearly equal mappings. Find out which one is the original.
+- **Channel settings carried over from development.** After a transport, somebody must set the address and user for production. Write it on the release checklist.
+
+## Check yourself
+
+<details>
+<summary>1. A file has a new name pattern. ESR or Directory?</summary>
+
+Directory. The name of the file is a setting of the sender channel.
+</details>
+
+<details>
+<summary>2. Why is it good that structures and channels live in two places?</summary>
+
+Because they change for different reasons. A second warehouse uses the same structure with another channel, and nobody writes the mapping again.
+</details>
+
+<details>
+<summary>3. You add the field `BATCH` to the target structure in the ESR, activate it, and forget the mapping. What arrives in S/4HANA?</summary>
+
+The same message as before, without a batch. An optional field with no line in the mapping isn't created, and nothing fails. The warehouse says "we're sending it", S/4HANA says "we're not getting it", and both are right.
+</details>
+
+## Next lesson
+
+[IDocs: how SAP sends its documents](/guides/pi-po/idocs) — Most SAP systems don't send files. They send IDocs, and those have their own set of tcodes.
