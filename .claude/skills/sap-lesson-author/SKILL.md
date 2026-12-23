@@ -82,12 +82,12 @@ Deployment differences are handled three ways:
 | # | Path slug | Path | Notes |
 | --- | --- | --- | --- |
 | 00 | `sap-basics` | SAP Basics | What SAP is, landscape, navigation, org structure, O2C/P2P, deployments. Concept-heavy, level 0. |
-| 01 | `abap-basics` | ABAP basics | Syntax, data dictionary, internal tables, debugging, on the ABAP environment trial. |
+| 01 | `abap-basics` | ABAP basics | Syntax, internal tables, data dictionary, ABAP SQL, classes, unit tests, all with `local-abap`. |
 | 02 | `abap-cloud` | ABAP Cloud: RAP and CDS | CDS views, behaviour definitions, OData services, clean core. |
-| 03 | `cap` | CAP | Node.js CAP on BTP trial, from `cds init` to deployed. |
-| 04 | `fiori` | Fiori and UI5 | Fiori elements on top of RAP/CAP, then freestyle UI5. |
-| 05 | `integration-suite` | Integration Suite (CPI) | iFlows, adapters, mappings, monitoring, API Management. |
-| 06 | `business-ai` | SAP Business AI | Joule, AI Core / generative AI hub, CAP + LLM patterns. |
+| 03 | `cap` | CAP | Node.js CAP, local, from `cds init` to ready for production. |
+| 04 | `fiori` | Fiori and UI5 | Fiori elements on the CAP service, then freestyle UI5, all with `local-cap`. |
+| 05 | `integration-suite` | Integration Suite (CPI) | iFlows, XSLT (`local-node`), Groovy (`local-java`), error handling, monitoring, API Management. |
+| 06 | `business-ai` | SAP Business AI | Landscape, then a CAP app against a local stand-in model (a word list, and the lessons say so). |
 
 Electives (outside the main line, may be linked from it): `pi-po` (for readers
 supporting existing PI/PO landscapes) and `btp-admin` (accounts, entitlements,

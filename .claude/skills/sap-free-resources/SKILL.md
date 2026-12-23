@@ -19,8 +19,8 @@ is up.
 | **ABAP environment trial** (shared ABAP Cloud system, set up from the BTP trial with the "Prepare an Account for ABAP Trial" booster) | **Offline** with the BTP trial. It's the free ABAP option SAP itself recommends. | SAP Community; developers.sap.com |
 | **ABAP Cloud Developer Trial** (Docker / Cloud Appliance Library, classic ABAP + SAP GUI) | **Discontinued 17 Nov 2026.** No downloads, no licence renewals, and SAP says it won't return. Don't link it, and don't point readers to unofficial re-uploads. | SAP Community "Discontinuation of the ABAP Cloud Developer Trial" |
 | **SAP S/4HANA Cloud Public Edition basic trial** | Available. Shared tenant with demo data and guided tours, 14 or 30 days depending on the region page, extendable. No key-user, configuration or BTP integration. | sap.com S/4HANA trial page |
-| **SAP Integration Suite basic trial** | Available on sap.com: 30-day shared tenant with sample data. Admin and customising rights aren't included. TODO(verify) whether it's affected by the trial outage. | sap.com Integration Suite trial page |
-| **Generative AI hub / SAP AI Core basic trial** | Available on sap.com: 30-day basic trial with AI Launchpad workbooks. TODO(verify) whether it's affected by the outage. | sap.com AI Core trial page |
+| **SAP Integration Suite basic trial** | **Offline.** SAP's trial page says the environment is temporarily offline, without a date (checked 23 Dec 2026). When it's back: a 30-day shared tenant with sample data, without admin and customising rights. | sap.com Integration Suite trial page |
+| **Generative AI hub / SAP AI Core basic trial** | Offered on sap.com, with no outage notice on the page (checked 23 Dec 2026): 30-day basic trial with AI Launchpad workbooks. TODO(verify) that a new registration really works. | sap.com AI Core trial page |
 | **SAP BTP free tier** | Exists, but only inside a productive Pay-As-You-Go or BTPEA account (a commercial contract). The ABAP environment free tier is limited to 90 days. Mention it, but don't make it a prerequisite. | sap.com BTP pricing; SAP Community |
 | **SAP Event Mesh trial** | Retired. | SAP Community |
 

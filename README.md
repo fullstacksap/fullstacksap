@@ -46,16 +46,16 @@ fullstackSAP is one path through it:
 | # | Path | What you learn |
 | --- | --- | --- |
 | 00 | [SAP Basics](https://fullstacksap.com/guides/sap-basics) | What SAP is, the system landscape, navigation, Order to Cash and Procure to Pay |
-| 01 | ABAP basics | Syntax, the data dictionary, internal tables, the debugger |
-| 02 | ABAP Cloud: RAP and CDS | CDS view entities, behaviour definitions, OData services, clean core |
-| 03 | CAP | Node.js services from `cds init` to deployed on BTP |
-| 04 | Fiori and UI5 | Fiori elements on RAP and CAP, then freestyle UI5 |
-| 05 | Integration Suite | iFlows, adapters, mappings, monitoring, API Management |
-| 06 | SAP Business AI | Joule, generative AI hub, CAP with an LLM |
-| — | Electives | PI/PO for existing landscapes, BTP administration |
+| 01 | [ABAP basics](https://fullstacksap.com/guides/abap-basics) | Syntax, internal tables, the data dictionary, ABAP SQL, classes and unit tests |
+| 02 | [ABAP Cloud: RAP and CDS](https://fullstacksap.com/guides/abap-cloud) | Clean core, CDS view entities, business objects and services |
+| 03 | [CAP](https://fullstacksap.com/guides/cap) | Node.js services from `cds init` to ready for production |
+| 04 | [Fiori and UI5](https://fullstacksap.com/guides/fiori) | Fiori elements for the dispatcher, then freestyle UI5 for the customer |
+| 05 | [Integration Suite](https://fullstacksap.com/guides/integration-suite) | iFlows, XSLT and Groovy, error handling, monitoring, API Management |
+| 06 | [SAP Business AI](https://fullstacksap.com/guides/business-ai) | Joule and the generative AI hub, and a CAP app that calls a model safely |
+| — | Electives | [PI/PO](https://fullstacksap.com/guides/pi-po) for existing landscapes, [BTP administration](https://fullstacksap.com/guides/btp-admin) |
 
-SAP Basics is open. The other paths are being written, and you can help
-(see [Contributing](#contributing)). The site shows which lessons are live.
+All nine paths are open. A few lessons need a real SAP system and wait as `upcoming` until SAP's trials are back.
+The site shows which ones. The code for the lessons is in [homecrew](https://github.com/fullstacksap/homecrew).
 
 ## The free SAP landscape, honestly
 
@@ -66,7 +66,8 @@ Checked on 23 Dec 2026. Free SAP access changed a lot in late 2026:
 | SAP BTP trial, ABAP environment trial | Offline since late Nov 2026. SAP says 2027, no date; old accounts and content are not restored |
 | ABAP Cloud Developer Trial (Docker) | Discontinued on 17 Nov 2026 |
 | S/4HANA Cloud Public Edition basic trial | Available |
-| Integration Suite, generative AI hub basic trials | Available |
+| Integration Suite basic trial | Offline. SAP's trial page says temporarily, no date |
+| Generative AI hub basic trial | Offered on sap.com; we haven't tried to register since the outage |
 
 So the lessons are **local first**: CAP, UI5 and the ABAP language run on
 your laptop with no SAP account. The basic trials are optional extras. Steps
