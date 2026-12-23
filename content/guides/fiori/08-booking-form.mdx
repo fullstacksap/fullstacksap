@@ -1,0 +1,255 @@
+---
+title: "A form that shows what's wrong"
+summary: "Create a booking from the page, and let the service's own messages appear next to the right fields."
+path: fiori
+status: live
+level: 3
+duration: 35
+prerequisites: [fiori/odata-binding, cap/handlers]
+tools: [local-cap]
+appliesTo: [btp, public-cloud, private-cloud]
+lastVerified: 2026-12-23
+---
+
+## Goal
+
+Build a form that creates a booking, keeps the input when the service refuses it, and marks the field that's wrong.
+
+## Prerequisites
+
+[Lesson 07: Bind the page to a service](/guides/fiori/odata-binding). The page with both lists. The rules for bookings are from [Check bookings before they're saved](/guides/cap/handlers).
+
+## The idea
+
+Aisyah picks a date from last week. The service already refuses it, with a good sentence and the name of the field: `preferredDate`. Most forms throw that away and show "Error 400".
+
+You don't need to. The OData model knows which control shows `preferredDate`, because it's bound. So it can put the message on that control. Three steps:
+
+1. **Create a row in the browser.** `binding.create({…})` makes a booking that exists only on the page. UI5 calls it **transient**. The form is bound to it.
+2. **Send it when she's ready.** The row belongs to an **update group** called `newBooking`. Nothing is sent until you call `submitBatch("newBooking")`.
+3. **React to the answer.** The binding fires `createCompleted` with `success` true or false. On a "no", the messages are already on the fields.
+
+The nice part: after a "no", the row is still there with everything she typed. She fixes the date and presses the button again.
+
+<Callout type="tip">
+The page doesn't check dates itself. Two copies of a rule drift apart, and the service must check anyway. Add a check in the page only when it saves the user real time.
+</Callout>
+
+## Hands-on
+
+### 1. Let UI5 show messages on fields
+
+**Where:** `app/book/webapp/manifest.json`, inside `"sap.ui5"`, next to `"rootView"`
+**Free?** Yes, local (`local-cap`).
+
+```json
+    "handleValidation": true,
+```
+
+This connects messages to controls. Without it, the service's answer arrives and nobody shows it.
+
+### 2. Add the texts
+
+**Where:** `app/book/webapp/i18n/i18n.properties`, at the end
+
+```properties
+newBooking=New booking
+problem=What is wrong?
+send=Send booking
+booked=Booking {0} is in. We will call you to confirm.
+checkForm=Some fields need another look
+```
+
+### 3. Add the form
+
+**Where:** `app/book/webapp/view/App.view.xml`
+
+Add one line at the top, under `xmlns:mvc`:
+
+```xml
+    xmlns:core="sap.ui.core"
+```
+
+Then put this between the price panel and the list:
+
+```xml
+      <Panel headerText="{i18n>newBooking}" class="sapUiMediumMarginTop">
+        <VBox id="form" width="100%" class="sapUiSmallMarginBottom">
+          <Label text="{i18n>service}" labelFor="service" required="true" />
+          <Select
+              id="service"
+              width="100%"
+              forceSelection="false"
+              selectedKey="{service_ID}"
+              items="{path: '/Services', sorter: {path: 'name'}}">
+            <core:Item key="{ID}" text="{name}" />
+          </Select>
+
+          <Label text="{i18n>date}" labelFor="date" required="true" class="sapUiSmallMarginTop" />
+          <DatePicker
+              id="date"
+              value="{path: 'preferredDate', type: 'sap.ui.model.odata.type.Date', formatOptions: {style: 'medium'}}" />
+
+          <Label text="{i18n>address}" labelFor="address" required="true" class="sapUiSmallMarginTop" />
+          <Input id="address" value="{address}" maxLength="200" />
+
+          <Label text="{i18n>problem}" labelFor="problem" class="sapUiSmallMarginTop" />
+          <TextArea id="problem" value="{problem}" maxLength="500" rows="3" width="100%" />
+        </VBox>
+        <Button text="{i18n>send}" type="Emphasized" press=".onBook" />
+      </Panel>
+```
+
+The bindings have no slash: `{address}`, `{service_ID}`. They're relative to the booking that the form will get. The `Select` is bound twice: `items` fills the choices, `selectedKey` holds the one she picked.
+
+### 4. Create, send, check
+
+**Where:** `app/book/webapp/controller/App.controller.js` (replace the file)
+
+```js
+sap.ui.define([
+  "sap/ui/core/mvc/Controller",
+  "sap/ui/model/json/JSONModel",
+  "sap/m/MessageToast",
+  "sap/ui/core/Messaging"
+], function (Controller, JSONModel, MessageToast, Messaging) {
+  "use strict";
+
+  const RATE = 90;
+  const STATE = { NEW: "Warning", IN_PROGRESS: "Information", DONE: "Success", CANCELLED: "Error" };
+
+  // Practice only. In a real app the service works this out from the login.
+  const CUSTOMER = "C1001";
+
+  return Controller.extend("homecrew.book.controller.App", {
+    onInit() {
+      this.getView().setModel(new JSONModel({ hours: 2, answer: "" }), "ui");
+      this.onHoursChange();
+      this.startBooking();
+    },
+
+    async onHoursChange() {
+      const ui = this.getView().getModel("ui");
+      const texts = await this.getTexts();
+      const hours = ui.getProperty("/hours");
+      ui.setProperty("/answer", texts.getText("answer", [hours * RATE, hours]));
+    },
+
+    // An empty booking that lives only in the browser until onBook sends it.
+    startBooking() {
+      const newBookings = this.getOwnerComponent().getModel().bindList("/Bookings", undefined, [], [], {
+        $$updateGroupId: "newBooking"
+      });
+      newBookings.attachCreateCompleted(this.onAnswer, this);
+      this.booking = newBookings.create({
+        customer_ID: CUSTOMER,
+        service_ID: null,
+        preferredDate: null,
+        address: "",
+        problem: ""
+      });
+      this.byId("form").setBindingContext(this.booking);
+    },
+
+    onBook() {
+      Messaging.removeMessages(this.booking.getMessages());
+      this.getOwnerComponent().getModel().submitBatch("newBooking");
+    },
+
+    // Runs when the service has answered, with yes or with no.
+    async onAnswer(event) {
+      const texts = await this.getTexts();
+
+      if (!event.getParameter("success")) {
+        MessageToast.show(texts.getText("checkForm"));
+        return;
+      }
+
+      await this.booking.created();
+      MessageToast.show(texts.getText("booked", [this.booking.getProperty("ID")]));
+      this.byId("bookings").getBinding("items").refresh();
+      this.startBooking();
+    },
+
+    statusState(status) {
+      return STATE[status] || "None";
+    },
+
+    getTexts() {
+      return this.getOwnerComponent().getModel("i18n").getResourceBundle();
+    }
+  });
+});
+```
+
+Follow one booking through it:
+
+- `startBooking` creates the empty row and gives it to the form.
+- `onBook` first clears the old messages. The model keeps them until you say otherwise, and a red field that's already fixed is worse than no message.
+- `submitBatch` sends the row.
+- `onAnswer` runs when the service has answered. On a "no" it shows a hint and keeps the row.
+- On a "yes" it waits for `created()`, because only then is the new ID there. Then the table reloads and the form gets a fresh row.
+
+### 5. Send it empty
+
+Reload the page as aisyah and press **Send booking** without filling in anything.
+
+**Expected:** Service, Date and Address turn red. Click into one: *Provide the missing value.* That text comes from CAP, because of `@mandatory` in your data model.
+
+### 6. Send a date in the past
+
+Choose *Air-con chemical clean*, a date before today, and an address. Press **Send booking**.
+
+**Expected:** only Date is red, with your own sentence: *Choose a date from tomorrow. Only emergency call-outs can be booked for today.* Service and address are still filled in.
+
+### 7. Send a good one
+
+Change the date to next week and press the button again.
+
+**Expected:** *Booking 4 is in. We will call you to confirm.* The form is empty again, and the booking is in the table as `NEW`.
+
+Now open Nadia's app in a private window: **http://localhost:4004/jobs/webapp/index.html**. The booking is in her list, in orange, waiting to be assigned. A customer's phone, a service with rules, a dispatcher's desk: that's the whole chain, and you built it.
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| `binding.create({…})` | A new row in the browser | Every create form |
+| `$$updateGroupId` | Hold changes until you say so | Forms with a Save button |
+| `submitBatch("name")` | Send one group | The Save button |
+| `createCompleted` event | Was it saved? | After every create |
+| `context.created()` | Wait until the new ID is there | Before you show the ID |
+| `handleValidation` | Show messages on the bound fields | Set it in every app |
+| `sap/ui/core/Messaging` | All messages the app knows about | Clear them, or list them |
+
+## Common mistakes
+
+- **No update group.** The model sends the empty row the moment you create it, and the user sees three errors before typing.
+- **Waiting for an error in `catch`.** `submitBatch` doesn't fail when the service refuses a row. Use `createCompleted`.
+- **Asking "is it saved?" right after `submitBatch`.** Our first version did, with `isTransient()`. The booking was saved and the page said it wasn't, because the row isn't finished at that moment.
+- **Not clearing old messages.** The date is fixed and still red. People stop trusting the form.
+- **Taking the customer number from the page in a real app.** Ours is a constant for practice. Anyone can change what a page sends, so the service must work it out from the login.
+
+## Check yourself
+
+<details>
+<summary>1. The service says no. Why doesn't Aisyah have to type everything again?</summary>
+
+The row stays in the browser as a transient row, with all its values. The next `submitBatch` sends it again.
+</details>
+
+<details>
+<summary>2. How does the message find the Date field?</summary>
+
+The service names a target, `preferredDate`. The date picker is bound to `preferredDate`, and `handleValidation` lets UI5 put the message on that control.
+</details>
+
+<details>
+<summary>3. You remove the line with `Messaging.removeMessages`. Aisyah sends an empty form, fills in all three fields correctly except the date, and sends again. What does she see?</summary>
+
+Three red fields, although two are fine now. The new message for the date is added, and the old ones are still there. We hit exactly this while building the lesson.
+</details>
+
+## Next lesson
+
+[What changes when it goes live](/guides/fiori/production) — Both apps run on your laptop. Last question: what's different when they're for real?
