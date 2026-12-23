@@ -1,0 +1,133 @@
+---
+title: "API Management: letting others in"
+summary: "Give partners access to your API with keys, limits and one front door, without changing the service."
+path: integration-suite
+status: live
+level: 2
+duration: 20
+prerequisites: [integration-suite/monitoring, cap/authorization]
+tools: []
+appliesTo: [btp]
+---
+
+## Goal
+
+Explain what an API proxy does, choose the right policies for a partner, and say what stays the job of the service behind it.
+
+## Prerequisites
+
+[Lesson 06: Finding out what happened](/guides/integration-suite/monitoring). [Who can do what](/guides/cap/authorization), because API Management doesn't replace it.
+
+## The idea
+
+The nightly file works, and now the mall wants to book directly from its own app. HomeCrew has an API: the booking service. Should you just give them the address?
+
+Think about what happens then. You can't tell the mall's calls from anyone else's. A loop in their code sends 50 calls per second. You want to move the service and three partners have the old address. And you can't switch off one partner without switching off all of them.
+
+**API Management** puts a door in front. Outside, partners see one stable address. Behind it, you do what you like.
+
+| Word | Meaning | At HomeCrew |
+| --- | --- | --- |
+| **API proxy** | The door: an outside address that passes calls to the real one | `api.homecrew.example/bookings` |
+| **Policy** | A rule at the door | "At most 1,000 calls a day" |
+| **Product** | A bundle of APIs that you offer | "Partner Booking" |
+| **Application** | One customer of a product, with its own **API key** | "Seri Indah Mall app" |
+
+### The policies you'll use first
+
+| Policy | Protects against | Set it to |
+| --- | --- | --- |
+| **Verify API Key** | Unknown callers | Always on |
+| **Spike Arrest** | A sudden flood | What your service can take per second |
+| **Quota** | Slowly using too much | What the contract says, per day or month |
+
+Spike Arrest and Quota sound alike. **Spike Arrest protects your system, now. Quota protects your business, over time.** A partner can stay under one and break the other.
+
+### What the door doesn't do
+
+The door knows *which partner* calls. It doesn't know that booking 2 belongs to Mr Tan. If the mall asks for `Bookings(2)`, the door sees a valid key and lets it through. Whether the mall may see *that* booking is a question for the service. Both checks are needed, and neither one replaces the other.
+
+## Hands-on
+
+No system needed. This is the design you'd bring to the first meeting with the mall.
+
+### 1. Choose the rules
+
+The mall expects about 200 bookings a day, most between 9 and 10 in the morning. The booking service handles 20 calls per second. There are three partners. Write down the values for Spike Arrest and Quota, with a reason.
+
+<details>
+<summary>One good answer</summary>
+
+- **Spike Arrest: 5 per second** for each partner. Three partners make 15, which leaves room for your own customers. 200 bookings in an hour is one every 18 seconds, so the mall won't feel it.
+- **Quota: 1,000 a day.** Five times what they need. It stops a program that runs wild, and it lets them grow without calling you.
+
+There's no single right number. What matters is that you can say *why*. "The default" isn't a reason.
+</details>
+
+### 2. What does the partner see?
+
+Match the answer with the cause: `401`, `403`, `404`, `429`, `503`.
+
+1. The key is missing.
+2. The quota is used up.
+3. The service behind the door is down.
+4. The key is fine, but the mall asks for something it may not do.
+5. The mall typed `/booking` and not `/bookings`.
+
+<details>
+<summary>Answer</summary>
+
+1. `401` 2. `429` 3. `503` 4. `403` 5. `404`
+
+These are the usual meanings, and it's worth checking what your proxy really sends. Some policies answer `500` until you configure them, and then the mall thinks *you* are broken when they've used up their quota.
+</details>
+
+### 3. The day you move the service
+
+HomeCrew moves the booking service to a new address. Write down who has to do something, with and without the proxy.
+
+<details>
+<summary>Answer</summary>
+
+Without it: you, and three partners, all on the same evening. With it: you change the target of one proxy, and the partners never hear about it.
+</details>
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| API proxy | The outside address of an API | One for each API you offer |
+| Policy editor | The rules, before and after the call | Keys, limits, headers |
+| Developer portal | Where partners find APIs and get keys | When there's more than one partner |
+| Analytics | Who calls what, how often, how slow | Before you change a limit |
+
+## Common mistakes
+
+- **One key for all partners.** Switch off one and you switch off all. One application per partner.
+- **Business rules in policies.** "Malls can't book on Sunday" belongs in the service, where the next developer looks for it.
+- **An API key as the only protection for personal data.** A key is a password that gets copied into mails and code. For personal data, use OAuth as well.
+- **No version in the address.** Put `/v1/` in it from the start. You'll need `/v2/` sooner than you think.
+
+## Check yourself
+
+<details>
+<summary>1. What's the difference between Spike Arrest and Quota?</summary>
+
+Spike Arrest limits the speed, to protect the system. Quota limits the total over a period, to protect the agreement.
+</details>
+
+<details>
+<summary>2. The mall's key was posted in a public code repository. What do you do, and who's affected?</summary>
+
+Revoke that application's key and issue a new one. Only the mall is affected, because each partner has its own.
+</details>
+
+<details>
+<summary>3. HomeCrew protects the API with a key at the door and removes the checks in the service, "because the door does it now". A partner changes `Bookings(4)` to `Bookings(2)` in the address. What happens?</summary>
+
+They read Mr Tan's address. The key is valid, so the door opens, and behind it nobody asks. This is one of the most common holes in real APIs.
+</details>
+
+## Next lesson
+
+The next lesson puts your mapping into a real iFlow. It goes live once SAP's Integration Suite trial is back. Until then, pick your next path in the [curriculum](/guides).

@@ -1,0 +1,234 @@
+---
+title: "Mapping: their format to yours"
+summary: "Write an XSLT mapping, run it on your laptop, and meet the namespace bug that everyone meets."
+path: integration-suite
+status: live
+level: 2
+duration: 40
+prerequisites: [integration-suite/iflow-anatomy]
+tools: [local-node]
+appliesTo: [btp, private-cloud, on-premise]
+lastVerified: 2026-12-23
+---
+
+## Goal
+
+Turn a partner's XML into HomeCrew's booking format with XSLT, and find out why a mapping can be empty without any error.
+
+## Prerequisites
+
+[Lesson 02: Inside an iFlow](/guides/integration-suite/iflow-anatomy). Node.js 22.12 or newer. The mapping needs no SAP system.
+
+## The idea
+
+The mall writes `Category: HVAC` and `WantedOn: 15/01/2027`. Our booking service wants `service_ID: SVC-AC-CLEAN` and `preferredDate: 2027-01-15`. Something has to translate, and that's the **mapping**.
+
+Before you write one, make a table. We do this on every project, usually in a spreadsheet, and the business signs it:
+
+| Theirs | Ours | Rule |
+| --- | --- | --- |
+| `@no` | `externalId` | Copy |
+| — | `customer_ID` | Always `C1003` for this partner |
+| `Category` | `service_ID` | HVAC, PLUMB and CLEANING, each to one of our services. Anything else: stop |
+| `Site` | `address` | Copy, remove extra spaces |
+| `WantedOn` | `preferredDate` | Turn the date around |
+| `Remark` | `problem` | Only if it's there |
+
+The table is the real work. The code is typing.
+
+### Two ways to map in Integration Suite
+
+- **Message mapping**: you draw lines between fields. Good for simple cases, and easy to show to others.
+- **XSLT**: a small language for changing XML. Good when structures differ a lot, and you can test it anywhere. PI/PO uses it too, so what you learn here works in both.
+
+This lesson uses XSLT, because you can write and test it on your laptop, and then upload the same file.
+
+### How XSLT thinks
+
+You don't write "loop over the orders". You write **templates**: "when you meet a `WorkOrder`, write a `Booking`". XSLT walks through the document and uses the template that fits.
+
+## Hands-on
+
+### 1. Create the project
+
+**Where:** a terminal, next to your `homecrew-bookings` folder
+**Free?** Yes, local (`local-node`).
+
+```bash
+mkdir -p homecrew-integration/mapping
+cd homecrew-integration
+npm init -y
+npm install --save-dev xslt3
+```
+
+`xslt3` is the free command-line version of Saxon, a well-known XSLT engine.
+
+### 2. The file from the mall
+
+**Where:** `mapping/workorders.xml`
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<WorkOrders xmlns="urn:seri-indah:workorders" sentOn="2026-12-23">
+  <WorkOrder no="WO-7001">
+    <Category>HVAC</Category>
+    <Site>Level 3 food court, Seri Indah Mall, Kuala Lumpur</Site>
+    <WantedOn>15/01/2027</WantedOn>
+    <Remark>Air-con drips on the tables</Remark>
+  </WorkOrder>
+  <WorkOrder no="WO-7002">
+    <Category>CLEANING</Category>
+    <Site>Management office, Seri Indah Mall, Kuala Lumpur</Site>
+    <WantedOn>01/12/2026</WantedOn>
+  </WorkOrder>
+  <WorkOrder no="WO-7003">
+    <Category>PLUMB</Category>
+    <Site>Basement 1, Seri Indah Mall, Kuala Lumpur</Site>
+    <WantedOn>18/01/2027</WantedOn>
+    <Remark>Pipe &amp; valve leaking next to pump 2</Remark>
+  </WorkOrder>
+</WorkOrders>
+```
+
+Look at the first element: `xmlns="urn:seri-indah:workorders"`. That's a **namespace**, a family name for every element inside. Remember it for step 5.
+
+### 3. The mapping
+
+**Where:** `mapping/workorders-to-bookings.xsl`
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<xsl:stylesheet version="3.0" expand-text="yes"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:wo="urn:seri-indah:workorders"
+    exclude-result-prefixes="#all">
+
+  <xsl:output method="xml" indent="yes"/>
+
+  <!-- Their word for the work, our service. -->
+  <xsl:variable name="services" as="map(xs:string, xs:string)" select="map {
+      'HVAC'    : 'SVC-AC-CLEAN',
+      'PLUMB'   : 'SVC-PLUMB-CALLOUT',
+      'CLEANING': 'SVC-CLEAN-OFFICE'
+    }"/>
+
+  <xsl:template match="/">
+    <Bookings>
+      <xsl:apply-templates select="wo:WorkOrders/wo:WorkOrder"/>
+    </Bookings>
+  </xsl:template>
+
+  <xsl:template match="wo:WorkOrder">
+    <xsl:variable name="service" select="$services(string(wo:Category))"/>
+    <xsl:if test="empty($service)">
+      <xsl:message terminate="yes">Unknown category '{wo:Category}' in {@no}</xsl:message>
+    </xsl:if>
+
+    <Booking externalId="{@no}">
+      <customer_ID>C1003</customer_ID>
+      <service_ID><xsl:value-of select="$service"/></service_ID>
+      <address><xsl:value-of select="normalize-space(wo:Site)"/></address>
+      <preferredDate>
+        <!-- 15/01/2027 becomes 2027-01-15 -->
+        <xsl:value-of select="replace(wo:WantedOn, '(\d\d)/(\d\d)/(\d{4})', '$3-$2-$1')"/>
+      </preferredDate>
+      <xsl:if test="wo:Remark">
+        <problem><xsl:value-of select="wo:Remark"/></problem>
+      </xsl:if>
+    </Booking>
+  </xsl:template>
+</xsl:stylesheet>
+```
+
+Compare it with the table, row by row:
+
+- `$services` holds the list of categories. `$services('HVAC')` looks one up.
+- `xsl:message terminate="yes"` stops everything when a category is unknown. A clear stop is better than a booking for the wrong service.
+- `replace(…, '$3-$2-$1')` turns the date around: group 3 is the year, then month, then day.
+- `xsl:if` writes `problem` only when there's a remark.
+
+### 4. Run it
+
+```bash
+npm pkg set scripts.map="xslt3 -xsl:mapping/workorders-to-bookings.xsl -s:mapping/workorders.xml -o:mapping/bookings.xml"
+npm run map
+```
+
+Open `mapping/bookings.xml`.
+
+**Expected:** three bookings. The first one:
+
+```xml
+<Booking externalId="WO-7001">
+   <customer_ID>C1003</customer_ID>
+   <service_ID>SVC-AC-CLEAN</service_ID>
+   <address>Level 3 food court, Seri Indah Mall, Kuala Lumpur</address>
+   <preferredDate>2027-01-15</preferredDate>
+   <problem>Air-con drips on the tables</problem>
+</Booking>
+```
+
+The second has no `problem`, because the mall sent no remark.
+
+### 5. Meet the namespace bug
+
+In the mapping, change `wo:WorkOrders/wo:WorkOrder` to `WorkOrders/WorkOrder` and run it again.
+
+**Expected:** no error, and this file:
+
+```xml
+<Bookings/>
+```
+
+`WorkOrders` without a prefix means "the `WorkOrders` with no family name". There's none in this document, so XSLT finds nothing and is perfectly happy. This is the most common mapping bug there is, on every platform. **An empty result without an error means: check the namespace first.**
+
+Change it back.
+
+### 6. Send something unknown
+
+In `workorders.xml`, change `PLUMB` to `GARDEN` and run it.
+
+**Expected:** the run fails with `Unknown category 'GARDEN' in WO-7003`. The person on support duty can read that at 3 a.m. and knows whom to call.
+
+Change it back and run the mapping once more, because the next lessons use the result.
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| `xslt3` | Run XSLT on your laptop | While you write a mapping |
+| XSLT Mapping step | The same file inside an iFlow | On the platform |
+| Value Mapping | Code lists as a table, not in code | When the business changes them |
+| [XPath reference on MDN](https://developer.mozilla.org/en-US/docs/Web/XML/XPath) | How to point at things in XML | When a path finds nothing |
+
+## Common mistakes
+
+- **Forgetting the namespace.** Empty output and no error. See step 5.
+- **A default for unknown codes.** "Otherwise use air-con" hides the problem until a technician stands in front of a garden.
+- **Assuming the format of a date.** `03/04/2027` is 3 April in Malaysia and 4 March in the US. Ask, and write it in the table.
+- **Testing with one perfect order.** Test with two, with none, without a remark, and with an `&` in the text.
+
+## Check yourself
+
+<details>
+<summary>1. Why does `wo:` appear in the mapping, although the mall's file has no prefix at all?</summary>
+
+The prefix is only your nickname for the namespace. What must match is the namespace itself, `urn:seri-indah:workorders`.
+</details>
+
+<details>
+<summary>2. The mall adds the category `LIFT`. What happens tonight, and is that good?</summary>
+
+The mapping stops with "Unknown category 'LIFT'". It's better than a wrong booking. The price is that the whole file stops, so tomorrow you agree on the new code, and think about splitting before you map.
+</details>
+
+<details>
+<summary>3. The mall changes its namespace to `urn:seri-indah:workorders:v2` and nothing else. What do you see in the morning?</summary>
+
+No error, no bookings. The mapping ran and wrote an empty list. If nobody checks "did we get zero orders?", the mall notices before you do.
+</details>
+
+## Next lesson
+
+[Groovy: when the standard steps aren't enough](/guides/integration-suite/groovy-script) — The service wants JSON, one booking at a time. That's a job for a script, if you must.

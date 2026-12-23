@@ -1,0 +1,154 @@
+---
+title: "Inside an iFlow"
+summary: "Sender, steps, receiver, and one message with three parts travelling through them."
+path: integration-suite
+status: live
+level: 1
+duration: 25
+prerequisites: [integration-suite/why-integration]
+tools: []
+appliesTo: [btp]
+---
+
+## Goal
+
+Read an iFlow like a map: name its parts, say what a message contains at each step, and draft one for HomeCrew.
+
+## Prerequisites
+
+[Lesson 01: Why systems need something in between](/guides/integration-suite/why-integration). The words sender, receiver and asynchronous from that lesson.
+
+## The idea
+
+An **iFlow** (integration flow) is a drawing that runs. You place steps on a canvas and connect them. The drawing is the program.
+
+It has three zones:
+
+1. A **sender** and its **channel**: who sends, and how.
+2. The **integration process**: the steps in the middle.
+3. A **receiver** and its **channel**: who gets it, and how.
+
+A channel uses an **adapter**, the piece that speaks one technical language. You'll meet these most:
+
+| Adapter | Speaks to |
+| --- | --- |
+| HTTPS (sender) / HTTP (receiver) | Anything on the web |
+| OData, SOAP | SAP and other web services |
+| IDoc | ABAP systems sending or receiving IDocs |
+| SFTP | File servers |
+| ProcessDirect | Another iFlow on the same tenant |
+| JMS | A queue inside the tenant, to park messages safely |
+
+### The message has three parts
+
+This is the thing to understand. Every step reads or changes one of these:
+
+| Part | What's in it | Who sees it |
+| --- | --- | --- |
+| **Body** | The business data: XML, JSON, a file | Goes to the receiver |
+| **Headers** | Technical notes: content type, a file name | Can go to the receiver too |
+| **Properties** | Your own notes for this run | Stay inside the iFlow |
+
+Think of a parcel. The body is what's in the box. Headers are the label on it. Properties are the sticky notes that the warehouse puts on and takes off before the van leaves.
+
+### Steps you'll use every week
+
+| Step | Does | Example |
+| --- | --- | --- |
+| **Content Modifier** | Sets body, headers or properties | Remember the order number as a property |
+| **Mapping** (message mapping or XSLT) | Changes one structure into another | Mall order to HomeCrew booking |
+| **Converter** | XML to JSON, CSV to XML, and back | The API wants JSON |
+| **Router** | Chooses a way | Plumbing left, cleaning right |
+| **Splitter** | One message into many | 200 orders in a file, one call each |
+| **Request Reply** | Calls a system and brings the answer back | Look up the customer |
+| **Script** (Groovy) | Whatever the others can't do | The last resort |
+| **Exception Subprocess** | Runs when something fails | Tell someone |
+
+### Two habits from day one
+
+- **Externalise parameters.** The address of the receiver is different in test and production. Write it as a parameter, so you change a setting and not the drawing.
+- **Never put a password in the iFlow.** It has its own safe place, called **security material**. The iFlow only knows its name.
+
+## Hands-on
+
+No system needed. SAP's trials are offline until 2027, and drawing comes first on real projects too.
+
+### 1. Draw the mall's iFlow
+
+Every night at 2:00, Seri Indah Mall puts one XML file with its repair orders on a file server. HomeCrew's booking service takes **one booking per call**, in **JSON**, with **its own field names**. If one order is wrong, the others must still go through.
+
+On paper, draw the sender, the steps in order, and the receiver. Write under each step what the **body** is after it.
+
+<details>
+<summary>One good answer</summary>
+
+| # | Step | Body afterwards |
+| --- | --- | --- |
+| 1 | Sender: SFTP, every night | Their XML with many orders |
+| 2 | XSLT mapping | Our XML with many bookings |
+| 3 | Splitter on `/Bookings/Booking` | Our XML with **one** booking |
+| 4 | Content Modifier: keep the mall's order number as a property | No change |
+| 5 | XML to JSON | One booking in JSON |
+| 6 | Receiver: HTTP `POST` to the booking service | The service's answer |
+| ! | Exception Subprocess: park the order and tell someone | The failed booking |
+
+Step 4 is the one people forget. After step 6 the body is *the answer*, and the mall's order number is gone. A property still has it, and that's what you'll want to see in the error mail.
+</details>
+
+You'll build steps 2 to 6 on your laptop in the next three lessons.
+
+### 2. Which part changes?
+
+For each sentence, write body, header or property:
+
+1. "The receiver needs `application/json`."
+2. "We need the order number again after the call."
+3. "The address has to be in one field, not two."
+
+<details>
+<summary>Answer</summary>
+
+1. **Header** (`Content-Type`).
+2. **Property.** It must survive the call and nobody outside needs it.
+3. **Body.** That's the mapping.
+</details>
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| Design → Integrations and APIs | Build and change iFlows | Development |
+| Monitor → Integrations and APIs | See messages and deployed content | Every day after go-live |
+| Security Material | Users, passwords and keys by name | Before the first deployment |
+| [SAP Business Accelerator Hub](https://api.sap.com/) | Ready-made packages to copy | Before you draw |
+
+## Common mistakes
+
+- **One giant iFlow.** Twenty-five steps on one canvas can't be tested. Split it and connect the parts with ProcessDirect.
+- **Script first.** If a standard step can do it, use the step. The next person can read a drawing faster than your Groovy.
+- **The production address typed into the channel.** The first transport to production sends test data to real customers, or the other way round.
+- **Forgetting that a call replaces the body.** After Request Reply, the body is the answer. Save what you still need as a property first.
+
+## Check yourself
+
+<details>
+<summary>1. What's the difference between a header and a property?</summary>
+
+Headers can travel to the receiver with the message. Properties stay inside the iFlow.
+</details>
+
+<details>
+<summary>2. Why split the file before the call and not after?</summary>
+
+Because the service takes one booking per call, and because one wrong order then fails alone.
+</details>
+
+<details>
+<summary>3. You leave out step 4 and the exception step sends a mail with the message body. The booking service refused order WO-7002. What's in the mail?</summary>
+
+The answer of the service: "Choose a date from tomorrow…". Not which order, and not from whom. Someone now compares 200 orders by hand. One property would have said it.
+</details>
+
+## Next lesson
+
+[Mapping: their format to yours](/guides/integration-suite/xslt-mapping) — Build step 2: the mapping, with a file you can run at home.

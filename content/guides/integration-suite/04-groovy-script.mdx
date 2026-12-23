@@ -1,0 +1,214 @@
+---
+title: "Groovy: when the standard steps aren't enough"
+summary: "Write a script step, and test it on your laptop before it ever reaches the platform."
+path: integration-suite
+status: live
+level: 3
+duration: 40
+prerequisites: [integration-suite/xslt-mapping]
+tools: [local-java]
+appliesTo: [btp]
+lastVerified: 2026-12-23
+---
+
+## Goal
+
+Write a Groovy script for an iFlow, and test it locally with a small stand-in for SAP's message class.
+
+## Prerequisites
+
+[Lesson 03: Mapping](/guides/integration-suite/xslt-mapping). Java 17 or newer (`java -version`), and `curl`. Groovy looks like Java with less typing, so you can follow along without knowing it.
+
+## The idea
+
+The converter step in Integration Suite turns XML into JSON. Most of the time that's enough. Then a customer wants a check that no step offers, or a JSON shape that the converter can't produce. For that there's the **script step**, and most people write it in **Groovy**.
+
+A script is one function. It gets the message and gives it back:
+
+```groovy
+def Message processData(Message message) {
+    // read, change, write
+    return message
+}
+```
+
+You already know what's inside a message: body, headers and properties. The script reads and sets them.
+
+### Test it at home
+
+Most people write a script in the browser, deploy, send a message, read the error, change a letter, deploy again. Each round takes minutes.
+
+There's a better way. The script only needs *something* with a `getBody`, a `setHeader` and a `setProperty`. So you write a tiny class with the same name as SAP's, and the script can't tell the difference. Now a round takes two seconds.
+
+<Callout type="gotcha">
+The script step has versions. The newer one runs Groovy 4 and has its own message class in the package `com.sap.it.script.v2.api`. This lesson uses the older import, which you'll see in almost every existing iFlow. When your tenant offers the new step, change the import and test again.
+</Callout>
+
+## Hands-on
+
+### 1. Get Groovy
+
+**Where:** a terminal in `homecrew-integration`
+**Free?** Yes, local (`local-java`). Groovy is open source.
+
+```bash
+mkdir -p lib script/com/sap/gateway/ip/core/customdev/util
+cd lib
+curl -LO https://repo1.maven.org/maven2/org/apache/groovy/groovy/4.0.24/groovy-4.0.24.jar
+curl -LO https://repo1.maven.org/maven2/org/apache/groovy/groovy-xml/4.0.24/groovy-xml-4.0.24.jar
+curl -LO https://repo1.maven.org/maven2/org/apache/groovy/groovy-json/4.0.24/groovy-json-4.0.24.jar
+cd ..
+```
+
+### 2. The stand-in for SAP's class
+
+**Where:** `script/com/sap/gateway/ip/core/customdev/util/Message.groovy`
+
+```groovy
+// A small stand-in for the Message class of Cloud Integration, for local tests only.
+package com.sap.gateway.ip.core.customdev.util
+
+class Message {
+  Object body
+  Map<String, Object> headers = [:]
+  Map<String, Object> properties = [:]
+
+  Object getBody() { body }
+  Object getBody(Class type) { type == Reader ? new StringReader(body as String) : body.asType(type) }
+  void setHeader(String name, Object value) { headers[name] = value }
+  void setProperty(String name, Object value) { properties[name] = value }
+}
+```
+
+The folder looks long because it must match the package name. This file never goes to the platform. There, the real class is waiting.
+
+### 3. The script
+
+**Where:** `script/BookingToJson.groovy`
+
+```groovy
+import com.sap.gateway.ip.core.customdev.util.Message
+import groovy.json.JsonOutput
+import groovy.xml.XmlSlurper
+
+def Message processData(Message message) {
+    def booking = new XmlSlurper().parse(message.getBody(Reader))
+
+    def fields = [:]
+    booking.children().each { fields[it.name()] = it.text() }
+
+    if (!fields.preferredDate)
+        throw new IllegalArgumentException("Booking ${booking.@externalId} has no date")
+
+    message.setProperty('externalId', booking.@externalId.text())
+    message.setHeader('Content-Type', 'application/json')
+    message.setBody(JsonOutput.toJson(fields))
+    return message
+}
+```
+
+Three things to notice:
+
+- `getBody(Reader)` reads the body as a stream. With `getBody(String)`, a 200 MB file becomes a 200 MB text in memory, and the platform is shared with your other iFlows.
+- `JsonOutput.toJson` builds the JSON. Never glue JSON together with `+`. The first quotation mark in a remark breaks it.
+- The order number goes into a **property**, for the error message later.
+
+### 4. The test
+
+**Where:** `script/test.groovy`
+
+```groovy
+import com.sap.gateway.ip.core.customdev.util.Message
+
+def script = new GroovyShell(this.class.classLoader).parse(new File('script/BookingToJson.groovy'))
+
+def run = { String xml -> script.processData(new Message(body: xml)) }
+
+def ok = run('''<Booking externalId="WO-7003">
+  <customer_ID>C1003</customer_ID>
+  <service_ID>SVC-PLUMB-CALLOUT</service_ID>
+  <preferredDate>2027-01-18</preferredDate>
+  <problem>Pipe &amp; valve leaking next to "pump 2"</problem>
+</Booking>''')
+println ok.body
+println "externalId = ${ok.properties.externalId}, headers = ${ok.headers}"
+
+try {
+  run('<Booking externalId="WO-9"><customer_ID>C1003</customer_ID></Booking>')
+  println 'WRONG: a booking without a date went through'
+} catch (IllegalArgumentException e) {
+  println "Refused: ${e.message}"
+}
+```
+
+The remark contains `&` and `"` on purpose. Those two characters break most home-made conversions.
+
+### 5. Run it
+
+On macOS and Linux:
+
+```bash
+java -cp "lib/*:script" groovy.ui.GroovyMain script/test.groovy
+```
+
+On Windows, write `;` in place of `:`, so `"lib/*;script"`.
+
+**Expected:**
+
+```text
+{"customer_ID":"C1003","service_ID":"SVC-PLUMB-CALLOUT","preferredDate":"2027-01-18","problem":"Pipe & valve leaking next to \"pump 2\""}
+externalId = WO-7003, headers = [Content-Type:application/json]
+Refused: Booking WO-9 has no date
+```
+
+`&amp;` became `&`, and the quotation marks got their backslash. The booking without a date was refused, with its number in the message.
+
+### 6. Break it on purpose
+
+Replace the `setBody` line with this home-made version and run it again:
+
+```groovy
+    message.setBody('{"problem":"' + fields.problem + '"}')
+```
+
+**Expected:** `{"problem":"Pipe & valve leaking next to "pump 2""}`. It looks almost right. It isn't JSON any more, and the receiver will say `400` for this booking and `201` for all the others. Change it back.
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| Script step | Run Groovy inside an iFlow | When no standard step fits |
+| `XmlSlurper` | Read XML | Almost every script |
+| `JsonOutput`, `JsonSlurper` | Write and read JSON | Almost every script |
+| Script collection | Share scripts between iFlows | The second time you copy one |
+
+## Common mistakes
+
+- **A script for something a step can do.** Steps get updates from SAP. Your script gets them from you.
+- **Reading big bodies as text.** Use a `Reader`. One large file can slow down every iFlow on the tenant.
+- **Catching the error and carrying on.** The message shows as completed and nothing arrived. Let it fail, loudly.
+- **Writing the whole body into the log for debugging.** It contains names and addresses, and it stays there for weeks.
+
+## Check yourself
+
+<details>
+<summary>1. What are the input and the output of a script step?</summary>
+
+The same message. The script changes its body, headers or properties, and returns it.
+</details>
+
+<details>
+<summary>2. Why does the local `Message` class have the same package and name as SAP's?</summary>
+
+So the script's `import` line works in both places without a change. You test exactly the file you deploy.
+</details>
+
+<details>
+<summary>3. A colleague wraps the whole script in `try { … } catch (Exception e) { }` "so the iFlow stops failing". What does the monitoring show, and what does the mall experience?</summary>
+
+Everything is green. Bookings with a problem go on with the wrong body or none, and nobody hears about it. The mall waits for a technician who was never booked. A red message would have been cheaper.
+</details>
+
+## Next lesson
+
+[When the other side says no](/guides/integration-suite/error-handling) — Now put the pieces together and let the other side go down.

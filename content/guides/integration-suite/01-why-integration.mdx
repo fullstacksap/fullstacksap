@@ -1,0 +1,129 @@
+---
+title: "Why systems need something in between"
+summary: "Two systems can talk directly. Twenty can't. What an integration platform does, and the first decisions on every interface."
+path: integration-suite
+status: live
+level: 1
+duration: 20
+prerequisites: [sap-basics/where-developers-fit, sap-basics/order-to-cash]
+tools: []
+appliesTo: [btp, public-cloud, private-cloud]
+---
+
+## Goal
+
+Explain why companies put an integration platform between their systems, and choose between a synchronous and an asynchronous interface.
+
+## Prerequisites
+
+[Where developers fit](/guides/sap-basics/where-developers-fit) and [How a sale runs through SAP](/guides/sap-basics/order-to-cash).
+
+## The idea
+
+HomeCrew has S/4HANA for money, a field service system for technicians, a booking app, a payment provider, and a mall that sends its repair orders as a file every night. They all need to share jobs, customers and invoices.
+
+Connect each one directly to each other one and you get a pile of small programs. Each has its own login, its own error handling and its own person who understands it. When the payment provider changes a field, you search for everyone who used it.
+
+An **integration platform** sits in the middle. Each system connects once, to the platform. The platform does the parts that are always the same:
+
+| Job | Question it answers |
+| --- | --- |
+| **Connect** | How do I speak to this system? File, web service, IDoc, OData? |
+| **Transform** | Their field is `WantedOn`, ours is `preferredDate`. Who translates? |
+| **Route** | Which system needs this message? |
+| **Handle errors** | The other side is down. Try again, or tell someone? |
+| **Watch** | Did order 4711 arrive? When? |
+
+### The SAP products
+
+**SAP Integration Suite** is SAP's platform for this, running on BTP. People still say **CPI** (Cloud Platform Integration), the old name of its main part. The parts you'll meet first:
+
+| Capability | For |
+| --- | --- |
+| **Cloud Integration** (the old CPI) | Building integration flows, called **iFlows** |
+| **API Management** | Offering APIs to others, with keys and limits |
+| **Event Mesh** | Telling others that something happened |
+| **Integration Advisor** and **Trading Partner Management** | Exchanging standard documents with business partners |
+
+Older landscapes use **SAP PI/PO**, installed in the customer's own data centre. It has its own path on this site.
+
+### The first decision: does the sender wait?
+
+- **Synchronous**: the sender waits for the answer, like a phone call. "Is this card valid?"
+- **Asynchronous**: the sender hands it over and goes on, like a letter. "Here's a new booking for your records."
+
+A phone call needs both sides to be there. If S/4HANA is down for maintenance, a synchronous booking fails in the customer's face. An asynchronous one waits in the middle and arrives later.
+
+The rule we use: **synchronous only when the sender can't go on without the answer.**
+
+## Hands-on
+
+No system needed. This is the first page of every interface design.
+
+### 1. Phone call or letter?
+
+For each interface, write **sync** or **async**, and what happens when the receiver is down for an hour.
+
+1. The booking app checks a credit card with the payment provider.
+2. A finished job goes from the field service system to S/4HANA, which writes the invoice.
+3. The mall sends its repair orders every night.
+4. The booking app shows a price from S/4HANA while the customer is choosing.
+5. S/4HANA tells the warehouse that an air-con unit was sold.
+
+<details>
+<summary>One good answer</summary>
+
+1. **Sync.** Without the answer there's no booking. If it's down, the customer must see "try again later".
+2. **Async.** The technician doesn't wait for an invoice. After an hour the messages go through.
+3. **Async.** It's a file. Nobody is waiting at 2 a.m.
+4. **Sync**, but think again: prices change once a month. Copy them to the app every night and you don't need the call at all.
+5. **Async.** Something happened, and others want to know. This one is a good candidate for an event.
+</details>
+
+### 2. Count the lines
+
+Draw HomeCrew's six systems: S/4HANA, field service, booking app, payment provider, warehouse, mall. Connect every system directly with every other one, and count the lines. Then draw them again with one platform in the middle.
+
+**Expected:** 15 lines without the platform, 6 with it. With ten systems it's 45 against 10.
+
+Nobody really connects everything with everything. But this is why the pile grows faster than the company.
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| [SAP Business Accelerator Hub](https://api.sap.com/) | APIs and ready-made integration packages from SAP | Before you build anything |
+| [SAP Integration Suite](https://www.sap.com/products/technology-platform/integration-suite.html) | Product page with its parts | Explaining it to a manager |
+| <Tcode title="IDoc list">WE02</Tcode> | IDocs in an SAP system | "Did it leave SAP?" |
+| <Tcode title="RFC destinations">SM59</Tcode> | Connections from an ABAP system to others | "Can SAP reach it?" |
+
+## Common mistakes
+
+- **Everything synchronous, because it's easier to test.** The first maintenance window stops five systems at once.
+- **Building before looking.** For common SAP-to-SAP connections there's often a ready-made package on the Business Accelerator Hub.
+- **Business rules in the middle.** The platform translates and delivers. If it also decides the discount, nobody will find that rule again.
+- **No owner on the other side.** An interface has two ends. Write down a name for each.
+
+## Check yourself
+
+<details>
+<summary>1. What does the platform do that a direct connection doesn't?</summary>
+
+It gives you one place to connect, translate, retry and see what happened. The direct connection can do each of those too, but every pair of systems does it differently.
+</details>
+
+<details>
+<summary>2. Why isn't a nightly price copy "worse" than a live call?</summary>
+
+Because the prices change once a month. The copy is a few hours old at most, and the app keeps working when S/4HANA is down.
+</details>
+
+<details>
+<summary>3. The booking app creates the invoice in S/4HANA synchronously while the customer waits. S/4HANA goes down for two hours on a Sunday. What do customers see, and what would you change?</summary>
+
+Every booking fails, although taking a booking doesn't need S/4HANA at all. Save the booking first, then send it asynchronously. The invoice arrives two hours late and no customer notices.
+</details>
+
+## Next lesson
+
+[Inside an iFlow](/guides/integration-suite/iflow-anatomy) — Next, look inside the thing you'll build: an iFlow.
