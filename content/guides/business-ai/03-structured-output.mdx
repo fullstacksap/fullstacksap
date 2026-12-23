@@ -1,0 +1,208 @@
+---
+title: "An answer your code can trust"
+summary: "Ask for fields instead of sentences, check them anyway, and have a plan for when the model is down."
+path: business-ai
+status: live
+level: 2
+duration: 30
+prerequisites: [business-ai/first-model-call]
+tools: [local-cap]
+appliesTo: [btp]
+lastVerified: 2026-12-23
+---
+
+## Goal
+
+Get a trade and an urgency as real fields, reject anything unexpected, and keep working when the model doesn't.
+
+## Prerequisites
+
+[Lesson 02: Ask a model from CAP](/guides/business-ai/first-model-call). The service from that lesson, with the stand-in and `cds watch` running.
+
+## The idea
+
+"Happy to help! This sounds like a PLUMBING job" is fine for a person. A program needs `PLUMBING` and nothing else. You could search the sentence for the word. Then one day it says "not a PLUMBING job".
+
+Three layers fix this:
+
+**1. Ask for a shape.** Many models accept a **JSON schema** with the request: "answer with these three fields, and `trade` is one of these values". This is called **structured output**.
+
+**2. Give it a way out.** If the only choices are AIRCON, PLUMBING and CLEANING, a question about a ceiling fan *must* get a wrong answer. Add `UNKNOWN`, and say when to use it. A model that may say "I don't know" is worth more than one that can't.
+
+**3. Check it anyway.** Models change, providers change, and one answer in a thousand is broken. Treat the answer like input from a stranger: parse it, compare it with your list, throw away the rest.
+
+And when something fails, there's a **fallback**: the job goes to a person, marked `needsReview`. That's what happened before AI, so nothing got worse.
+
+## Hands-on
+
+### 1. Ask for fields and check them
+
+**Where:** `srv/ai/triage.js` (replace the file)
+**Free?** Yes, local (`local-cap`).
+
+```js
+import { askModel } from './model.js'
+
+const TRADES = ['AIRCON', 'PLUMBING', 'CLEANING', 'UNKNOWN']
+const URGENCIES = ['NORMAL', 'HIGH']
+
+const SYSTEM = `You sort repair requests for HomeCrew, a repair company.
+Say which trade the request needs: AIRCON, PLUMBING or CLEANING.
+If none of them fits, answer UNKNOWN. Don't guess.`
+
+const FORMAT = {
+  type: 'json_schema',
+  json_schema: {
+    name: 'triage',
+    strict: true,
+    schema: {
+      type: 'object',
+      properties: {
+        trade: { enum: TRADES },
+        urgency: { enum: URGENCIES },
+        summary: { type: 'string' },
+      },
+      required: ['trade', 'urgency', 'summary'],
+      additionalProperties: false,
+    },
+  },
+}
+
+// What a dispatcher gets when the model can't help: a job for a person.
+const byHand = (reason) => ({ trade: 'UNKNOWN', urgency: 'NORMAL', summary: null, needsReview: true, reason })
+
+export async function triage(problem) {
+  let answer
+  try {
+    answer = await askModel(
+      [
+        { role: 'system', content: SYSTEM },
+        { role: 'user', content: problem },
+      ],
+      { response_format: FORMAT },
+    )
+  } catch (e) {
+    return byHand(`No answer from the model: ${e.message}`)
+  }
+  return check(answer)
+}
+
+// Never trust the shape of an answer, even when you asked for it politely.
+export function check(answer) {
+  let result
+  try {
+    result = JSON.parse(answer)
+  } catch {
+    return byHand('The model did not send JSON.')
+  }
+  if (!TRADES.includes(result.trade) || !URGENCIES.includes(result.urgency))
+    return byHand('The model sent a value we do not know.')
+
+  const { trade, urgency, summary } = result
+  return { trade, urgency, summary: String(summary ?? '').slice(0, 200), needsReview: trade === 'UNKNOWN' }
+}
+```
+
+Follow the three ways it can go wrong. No answer, no JSON, or a strange value: each ends in `byHand`, with a reason. There's no path where the customer's request gets lost.
+
+`check` is a function of its own and it's exported. You can test it without any model.
+
+### 2. Change what the service returns
+
+**Where:** `srv/assistant-service.cds` (replace the file)
+
+```cds
+@requires: 'Dispatcher'
+service AssistantService {
+  action triage(problem : String(500) @mandatory) returns {
+    trade       : String(10);
+    urgency     : String(10);
+    summary     : String(200);
+    needsReview : Boolean;
+    reason      : String;
+  };
+}
+```
+
+### 3. Try three messages
+
+Send these with the `curl` from the last lesson:
+
+| Problem | Expected |
+| --- | --- |
+| `Water is leaking under the kitchen sink` | `PLUMBING`, `NORMAL`, `needsReview` false |
+| `Pipe burst, water everywhere` | `PLUMBING`, `HIGH`, `needsReview` false |
+| `The ceiling fan makes a noise` | `UNKNOWN`, `NORMAL`, `needsReview` **true** |
+
+The fan went from an invented trade to an honest "a person should look at this".
+
+### 4. Switch the model off
+
+Stop the stand-in with `Ctrl+C` and send a message again.
+
+**Expected:**
+
+```text
+"trade":"UNKNOWN","urgency":"NORMAL","summary":null,"needsReview":true,"reason":"No answer from the model: fetch failed"
+```
+
+The call still succeeds. Nadia sees a job to sort by hand, as she did last year. Start the stand-in again.
+
+### 5. Test the checks without a model
+
+**Where:** a new file, `check-test.mjs`
+
+```js
+import { check } from './srv/ai/triage.js'
+
+console.log(check('Sure! PLUMBING'))
+console.log(check('{"trade":"ROOFING","urgency":"HIGH","summary":"x"}'))
+```
+
+```bash
+node check-test.mjs
+```
+
+**Expected:** two results with `needsReview: true`. The first reason is `The model did not send JSON.`, the second `The model sent a value we do not know.`
+
+Delete the file afterwards.
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| `response_format` with `json_schema` | Tell the model which fields you want | Every answer that code reads |
+| `enum` in the schema | A closed list of values | Categories, statuses, yes/no |
+| `needsReview` | Send it to a person | Whenever you're not sure |
+| `reason` | Why it failed, for the person who supports it | Logs and support calls |
+
+## Common mistakes
+
+- **No `UNKNOWN`.** You force the model to be wrong, and then you blame it.
+- **Trusting the schema.** Not every model follows it, and the next one you switch to may not. Keep the check.
+- **Failing the whole request when the model is down.** The customer still has a leaking pipe. Save the booking and sort it later.
+- **Hiding the reason.** "Something went wrong" costs the support team an afternoon.
+
+## Check yourself
+
+<details>
+<summary>1. Why check the answer when the schema already limits the values?</summary>
+
+Because the schema is a request to someone else's system. Your check is the only part you control.
+</details>
+
+<details>
+<summary>2. What does a dispatcher lose when the model is down for an hour?</summary>
+
+Only the suggestion. Jobs arrive as before and she sorts them by hand.
+</details>
+
+<details>
+<summary>3. Someone removes `UNKNOWN` from `TRADES` "because users find it confusing". What happens to the message about the ceiling fan?</summary>
+
+The model has to choose one of the three trades. With our stand-in it's the first in the list, AIRCON. The answer passes every check, `needsReview` is false, and an air-con technician drives to a ceiling fan.
+</details>
+
+## Next lesson
+
+[Answer only from your own facts](/guides/business-ai/grounding) — Sorting works. Customers also ask questions, and there the model starts to invent things.
