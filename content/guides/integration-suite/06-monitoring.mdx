@@ -1,0 +1,144 @@
+---
+title: "Finding out what happened"
+summary: "Someone says \"the order didn't arrive\". The order in which to look, and what each status tells you."
+path: integration-suite
+status: live
+level: 2
+duration: 20
+prerequisites: [integration-suite/error-handling]
+tools: []
+appliesTo: [btp]
+---
+
+## Goal
+
+Answer "where's my message?" in five minutes: find it, read its status, and decide who has to act.
+
+## Prerequisites
+
+[Lesson 05: When the other side says no](/guides/integration-suite/error-handling). The two kinds of errors from that lesson.
+
+## The idea
+
+Most of an integration developer's calls start the same way: *"The mall says they sent it. We don't have it."* There are only four places where it can be:
+
+1. It never left the sender.
+2. It never got into the iFlow.
+3. It failed inside.
+4. It was delivered, and the receiver did something unexpected with it.
+
+You ask in that order, and each answer cuts the problem in half.
+
+### The message processing log
+
+Every run of an iFlow writes a **message processing log**, or MPL. It has a status, a time, and one long ID. These are the statuses you'll see:
+
+| Status | Means | Who acts |
+| --- | --- | --- |
+| **Completed** | The iFlow ran to its end | Nobody, *or* look at the receiver |
+| **Failed** | It stopped with an error, and it won't try again | You |
+| **Retry** | It failed and will be tried again | Nobody yet. Watch it |
+| **Escalated** | The flow itself raised a flag, by your design | Whoever your design says |
+| **Processing** | It's running now | Nobody, unless it's been an hour |
+| **Discarded** | Another node had already handled this timer run | Nobody |
+
+Be careful with **Completed**. It means *the iFlow* finished. If you catch an error and go on, that's completed too.
+
+### How much it writes
+
+The **log level** decides the detail. **Info** is normal and tells you status and error. **Trace** also keeps the content of the message after each step. That's what you want for debugging, and there are three catches:
+
+- It switches itself off after about 10 minutes.
+- The content it kept is deleted after about an hour.
+- It only works for messages that arrive *while it's on*. You can't trace yesterday.
+
+So you switch on trace, ask the sender to send again, and look at once.
+
+### Make it findable
+
+At 3 a.m. nobody searches by a 28-character ID. People search by order number. Set one header in your iFlow, **`SAP_ApplicationID`**, to the business number, and the monitoring can search for it. It takes one step in a Content Modifier, and it's the kindest thing you can do for the person on support.
+
+## Hands-on
+
+No system needed. Practise the thinking on real cases.
+
+### 1. Three calls
+
+For each call, write down where you look first and what you expect to find.
+
+1. "WO-7002 isn't in HomeCrew's system. WO-7001 is. Same file."
+2. "Since this morning, no orders at all from the mall. No errors either."
+3. "The booking is there, but with the wrong service."
+
+<details>
+<summary>How we'd do it</summary>
+
+1. Same file, so sender and connection work. Search the monitoring for `WO-7002`. You expect **Failed** with a `400` and the reason. It's a data problem: the mall has to correct the order.
+2. No messages *and* no errors means it never got in, or it got in empty. First: is there any message from the mall since midnight? If no, it's the sender or the connection: is the file on the server, did a password or certificate expire? If yes, look at the size of the result. An empty mapping (remember the namespace) is also **Completed**.
+3. Delivered, but wrong. The status is **Completed** and the log won't help. Compare what came in with what went out, which means trace, and a new message. The suspect is the mapping.
+</details>
+
+### 2. Read an error message
+
+This is the kind of text you'll find in a failed message:
+
+```text
+com.sap.it.rt.adapter.http.api.exception.HttpResponseException:
+An internal server error occurred: HTTP operation failed invoking
+https://bookings.homecrew.example/odata/v4/booking/Bookings
+with statusCode: 401
+```
+
+Write down: whose problem is it, will a retry help, and what do you check?
+
+<details>
+<summary>Answer</summary>
+
+Don't be misled by "internal server error" in the first line. The number at the end counts: **401** means "I don't know who you are". The address was right and the system is up. Retry won't help. Check the user or key that the channel uses in the security material: expired, changed, or deployed with a typo. It's yours to fix, not the mall's.
+</details>
+
+### 3. Write the runbook
+
+Take the flow from the last lesson and write five lines for the person on support: what it does, when it runs, what's normal, what to do with a `400`, and whom to call when it's `503` for more than an hour. If it doesn't fit on half a page, the flow is too complicated.
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| Monitor → Integrations and APIs → Monitor Message Processing | All messages, with filters | First stop, always |
+| Manage Integration Content | What's deployed, its address and its log level | Switch on trace |
+| Manage Security Material | Users, keys and their state | `401` and `403` |
+| `SAP_ApplicationID` header | Search by your own number | Set it in every iFlow |
+| Connectivity Tests | Can the tenant reach that system at all? | New connections, certificate problems |
+| <Tcode title="Transactional RFC errors">SM58</Tcode> and <Tcode title="IDoc list">WE02</Tcode> | The SAP side of the story | When the sender is an ABAP system |
+
+## Common mistakes
+
+- **Searching the iFlow for an hour before asking whether the message was sent.** Start at question 1.
+- **Reading only the first line of an error.** The useful part is usually at the end, or behind "caused by".
+- **Leaving trace as a plan.** It turns itself off. Design the flow so that Info is enough.
+- **Trusting green.** Completed says the flow ended. It doesn't say it did the right thing.
+
+## Check yourself
+
+<details>
+<summary>1. A message is in status Retry. The business calls. What do you tell them?</summary>
+
+That it hasn't been lost, the other side didn't answer, and it will be tried again. Give them a time when you'll look again.
+</details>
+
+<details>
+<summary>2. Why can't you see the content of a message that failed yesterday?</summary>
+
+Content is only kept when the log level was Trace at that moment, and then only for about an hour.
+</details>
+
+<details>
+<summary>3. Certificates on the mall's file server expire on Saturday night. You monitor only failed messages of the mall's iFlow. What do you see on Sunday?</summary>
+
+It depends on the flow, and that's the trap. If the sender channel can't connect, no message starts, so there's no failed message in your list. You see nothing at all. Also check that *something* arrives: "no orders by 6:00" deserves an alert.
+</details>
+
+## Next lesson
+
+[API Management: letting others in](/guides/integration-suite/api-management) — So far you called others. Next, others call you.
