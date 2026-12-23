@@ -1,0 +1,209 @@
+---
+title: "ABAP SQL: ask the database, not the program"
+summary: "Filter, join and sum in the database, and see why SELECT inside a loop is the classic performance bug."
+path: abap-basics
+status: live
+level: 2
+duration: 20
+prerequisites: [abap-basics/data-dictionary]
+tools: [local-abap]
+appliesTo: [private-cloud, on-premise]
+lastVerified: 2026-12-23
+---
+
+## Goal
+
+Read exactly the rows and columns you need with ABAP SQL, join two tables, and let the database do the sums.
+
+## Prerequisites
+
+[Lesson 07: The data dictionary](/guides/abap-basics/data-dictionary).
+
+## The idea
+
+Nadia's list of open jobs takes four minutes. The program reads all jobs, loops over them, and inside the loop asks the database for each technician's name. With 40,000 jobs that's 40,001 trips to the database. One statement does the same in one trip.
+
+**ABAP SQL** is SQL inside ABAP. It looks familiar, with four habits of its own:
+
+- Your ABAP variables carry an **`@`**: `@status`.
+- The result goes `INTO` something in your program: `INTO TABLE @DATA(open)`.
+- Columns of joined tables use a **tilde**: `j~job_id`.
+- The client field is handled for you.
+
+Three rules make a good `SELECT`:
+
+1. **Only the rows you need.** Put the condition in `WHERE`, not in an `IF` afterwards.
+2. **Only the columns you need.** Name them. `SELECT *` on a table with 300 columns moves 300 columns.
+3. **Never inside a loop.** Join instead.
+
+## Hands-on
+
+### 1. Add the technicians
+
+**Where:** `src/zhc_tech.tabl.xml`
+**Free?** Yes, local (`local-abap`).
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_TABL" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <DD02V>
+    <TABNAME>ZHC_TECH</TABNAME>
+    <DDLANGUAGE>E</DDLANGUAGE>
+    <TABCLASS>TRANSP</TABCLASS>
+    <DDTEXT>HomeCrew: technicians</DDTEXT>
+    <CONTFLAG>A</CONTFLAG>
+   </DD02V>
+   <DD03P_TABLE>
+    <DD03P><FIELDNAME>MANDT</FIELDNAME><KEYFLAG>X</KEYFLAG><NOTNULL>X</NOTNULL><INTTYPE>C</INTTYPE><INTLEN>000006</INTLEN><DATATYPE>CLNT</DATATYPE><LENG>000003</LENG></DD03P>
+    <DD03P><FIELDNAME>TECH_ID</FIELDNAME><KEYFLAG>X</KEYFLAG><NOTNULL>X</NOTNULL><INTTYPE>C</INTTYPE><INTLEN>000008</INTLEN><DATATYPE>CHAR</DATATYPE><LENG>000004</LENG></DD03P>
+    <DD03P><FIELDNAME>NAME</FIELDNAME><INTTYPE>C</INTTYPE><INTLEN>000080</INTLEN><DATATYPE>CHAR</DATATYPE><LENG>000040</LENG></DD03P>
+   </DD03P_TABLE>
+  </asx:values>
+ </asx:abap>
+</abapGit>
+```
+
+### 2. Write the report
+
+**Where:** `src/zhc_sql.prog.abap`
+
+```abap
+REPORT zhc_sql.
+
+TYPES: BEGIN OF ty_plant,
+         plant TYPE zhc_job-plant,
+         jobs  TYPE i,
+         hours TYPE i,
+       END OF ty_plant.
+DATA per_plant TYPE STANDARD TABLE OF ty_plant WITH EMPTY KEY.
+
+DATA techs TYPE STANDARD TABLE OF zhc_tech WITH EMPTY KEY.
+DATA rows  TYPE STANDARD TABLE OF zhc_job WITH EMPTY KEY.
+
+techs = VALUE #( ( tech_id = 'T01' name = 'Faizal' ) ( tech_id = 'T02' name = 'Kumar' ) ).
+rows  = VALUE #(
+  ( job_id = '000001' trade = 'PLUMBING' plant = 'HCPG' tech_id = 'T01' hours = 2 status = 'DONE' )
+  ( job_id = '000002' trade = 'AIRCON'   plant = 'HCKL' tech_id = 'T02' hours = 3 status = 'ASSIGNED' )
+  ( job_id = '000003' trade = 'AIRCON'   plant = 'HCKL'                 hours = 6 status = 'NEW' )
+  ( job_id = '000004' trade = 'CLEANING' plant = 'HCSG' tech_id = 'T01' hours = 4 status = 'ASSIGNED' ) ).
+INSERT zhc_tech FROM TABLE techs.
+INSERT zhc_job FROM TABLE rows.
+
+SELECT job_id, trade, hours
+  FROM zhc_job
+  WHERE status <> 'DONE'
+  ORDER BY hours DESCENDING
+  INTO TABLE @DATA(open).
+WRITE / |Open jobs: { lines( open ) }|.
+LOOP AT open INTO DATA(o).
+  WRITE / |  { o-job_id } { o-trade } { o-hours } h|.
+ENDLOOP.
+
+SELECT j~job_id, t~name
+  FROM zhc_job AS j
+  INNER JOIN zhc_tech AS t ON t~tech_id = j~tech_id
+  ORDER BY j~job_id
+  INTO TABLE @DATA(assigned).
+WRITE / |INNER JOIN: { lines( assigned ) } rows|.
+
+SELECT j~job_id, t~name
+  FROM zhc_job AS j
+  LEFT OUTER JOIN zhc_tech AS t ON t~tech_id = j~tech_id
+  ORDER BY j~job_id
+  INTO TABLE @DATA(everything).
+WRITE / |LEFT OUTER JOIN: { lines( everything ) } rows|.
+LOOP AT everything INTO DATA(e).
+  WRITE / |  { e-job_id } { COND #( WHEN e-name IS INITIAL THEN `nobody yet` ELSE e-name ) }|.
+ENDLOOP.
+
+SELECT plant, COUNT( * ) AS jobs, SUM( hours ) AS hours
+  FROM zhc_job
+  GROUP BY plant
+  ORDER BY plant
+  INTO TABLE @per_plant.
+LOOP AT per_plant INTO DATA(p).
+  WRITE / |{ p-plant }: { p-jobs } jobs, { p-hours } h|.
+ENDLOOP.
+
+SELECT SINGLE status FROM zhc_job WHERE job_id = '000099' INTO @DATA(status).
+WRITE / |Job 99: sy-subrc = { sy-subrc }|.
+```
+
+```bash
+npm run abap zhc_sql
+```
+
+**Expected:**
+
+```
+Open jobs: 3
+  000003 AIRCON 6 h
+  000004 CLEANING 4 h
+  000002 AIRCON 3 h
+INNER JOIN: 3 rows
+LEFT OUTER JOIN: 4 rows
+  000001 Faizal
+  000002 Kumar
+  000003 nobody yet
+  000004 Faizal
+HCKL: 2 jobs, 9 h
+HCPG: 1 jobs, 2 h
+HCSG: 1 jobs, 4 h
+Job 99: sy-subrc = 4
+```
+
+### 3. The line to remember
+
+`INNER JOIN: 3 rows`. There are four jobs. Job 3 has no technician yet, so the inner join finds no match and **drops the job**. Nadia would never see the one job that needs her.
+
+`LEFT OUTER JOIN` keeps every job and leaves the name empty. Ask at each join: may the right side be missing? If yes, use the outer join.
+
+### 4. Try it
+
+Write a `SELECT` that returns the hours per technician name, only for technicians who have jobs. Which join do you need, and what goes into `GROUP BY`? Add `ORDER BY` too.
+
+**You should have:** an inner join, `GROUP BY t~name`, and two rows: Faizal with 6 hours, Kumar with 3. Declare the result table yourself, the way `per_plant` is declared: the local tool can't work out the type of a `SUM` on its own.
+
+## Tcodes and tools
+
+| Tool or tcode | What it is for | When you'll use it |
+| --- | --- | --- |
+| <Tcode title="SQL trace">ST05</Tcode> | Record the database calls a program makes | "Why is it slow?" |
+| <Tcode title="Runtime analysis">SAT</Tcode> | Measure where a program spends its time | When ST05 looks fine |
+| <Tcode title="General Table Display">SE16N</Tcode> | Check the data by hand | Before blaming the code |
+| `SELECT ... INTO TABLE @DATA(t)` | Many rows | Most reads |
+| `SELECT SINGLE` | One row | Reads with the full key |
+| CDS views | Reusable joins, stored in the dictionary | The ABAP Cloud path |
+
+## Common mistakes
+
+- **`SELECT` in a `LOOP`.** It works with 10 test rows and times out with 40,000 real ones. In <Tcode title="SQL trace">ST05</Tcode> it shows as thousands of nearly identical statements.
+- **`INNER JOIN` where data may be missing.** Rows vanish without an error.
+- **`FOR ALL ENTRIES` with an empty table.** You'll meet this in older code: read the rows that match an internal table. If that table is empty, the condition is ignored and it reads **every** row. Check first that it isn't empty.
+- **Relying on the order.** Without `ORDER BY`, the database may return rows in any order.
+
+## Check yourself
+
+<details>
+<summary>1. What does `@` mean in `WHERE status = @status`?</summary>
+
+The second `status` is an ABAP variable, not a column.
+</details>
+
+<details>
+<summary>2. A report lists invoices with the customer's phone number, using an inner join to the phone table. Finance says ten invoices are missing. Your first guess?</summary>
+
+Those customers have no phone number, so the inner join dropped their invoices. A left outer join fixes it.
+</details>
+
+<details>
+<summary>3. You move the condition from `WHERE` to an `IF` inside the loop. The output is the same. What changed?</summary>
+
+The database now sends every job, including years of finished ones, and your program throws most of them away. You won't notice in a test system. In production it's slow.
+</details>
+
+## Next lesson
+
+[Classes and interfaces](/guides/abap-basics/classes) — put data and the rules for it in one place.
