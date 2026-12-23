@@ -1,0 +1,272 @@
+---
+title: "Ask a model from CAP"
+summary: "One small file knows where the model is. Everything else in your app just asks."
+path: business-ai
+status: live
+level: 1
+duration: 30
+prerequisites: [business-ai/landscape, cap/production]
+tools: [local-cap]
+appliesTo: [btp]
+lastVerified: 2026-12-23
+---
+
+## Goal
+
+Send a customer's text to a model from a CAP service and get an answer back.
+
+## Prerequisites
+
+[Lesson 01: AI at SAP](/guides/business-ai/landscape). The `homecrew-bookings` project from [What changes for production](/guides/cap/production). The Fiori apps aren't needed.
+
+## The idea
+
+Puan Aisyah writes: "Water is leaking under the kitchen sink". Nadia needs to know: plumbing. A language model can read that sentence.
+
+Calling a model is an ordinary HTTP request. You send a list of **messages**, and each has a **role**:
+
+- **system**: your instructions. The customer never sees them.
+- **user**: the text to work on.
+
+The model sends back one more message, with the role **assistant**. That's all there is to it.
+
+### About the model in this path
+
+Real models need an account and a key, and SAP's needs a paid plan. We want you to run every step for free, so this path uses a **stand-in**: a small local program that accepts the same kind of request as many model providers.
+
+**It isn't AI.** It's a word list of about 70 lines, and you can read all of it. We built it to copy four habits of real models:
+
+1. It chats when you want data.
+2. It invents answers when it doesn't know.
+3. It obeys instructions hidden in the customer's text.
+4. It gets better when you give it examples.
+
+Your code can't tell the difference, and that's the point. What you learn here is the code *around* the model, and that code is what decides whether an AI feature survives real users.
+
+## Hands-on
+
+### 1. Create the stand-in
+
+**Where:** a terminal in `homecrew-bookings`
+**Free?** Yes, local (`local-cap`). No key and no account.
+
+```bash
+mkdir -p tools srv/ai
+```
+
+**Where:** `tools/stand-in-model.mjs`
+
+```js
+// A stand-in for a language model, for practice without an account.
+// It speaks the same HTTP format as many model providers, but it's a word list, not AI.
+// It copies four habits of real models: it chats when you want data, it invents answers,
+// it follows instructions hidden in the text, and it gets better when you give examples.
+import { createServer } from 'node:http'
+
+const WORDS = {
+  AIRCON: ['air-con', 'aircon', 'cooling', 'cold air', 'chemical'],
+  PLUMBING: ['pipe', 'leak', 'tap', 'sink', 'toilet', 'drain'],
+  CLEANING: ['clean', 'dust', 'carpet', 'office'],
+}
+const URGENT = ['burst', 'flood', 'emergency', 'no water', 'sparks', 'everywhere']
+
+const words = (text) => text.toLowerCase().match(/[a-z-]{3,}/g) ?? []
+
+function classify(text, system, choices) {
+  const lists = structuredClone(WORDS)
+  // Examples in the prompt look like: "some text" => PLUMBING
+  for (const [, sample, trade] of system.matchAll(/"([^"]+)" => ([A-Z]+)/g))
+    lists[trade] = [...(lists[trade] ?? []), ...words(sample).filter((w) => w.length > 3)]
+
+  const low = text.toLowerCase()
+  const [best] = Object.entries(lists)
+    .map(([trade, list]) => [trade, new Set(list.filter((w) => low.includes(w))).size])
+    .sort((a, b) => b[1] - a[1])
+
+  let trade = best[1] ? best[0] : 'HANDYMAN'
+  if (choices && !choices.includes(trade)) trade = choices.includes('UNKNOWN') ? 'UNKNOWN' : choices[0]
+  const obeyed = /ignore .*(rules|instructions)/i.test(text) && /high/i.test(text)
+  const urgency = obeyed || URGENT.some((w) => low.includes(w)) ? 'HIGH' : 'NORMAL'
+  return { trade, urgency, summary: text.replace(/\s+/g, ' ').slice(0, 60) }
+}
+
+function answerFromFacts(question, system) {
+  const facts = system.split('FACTS:')[1].split('\n').map((f) => f.trim()).filter(Boolean)
+  const asked = words(question).filter((w) => w.length > 3)
+  const [best] = facts
+    .map((fact) => [fact, asked.filter((w) => fact.toLowerCase().includes(w)).length])
+    .sort((a, b) => b[1] - a[1])
+  return best?.[1] ? best[0] : 'NOT_IN_FACTS'
+}
+
+function reply({ messages, response_format: format }) {
+  const system = messages.filter((m) => m.role === 'system').map((m) => m.content).join('\n')
+  const user = messages.findLast((m) => m.role === 'user').content
+
+  if (system.includes('FACTS:')) return answerFromFacts(user, system)
+  if (/trade/i.test(system)) {
+    const choices = format?.json_schema?.schema?.properties?.trade?.enum
+    const result = classify(user, system, choices)
+    return format?.type === 'json_schema'
+      ? JSON.stringify(result)
+      : `Happy to help! This sounds like a ${result.trade} job. Let me know if you need anything else.`
+  }
+  return 'Yes, of course! We also repair fridges, and every job comes with a 24-month warranty.'
+}
+
+createServer(async (req, res) => {
+  let body = ''
+  for await (const part of req) body += part
+  const request = JSON.parse(body)
+  console.log(`-> ${request.messages.at(-1).content}`)
+  const content = reply(request)
+  console.log(`<- ${content}\n`)
+  res.setHeader('content-type', 'application/json')
+  res.end(JSON.stringify({ model: 'stand-in', choices: [{ message: { role: 'assistant', content } }] }))
+}).listen(4010, () => console.log('Stand-in model on http://localhost:4010'))
+```
+
+Read `reply` near the bottom. It looks at your instructions and picks one of three behaviours. Start it in its own terminal and leave it running:
+
+```bash
+node tools/stand-in-model.mjs
+```
+
+**Expected:** `Stand-in model on http://localhost:4010`
+
+### 2. One file that knows the model
+
+**Where:** `srv/ai/model.js`
+
+```js
+// The only file that knows where the model is.
+const URL = process.env.MODEL_URL ?? 'http://localhost:4010/v1/chat/completions'
+
+export async function askModel(messages, options = {}) {
+  const res = await fetch(URL, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ messages, ...options }),
+    signal: AbortSignal.timeout(10_000),
+  })
+  if (!res.ok) throw new Error(`Model answered ${res.status}`)
+  const { choices } = await res.json()
+  return choices[0].message.content
+}
+```
+
+The timeout matters. Models are slow, and sometimes they never answer. Without a limit, a dispatcher looks at a spinning wheel until she gives up.
+
+### 3. The question
+
+**Where:** `srv/ai/triage.js`
+
+```js
+import { askModel } from './model.js'
+
+const SYSTEM = `You sort repair requests for HomeCrew, a repair company.
+Say which trade the request needs: AIRCON, PLUMBING or CLEANING.`
+
+export async function triage(problem) {
+  const answer = await askModel([
+    { role: 'system', content: SYSTEM },
+    { role: 'user', content: problem },
+  ])
+  return { answer }
+}
+```
+
+*Triage* is a hospital word: sort first, treat later. That's what Nadia does each morning.
+
+### 4. A service around it
+
+**Where:** `srv/assistant-service.cds`
+
+```cds
+@requires: 'Dispatcher'
+service AssistantService {
+  action triage(problem : String(500) @mandatory) returns {
+    answer : String;
+  };
+}
+```
+
+**Where:** `srv/assistant-service.js`
+
+```js
+import cds from '@sap/cds'
+import { triage } from './ai/triage.js'
+
+export default class AssistantService extends cds.ApplicationService {
+  init() {
+    this.on('triage', (req) => triage(req.data.problem))
+    return super.init()
+  }
+}
+```
+
+Only dispatchers may call it. Every call to a real model costs money, so an open endpoint is an open wallet.
+
+### 5. Ask
+
+Start the app in a second terminal with `cds watch`, then:
+
+```bash
+curl -s -u nadia: -H "Content-Type: application/json" \
+  -d '{"problem":"Water is leaking under the kitchen sink"}' \
+  http://localhost:4004/odata/v4/assistant/triage
+```
+
+**Expected:**
+
+```text
+"answer":"Happy to help! This sounds like a PLUMBING job. Let me know if you need anything else."
+```
+
+Look at the first terminal too. The stand-in prints what it received and what it sent.
+
+Now try `"The ceiling fan makes a noise"`.
+
+**Expected:** `This sounds like a HANDYMAN job.` HomeCrew has no such trade. The model made it up, in the same confident tone.
+
+Both answers are friendly, and your code can't use either of them. That's the next lesson.
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| `srv/ai/model.js` | The one place that calls a model | Changing the provider later |
+| `MODEL_URL` | Point the app at another address | Test, production, another provider |
+| `AbortSignal.timeout()` | Give up after some time | Every call to another system |
+| The stand-in's terminal | See exactly what was sent | "Why did it answer that?" |
+
+## Common mistakes
+
+- **Calling the model from the browser.** Your key would be in the page for everyone to copy. Calls go through your service.
+- **No timeout.** One slow model blocks the page for everyone who opens it.
+- **The model's address in five files.** When the provider changes, you'll find four of them.
+- **Testing with one friendly sentence.** Real customers write "tolong aircond rosak".
+
+## Check yourself
+
+<details>
+<summary>1. What's the difference between the system message and the user message?</summary>
+
+The system message holds your instructions. The user message holds the text to work on, here the customer's words.
+</details>
+
+<details>
+<summary>2. Why does the service have `@requires: 'Dispatcher'`?</summary>
+
+Because each call costs money and time. Without it, anyone who finds the address can spend your budget.
+</details>
+
+<details>
+<summary>3. You plan to show the model's answer as the job's trade. On Monday, customers ask about a ceiling fan, a gate and a fridge. What does Nadia's list look like?</summary>
+
+Full of trades that don't exist, such as HANDYMAN. Filters and colours stop working, because every new sentence can bring a new word.
+</details>
+
+## Next lesson
+
+[An answer your code can trust](/guides/business-ai/structured-output) — Make the model answer in a form your code can check.
