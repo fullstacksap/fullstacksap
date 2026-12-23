@@ -1,0 +1,135 @@
+---
+title: "AI at SAP: what each piece is for"
+summary: "Joule, Joule Studio, generative AI hub, AI Core, Document AI. Learn which one a request needs before you pick a tool."
+path: business-ai
+status: live
+level: 1
+duration: 20
+prerequisites: [sap-basics/where-developers-fit, cap/production]
+tools: []
+appliesTo: [btp, public-cloud]
+---
+
+## Goal
+
+Name SAP's main AI pieces, say what each is for, and pick the right one for five real requests.
+
+## Prerequisites
+
+[Where developers fit](/guides/sap-basics/where-developers-fit). For the hands-on lessons you'll need the app from the [CAP path](/guides/cap/production).
+
+## The idea
+
+HomeCrew's manager comes back from a conference and says "we need AI". That's not a request yet. These are:
+
+- "Dispatchers read every message to find out if it's plumbing or air-con."
+- "Accounts types supplier invoices from PDFs into the system."
+- "Nobody can find the overdue jobs without calling someone."
+
+Each one ends at a different product. In 2026 SAP put BTP, Business Data Cloud and its AI products under one name, **SAP Business AI Platform**. Inside it, these are the pieces a developer meets:
+
+| Piece | What it is | HomeCrew example |
+| --- | --- | --- |
+| **Joule** | SAP's assistant. People type or speak, it answers and starts tasks in SAP apps | "Show me my open purchase orders" |
+| **Joule Studio** | Where you build your own Joule skills and AI agents | A skill that looks up a HomeCrew job |
+| **AI features inside SAP apps** | Built by SAP, switched on by the customer | Suggestions in finance or purchasing |
+| **SAP Document AI** | Reads documents and returns fields | Supplier invoice in, amount and date out |
+| **SAP AI Core** | The service that runs and manages AI models | The engine underneath |
+| **Generative AI hub** | The part of AI Core that gives one API for many language models | Sort a customer's message by trade |
+| **SAP AI Launchpad** | The website to look into AI Core, try prompts and manage them | Testing a prompt before you write code |
+| **SAP-RPT-1** | SAP's own model for tables, not text | Predict which invoices will be paid late |
+
+### The order to ask in
+
+1. **Does an SAP app already do it?** Switch it on. Nobody maintains code that wasn't written.
+2. **Is it a question a person asks?** Joule, or a Joule skill.
+3. **Is it a document?** Document AI.
+4. **Is it a prediction from rows and columns?** A table model, or a normal rule.
+5. **Is it free text inside your own app?** Then call a language model through the generative AI hub. That's what this path teaches.
+
+There's a step 0 that people skip: **do you need AI at all?** "Which jobs are overdue?" is a filter on a date. A filter is free, instant and always right.
+
+### What a language model is good and bad at
+
+It turns text into other text. That makes it good at sorting, summarising, translating and rewriting. It has no idea whether what it says is true, and it doesn't know HomeCrew's prices unless you tell it. The rest of this path is about those two weaknesses.
+
+## Hands-on
+
+No system needed. This is the conversation you'll have before every AI project.
+
+### 1. Five requests, five answers
+
+For each one, write the piece you'd use, or "no AI".
+
+1. Supplier invoices arrive as PDFs. Accounts wants amount, date and supplier as fields.
+2. Nadia wants a list of jobs that are more than two days late.
+3. Customers write what's wrong in their own words, in English or Malay. HomeCrew wants to know the trade.
+4. Managers want to ask "how many jobs are open in Penang?" without opening an app.
+5. Finance wants to know which open invoices will probably be paid late, using three years of payment history.
+
+<details>
+<summary>One good answer</summary>
+
+1. **Document AI.** Reading fields from documents is its whole job.
+2. **No AI.** A filter in the list report.
+3. **A language model through the generative AI hub**, called from the CAP app.
+4. **Joule**, with a skill that calls the job service.
+5. **A table model** such as SAP-RPT-1. First check whether "customers who paid late last time" is already good enough.
+</details>
+
+### 2. Three questions for the manager
+
+Take request 3. Before anyone builds it, write down your answers:
+
+1. What happens when the answer is wrong?
+2. Who notices?
+3. How is it done today, and how often is *that* wrong?
+
+<details>
+<summary>What we'd say</summary>
+
+1. The wrong technician drives there. That costs an hour and an annoyed customer.
+2. The dispatcher, if she sees the suggestion *before* she assigns the job. So the AI suggests and she decides.
+3. Nadia reads each message. She's rarely wrong, but on a Monday there are 80 of them.
+
+Those answers shape the whole design: a suggestion, checked by a person, that saves reading time.
+</details>
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| [SAP Discovery Center](https://discovery-center.cloud.sap/) | Services, plans and prices | "What does it cost?" |
+| [SAP Business AI](https://www.sap.com/products/artificial-intelligence.html) | What SAP already ships | Step 1 of the order above |
+| [SAP Cloud SDK for AI](https://sap.github.io/ai-sdk/) | Libraries for calling the generative AI hub | Lesson 07 |
+
+## Common mistakes
+
+- **Starting with the tool.** "We want an agent" isn't a requirement. Ask which work should get shorter.
+- **Using a language model for arithmetic or filters.** It's slower, it costs money each time, and sometimes it's wrong.
+- **Mixing up AI Core and the generative AI hub.** AI Core is the service. The hub is the part of it for language models.
+- **Letting the model act alone from day one.** Start with suggestions that a person confirms. Take the person out only when you've measured it.
+
+## Check yourself
+
+<details>
+<summary>1. What's the difference between Joule and the generative AI hub?</summary>
+
+Joule is an assistant that people talk to. The generative AI hub is an API that your code talks to.
+</details>
+
+<details>
+<summary>2. The same request could be a Joule skill or a feature in your CAP app. How do you choose?</summary>
+
+By where the user already is. A manager on the move asks Joule. Nadia is looking at the job list all day, so the suggestion belongs in the list.
+</details>
+
+<details>
+<summary>3. HomeCrew uses a language model to find overdue jobs: it sends the whole job list and asks "which are late?". It works in the demo with ten jobs. What happens with ten thousand?</summary>
+
+The list no longer fits in one request, every question costs money, and the model starts to miss rows without saying so. A date filter gives the exact answer in milliseconds.
+</details>
+
+## Next lesson
+
+[Ask a model from CAP](/guides/business-ai/first-model-call) — You'll call a model from CAP, and see why its first answer is useless to a program.

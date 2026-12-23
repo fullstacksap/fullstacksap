@@ -1,0 +1,215 @@
+---
+title: "Answer only from your own facts"
+summary: "A model doesn't know your warranty terms, but it will tell you some. Give it the facts, and refuse answers without a source."
+path: business-ai
+status: live
+level: 2
+duration: 35
+prerequisites: [business-ai/structured-output]
+tools: [local-cap]
+appliesTo: [btp]
+lastVerified: 2026-12-23
+---
+
+## Goal
+
+Answer customer questions from HomeCrew's own facts, show which fact was used, and say "ask a person" when there isn't one.
+
+## Prerequisites
+
+[Lesson 03: An answer your code can trust](/guides/business-ai/structured-output). The assistant service, the stand-in and `cds watch`.
+
+## The idea
+
+Ask the stand-in directly, with no instructions:
+
+```bash
+curl -s localhost:4010/v1/chat/completions \
+  -d '{"messages":[{"role":"user","content":"How long is the warranty on your work?"}]}'
+```
+
+It says: *Yes, of course! We also repair fridges, and every job comes with a 24-month warranty.* HomeCrew gives 30 days and has never repaired a fridge. Real models do the same: they write what usually comes next, and "24-month warranty" is a very usual thing to write. The word for this is **hallucination**.
+
+A customer who reads it on your website has a promise in writing.
+
+The fix is to stop asking the model what it *knows*. Give it the facts, and ask it to *read*. That's **grounding**, or **RAG** (*retrieval-augmented generation*, which means "search first, then write"):
+
+1. **Search.** Find the few facts that could answer the question.
+2. **Ask.** Send the question and those facts: "use only these".
+3. **Check.** The answer must name the fact it used. No source, no answer.
+
+Why not send all facts every time? With six you could. With six thousand it's slow and expensive, and models get worse at finding the one that matters.
+
+### About the search
+
+Ours counts shared words. That's enough for six facts and it needs nothing extra. Bigger systems use **embeddings**: a model turns each text into a list of numbers, and texts with a similar meaning get similar numbers. Then "guarantee" finds "warranty". In the SAP world those numbers usually live in the **vector engine** of SAP HANA Cloud. The three steps stay the same.
+
+## Hands-on
+
+### 1. Store the facts
+
+**Where:** `db/schema.cds`, at the end
+**Free?** Yes, local (`local-cap`).
+
+```cds
+// What HomeCrew promises its customers, one sentence per row.
+entity Facts {
+  key ID   : String(4);
+      text : String(300);
+}
+```
+
+**Where:** `db/data/homecrew-Facts.csv`
+
+```csv
+ID,text
+F1,"We work in Malaysia and Singapore, from branches in Kuala Lumpur, Penang, Johor Bahru and Singapore."
+F2,"Our work has a 30-day warranty. If the same problem comes back, the second visit is free."
+F3,"You can cancel or move a booking for free until the day before the visit."
+F4,"An emergency plumbing call-out can be booked for the same day. Everything else needs at least one day."
+F5,"We install air-con units, but we do not repair units that are older than ten years."
+F6,"You can pay by card or bank transfer after the work is done. Technicians do not take cash."
+```
+
+One sentence, one fact. That makes them easy to find, easy to change, and easy for the person who's responsible to approve.
+
+### 2. Search, ask, check
+
+**Where:** `srv/ai/answer.js`
+
+```js
+import cds from '@sap/cds'
+import { askModel } from './model.js'
+
+const words = (text) => text.toLowerCase().match(/[a-z-]{4,}/g) ?? []
+
+// Step 1: find the facts that could help. Three are enough for one question.
+async function findFacts(question) {
+  const facts = await SELECT.from(cds.entities('homecrew').Facts)
+  const asked = words(question)
+  return facts
+    .map((fact) => ({ ...fact, hits: asked.filter((w) => fact.text.toLowerCase().includes(w)).length }))
+    .filter((fact) => fact.hits > 0)
+    .sort((a, b) => b.hits - a.hits)
+    .slice(0, 3)
+}
+
+const PROMPT = (facts) => `You answer questions from HomeCrew customers.
+Use only the facts below. Start your answer with the number of the fact you used.
+If the facts don't answer the question, reply NOT_IN_FACTS.
+FACTS:
+${facts.map((f) => `${f.ID}: ${f.text}`).join('\n')}`
+
+const askDispatcher = { answer: null, source: null, needsReview: true }
+
+export async function answer(question) {
+  const facts = await findFacts(question)
+  if (!facts.length) return askDispatcher
+
+  // Step 2: let the model answer from these facts only.
+  const reply = await askModel([
+    { role: 'system', content: PROMPT(facts) },
+    { role: 'user', content: question },
+  ])
+
+  // Step 3: an answer without a fact we sent isn't an answer.
+  const [, source, text] = reply.match(/^(F\d+): (.+)$/s) ?? []
+  if (!facts.some((f) => f.ID === source)) return askDispatcher
+  return { answer: text, source, needsReview: false }
+}
+```
+
+Look at the last three lines of `answer`. If the reply doesn't start with the number of a fact *we sent*, it isn't shown. Not even if it sounds right.
+
+### 3. Add it to the service
+
+**Where:** `srv/assistant-service.cds`, before the last `}`
+
+```cds
+  action answer(question : String(500) @mandatory) returns {
+    answer      : String(1000);
+    source      : String(4);
+    needsReview : Boolean;
+  };
+```
+
+**Where:** `srv/assistant-service.js` (replace the file)
+
+```js
+import cds from '@sap/cds'
+import { answer } from './ai/answer.js'
+import { triage } from './ai/triage.js'
+
+export default class AssistantService extends cds.ApplicationService {
+  init() {
+    this.on('triage', (req) => triage(req.data.problem))
+    this.on('answer', (req) => answer(req.data.question))
+    return super.init()
+  }
+}
+```
+
+### 4. Ask four questions
+
+```bash
+curl -s -u nadia: -H "Content-Type: application/json" \
+  -d '{"question":"How long is the warranty on your work?"}' \
+  http://localhost:4004/odata/v4/assistant/answer
+```
+
+| Question | Expected |
+| --- | --- |
+| `How long is the warranty on your work?` | 30 days, source `F2` |
+| `Can I pay in cash?` | Card or transfer, no cash, source `F6` |
+| `Can I cancel my booking?` | Free until the day before, source `F3` |
+| `What is the capital of France?` | `answer` null, `needsReview` true |
+
+### 5. Find the hole
+
+Now ask `Do you repair fridges?`
+
+**Expected:** `We install air-con units, but we do not repair units that are older than ten years.`, source `F5`.
+
+It's a true sentence, with a real source, and it doesn't answer the question. The search found the word *repair* and nothing about fridges. **Grounding stops invented facts. It doesn't make every answer fit.** A real model would do better here, because it reads the question too. It would still get some wrong, and that's why the source is shown next to the answer.
+
+The best fix is boring: write the missing fact. Add `F7,"We do not repair fridges, washing machines or other kitchen appliances."`, restart, and ask again. Now the answer is right.
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| The facts table | What the company really promises | Changes without a developer |
+| `source` | Show where an answer comes from | Next to every answer |
+| Vector engine in SAP HANA Cloud | Search by meaning | Hundreds of texts or more |
+| Document grounding in the generative AI hub | SAP's ready-made search and ask | When your texts are documents |
+
+## Common mistakes
+
+- **"Only use the facts" as the only protection.** It's an instruction, and models don't always follow instructions. Check the source in code.
+- **Copying the whole website into the facts.** Old prices and news from 2021 become answers. Each fact needs an owner.
+- **Facts with three topics in one.** The search finds them for the wrong question. One sentence, one fact.
+- **No way to a person.** "I can't help with that" is a dead end. Offer the phone number.
+
+## Check yourself
+
+<details>
+<summary>1. What does the model still do, if all facts come from you?</summary>
+
+It reads the question and picks or rewrites the fitting fact in good sentences. It works as a reader, not as a source.
+</details>
+
+<details>
+<summary>2. HomeCrew changes the warranty to 60 days. What do you change?</summary>
+
+One row in the facts table. The code and the prompt stay as they are.
+</details>
+
+<details>
+<summary>3. You remove the check on `source`, because "the prompt already says to use only the facts". The search finds three facts, none of them fits, and the model writes something anyway. Who notices?</summary>
+
+The customer, some weeks later, with a screenshot. Your logs show a normal, successful answer.
+</details>
+
+## Next lesson
+
+[Personal data and people who play tricks](/guides/business-ai/risks) — So far the customers were friendly. Next, one who isn't, and one who sends you more than you should have.
