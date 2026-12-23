@@ -2,23 +2,21 @@
 title: "Getting around: SAP GUI, Fiori and transaction codes"
 summary: "The two front doors into SAP, and how a tcode gets you to a screen."
 path: sap-basics
-status: upcoming
+status: live
 level: 0
 duration: 12
 prerequisites: [sap-basics/system-landscape]
-tools: [s4-trial]
+tools: []
 appliesTo: [public-cloud, private-cloud, on-premise]
 ---
 
-{/* Stays upcoming until the hands-on is run end to end on the S/4HANA Cloud Public Edition basic trial. */}
-
 ## Goal
 
-Open SAP through both front doors, Fiori launchpad and SAP GUI, and get to a screen with a transaction code or an app search.
+Tell SAP's two user interfaces apart, and read any transaction code instruction, such as `/nVA03`, that you meet in a lesson, a ticket or a job.
 
 ## Prerequisites
 
-[Lesson 02](/guides/sap-basics/system-landscape). A free SAP account for the S/4HANA Cloud Public Edition basic trial on sap.com.
+[Lesson 02](/guides/sap-basics/system-landscape). No SAP system needed.
 
 ## The idea
 
@@ -33,18 +31,51 @@ In SAP GUI you type a **transaction code** into the command field: `VA03` opens 
 
 In Fiori you search for an app by name, or by its tcode for classic apps. Public Edition has no SAP GUI at all.
 
-The trial runs SAP's own demo company, not HomeCrew. The screens and fields are the same, only the names and numbers differ. Where the lessons say `HC10` or Seri Indah Mall, you'll see the trial's own sales organisation and customers.
+### How the two connect
+
+Farah in HomeCrew's sales office gets a call: Seri Indah Mall wants to know where order 4711 is. She has two ways to the same data:
+
+1. **Fiori:** open the launchpad, type "sales order" in the search, open the app, filter on 4711.
+2. **SAP GUI:** type `/nVA03`, press Enter, type 4711, press Enter.
+
+Both read the same tables. The Fiori app calls an **OData service**, the SAP GUI screen runs an ABAP program directly. That's why a developer must know which one a user is looking at: "the order screen is wrong" can mean two different programs.
+
+### Reading a transaction code
+
+A tcode is a short name for a program. The names look random, but there are patterns:
+
+| Pattern | Meaning | Examples |
+| --- | --- | --- |
+| Ends in 01, 02, 03 | Create, change, display | `VA01`, `VA02`, `VA03` for sales orders |
+| Ends in N | The newer version of an older transaction | `ME21N` replaced `ME21` for purchase orders |
+| Starts with S | Usually system, tools and development | `SE11`, `SM37`, `SU53` |
+| Starts with Z or Y | Built by the customer, not by SAP | `ZHC_OPEN_JOBS` |
+
+The Z and Y rule matters most to you. SAP reserves those letters for customers, so anything starting with Z or Y was written by somebody at the company or their consultants.
 
 ## Hands-on
 
-**Where:** S/4HANA Cloud Public Edition basic trial, in your browser.
+**Where:** paper or a text file. No SAP system needed.
 
-1. Start the trial from sap.com. TODO(verify): current trial page path and sign-up steps.
-2. Open the Fiori launchpad and find the search field. TODO(verify): launchpad layout in the current trial.
-3. Search for "Manage Sales Orders" and open it. TODO(verify): app name and that the trial's demo data includes sales orders.
-4. Open one order and find the sold-to customer and the sales area from lesson 04.
+Translate each instruction. Write down what the person does and what they see, then check yourself below the table.
 
-**Expected result:** you see a sales order with customer, items and sales area.
+| # | Instruction from a ticket or a colleague |
+| --- | --- |
+| 1 | "Go to `/nVA03` and check order 4711." |
+| 2 | "Open `/oSE11` next to it and look at table `VBAK`." |
+| 3 | "`ZHC_OPEN_JOBS` is slow since Monday." |
+| 4 | "On the field Sales Organization, press F1, then Technical Information." |
+
+**You should have:**
+
+1. Leave whatever screen they're in and display sales order 4711. They can look, not change.
+2. Open a **second** window with the data dictionary, so the order stays open, and look at how the sales order header table is defined.
+3. A custom program is slow. Ask HomeCrew's own developers, not SAP, and ask what was transported on Monday.
+4. Find the technical field name behind a label. That's how you get from "Sales Organization" on a screen to `VBAK-VKORG` in a table.
+
+<Callout type="tip">
+Want to click through it as well? SAP offers a 30-day basic trial of S/4HANA Cloud Public Edition on [sap.com](https://www.sap.com/products/erp/s4hana/trial.html), a shared system with SAP's own demo company and guided tours. You don't need it for this lesson. Names and numbers differ from HomeCrew's.
+</Callout>
 
 ## Tcodes and tools
 
@@ -53,6 +84,9 @@ The trial runs SAP's own demo company, not HomeCrew. The screens and fields are 
 | <Tcode title="Display Sales Order">VA03</Tcode> | Display a sales order | Lesson 07 |
 | `/n`, `/o` | Leave screen, or new window, before a tcode | Every day in SAP GUI |
 | F1, F4 | Field help, value help | Every field you're unsure about |
+| F1 → Technical Information | Shows the table and field behind a screen field | When you need the technical name |
+| <Tcode title="Search transactions">SEARCH_SAP_MENU</Tcode> | Finds a tcode by words in its menu text | When you know the task, not the code |
+| `/o` alone | Lists your open windows | When you've lost one |
 | Fiori launchpad search | Find apps by name | S/4HANA in the browser |
 
 ## Common mistakes

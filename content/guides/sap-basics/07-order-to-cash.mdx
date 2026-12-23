@@ -2,15 +2,13 @@
 title: "Order to Cash: following one sale end to end"
 summary: "One customer order, from sales order to delivery, invoice and payment."
 path: sap-basics
-status: upcoming
+status: live
 level: 0
 duration: 15
 prerequisites: [sap-basics/modules]
-tools: [s4-trial]
+tools: []
 appliesTo: [public-cloud, private-cloud, on-premise]
 ---
-
-{/* Stays upcoming until the hands-on is run end to end on the S/4HANA Cloud Public Edition basic trial. */}
 
 ## Goal
 
@@ -18,7 +16,7 @@ Follow one sale through its documents, from sales order to payment, and read the
 
 ## Prerequisites
 
-[Lesson 06: The modules](/guides/sap-basics/modules). The S/4HANA Cloud Public Edition basic trial.
+[Lesson 06: The modules](/guides/sap-basics/modules). No SAP system needed.
 
 ## The idea
 
@@ -33,19 +31,48 @@ Follow one sale through its documents, from sales order to payment, and read the
 
 Each document is created **from** the previous one. The **document flow** shows the chain. Open any document and you can walk forwards or backwards. Posting the goods issue reduces stock in `HCKL` and posts its value in FI. Creating the billing document posts revenue and a receivable for the mall.
 
+### What each step does to the books
+
+This is the part developers miss. Two of the four steps post to accounting, two don't:
+
+| Step | Stock | Accounting |
+| --- | --- | --- |
+| Sales order | Nothing moves. The units can be reserved | Nothing. An order is a promise |
+| Goods issue | Down by 50 in `HCKL` | Cost of goods sold up, inventory value down |
+| Billing document | Nothing | Receivable up, revenue up |
+| Incoming payment | Nothing | Bank up, receivable down |
+
+So if someone asks "why is revenue missing for this order?", you don't start in the order. You check whether the **billing document** exists and whether it reached accounting.
+
 ### The service version
 
 HomeCrew also sells work, not only boxes. When Mr Tan books a repair for a leaking pipe, there's nothing to deliver. The chain is different: a **service order** records the job, the technician's work is recorded in a **service confirmation**, and the confirmation is released for billing, which creates the billing document. In S/4HANA Service you'll find these in the **Manage Service Orders** and **Release for Billing** apps. The CAP path builds HomeCrew's booking app on top of this flow.
 
 ## Hands-on
 
-**Where:** S/4HANA Cloud Public Edition basic trial.
+**Where:** paper or a text file. No SAP system needed.
 
-1. Open the sales order app and display an existing order. TODO(verify): app names and the guided tour available in the current trial.
-2. Open its document flow and list the follow-on documents. TODO(verify): whether the trial's demo orders have deliveries and invoices.
-3. Open the billing document and find the accounting document it posted.
+Farah gets four calls about four orders. For each one, use the document flow to say **where the chain stopped**, **what is true in accounting**, and **who has to act**.
 
-**Expected result:** a chain like sales order → delivery → billing document → accounting document.
+| Order | Document flow shows |
+| --- | --- |
+| A, Seri Indah Mall, 50 × `AC-15-INV` | Sales order. Nothing else |
+| B, Bayu Specialist Hospital, 4 × `WH-30` | Sales order → delivery, goods issue **not** posted |
+| C, Menara Teratai, 10 × `AC-15-INV` | Sales order → delivery → goods issue. No billing document |
+| D, Seri Indah Mall, 5 × `WH-30` | Sales order → delivery → goods issue → billing document, still open |
+
+**You should have:**
+
+- **A:** nothing is in accounting. The delivery hasn't been created: check stock in `HCKL`, the delivery date and delivery blocks. The warehouse or sales acts.
+- **B:** still nothing in accounting. The delivery is prepared but the goods haven't officially left. The warehouse posts the goods issue in `VL02N`.
+- **C:** stock is down and the cost is posted, but there's **no revenue**. HomeCrew has given away ten units until someone bills them. Billing acts, `VF01`.
+- **D:** revenue and a receivable exist. The mall owes the money. Accounts receivable waits for, or chases, the payment.
+
+C is the expensive one. Companies run a report every day for "delivered, not billed" because of it.
+
+<Callout type="tip">
+Want to click through it as well? SAP offers a 30-day basic trial of S/4HANA Cloud Public Edition on [sap.com](https://www.sap.com/products/erp/s4hana/trial.html), a shared system with SAP's own demo company and guided tours. You don't need it for this lesson. Names and numbers differ from HomeCrew's.
+</Callout>
 
 ## Tcodes and tools
 
@@ -54,7 +81,10 @@ HomeCrew also sells work, not only boxes. When Mr Tan books a repair for a leaki
 | <Tcode title="Display Sales Order">VA03</Tcode> | Display a sales order and its document flow |
 | <Tcode title="Create Billing Document">VF01</Tcode> | Create a billing document |
 | <Tcode title="Display Document">FB03</Tcode> | Display the accounting document |
-| `VBFA` | Document flow table in ECC. TODO(verify): the S/4HANA replacement to name here |
+| `VBAK`, `VBAP` | Sales order header and items |
+| `LIKP`, `LIPS` | Delivery header and items |
+| `VBRK`, `VBRP` | Billing document header and items |
+| `VBFA` | Document flow: which document came from which |
 
 ## Common mistakes
 
