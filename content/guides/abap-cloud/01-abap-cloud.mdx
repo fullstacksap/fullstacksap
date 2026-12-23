@@ -1,0 +1,209 @@
+---
+title: "What ABAP Cloud is, and why the core stays clean"
+summary: "The same language with a fence around it. Run an old report through a free checker and see what the fence keeps out."
+path: abap-cloud
+status: live
+level: 2
+duration: 30
+prerequisites: [abap-basics/classes, abap-basics/abap-sql]
+tools: [local-abap]
+appliesTo: [public-cloud, private-cloud, btp]
+lastVerified: 2026-12-23
+---
+
+## Goal
+
+Explain clean core and its four levels, and turn a classic report into a class that ABAP Cloud accepts.
+
+## Prerequisites
+
+[Classes](/guides/abap-basics/classes) and [ABAP SQL](/guides/abap-basics/abap-sql), or some ABAP from work.
+
+## The idea
+
+For thirty years, ABAP developers could reach everything. Need a field? Read SAP's table. Need a different screen? Change SAP's program. It was fast, and each year the upgrade got slower, because nobody knew which of 4,000 custom programs would break.
+
+At HomeCrew, one old report reads an internal SAP table. SAP changed that table in an upgrade. The report still ran, and for two weeks it showed the wrong technicians. Nobody had told SAP that the report existed, and SAP had never promised that the table would stay.
+
+**Clean core** is the answer to that: keep your own code apart from SAP's, and touch SAP only at the points it promises to keep stable. Those points are called **released APIs**.
+
+**ABAP Cloud** is the way of writing ABAP that enforces it. The language is the one you know. There's a fence around it:
+
+| Outside the fence | Inside |
+| --- | --- |
+| Reading any SAP table | Released CDS views |
+| Calling any function module | Released classes and interfaces |
+| `WRITE`, `CALL SCREEN`, `SUBMIT` | A service, with a Fiori app on top |
+| SE38 and SE80 in SAP GUI | ABAP Development Tools (ADT) in Eclipse |
+
+The fence is a setting on the object, its **language version**: *ABAP for Cloud Development*. With it, the syntax check itself refuses what isn't allowed. In S/4HANA Cloud Public Edition and in the BTP ABAP environment there's no other choice. In Private Edition and on-premise you decide for each package.
+
+### Four levels
+
+Old systems can't jump inside the fence overnight. In August 2025 SAP replaced its "three tiers" with four **clean core levels**, from A to D:
+
+| Level | Your extension uses | Upgrade risk |
+| --- | --- | --- |
+| **A** | Only released APIs and extension points | None expected |
+| **B** | Also classic APIs that SAP lists and documents, such as many BAPIs | Low |
+| **C** | Internal SAP objects | You check it at every upgrade |
+| **D** | Things SAP says not to do: changing SAP code, writing to SAP tables | High |
+
+Aim for A with everything new. Move old code up when you touch it anyway. "Everything to A by summer" is how clean core projects die.
+
+## Hands-on
+
+You need the `homecrew-abap` folder from the ABAP basics path, or any empty folder with Node.js.
+
+### 1. Set up a checker
+
+**Where:** a terminal
+**Free?** Yes, local (`local-abap`). `abaplint` is an open-source ABAP checker.
+
+```bash
+mkdir cloud-check
+cd cloud-check
+mkdir src
+npm init -y
+npm install --save-dev @abaplint/cli
+```
+
+**Where:** `cloud-check/abaplint.json`
+
+```json
+{
+  "global": { "files": "/src/**/*.*" },
+  "syntax": { "version": "Cloud", "errorNamespace": "^(Z|Y)" },
+  "rules": {
+    "parser_error": true,
+    "cloud_types": true,
+    "strict_sql": true,
+    "obsolete_statement": true,
+    "cds_parser_error": true
+  }
+}
+```
+
+`"version": "Cloud"` puts up the fence.
+
+### 2. Check an old report
+
+Copy `zhc_job.tabl.xml` from `homecrew-abap/src` into `cloud-check/src`. Then create this file.
+
+**Where:** `cloud-check/src/zhc_new_jobs.prog.abap`
+
+```abap
+REPORT zhc_new_jobs.
+
+TABLES zhc_job.
+DATA jobs TYPE TABLE OF zhc_job WITH HEADER LINE.
+
+SELECT * FROM zhc_job INTO TABLE jobs WHERE status = 'NEW'.
+LOOP AT jobs.
+  WRITE: / jobs-job_id, jobs-trade.
+ENDLOOP.
+IF sy-subrc <> 0.
+  MESSAGE 'Nothing to do' TYPE 'S'.
+ENDIF.
+```
+
+You'll find thousands of reports like this one in real systems. It works. Run the checker:
+
+```bash
+npx abaplint
+```
+
+**Expected:** 8 issues. The important ones, shortened:
+
+```text
+[1, 1]  - Object type PROG not supported in cloud (cloud_types)
+[1, 1]  - Statement does not exist in the configured ABAP version ..., "REPORT"
+[3, 1]  - Statement does not exist in the configured ABAP version ..., "TABLES"
+[4, 33] - WITH HEADER LINE is obsolete (obsolete_statement)
+[6, 1]  - INTO/APPENDING must be last in strict SQL (strict_sql)
+[8, 3]  - Statement does not exist in the configured ABAP version ..., "WRITE"
+[11, 3] - Statement does not exist in the configured ABAP version ..., "MESSAGE"
+```
+
+Look at what's on the list. There's nothing wrong with the *logic*. What's refused is the report itself, the old screen output, and three habits from the 1990s.
+
+### 3. Keep the logic, drop the screen
+
+Delete the report and write a class.
+
+**Where:** `cloud-check/src/zcl_hc_new_jobs.clas.abap`
+
+```abap
+CLASS zcl_hc_new_jobs DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    TYPES: BEGIN OF ty_job,
+             job_id TYPE zhc_job-job_id,
+             trade  TYPE zhc_job-trade,
+           END OF ty_job,
+           ty_jobs TYPE STANDARD TABLE OF ty_job WITH EMPTY KEY.
+    METHODS get RETURNING VALUE(result) TYPE ty_jobs.
+ENDCLASS.
+
+CLASS zcl_hc_new_jobs IMPLEMENTATION.
+  METHOD get.
+    SELECT job_id, trade
+      FROM zhc_job
+      WHERE status = 'NEW'
+      ORDER BY job_id
+      INTO TABLE @result.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```bash
+npx abaplint
+```
+
+**Expected:** `abaplint: 0 issue(s) found`
+
+The class answers a question: *which jobs are new?* It doesn't know who's asking. A Fiori app, a test or another class can all use it. The report could only write on a screen.
+
+### 4. What this checker doesn't see
+
+abaplint knows the language. It doesn't know which of SAP's objects are released, because it has no SAP system behind it. That half of the fence is checked by the system itself, and by a tool called **ATC** (ABAP Test Cockpit). A clean result here means "the language is fine", not "this is level A".
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| ADT (Eclipse) | The only editor for ABAP Cloud | Every day |
+| <Tcode title="ABAP Test Cockpit">ATC</Tcode> | Checks code against clean core and quality rules | Before every transport |
+| [SAP Business Accelerator Hub](https://api.sap.com/) | Released APIs and CDS views | "Is there an official way?" |
+| [Cloudification Repository](https://sap.github.io/abap-atc-cr-cv-s4hc/) | Which SAP object is released, and what replaces an old one | "What do I use in place of this table?" |
+| `abaplint` | A language check without a system | On your laptop, in a build pipeline |
+
+## Common mistakes
+
+- **"ABAP Cloud means the cloud."** It also runs on-premise. It's a way of writing, not a place.
+- **Reading `VBAK` because it's there.** Look for the released view first, for sales orders that's `I_SalesOrder`.
+- **Copying an SAP program to a Z program.** The copy never gets SAP's corrections. Five years later it's a security hole with your name on it.
+- **Doing it all at once.** Start with new code, and with old code that you have to change anyway.
+
+## Check yourself
+
+<details>
+<summary>1. What does the language version *ABAP for Cloud Development* do that a guideline can't?</summary>
+
+It makes the syntax check refuse what isn't allowed. A guideline depends on people reading it.
+</details>
+
+<details>
+<summary>2. Your program calls a documented BAPI and nothing else from SAP. Which level is it, most likely?</summary>
+
+Level B: a classic API that SAP documents, not a released one. Look at the Cloudification Repository to be sure.
+</details>
+
+<details>
+<summary>3. A colleague sets the class to *ABAP for Cloud Development*, gets an error on one `SELECT` from an SAP table, and copies that table's content into a Z table every night "to get around it". What has he built?</summary>
+
+A copy of SAP's internal data with no promise behind it. The check is green, and the risk is the same as before, plus a nightly job. The fence kept the code out, and he carried the problem around it.
+</details>
+
+## Next lesson
+
+[CDS views: name your data once](/guides/abap-cloud/cds-views) — If SAP's tables are off limits, what do you read? Views. You'll write two.
