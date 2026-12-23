@@ -1,0 +1,186 @@
+---
+title: "RAP: a business object that knows its rules"
+summary: "Two files say what a job is and what may be done with it. Read a complete one and compare it with CAP."
+path: abap-cloud
+status: live
+level: 3
+duration: 30
+prerequisites: [abap-cloud/cds-views, cap/handlers]
+tools: []
+appliesTo: [public-cloud, private-cloud, on-premise, btp]
+---
+
+## Goal
+
+Read a RAP business object: find its data, its operations, its checks and its actions, and say what SAP does for you.
+
+## Prerequisites
+
+[Lesson 02: CDS views](/guides/abap-cloud/cds-views). CDS view entities from that lesson. If you've done [Check bookings before they're saved](/guides/cap/handlers) in the CAP path, you know the ideas already.
+
+## The idea
+
+A view shows jobs. To change one, someone has to answer questions: who may do it, what must be filled, what if two people save at the same time, how do we tell the user that something's wrong?
+
+In classic ABAP every program answered them again. **RAP**, the *ABAP RESTful Application Programming Model*, gives you a frame that has the answers, and you fill in only what's special about a job.
+
+A RAP business object has three parts:
+
+| Part | Question | File |
+| --- | --- | --- |
+| **Data model** | What is a job? | CDS view entity, with the word `root` |
+| **Behavior definition** | What can be done with it? | A list of operations and rules |
+| **Behavior implementation** | How do our special rules work? | An ABAP class |
+
+### Managed: SAP does the boring part
+
+With `managed` in the first line, the frame writes the `INSERT`, `UPDATE` and `DELETE` for you. It keeps all changes in memory until the end, runs your checks, and saves everything or nothing. That memory is called the **transactional buffer**.
+
+The other kind, `unmanaged`, is for old code that already knows how to save, such as a BAPI. You write the saving yourself and get the rest of the frame.
+
+### Three kinds of rules
+
+| Kind | Runs | Example |
+| --- | --- | --- |
+| **Determination** | Fills something in | A new job gets the status `NEW` |
+| **Validation** | Says yes or no before saving | Hours must be more than 0 |
+| **Action** | When somebody presses a button | Assign a technician |
+
+## Hands-on
+
+This is a reading exercise. RAP runs only in an SAP system, and SAP's free ones are offline until 2027. **We haven't activated this code.** We wrote it from SAP's documentation, and a language checker accepts the CDS views and the ABAP. The behavior definition isn't covered by that checker.
+
+### 1. The data model
+
+```cds
+@AccessControl.authorizationCheck: #CHECK
+@EndUserText.label: 'HomeCrew: job'
+define root view entity ZHC_R_Job
+  as select from zhc_job
+{
+  key job_id  as JobID,
+      plant   as Plant,
+      trade   as Trade,
+      hours   as Hours,
+      status  as Status,
+      tech_id as TechnicianID
+}
+```
+
+One new word: `root`. It makes this view the top of a business object. A job with a list of used parts would have a child view under it, and the root is what you lock and save.
+
+### 2. The behavior definition
+
+```text
+managed implementation in class zbp_hc_r_job unique;
+strict ( 2 );
+
+define behavior for ZHC_R_Job alias Job
+persistent table zhc_job
+lock master
+authorization master ( global )
+{
+  create;
+  update;
+
+  field ( readonly : update ) JobID;
+  field ( readonly ) Status, TechnicianID;
+
+  determination setNew  on modify { create; }
+  validation checkHours on save   { create; field Hours; }
+
+  action ( features : instance ) assign parameter ZHC_A_Assign result [1] $self;
+
+  mapping for zhc_job
+  {
+    JobID        = job_id;
+    Plant        = plant;
+    Trade        = trade;
+    Hours        = hours;
+    Status       = status;
+    TechnicianID = tech_id;
+  }
+}
+```
+
+Before you read on, find the lines that answer these:
+
+1. Can a job be deleted?
+2. Can a user type a status?
+3. When are the hours checked?
+4. What does the assign button need as input?
+
+<details>
+<summary>Answers</summary>
+
+1. **No.** There's `create` and `update`, and no `delete`. What isn't listed doesn't exist.
+2. **No.** `field ( readonly ) Status`. It changes only through rules and actions.
+3. **Before saving**, when a job is created or its hours change: `validation checkHours on save`.
+4. A `ZHC_A_Assign`. That's a tiny view without a table, holding one field:
+
+```cds
+@EndUserText.label: 'HomeCrew: input for Assign'
+define abstract entity ZHC_A_Assign
+{
+  TechnicianID : abap.char(4);
+}
+```
+</details>
+
+Four more lines are worth knowing. `persistent table` is where the rows end up. `lock master` stops two people from saving the same job. `authorization master` means the object must say who may do what. `mapping` connects the good names with the table's fields.
+
+### 3. Compare it with CAP
+
+If you've built HomeCrew's booking app, cover the right column and guess:
+
+| CAP | RAP |
+| --- | --- |
+| `entity Bookings` in CDS | Root view entity on a table |
+| `service` with a projection | Service definition (lesson 05) |
+| `@mandatory`, `@readonly` | `field ( mandatory )`, `field ( readonly )` |
+| `this.before('CREATE', …)` that fills in | Determination |
+| `this.before('UPDATE', …)` that refuses | Validation |
+| `action assign(…)` | `action assign parameter …` |
+| `req.error(400, …, 'preferredDate')` | An entry in `failed` and `reported` |
+
+The same ideas, with other words. If you know one, the second takes a week and not a year.
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| ADT: right-click on the root view → New Behavior Definition | Start a behavior definition | The second step of each object |
+| `strict ( 2 )` | The strictest checks for a behavior definition | Always, in new code |
+| `Ctrl+1` in ADT | Creates missing methods from the definition | After adding a rule |
+| `F1` on a keyword | The ABAP documentation | Daily |
+
+## Common mistakes
+
+- **Starting with the app.** Get the object right first. The app is generated from it.
+- **`unmanaged` because it feels safer.** You take over everything the frame does well. Use it when existing code must do the saving.
+- **Making fields editable "for now".** If the status can be typed, somebody will type `DONE`.
+- **Leaving out `strict`.** You find the problems later, when the object is in use and harder to change.
+
+## Check yourself
+
+<details>
+<summary>1. What does `managed` do for you?</summary>
+
+It reads, creates, updates, locks and saves, all without your code. You add only the rules that are special for a job.
+</details>
+
+<details>
+<summary>2. Where does it say that a job can't be deleted?</summary>
+
+Nowhere, and that's the answer. An operation that isn't in the behavior definition isn't possible.
+</details>
+
+<details>
+<summary>3. You write the rule "hours must be more than 0" in the Fiori app only. A partner sends jobs through the API. What do you find in the table after a month?</summary>
+
+Jobs with 0 hours. The API never goes through your app. A validation in the business object runs for the app, for the API and for other ABAP code, because they all go through the object.
+</details>
+
+## Next lesson
+
+[Inside the rules: a validation and an action](/guides/abap-cloud/rap-logic) — You've seen the names of the rules. Next, the code behind two of them.
