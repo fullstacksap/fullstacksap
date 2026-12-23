@@ -1,0 +1,172 @@
+---
+title: "Inside the rules: a validation and an action"
+summary: "Read the two methods that you'll write in every RAP object, line by line, and the EML statements they use."
+path: abap-cloud
+status: live
+level: 3
+duration: 30
+prerequisites: [abap-cloud/rap-object]
+tools: []
+appliesTo: [public-cloud, private-cloud, on-premise, btp]
+---
+
+## Goal
+
+Follow a validation and an action through the code, and explain `failed`, `reported` and `IN LOCAL MODE`.
+
+## Prerequisites
+
+[Lesson 03: RAP](/guides/abap-cloud/rap-object). The behavior definition from that lesson.
+
+## The idea
+
+Your rules are methods in a class. RAP calls them at the right moment, and it always calls them with **a table of keys**, never with one job. When someone uploads 500 jobs, your validation runs once for 500 keys. If you write it as if there were only one, you get 500 trips to the database.
+
+Inside a method you don't use `SELECT` and `UPDATE` on the table. The user's changes aren't in the table yet. They're in the buffer. You talk to the business object with **EML**, the *Entity Manipulation Language*:
+
+| Statement | Means |
+| --- | --- |
+| `READ ENTITIES OF …` | Give me these jobs, with the changes that aren't saved yet |
+| `MODIFY ENTITIES OF …` | Change them, or run an action |
+| `COMMIT ENTITIES` | Save. From outside only, never inside a rule |
+
+### How you say no
+
+RAP hands you two lists to fill:
+
+- **`failed`**: *which* jobs can't be saved. This is what stops the save.
+- **`reported`**: *what to tell the user*, and next to which field.
+
+They're separate because they do different things. A warning goes only into `reported`. A refusal needs both.
+
+### `IN LOCAL MODE`
+
+Inside your own rules you add `IN LOCAL MODE`. It means "I'm the object itself, so don't check me". Without it, the action couldn't write the status, because the status is read-only for everyone. From outside, you never use it.
+
+## Hands-on
+
+Again a reading exercise, with the same limits as in the last lesson: a language checker accepts this ABAP, and we haven't activated it on a system.
+
+### 1. The method headers
+
+```abap
+CLASS lhc_job DEFINITION INHERITING FROM cl_abap_behavior_handler.
+  PRIVATE SECTION.
+    METHODS checkhours FOR VALIDATE ON SAVE
+      IMPORTING keys FOR job~checkhours.
+    METHODS assign FOR MODIFY
+      IMPORTING keys FOR ACTION job~assign RESULT result.
+ENDCLASS.
+```
+
+You don't type these. In ADT, put the cursor on the rule in the behavior definition, press `Ctrl+1`, and they appear. A complete object has more of them: the determination, the authorization, and the one that decides when the button is active.
+
+### 2. The validation
+
+```abap
+  METHOD checkhours.
+    READ ENTITIES OF zhc_r_job IN LOCAL MODE
+      ENTITY job FIELDS ( hours ) WITH CORRESPONDING #( keys )
+      RESULT DATA(jobs).
+
+    LOOP AT jobs INTO DATA(job) WHERE hours <= 0.
+      APPEND VALUE #( %tky = job-%tky ) TO failed-job.
+      APPEND VALUE #( %tky           = job-%tky
+                      %element-hours = if_abap_behv=>mk-on
+                      %msg           = new_message_with_text( text = 'Enter how many hours the job takes.' )
+                    ) TO reported-job.
+    ENDLOOP.
+  ENDMETHOD.
+```
+
+Read it as three sentences. *Get the hours of all jobs that are about to be saved. For each one with 0 or less: mark it as failed. And tell the user, next to the Hours field.*
+
+`%tky` is the key of the job, in the form that RAP wants it. `%element-hours` is what puts the message on the right field.
+
+### 3. The action
+
+```abap
+  METHOD assign.
+    MODIFY ENTITIES OF zhc_r_job IN LOCAL MODE
+      ENTITY job UPDATE FIELDS ( status technicianid )
+      WITH VALUE #( FOR key IN keys
+                    ( %tky         = key-%tky
+                      status       = 'ASSIGNED'
+                      technicianid = key-%param-technicianid ) ).
+
+    READ ENTITIES OF zhc_r_job IN LOCAL MODE
+      ENTITY job ALL FIELDS WITH CORRESPONDING #( keys )
+      RESULT DATA(jobs).
+    result = VALUE #( FOR job IN jobs ( %tky = job-%tky %param = job ) ).
+  ENDMETHOD.
+```
+
+First it changes the jobs. `key-%param` is what the user typed in the dialog. Then it reads them again and returns them, so the page can show the new status.
+
+There's no `COMMIT` anywhere. RAP saves when everyone is finished, or not at all.
+
+### 4. Find the bug
+
+A colleague wrote this version of the validation. It works in his test with one job.
+
+```abap
+    LOOP AT keys INTO DATA(key).
+      SELECT SINGLE hours FROM zhc_job WHERE job_id = @key-jobid INTO @DATA(hours).
+      IF hours <= 0.
+        APPEND VALUE #( %tky = key-%tky ) TO failed-job.
+      ENDIF.
+    ENDLOOP.
+```
+
+Write down everything that's wrong with it.
+
+<details>
+<summary>What we found</summary>
+
+1. **It reads the table, not the buffer.** For a new job there's no row yet, so `hours` is 0 and every new job is refused. For a changed job it checks the *old* value.
+2. **One `SELECT` per job.** 500 jobs, 500 trips.
+3. **Nothing in `reported`.** The save fails and the user sees no reason.
+4. `hours` keeps its value from the previous round when a job isn't found. So the result depends on the order of the jobs.
+
+His test passed because he changed an existing job from 2 hours to 3.
+</details>
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| `Ctrl+1` in ADT | Create a missing method | After each new rule |
+| Debugger in ADT | Look into `keys`, `failed` and `reported` | "Why isn't it saving?" |
+| ABAP Unit with CDS test doubles | Test rules without real data | Before the transport |
+| [ABAP Cheat Sheets](https://github.com/SAP-samples/abap-cheat-sheets) | SAP's own examples, also for EML | When you've forgotten the syntax |
+
+## Common mistakes
+
+- **`SELECT` in a validation.** You see what was saved, not what's being saved. Use `READ ENTITIES`.
+- **`COMMIT WORK` in a rule.** You'd save half of the user's changes. RAP stops the program with a short dump.
+- **`failed` without `reported`.** "It doesn't save" is the least helpful support call there is.
+- **Thinking of one job.** Always read all keys at once, then loop over the result.
+
+## Check yourself
+
+<details>
+<summary>1. What's the difference between `failed` and `reported`?</summary>
+
+`failed` stops the save for a job. `reported` carries the message to the user. You usually fill both.
+</details>
+
+<details>
+<summary>2. The status is read-only. Why can the action change it?</summary>
+
+Because it uses `IN LOCAL MODE`. The object may change its own fields, and callers from outside may not.
+</details>
+
+<details>
+<summary>3. You leave out the second half of `assign`, the `READ` and the `result`. The database is right. What does Nadia see after pressing the button?</summary>
+
+The old status. The definition promises a result, and the page gets an empty one, so it has nothing new to show. She presses the button again, and this time she gets an error because the job is already assigned.
+</details>
+
+## Next lesson
+
+[Open the door: services on a business object](/guides/abap-cloud/services) — The object is complete. Last step: open a door to it.
