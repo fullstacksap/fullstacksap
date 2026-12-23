@@ -51,6 +51,7 @@ is up.
 | `vscode` | VS Code + SAP extensions | CAP, UI5 |
 | `local-abap` | Open-source ABAP transpiler on Node.js | The ABAP language, ABAP SQL, ABAP Unit |
 | `local-node` | Node.js scripts and npm tools | Mappings, small checks |
+| `local-java` | Java with the Groovy jars from Maven Central | Groovy scripts for Cloud Integration, tested with a stand-in `Message` class |
 
 ## Learning and reference sources
 
