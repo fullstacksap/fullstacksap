@@ -1,0 +1,119 @@
+---
+title: "From your laptop to a real SAP system"
+summary: "Packages, transports, activation, the debugger, and what ABAP Cloud changes about the code you've learned."
+path: abap-basics
+status: live
+level: 1
+duration: 15
+prerequisites: [abap-basics/unit-tests, sap-basics/transports]
+tools: []
+appliesTo: [public-cloud, private-cloud, on-premise]
+---
+
+## Goal
+
+Know what you'll meet on your first day in a real ABAP system, and which parts of this path change there.
+
+## Prerequisites
+
+[Lesson 11: ABAP Unit](/guides/abap-basics/unit-tests). [Transports](/guides/sap-basics/transports) in SAP Basics.
+
+## The idea
+
+Your first ticket at HomeCrew: "Add the technician's name to the open jobs report." The ABAP is one join from lesson 08. Everything around it is new.
+
+### What happens to your code
+
+1. **You open it in ADT**, the ABAP Development Tools for Eclipse. The code isn't on your laptop. It lives in the system's database, and everybody works on the same copy.
+2. **You lock it.** While you edit, nobody else can.
+3. **You save, then activate.** Saved code is a draft. **Activation** checks it and makes it the version that runs. "I changed it and nothing happened" often means: not activated.
+4. **It belongs to a package.** That decides whether it can be transported. Objects in the package `$TMP` are local and never leave the development system.
+5. **It's recorded in a transport**, which carries it to the test system and then to production.
+
+### The debugger
+
+Locally you used `WRITE` to see what happens. On a real system you double-click to the left of a line in ADT to set a **breakpoint**, and run the program. It stops there, and you can look at every variable and every row of every internal table.
+
+| Key | Does |
+| --- | --- |
+| F5 | Step into the next statement, also into a method |
+| F6 | Step over it |
+| F7 | Run to the end of this method |
+| F8 | Run to the next breakpoint |
+
+You can also change values while debugging, to reach an `ELSE` that's hard to test. Do that in the development system. In production it needs a special authorisation, it's logged, and auditors ask about it.
+
+### Classic ABAP and ABAP Cloud
+
+You've learned the language. Where you use it, SAP draws a line:
+
+| | Classic ABAP | ABAP Cloud |
+| --- | --- | --- |
+| Where | On-premise and Private Edition | Everywhere. The only option in Public Edition and on BTP |
+| Reports with `WRITE` | Yes | No. Use a class, or a Fiori app |
+| SAP's own tables | Can be read directly | Only through **released** CDS views and APIs |
+| Internal tables, classes, SQL, unit tests | Yes | Yes, the same language |
+| User interface | SAP GUI screens | Fiori, on a RAP service |
+
+In ABAP Cloud, a quick test program is a class with the interface `if_oo_adt_classrun`. You run it with F9 in ADT, and it writes to the console:
+
+```abap
+CLASS zcl_hc_hello DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    INTERFACES if_oo_adt_classrun.
+ENDCLASS.
+
+CLASS zcl_hc_hello IMPLEMENTATION.
+  METHOD if_oo_adt_classrun~main.
+    out->write( |Hello, HomeCrew| ).
+  ENDMETHOD.
+ENDCLASS.
+```
+
+So lessons 02 to 11 stay useful in ABAP Cloud. `REPORT` and `WRITE` are what you leave behind.
+
+## Hands-on
+
+No hands-on in this lesson. It needs a real SAP system, and SAP's free ones are offline until some time in 2027. What you can do today: install [ABAP Development Tools](https://tools.hana.ondemand.com/#abap) into Eclipse and look around, so the tool isn't new on your first day.
+
+## Tcodes and tools
+
+| Tool or tcode | What it is for | When you'll use it |
+| --- | --- | --- |
+| ADT in Eclipse | Write, activate, test, debug | Every day |
+| <Tcode title="Transport Organizer">SE09</Tcode> | Your transports | Before a release |
+| <Tcode title="ABAP runtime errors">ST22</Tcode> | Dumps | When something crashed |
+| <Tcode title="Job overview">SM37</Tcode> | Background jobs and their logs | "Did it run last night?" |
+| <Tcode title="Authorization check">SU53</Tcode> | The last failed authorisation check | "I'm not allowed to..." |
+| ABAP Test Cockpit (ATC) | Automatic code checks | Before every transport |
+
+## Common mistakes
+
+- **Forgetting to activate.** The old version keeps running.
+- **Creating things in `$TMP`.** They work for you and can't be transported. Choose the package at the start.
+- **Leaving a `BREAK-POINT` statement in the code.** Set breakpoints in the editor, not in the source.
+- **Learning only from old code.** Systems are full of code from the 1990s. It works, but new code should look like lessons 04 to 11.
+
+## Check yourself
+
+<details>
+<summary>1. You changed a report, saved it, and users still see the old version. What did you forget?</summary>
+
+To activate it. If you did, check that the change was also transported to the system they use.
+</details>
+
+<details>
+<summary>2. HomeCrew moves to S/4HANA Cloud Public Edition. Does your knowledge of internal tables and ABAP SQL still count?</summary>
+
+Yes. The language is the same. What changes is what you may touch: released APIs and CDS views instead of SAP's tables, and Fiori instead of `WRITE`.
+</details>
+
+<details>
+<summary>3. A colleague fixes a problem by changing a variable in the debugger, in production. The user is happy. What do you predict next week?</summary>
+
+The same problem, because the code didn't change. And a question from the auditors, because changing values in production is logged.
+</details>
+
+## Next lesson
+
+[Choose your next path](/guides). ABAP Cloud continues with CDS views, business objects and OData services. Or start [CAP](/guides/cap/booking-process), where you build HomeCrew's booking app and run all of it on your laptop.
