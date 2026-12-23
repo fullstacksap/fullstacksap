@@ -1,0 +1,218 @@
+---
+title: "Your first Fiori elements app"
+summary: "Three files turn the job service into a real app with its own address. No JavaScript page to write."
+path: fiori
+status: live
+level: 1
+duration: 25
+prerequisites: [fiori/what-is-fiori, cap/production]
+tools: [local-cap]
+appliesTo: [btp, public-cloud, private-cloud]
+lastVerified: 2026-12-23
+---
+
+## Goal
+
+Build a list report for Nadia as an app of its own, and know what each file does.
+
+## Prerequisites
+
+[Lesson 01: What Fiori is, and what UI5 is](/guides/fiori/what-is-fiori). [Lesson 10: What changes for production](/guides/cap/production), with the `homecrew-bookings` project, and an internet connection (the app loads SAPUI5 from SAP's servers).
+
+## The idea
+
+In the CAP path you opened a *Fiori preview*. That page is made by CAP for you to check your annotations. You can't give it to Nadia: it has no address of its own, no title, and it's switched off in production.
+
+A real UI5 app has three small files:
+
+| File | Its job |
+| --- | --- |
+| `index.html` | Loads UI5 and says "start the app called `homecrew.jobs` here" |
+| `Component.js` | The app itself, as something UI5 can start |
+| `manifest.json` | The settings: which service, which pages, which address shows which page |
+
+The **manifest** is the one to learn. It's sometimes called the app descriptor. When a Fiori elements app does something odd, the reason is in the manifest or in the annotations. There's nowhere else for it to be.
+
+The page itself isn't in any file. The manifest says "use the page type `sap.fe.templates.ListReport` for `/Bookings`", and Fiori elements builds the page from the annotations in `app/annotations.cds`.
+
+## Hands-on
+
+### 1. Create the folder
+
+**Where:** a terminal in `homecrew-bookings`
+**Free?** Yes, local (`local-cap`).
+
+```bash
+mkdir -p app/jobs/webapp
+```
+
+CAP serves everything under `app/` as web pages, so this folder gets the address `/jobs/webapp/`.
+
+### 2. The page that loads UI5
+
+**Where:** `app/jobs/webapp/index.html`
+
+```html
+<!DOCTYPE html>
+<html style="height: 100%">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HomeCrew Jobs</title>
+  <script
+    id="sap-ui-bootstrap"
+    src="https://ui5.sap.com/1.148.15/resources/sap-ui-core.js"
+    data-sap-ui-theme="sap_horizon"
+    data-sap-ui-resource-roots='{"homecrew.jobs": "./"}'
+    data-sap-ui-async="true"
+    data-sap-ui-compat-version="edge"
+    data-sap-ui-frame-options="trusted"
+    data-sap-ui-on-init="module:sap/ui/core/ComponentSupport"></script>
+</head>
+<body class="sapUiBody sapUiSizeCompact" style="height: 100%">
+  <div data-sap-ui-component data-name="homecrew.jobs" data-id="container"
+       data-settings='{"id": "homecrew.jobs"}' data-height="100%" style="height: 100%"></div>
+</body>
+</html>
+```
+
+Three lines matter:
+
+- `src` loads SAPUI5 from SAP's servers. The version is fixed to `1.148.15`, so the app doesn't change under you.
+- `resource-roots` says "anything called `homecrew.jobs` is in this folder".
+- `data-name="homecrew.jobs"` starts your component.
+
+The `height: 100%` parts aren't decoration. Without them the page has no height, and you see a white screen.
+
+### 3. The component
+
+**Where:** `app/jobs/webapp/Component.js`
+
+```js
+sap.ui.define(["sap/fe/core/AppComponent"], function (AppComponent) {
+  "use strict";
+  return AppComponent.extend("homecrew.jobs.Component", { metadata: { manifest: "json" } });
+});
+```
+
+`sap/fe/core/AppComponent` is the Fiori elements base. Your component adds nothing except "read my settings from `manifest.json`".
+
+### 4. The manifest
+
+**Where:** `app/jobs/webapp/manifest.json`
+
+```json
+{
+  "_version": "1.65.0",
+  "sap.app": {
+    "id": "homecrew.jobs",
+    "type": "application",
+    "title": "HomeCrew Jobs",
+    "applicationVersion": { "version": "1.0.0" },
+    "dataSources": {
+      "mainService": {
+        "uri": "/odata/v4/job/",
+        "type": "OData",
+        "settings": { "odataVersion": "4.0" }
+      }
+    }
+  },
+  "sap.ui5": {
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": { "sap.fe.templates": {} }
+    },
+    "models": {
+      "": {
+        "dataSource": "mainService",
+        "settings": { "operationMode": "Server", "autoExpandSelect": true, "earlyRequests": true }
+      }
+    },
+    "routing": {
+      "routes": [
+        { "name": "JobList", "pattern": ":?query:", "target": "JobList" }
+      ],
+      "targets": {
+        "JobList": {
+          "type": "Component",
+          "id": "JobList",
+          "name": "sap.fe.templates.ListReport",
+          "options": {
+            "settings": { "contextPath": "/Bookings", "initialLoad": "Enabled" }
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+Read it from top to bottom:
+
+- `dataSources` points at your job service.
+- `models` turns it into the app's data. The empty name `""` means "the default model".
+- `routing` connects an address to a page. The address `:?query:` is the empty address, so this is the start page.
+- `targets` says what the page is: a `ListReport` on `/Bookings`. `initialLoad` fills the list without pressing Go.
+
+### 5. Run it as Nadia
+
+```bash
+cds watch
+```
+
+Open **http://localhost:4004/jobs/webapp/index.html**. Log in as `nadia` with an empty password.
+
+**Expected:** a page with a filter bar and a table with three jobs. The columns are the ones you listed in `app/annotations.cds` in the CAP path.
+
+<Callout type="gotcha">
+Logged in as aisyah from an earlier lesson? The browser remembers. Open a private window and log in as nadia, or you'll get a 403 and an empty page.
+</Callout>
+
+### 6. Break it on purpose
+
+In `manifest.json`, change `"contextPath": "/Bookings"` to `"/Booking"` and reload.
+
+**Expected:** grey bars where the page should be, and they never fill. The console doesn't name the typo. Change it back.
+
+You'll make this mistake for real one day. Grey bars that stay mean the page type started but has nothing to stand on: check `contextPath` first.
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| `manifest.json` | Service, pages and addresses of the app | Every UI5 app |
+| `sap.fe.templates` | The library with the ready-made pages | Fiori elements on OData V4 |
+| `F12` → Console | Why a page is empty | First thing to open |
+| `F12` → Network | What the app asked the service for | Second thing to open |
+
+## Common mistakes
+
+- **Grey bars that never fill.** `contextPath` names something the service doesn't have.
+- **White page, no error.** The component has no height. Check `height: 100%` on `html`, `body` and the `div`.
+- **Name mismatch.** `homecrew.jobs` appears in the HTML, `Component.js` and the manifest. One typo and UI5 looks for files that don't exist.
+- **Loading UI5 without a version.** Then you get the newest one, and one morning your app looks different.
+- **Worrying about the 404 for `Component-preload.js`.** UI5 first looks for a bundled version of your app. You don't have one in development, so it loads the single files instead.
+
+## Check yourself
+
+<details>
+<summary>1. Which file decides that the page is a list report, and which file decides its columns?</summary>
+
+`manifest.json` picks the page type. The `UI.LineItem` annotation in `app/annotations.cds` decides the columns.
+</details>
+
+<details>
+<summary>2. You add a column to `UI.LineItem`. Which of the three app files do you change?</summary>
+
+None. Fiori elements reads the annotations from the service's metadata every time the app starts.
+</details>
+
+<details>
+<summary>3. You remove the version from the UI5 address, so it reads `https://ui5.sap.com/resources/sap-ui-core.js`. Nothing breaks today. What breaks later?</summary>
+
+You now run whatever version SAP publishes as the newest. The day a changed behaviour arrives, your app changes without anyone touching it, and you can't tell what you did wrong, because you did nothing.
+</details>
+
+## Next lesson
+
+[A list report Nadia can use](/guides/fiori/list-report) — Nadia has a list. Now make it one she'd choose over her spreadsheet.
