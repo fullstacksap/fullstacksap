@@ -52,6 +52,26 @@
 .anatomy [data-mouth]:not([data-on]) { display: none; }
 .anatomy .track-hit { fill: transparent; cursor: pointer; }
 .anatomy .track-hit:hover { fill: var(--hover); }
+
+/* Lab 02: the parcel line */
+.anatomy { --an-wait: #b45309; }
+.dark .anatomy { --an-wait: #fbbf24; }
+.anatomy .line-ours .iso-fill { fill: var(--primary); }
+.anatomy .line-ours .iso-shade { fill: var(--primary); }
+.anatomy .line-ours .iso-shade[data-shade="0"],
+.anatomy .line-ours .iso-shade[data-shade="1"] { filter: brightness(0.8); }
+.anatomy .line-ours .iso-top { fill: color-mix(in srgb, var(--primary) 82%, white); }
+.anatomy .line-raw .iso-edge { stroke: var(--brand-text); }
+.anatomy .line-hollow { fill: none; stroke: var(--brand-text); stroke-width: 1px; stroke-dasharray: 3 3; }
+.anatomy .line-label { fill: var(--an-top); stroke: var(--an-mid); stroke-width: 0.5px; }
+.anatomy .line-tape { fill: var(--an-top); }
+.anatomy .line-signal .iso-shade,
+.anatomy .line-signal .iso-fill,
+.anatomy .line-signal .iso-top { transition: fill 150ms; }
+.anatomy [data-signal="completed"] .line-signal-completed :is(.iso-shade, .iso-fill, .iso-top) { fill: var(--live); }
+.anatomy [data-signal="retry"] .line-signal-retry :is(.iso-shade, .iso-fill, .iso-top) { fill: var(--an-wait); }
+.anatomy [data-signal="parked"] .line-signal-parked :is(.iso-shade, .iso-fill, .iso-top) { fill: var(--destructive); }
+.anatomy [data-tool][data-off] .iso-edge { stroke: var(--destructive); stroke-width: 1.3px; }
 @media (prefers-reduced-motion: no-preference) {
   .anatomy [data-blade] { transition: transform 220ms cubic-bezier(0.5, 0, 0.75, 0); }
 }

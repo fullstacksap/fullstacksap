@@ -7,7 +7,8 @@ description: How to build an interactive lab for fullstacksap.com as an isometri
 
 A lab is one real SAP request turned into a machine. The reader breaks a part,
 sees where the request stops, and learns what they'd check on a real system.
-Reference: `/labs/btp-landscape` (a ball track with seven gates).
+References: `/labs/btp-landscape` (a ball track with seven gates) and `/labs/iflow`
+(a parcel line where the symptom often shows up somewhere else than the fault).
 
 ## The lab flow (every lab, in this order)
 
@@ -20,7 +21,7 @@ Reference: `/labs/btp-landscape` (a ball track with seven gates).
 6. **Mystery fault.** Only the symptom is shown; the reader names the piece. The
    drawing must not give the answer away before the guess.
 
-The data lives in one typed file (`btpLab.ts` is the shape: `id`, `name`, `role`,
+The data lives in one typed file (`btpLab.ts` and `iflowStations.ts`; the `Piece` type is in `BreakLab.tsx`: `id`, `name`, `role`,
 `symptom`, `where`, `check[]`). Verify every check against SAP documentation.
 
 ## The drawing
@@ -54,6 +55,7 @@ For a message with three fields, or a comparison, use a table or a `SystemFlow`.
 
 | File | Job |
 | --- | --- |
+| `app/components/labs/BreakLab.tsx` | The lab flow below the drawing: list, symptom, checks, mystery fault. Shared by every lab. |
 | `lib/anatomy/` | Vendored drawing kit (`iso-kit.mjs`, `lathe.mjs`, licence). Don't edit. |
 | `app/components/labs/<lab>Track.mjs` | Geometry. Runs at build time; exports finished SVG and a few numbers. |
 | `app/components/labs/<Lab>Track.tsx` | Client part: moves parts, reports state. No geometry code. |

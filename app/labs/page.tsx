@@ -4,11 +4,12 @@ import Section from "../components/Section";
 import Link from "next/link";
 import Panel from "../components/home/Panel";
 import BtpLabPreview from "../components/home/BtpLabPreview";
+import IflowLabPreview from "../components/labs/IflowLabPreview";
 
 export const metadata: Metadata = pageMetadata({
   title: "Labs",
   description:
-    "Interactive SAP models you can break on purpose, starting with a BTP landscape.",
+    "Interactive SAP models you can break on purpose, from a BTP landscape to an integration flow.",
   path: "/labs",
 });
 
@@ -19,6 +20,12 @@ const LABS = [
     text: "Global account, subaccount, space, destination and the S/4HANA behind them. Remove one piece and see what stops working.",
     preview: <BtpLabPreview />,
   },
+  {
+    slug: "iflow",
+    title: "Break an iFlow",
+    text: "Three orders ride through an integration flow like parcels on a belt. Break a station and compare what monitoring says with what arrived.",
+    preview: <IflowLabPreview />,
+  },
 ];
 
 export default function LabsPage() {
@@ -28,7 +35,7 @@ export default function LabsPage() {
         id="labs"
         eyebrow="Labs"
         title="Break it on purpose."
-        intro="Each lab is a working model of one part of SAP. You run it, break one piece, and learn what you would check on a real system. The first one is about BTP."
+        intro="Each lab is a working model of one part of SAP. You run it, break one piece, and learn what you would check on a real system."
       >
         <ul className="grid gap-4 md:grid-cols-2">
           {LABS.map((l) => (

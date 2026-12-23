@@ -78,7 +78,11 @@ For each call, write down where you look first and what you expect to find.
 3. Delivered, but wrong. The status is **Completed** and the log won't help. Compare what came in with what went out, which means trace, and a new message. The suspect is the mapping.
 </details>
 
-### 2. Read an error message
+### 2. Break one yourself
+
+Open [Lab 02](/labs/iflow). It's the iFlow from this path, with seven stations you can break. Start with **Mystery fault**: you get the symptom and name the broken station. In three of the seven, nothing in the monitoring is red or yellow.
+
+### 3. Read an error message
 
 This is the kind of text you'll find in a failed message:
 
@@ -97,7 +101,7 @@ Write down: whose problem is it, will a retry help, and what do you check?
 Don't be misled by "internal server error" in the first line. The number at the end counts: **401** means "I don't know who you are". The address was right and the system is up. Retry won't help. Check the user or key that the channel uses in the security material: expired, changed, or deployed with a typo. It's yours to fix, not the mall's.
 </details>
 
-### 3. Write the runbook
+### 4. Write the runbook
 
 Take the flow from the last lesson and write five lines for the person on support: what it does, when it runs, what's normal, what to do with a `400`, and whom to call when it's `503` for more than an hour. If it doesn't fit on half a page, the flow is too complicated.
 

@@ -1,20 +1,10 @@
+import type { Piece } from "./BreakLab";
+
 /**
  * One request, piece by piece: a Fiori app on SAP BTP showing sales orders
  * read from S/4HANA on-premise. Each piece can be switched off to see what breaks.
  * Symptoms are described, not quoted: exact messages vary by release.
  */
-export type Piece = {
-  id: string;
-  name: string;
-  role: string;
-  /** What the learner sees when this piece is the first one broken. */
-  symptom: string;
-  /** Where the symptom shows up. */
-  where: string;
-  /** What you'd check on a real system, in order. */
-  check: string[];
-};
-
 export const SCENARIO =
   "A user opens a Fiori app on SAP BTP. It calls a CAP service, which reads open sales orders from S/4HANA in the company's own data centre.";
 
