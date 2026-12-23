@@ -1,0 +1,161 @@
+---
+title: "Read and change rows without surprises"
+summary: "Table expressions, READ TABLE, field symbols, and the difference between a copy and the real row."
+path: abap-basics
+status: live
+level: 2
+duration: 18
+prerequisites: [abap-basics/internal-tables]
+tools: [local-abap]
+appliesTo: [private-cloud, on-premise]
+lastVerified: 2026-12-23
+---
+
+## Goal
+
+Read one row by key, handle the case where it doesn't exist, and change rows in the table itself.
+
+## Prerequisites
+
+[Lesson 04: Structures and internal tables](/guides/abap-basics/internal-tables).
+
+## The idea
+
+The hospital calls about job 9. There's no job 9. What does your program do?
+
+ABAP has two ways to read a row, and they answer "not found" differently:
+
+| | New style: `jobs[ id = 9 ]` | Classic: `READ TABLE jobs ... WITH KEY id = 9` |
+| --- | --- | --- |
+| Found | Gives you the row | Row in the target, `sy-subrc = 0` |
+| Not found | Raises `cx_sy_itab_line_not_found` | `sy-subrc` isn't 0, target **unchanged** |
+| If you don't handle it | The program stops | The program continues with old data |
+
+"Unchanged" is the word to remember. The variable still holds the row from the read **before**.
+
+The other half of this lesson is changing rows. `LOOP AT jobs INTO row` gives you a **copy**. To change the original you need something that points at it. ABAP calls that a **field symbol** and writes it in angle brackets, as in `<job>`.
+
+## Hands-on
+
+### 1. Write it
+
+**Where:** `src/zhc_read.prog.abap`
+**Free?** Yes, local (`local-abap`).
+
+```abap
+REPORT zhc_read.
+
+TYPES: BEGIN OF ty_job,
+         id     TYPE i,
+         city   TYPE string,
+         status TYPE string,
+       END OF ty_job.
+DATA jobs TYPE SORTED TABLE OF ty_job WITH UNIQUE KEY id.
+
+jobs = VALUE #( ( id = 1 city = `George Town`   status = `DONE` )
+                ( id = 2 city = `Petaling Jaya` status = `ASSIGNED` )
+                ( id = 3 city = `Petaling Jaya` status = `NEW` ) ).
+
+WRITE / |Job 2 is in { jobs[ id = 2 ]-city }|.
+
+IF line_exists( jobs[ id = 9 ] ).
+  WRITE / `Job 9 exists`.
+ELSE.
+  WRITE / `No job 9`.
+ENDIF.
+
+TRY.
+    WRITE / |Job 9 is in { jobs[ id = 9 ]-city }|.
+  CATCH cx_sy_itab_line_not_found.
+    WRITE / `Reading job 9 raised cx_sy_itab_line_not_found`.
+ENDTRY.
+
+READ TABLE jobs INTO DATA(found) WITH KEY id = 3.
+WRITE / |READ TABLE job 3: sy-subrc = { sy-subrc }, status { found-status }|.
+READ TABLE jobs INTO found WITH KEY id = 9.
+WRITE / |READ TABLE job 9: sy-subrc = { sy-subrc }, status still { found-status }|.
+
+LOOP AT jobs INTO DATA(copy).
+  copy-status = `CANCELLED`.
+ENDLOOP.
+WRITE / |After changing the copy: { jobs[ id = 3 ]-status }|.
+
+LOOP AT jobs ASSIGNING FIELD-SYMBOL(<job>) WHERE status = `NEW`.
+  <job>-status = `CANCELLED`.
+ENDLOOP.
+WRITE / |After changing through a field symbol: { jobs[ id = 3 ]-status }|.
+```
+
+### 2. Predict the last three lines, then run it
+
+```bash
+npm run abap zhc_read
+```
+
+**Expected:**
+
+```
+Job 2 is in Petaling Jaya
+No job 9
+Reading job 9 raised cx_sy_itab_line_not_found
+READ TABLE job 3: sy-subrc = 0, status NEW
+READ TABLE job 9: sy-subrc = 8, status still NEW
+After changing the copy: NEW
+After changing through a field symbol: CANCELLED
+```
+
+### 3. The two lines that matter
+
+**`READ TABLE job 9 ... status still NEW`.** The read failed, but `found` still contains job **3**. If the next line sent a technician to `found-city`, Kumar would drive to the wrong house. Check `sy-subrc`, or use a table expression with `TRY`.
+
+**`After changing the copy: NEW`.** The first loop set every row to `CANCELLED`, and nothing happened, because it changed copies. The second loop used `ASSIGNING FIELD-SYMBOL(<job>)`, and `<job>` **is** the row.
+
+### 4. Try it
+
+Remove the `TRY`, `CATCH` and `ENDTRY` around the read of job 9, and run again. The program stops there. That's the dump your users would see. Put them back.
+
+<Callout type="tip">
+Which style should you use? If a missing row is **normal**, check with `line_exists( )` or read with `VALUE #( jobs[ id = 9 ] OPTIONAL )`, which gives an empty row. If a missing row is **wrong**, let the exception fly and catch it where you can tell someone.
+</Callout>
+
+## Tcodes and tools
+
+| Statement | What it is for | When you'll use it |
+| --- | --- | --- |
+| `table[ key = value ]` | Read one row, exception if missing | New code |
+| `line_exists( table[ ... ] )` | Yes or no | Before an optional read |
+| `VALUE #( table[ ... ] OPTIONAL )` | The row, or an empty one | Optional data |
+| `READ TABLE ... INTO` + `sy-subrc` | The classic read | Existing programs |
+| `LOOP AT ... ASSIGNING FIELD-SYMBOL(<x>)` | Change rows in place | Any update in memory |
+| `MODIFY`, `DELETE` | Replace or remove rows | Cleaning up a list |
+
+## Common mistakes
+
+- **Not checking `sy-subrc` after `READ TABLE`.** You work with the row from the read before.
+- **Changing the copy.** If your change disappears, look for `INTO` where you need `ASSIGNING`.
+- **Changing the key of a sorted table through a field symbol.** ABAP doesn't allow it, because it would break the order.
+- **Deleting row by row inside a loop.** One `DELETE jobs WHERE ...` is clearer and faster.
+
+## Check yourself
+
+<details>
+<summary>1. What does `<job>` mean, compared with `job`?</summary>
+
+`<job>` is a field symbol: it points at the row inside the table. `job` is a variable with its own copy.
+</details>
+
+<details>
+<summary>2. A `READ TABLE jobs INTO row` finds nothing. What's in `row`?</summary>
+
+Whatever was in it before. On the first read it's empty. Later it's the previous job.
+</details>
+
+<details>
+<summary>3. A price is missing in a table of 500 products. Which would you rather have in production: a table expression, or `READ TABLE` without a check?</summary>
+
+The table expression. It stops with a clear exception. The unchecked read would carry on with the price of the previous product, and you'd hear about it from a customer.
+</details>
+
+## Next lesson
+
+[Sort, sum and group](/guides/abap-basics/totals-and-groups) — sort, sum and group: the work reports are made of.

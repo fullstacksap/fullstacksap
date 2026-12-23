@@ -1,0 +1,164 @@
+---
+title: "Structures and internal tables"
+summary: "Keep many jobs in memory, add to them and loop over them: the heart of almost every ABAP program."
+path: abap-basics
+status: live
+level: 1
+duration: 18
+prerequisites: [abap-basics/control-flow]
+tools: [local-abap]
+appliesTo: [private-cloud, on-premise]
+lastVerified: 2026-12-23
+---
+
+## Goal
+
+Describe one job as a structure, keep a list of jobs in an internal table, and loop over the ones you need.
+
+## Prerequisites
+
+[Lesson 03: Decisions and loops](/guides/abap-basics/control-flow).
+
+## The idea
+
+A job isn't one value. It's a number, a trade, a city and some hours that belong together. That's a **structure**: one row with named fields. HomeCrew has hundreds of jobs, so you need a list of rows. That's an **internal table**: a table that lives in your program's memory, not in the database.
+
+```
+structure = one row            internal table = many rows
++----+----------+---+          +----+----------+---+
+| 1  | PLUMBING | 2 |          | 1  | PLUMBING | 2 |
++----+----------+---+          | 2  | AIRCON   | 3 |
+                               | 3  | AIRCON   | 6 |
+                               +----+----------+---+
+```
+
+Almost every ABAP program does the same three things: read rows from the database into an internal table, work on them in memory, then show or save the result. Once you're comfortable with internal tables, you can read most ABAP.
+
+You describe the row first with `TYPES`, then the table. There are three kinds of table, and choosing is mostly about how you search:
+
+| Kind | Order | Best when |
+| --- | --- | --- |
+| `STANDARD TABLE` | As you add the rows | You loop over everything |
+| `SORTED TABLE` | Always sorted by its key | You read parts of it by key |
+| `HASHED TABLE` | None you can rely on | You look up single rows by the full key in a big table |
+
+## Hands-on
+
+### 1. Write and run it
+
+**Where:** `src/zhc_jobs.prog.abap`
+**Free?** Yes, local (`local-abap`).
+
+```abap
+REPORT zhc_jobs.
+
+TYPES: BEGIN OF ty_job,
+         id    TYPE i,
+         trade TYPE string,
+         city  TYPE string,
+         hours TYPE i,
+       END OF ty_job.
+TYPES ty_jobs TYPE STANDARD TABLE OF ty_job WITH EMPTY KEY.
+
+DATA(job) = VALUE ty_job( id = 1 trade = `PLUMBING` city = `George Town` hours = 2 ).
+WRITE / |One job: { job-id }, { job-trade } in { job-city }|.
+
+DATA(jobs) = VALUE ty_jobs(
+  ( job )
+  ( id = 2 trade = `AIRCON`   city = `Petaling Jaya` hours = 3 )
+  ( id = 3 trade = `AIRCON`   city = `Johor Bahru`   hours = 6 ) ).
+
+APPEND VALUE #( id = 4 trade = `CLEANING` city = `Singapore` hours = 4 ) TO jobs.
+WRITE / |{ lines( jobs ) } jobs|.
+
+LOOP AT jobs INTO DATA(row) WHERE trade = `AIRCON`.
+  WRITE / |{ sy-tabix }: job { row-id } in { row-city }, { row-hours } h|.
+ENDLOOP.
+
+LOOP AT jobs INTO row WHERE city = `Ipoh`.
+  WRITE / `Never printed`.
+ENDLOOP.
+IF sy-subrc <> 0.
+  WRITE / `No jobs in Ipoh`.
+ENDIF.
+```
+
+```bash
+npm run abap zhc_jobs
+```
+
+**Expected:**
+
+```
+One job: 1, PLUMBING in George Town
+4 jobs
+2: job 2 in Petaling Jaya, 3 h
+3: job 3 in Johor Bahru, 6 h
+No jobs in Ipoh
+```
+
+### 2. Read it
+
+1. `VALUE ty_job( id = 1 ... )` builds a row. `job-trade` reads one field: structure, **hyphen**, field.
+2. `VALUE ty_jobs( ( ... ) ( ... ) )` builds a table. Each inner pair of brackets is one row. `( job )` puts the existing row in.
+3. `APPEND VALUE #( ... ) TO jobs` adds a row at the end. `#` means "the type is clear from here".
+4. `lines( jobs )` counts the rows.
+5. `LOOP AT jobs INTO DATA(row) WHERE ...` runs once per matching row, with a **copy** of it in `row`.
+6. `sy-tabix` is the row's position in the table. It printed 2 and 3, because the air-con jobs are rows 2 and 3 of `jobs`. It doesn't count rounds.
+7. After a loop that found nothing, `sy-subrc` is not 0. **`sy-subrc`** is the system field you'll check most: 0 means the last statement found or did something.
+
+### 3. Change it
+
+Declare `ty_jobs` as `SORTED TABLE OF ty_job WITH UNIQUE KEY id`, and replace the `APPEND` with:
+
+```abap
+INSERT VALUE #( id = 4 trade = `CLEANING` city = `Singapore` hours = 4 ) INTO TABLE jobs.
+```
+
+**You should see** the same output.
+
+<Callout type="gotcha">
+Why `INSERT` here? A sorted table decides where a row belongs. `APPEND` insists on the end, and stops the program if that breaks the order. `INSERT ... INTO TABLE` works for all three kinds.
+</Callout>
+
+## Tcodes and tools
+
+| Statement | What it is for | When you'll use it |
+| --- | --- | --- |
+| `TYPES: BEGIN OF ... END OF` | Describe a row | Whenever no existing type fits |
+| `VALUE #( ( ... ) )` | Fill a table in one go | Test data, small lists |
+| `APPEND`, `INSERT ... INTO TABLE` | Add a row | Collecting results |
+| `LOOP AT ... WHERE` | Work through rows | Everywhere |
+| `lines( )` | Count rows | Checks and messages |
+| `sy-subrc` | Did the last statement work? | After reads, loops and SQL |
+
+## Common mistakes
+
+- **Checking `sy-subrc` too late.** Statements in between can change it. Check it directly after the statement you mean.
+- **Confusing the row with the table.** `jobs-city` is an error: a table has no city, a row does.
+- **Expecting a change to `row` to change the table.** `row` is a copy. The next lesson shows how to change the real row.
+- **A dot instead of a hyphen.** `job.city` is how other languages do it. In ABAP the dot ends the statement.
+
+## Check yourself
+
+<details>
+<summary>1. What's the difference between a structure and an internal table?</summary>
+
+A structure is one row with named fields. An internal table is a list of such rows in memory.
+</details>
+
+<details>
+<summary>2. A loop over the plumbing jobs prints `sy-tabix` 1 and 5. What are 1 and 5?</summary>
+
+The positions of the two plumbing jobs in the whole table. The three rows between them were skipped.
+</details>
+
+<details>
+<summary>3. You have 200,000 customers in memory and look one up by number, 50,000 times. Which table kind, and what happens with a standard table?</summary>
+
+A hashed table with the customer number as unique key. With a standard table ABAP may walk through the list for every lookup, so the program gets slower with every customer HomeCrew wins.
+</details>
+
+## Next lesson
+
+[Read and change rows without surprises](/guides/abap-basics/read-and-change) — find one row, change rows in place, and handle "not found".

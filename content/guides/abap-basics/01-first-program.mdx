@@ -1,0 +1,210 @@
+---
+title: "Your first ABAP program, on your laptop"
+summary: "Set up a small ABAP workspace without any SAP system, then write, run and break your first program."
+path: abap-basics
+status: live
+level: 1
+duration: 20
+prerequisites: [sap-basics/where-developers-fit]
+tools: [local-abap, vscode]
+appliesTo: [private-cloud, on-premise]
+lastVerified: 2026-12-23
+---
+
+## Goal
+
+Run an ABAP program on your own machine, read its output, and read the error when it's wrong.
+
+## Prerequisites
+
+[Where developers fit in](/guides/sap-basics/where-developers-fit) in SAP Basics. **Node.js** 22.12 or newer, Git, and VS Code. No SAP account.
+
+## The idea
+
+Nadia, HomeCrew's dispatcher, wants a line on her screen: "Mr Tan booked a plumbing job." In ABAP that takes four statements:
+
+```abap
+REPORT zhc_hello.
+
+DATA(customer) = `Mr Tan`.
+DATA(trade) = `plumbing`.
+
+WRITE / |{ customer } booked a { trade } job.|.
+```
+
+**ABAP** is SAP's own programming language. Most of S/4HANA is written in it: every sales order you save runs ABAP. When a company changes how SAP behaves, someone writes ABAP.
+
+Read the program line by line:
+
+| Code | What it does |
+| --- | --- |
+| `REPORT zhc_hello.` | Names the program. A **report** runs from top to bottom and shows a list |
+| `DATA(customer) = ...` | Creates a variable and gives it a value. ABAP takes the type from the right side |
+| `` `Mr Tan` `` | Text, in backquotes |
+| `WRITE / ...` | Prints. The `/` starts a new line |
+| `\|{ customer } booked ...\|` | A **string template**: text between bars, with variables in braces |
+| `.` at the end | Ends the statement. **Every** ABAP statement ends with a full stop |
+
+### Why not a real SAP system?
+
+Normally ABAP runs only inside an SAP system, and SAP's free ABAP systems are offline until some time in 2027. So this path uses an open-source tool, the **abaplint transpiler**. It translates ABAP to JavaScript and runs it with Node.js.
+
+The community makes it, not SAP. It's very good for the **language**: variables, internal tables, SQL, classes, unit tests. It has no SAP screens, no sales orders and no SAP debugger. Lesson 12 shows what changes on a real system.
+
+## Hands-on
+
+### 1. Create the workspace
+
+**Where:** your terminal
+**Free?** Yes, local (`local-abap`). No SAP account needed.
+
+```bash
+mkdir homecrew-abap
+cd homecrew-abap
+mkdir src
+git clone --depth 1 https://github.com/open-abap/open-abap-core
+```
+
+`open-abap-core` is an open-source version of the standard classes that ABAP programs expect, such as the unit test tools.
+
+### 2. Add four small files
+
+You write these once and then forget them. `package.json`:
+
+```json
+{
+  "name": "homecrew-abap",
+  "private": true,
+  "type": "module",
+  "scripts": { "abap": "node abap.mjs" }
+}
+```
+
+`abap_transpile.json`, the settings of the transpiler:
+
+```json
+{
+  "input_folder": "src",
+  "output_folder": "output",
+  "incremental_output": true,
+  "write_unit_tests": true,
+  "libs": [{ "folder": "./open-abap-core" }],
+  "options": { "addCommonJS": true, "addFilenames": true, "setup": { "filename": "../setup.mjs", "preFunction": "setup" } }
+}
+```
+
+`setup.mjs`, which creates an empty database for the SQL lessons:
+
+```js
+import { SQLiteDatabaseClient } from "@abaplint/database-sqlite"
+
+// An empty in-memory database with the tables from src/, created on every run.
+export async function setup(abap, schemas, insert) {
+  const db = new SQLiteDatabaseClient()
+  abap.context.databaseConnections["DEFAULT"] = db
+  await db.connect()
+  await db.execute(schemas.sqlite)
+  await db.execute(insert)
+}
+```
+
+`abap.mjs`, which gives you one short command:
+
+```js
+// npm run abap <program>   translate src/ and run one program
+// npm run abap test        translate src/ and run the unit tests
+import { spawnSync } from "node:child_process"
+import { existsSync } from "node:fs"
+
+const name = (process.argv[2] ?? "").toLowerCase()
+const node = (args, options) => spawnSync(process.execPath, args, { encoding: "utf8", ...options })
+
+const build = node(["node_modules/@abaplint/transpiler-cli/abap_transpile"])
+if (build.status !== 0) {
+  console.error((build.stdout + build.stderr).split("\n").filter((l) => /src|rror/.test(l) && !/^\s+at /.test(l)).join("\n"))
+  process.exit(1)
+}
+const file = name === "test" ? "output/index.mjs" : `output/project/${name}.prog.mjs`
+if (!existsSync(file)) {
+  console.error(`No program "${name}" in src/. The file must be called src/${name || "zhc_hello"}.prog.abap`)
+  process.exit(1)
+}
+process.exit(node([file], { stdio: "inherit" }).status)
+```
+
+Then install the tools:
+
+```bash
+npm install @abaplint/transpiler-cli @abaplint/runtime @abaplint/database-sqlite
+```
+
+### 3. Write the program
+
+**Where:** `src/zhc_hello.prog.abap` (new file). Type the program from above, don't paste it. Your fingers need to learn the full stop.
+
+The file name matters: program name, then `.prog.abap`, all in lower case. It's the format **abapGit** uses to store ABAP in Git.
+
+### 4. Run it
+
+```bash
+npm run abap zhc_hello
+```
+
+**Expected,** after a few seconds:
+
+```
+Mr Tan booked a plumbing job.
+```
+
+### 5. Break it on purpose
+
+Delete the full stop after `` `Mr Tan` `` and run again.
+
+**Expected:** no output from your program. Instead an error that contains `Statement does not exist in the configured ABAP version` and `zhc_hello.prog.abap:3`.
+
+ABAP didn't see the end of the statement, so it read the next line as part of it. The error names line 3, where the unfinished statement **starts**, and it doesn't say "full stop missing". When an error calls a normal-looking statement unknown, check how it ends. Put the full stop back.
+
+<Callout type="tip">
+Why does everything start with `ZHC`? SAP reserves names starting with Z and Y for customers, so your objects never clash with SAP's. `HC` stands for HomeCrew. Real projects agree on a prefix like this on day one.
+</Callout>
+
+## Tcodes and tools
+
+| Tool or tcode | What it is for | When you'll use it |
+| --- | --- | --- |
+| `npm run abap <program>` | Translate and run a program locally | Every lesson in this path |
+| <Tcode title="ABAP Editor">SE38</Tcode> | Write and run reports in SAP GUI | On older systems |
+| <Tcode title="ABAP Workbench">SE80</Tcode> | Browse programs, classes and tables | On older systems |
+| ABAP Development Tools (ADT) in Eclipse | SAP's current ABAP editor | Any project today |
+| `WRITE` | Print a line in a report | Learning and quick lists |
+
+## Common mistakes
+
+- **Missing full stop.** The message talks about an unknown statement, not about a full stop.
+- **Wrong file name.** `zhc_hello.abap` isn't found. It has to be `zhc_hello.prog.abap`.
+- **Mixing quotes.** `` `text` `` is a string and `'text'` is a text of fixed length. Both work here. Lesson 02 shows when it matters.
+- **No space inside the braces.** `{customer}` is an error. Write `{ customer }`.
+
+## Check yourself
+
+<details>
+<summary>1. What ends every ABAP statement, and what happens if you forget it?</summary>
+
+A full stop. ABAP reads on into the next line and reports a statement that doesn't exist.
+</details>
+
+<details>
+<summary>2. A colleague's program is called `SAPMV45A`. Did HomeCrew write it?</summary>
+
+No. It doesn't start with Z or Y, so it's SAP's. This one is the program behind the sales order screens `VA01`, `VA02` and `VA03`.
+</details>
+
+<details>
+<summary>3. You write `WRITE / 'Hello { customer }'.` What do you expect on the screen?</summary>
+
+The text exactly as typed: `Hello { customer }`. Variables are replaced only in a string template, between bars.
+</details>
+
+## Next lesson
+
+[Data types: why 7 / 2 can be 4](/guides/abap-basics/data-types) — numbers, text and dates, and why 7 / 2 can be 4.

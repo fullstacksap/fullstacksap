@@ -1,0 +1,160 @@
+---
+title: "Classes and interfaces"
+summary: "Put a price rule into a class, then swap in another rule without touching the program that uses it."
+path: abap-basics
+status: live
+level: 2
+duration: 20
+prerequisites: [abap-basics/abap-sql]
+tools: [local-abap]
+appliesTo: [private-cloud, on-premise]
+lastVerified: 2026-12-23
+---
+
+## Goal
+
+Write a class with a constructor, private data and a method, and use an interface to swap one rule for another.
+
+## Prerequisites
+
+[Lesson 08: ABAP SQL](/guides/abap-basics/abap-sql).
+
+## The idea
+
+HomeCrew's normal price is hours times a rate. An emergency costs a call-out fee plus a higher rate. Next year the hospital gets a contract price. If every program calculates prices itself, you'll change ten programs next year and forget one.
+
+A **class** puts the rule and its data in one place:
+
+- **Attributes** are its data, such as the rate.
+- **Methods** are what it can do, such as `total`.
+- The **`PRIVATE SECTION`** hides what others must not touch. Nobody outside can change the rate.
+- The **`constructor`** runs when an object is created with `NEW`.
+
+An **interface** is a promise: "anything with this interface can tell you a total". The program that prints prices knows only the promise. It doesn't care which class keeps it.
+
+ABAP splits a class into two parts. The `DEFINITION` says what exists, and the `IMPLEMENTATION` contains the code. You'll also meet older ways to split up code: `FORM` routines and function modules. New code uses classes.
+
+## Hands-on
+
+### 1. Write and run it
+
+**Where:** `src/zhc_classes.prog.abap`
+**Free?** Yes, local (`local-abap`).
+
+```abap
+REPORT zhc_classes.
+
+INTERFACE lif_price.
+  METHODS total IMPORTING hours TYPE i RETURNING VALUE(result) TYPE i.
+ENDINTERFACE.
+
+CLASS lcl_standard DEFINITION.
+  PUBLIC SECTION.
+    INTERFACES lif_price.
+    METHODS constructor IMPORTING rate TYPE i.
+  PRIVATE SECTION.
+    DATA rate TYPE i.
+ENDCLASS.
+
+CLASS lcl_standard IMPLEMENTATION.
+  METHOD constructor.
+    me->rate = rate.
+  ENDMETHOD.
+  METHOD lif_price~total.
+    result = hours * rate.
+  ENDMETHOD.
+ENDCLASS.
+
+CLASS lcl_emergency DEFINITION.
+  PUBLIC SECTION.
+    INTERFACES lif_price.
+ENDCLASS.
+
+CLASS lcl_emergency IMPLEMENTATION.
+  METHOD lif_price~total.
+    result = 120 + hours * 100.
+  ENDMETHOD.
+ENDCLASS.
+
+START-OF-SELECTION.
+  DATA prices TYPE STANDARD TABLE OF REF TO lif_price WITH EMPTY KEY.
+  APPEND NEW lcl_standard( rate = 90 ) TO prices.
+  APPEND NEW lcl_emergency( ) TO prices.
+
+  LOOP AT prices INTO DATA(price).
+    WRITE / |3 hours cost { price->total( 3 ) }|.
+  ENDLOOP.
+```
+
+```bash
+npm run abap zhc_classes
+```
+
+**Expected:**
+
+```
+3 hours cost 270
+3 hours cost 420
+```
+
+### 2. Follow one call
+
+`price->total( 3 )`, first round:
+
+1. `price` points at the standard object. The arrow `->` calls a method on an object.
+2. ABAP finds `lif_price~total` in `lcl_standard`. The `~` means "the method from this interface".
+3. `hours` is 3 and `rate` is the 90 from the constructor, so `result` becomes 270.
+
+In the second round the same line runs the other class: 120 + 3 × 100 = 420. The loop never asks "are you an emergency?".
+
+In the constructor, `me->rate = rate` needs the `me`. `me` is the object itself. Without it, both names would mean the parameter.
+
+The names follow a convention: `lcl_` is a class local to this program, `lif_` a local interface. Global ones usually start with `zcl_` and `zif_`, and every program can use them.
+
+### 3. Add the hospital
+
+Write a class `lcl_contract`: the first 2 hours are free, then 80 per hour. Append it to `prices`. Don't touch the `LOOP`.
+
+**You should see** a third line, `3 hours cost 80`. Then test it with 1 hour. If you wrote `hours - 2`, the price is **-80**: HomeCrew would pay the hospital. Use `nmax( val1 = 0 val2 = hours - 2 )`, which returns the larger of the two values.
+
+## Tcodes and tools
+
+| Tool or tcode | What it is for | When you'll use it |
+| --- | --- | --- |
+| ADT → New → ABAP Class | Create a global class | Any new code |
+| <Tcode title="Class Builder">SE24</Tcode> | Look at classes in SAP GUI | Older systems |
+| `NEW class( )` | Create an object | Everywhere |
+| `->` and `=>` | Call a method on an object, or a static one on the class | `obj->method( )`, `zcl_x=>method( )` |
+| `me` | The current object | Inside methods |
+| `START-OF-SELECTION` | Where the report's own code begins, after the classes | Reports with local classes |
+
+## Common mistakes
+
+- **Everything `PUBLIC`.** Then other programs depend on your internals and you can't change them.
+- **Asking for the type in ten programs.** `IF type = 'EMERGENCY'` everywhere is what the interface replaces.
+- **Using an object you never created.** `DATA price TYPE REF TO lif_price.` is only an empty pointer. Calling it raises `cx_sy_ref_is_initial`, a dump you'll see often.
+- **A class for everything.** A small report that prints a list doesn't need five classes.
+
+## Check yourself
+
+<details>
+<summary>1. Why is `rate` in the `PRIVATE SECTION`?</summary>
+
+So only the class itself can change it. Other programs get a price, not a way to change how it's made.
+</details>
+
+<details>
+<summary>2. What's the difference between `price->total( 3 )` and `zcl_hc_price=>total( 3 )`?</summary>
+
+`->` calls a method on one object. `=>` calls a static method on the class itself, without an object.
+</details>
+
+<details>
+<summary>3. You append an empty reference to `prices` by mistake. When do you notice?</summary>
+
+Not at the `APPEND`. The dump comes in the loop, when `->total( )` is called on nothing. The error appears later than its cause, so look at the place where the object should have been created.
+</details>
+
+## Next lesson
+
+[Exceptions: fail clearly](/guides/abap-basics/exceptions) — say clearly that something went wrong.

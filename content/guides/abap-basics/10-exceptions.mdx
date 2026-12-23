@@ -1,0 +1,172 @@
+---
+title: "Exceptions: fail clearly"
+summary: "Stop a wrong status change with your own exception, and catch the ones ABAP raises."
+path: abap-basics
+status: live
+level: 2
+duration: 16
+prerequisites: [abap-basics/classes]
+tools: [local-abap]
+appliesTo: [private-cloud, on-premise]
+lastVerified: 2026-12-23
+---
+
+## Goal
+
+Raise an exception that carries useful facts, catch it in the right place, and know which errors not to catch.
+
+## Prerequisites
+
+[Lesson 09: Classes and interfaces](/guides/abap-basics/classes).
+
+## The idea
+
+A job goes from `NEW` to `ASSIGNED` to `IN_PROGRESS` to `DONE`. Someone tries to jump from `ASSIGNED` straight to `DONE`. The method that changes the status knows that's wrong. It doesn't know what to do about it: an app would show a message, an interface would write a log.
+
+So the method **raises** an exception, and the caller **catches** it. An exception does three things a return code can't:
+
+1. It leaves the method at once. The wrong status is never written.
+2. Nobody can ignore it by accident.
+3. It carries facts: from which status, to which status.
+
+Exceptions are classes, and SAP's start with `CX`. The parent you choose decides how strict ABAP is:
+
+| Parent | Must callers deal with it? | Use for |
+| --- | --- | --- |
+| `cx_static_check` | Yes, the syntax check warns them | Things callers must think about, like a wrong move |
+| `cx_dynamic_check` | Checked only when it happens | Things callers can rule out first, like dividing by zero |
+| `cx_no_check` | Never declared | Things that can happen anywhere |
+
+## Hands-on
+
+### 1. Write and run it
+
+**Where:** `src/zhc_exceptions.prog.abap`
+**Free?** Yes, local (`local-abap`).
+
+```abap
+REPORT zhc_exceptions.
+
+CLASS lcx_wrong_move DEFINITION INHERITING FROM cx_static_check.
+  PUBLIC SECTION.
+    DATA from TYPE string READ-ONLY.
+    DATA to   TYPE string READ-ONLY.
+    METHODS constructor IMPORTING from TYPE string to TYPE string.
+ENDCLASS.
+
+CLASS lcx_wrong_move IMPLEMENTATION.
+  METHOD constructor.
+    super->constructor( ).
+    me->from = from.
+    me->to   = to.
+  ENDMETHOD.
+ENDCLASS.
+
+CLASS lcl_job DEFINITION.
+  PUBLIC SECTION.
+    DATA status TYPE string READ-ONLY VALUE `NEW`.
+    METHODS move IMPORTING to TYPE string RAISING lcx_wrong_move.
+ENDCLASS.
+
+CLASS lcl_job IMPLEMENTATION.
+  METHOD move.
+    DATA(allowed) = SWITCH string( status
+      WHEN `NEW`         THEN `ASSIGNED`
+      WHEN `ASSIGNED`    THEN `IN_PROGRESS`
+      WHEN `IN_PROGRESS` THEN `DONE` ).
+    IF to <> allowed.
+      RAISE EXCEPTION NEW lcx_wrong_move( from = status to = to ).
+    ENDIF.
+    status = to.
+  ENDMETHOD.
+ENDCLASS.
+
+START-OF-SELECTION.
+  DATA(job) = NEW lcl_job( ).
+  TRY.
+      job->move( `ASSIGNED` ).
+      WRITE / |Now { job->status }|.
+      job->move( `DONE` ).
+      WRITE / `Never printed`.
+    CATCH lcx_wrong_move INTO DATA(error).
+      WRITE / |Can't go from { error->from } to { error->to }|.
+  ENDTRY.
+  WRITE / |Still { job->status }|.
+
+  TRY.
+      DATA(zero) = 0.
+      DATA(per_job) = 10 / zero.
+    CATCH cx_sy_zerodivide.
+      WRITE / `Divided by zero, caught`.
+  ENDTRY.
+```
+
+```bash
+npm run abap zhc_exceptions
+```
+
+**Expected:**
+
+```
+Now ASSIGNED
+Can't go from ASSIGNED to DONE
+Still ASSIGNED
+Divided by zero, caught
+```
+
+### 2. Read it
+
+- `RAISING lcx_wrong_move` in the method definition is the warning label: "this can fail, be ready".
+- `RAISE EXCEPTION NEW lcx_wrong_move( ... )` creates the exception with its facts and leaves the method. The line `status = to` below never runs.
+- `Never printed` isn't printed. After an exception, ABAP jumps to the matching `CATCH`.
+- `Still ASSIGNED` is the point: the wrong attempt didn't damage the job.
+- `cx_sy_zerodivide` is one of SAP's own. Exceptions of the ABAP runtime start with `cx_sy_`.
+
+### 3. Compare with CAP
+
+If you did the CAP path, you wrote the same rule in JavaScript in [Track the job](/guides/cap/job-tracking), with `req.reject(409, ...)`. Same idea in two languages: the rule lives in one place, refuses the wrong move, and says why.
+
+<Callout type="gotcha">
+Don't write `CATCH cx_root.` with nothing inside. `cx_root` is the parent of every exception, so an empty catch hides everything, including the bug you'll be asked about next month. Catch what you expect and let the rest dump: <Tcode title="ABAP runtime errors">ST22</Tcode> then shows the line, the values and the user.
+</Callout>
+
+## Tcodes and tools
+
+| Tool or tcode | What it is for | When you'll use it |
+| --- | --- | --- |
+| <Tcode title="ABAP runtime errors">ST22</Tcode> | Exceptions nobody caught, with all details | First stop after "it crashed" |
+| <Tcode title="Application log">SLG1</Tcode> | Messages that programs wrote on purpose | Background jobs and interfaces |
+| <Tcode title="Message Maintenance">SE91</Tcode> | Message texts with numbers | Messages for users |
+| `TRY` / `CATCH` / `CLEANUP` | Handle exceptions | Where you can do something useful |
+| `error->get_text( )` | The text of an exception | Showing or logging it |
+
+## Common mistakes
+
+- **The empty `CATCH`.** See the callout.
+- **Catching too early.** If a method catches its own exception, the caller believes everything went well.
+- **"An error occurred."** Say which job, from what, to what. Someone will read this at 6 pm.
+- **Exceptions for normal cases.** A search that finds nothing isn't an error. Return an empty table.
+
+## Check yourself
+
+<details>
+<summary>1. Why does the status stay `ASSIGNED` after the wrong move?</summary>
+
+The exception leaves the method before `status = to` runs.
+</details>
+
+<details>
+<summary>2. Your method can fail because a customer is blocked. Which parent class, and why?</summary>
+
+`cx_static_check`. Every caller has to decide what to do about it, and the syntax check reminds them.
+</details>
+
+<details>
+<summary>3. A nightly job catches `cx_root`, does nothing with it and ends green. 200 invoices are missing. Where do you look, and what will you find?</summary>
+
+In ST22 and the job log, and you'll find nothing, because the empty catch swallowed the reason. You have to make the error happen again to see it. That's the cost of an empty catch.
+</details>
+
+## Next lesson
+
+[ABAP Unit: a test that finds the bug first](/guides/abap-basics/unit-tests) — prove that a rule works, and keeps working.

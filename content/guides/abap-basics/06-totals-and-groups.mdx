@@ -1,0 +1,150 @@
+---
+title: "Sort, sum and group"
+summary: "Turn a list of jobs into answers: the longest job, the total hours, the hours per trade."
+path: abap-basics
+status: live
+level: 2
+duration: 15
+prerequisites: [abap-basics/read-and-change]
+tools: [local-abap]
+appliesTo: [private-cloud, on-premise]
+lastVerified: 2026-12-23
+---
+
+## Goal
+
+Sort an internal table, add up a column, and group rows by a field.
+
+## Prerequisites
+
+[Lesson 05: Read and change rows without surprises](/guides/abap-basics/read-and-change).
+
+## The idea
+
+On Monday the head of operations asks: "How many hours did we work per trade?" You have a list of jobs. She wants three lines.
+
+Three tools turn lists into answers:
+
+1. **`SORT`** puts rows in order.
+2. **`REDUCE`** runs over a table and boils it down to one value, such as a sum.
+3. **`LOOP AT ... GROUP BY`** makes one round per group, and lets you loop over the members of each group.
+
+Before you write any of this, ask one question: **could the database do it?** If the jobs are still in a database table, one SQL statement returns the sums, and only three rows travel to your program. That's lesson 08. Group in ABAP when the data is already in memory, or when the rule is too complicated for SQL.
+
+## Hands-on
+
+### 1. Write and run it
+
+**Where:** `src/zhc_totals.prog.abap`
+**Free?** Yes, local (`local-abap`).
+
+```abap
+REPORT zhc_totals.
+
+TYPES: BEGIN OF ty_job,
+         id    TYPE i,
+         trade TYPE string,
+         hours TYPE i,
+       END OF ty_job,
+       ty_jobs TYPE STANDARD TABLE OF ty_job WITH EMPTY KEY.
+
+DATA(jobs) = VALUE ty_jobs( ( id = 1 trade = `PLUMBING` hours = 2 )
+                            ( id = 2 trade = `AIRCON`   hours = 3 )
+                            ( id = 3 trade = `AIRCON`   hours = 6 )
+                            ( id = 4 trade = `CLEANING` hours = 4 )
+                            ( id = 5 trade = `PLUMBING` hours = 1 ) ).
+
+SORT jobs BY hours DESCENDING.
+WRITE / |Longest job: { jobs[ 1 ]-id } with { jobs[ 1 ]-hours } h|.
+
+DATA(total) = REDUCE i( INIT sum = 0 FOR j IN jobs NEXT sum = sum + j-hours ).
+WRITE / |All jobs: { total } h|.
+
+LOOP AT jobs INTO DATA(job) GROUP BY job-trade ASCENDING INTO DATA(trade).
+  DATA(hours) = 0.
+  DATA(count) = 0.
+  LOOP AT GROUP trade INTO DATA(member).
+    hours = hours + member-hours.
+    count = count + 1.
+  ENDLOOP.
+  WRITE / |{ trade WIDTH = 10 }{ count } jobs, { hours } h|.
+ENDLOOP.
+
+DATA(ids) = VALUE string_table( FOR j IN jobs WHERE ( hours >= 3 ) ( |{ j-id }| ) ).
+WRITE / |3 hours or more: { concat_lines_of( table = ids sep = `, ` ) }|.
+
+DELETE jobs WHERE trade = `CLEANING`.
+WRITE / |After DELETE: { lines( jobs ) } jobs|.
+```
+
+```bash
+npm run abap zhc_totals
+```
+
+**Expected:**
+
+```
+Longest job: 3 with 6 h
+All jobs: 16 h
+AIRCON    2 jobs, 9 h
+CLEANING  1 jobs, 4 h
+PLUMBING  2 jobs, 3 h
+3 hours or more: 3, 4, 2
+After DELETE: 4 jobs
+```
+
+### 2. Read the new parts
+
+- **`REDUCE i( INIT sum = 0 FOR j IN jobs NEXT sum = sum + j-hours )`:** start with 0, visit every job, and add its hours each time. The `i` is the type of the answer.
+- **`GROUP BY job-trade ASCENDING INTO DATA(trade)`:** the outer loop runs three times, once per trade. `LOOP AT GROUP trade` visits the jobs of that trade.
+- **`VALUE string_table( FOR j IN jobs WHERE ( ... ) ( ... ) )`:** builds a new table from an old one in one statement. It printed 3, 4, 2 because `jobs` was sorted by hours at that point.
+
+### 3. Check it by hand
+
+Add up air-con on paper: 3 + 6 = 9. When a report is wrong, five rows and a pencil often find the bug faster than the debugger.
+
+<Callout type="gotcha">
+`SORT jobs.` without `BY` sorts by the table's key. This table has an `EMPTY KEY`, so nothing is sorted. Always say what you sort by.
+</Callout>
+
+## Tcodes and tools
+
+| Statement | What it is for | When you'll use it |
+| --- | --- | --- |
+| `SORT t BY field DESCENDING` | Order rows | Lists, "top 5" |
+| `REDUCE` | One value from many rows | Sums, counts |
+| `LOOP AT ... GROUP BY` | One round per group | Subtotals |
+| `VALUE #( FOR ... )` | Build a table from a table | Filtering and mapping |
+| `DELETE t WHERE ...` | Remove rows | Cleaning a list |
+| `DELETE ADJACENT DUPLICATES` | Remove repeated neighbours | Unique lists, after a `SORT` |
+
+## Common mistakes
+
+- **`DELETE ADJACENT DUPLICATES` without `SORT` first.** It compares only neighbours, so other repeats stay.
+- **Reading everything from the database to add it up.** Let SQL sum. See lesson 08.
+- **Forgetting to reset a counter in the group loop.** In the example, `hours` and `count` go back to 0 for each trade. Leave that out and every trade includes the ones before it.
+- **A loop inside a loop over two big tables.** 10,000 jobs times 10,000 customers is 100 million rounds. Use a sorted or hashed table for the inner lookup.
+
+## Check yourself
+
+<details>
+<summary>1. What does `REDUCE` give you, compared with `VALUE ... FOR`?</summary>
+
+`REDUCE` gives one value from many rows. `VALUE ... FOR` gives a new table.
+</details>
+
+<details>
+<summary>2. The list is A, B, A. You run `DELETE ADJACENT DUPLICATES`. What's left?</summary>
+
+A, B, A. The two As aren't neighbours. Sort first, and you get A, B.
+</details>
+
+<details>
+<summary>3. You remove the reset, so `hours` is set to 0 only once, before the outer loop. What does the report show for plumbing?</summary>
+
+16 instead of 3: air-con 9, plus cleaning 4, plus plumbing 3. The total never goes back to zero.
+</details>
+
+## Next lesson
+
+[The data dictionary: your first database table](/guides/abap-basics/data-dictionary) — where data lives for good: tables, data elements and domains.

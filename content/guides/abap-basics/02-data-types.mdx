@@ -1,0 +1,163 @@
+---
+title: "Data types: why 7 / 2 can be 4"
+summary: "Numbers, text, dates and money in ABAP, and the silent conversions that cause real bugs."
+path: abap-basics
+status: live
+level: 1
+duration: 18
+prerequisites: [abap-basics/first-program]
+tools: [local-abap]
+appliesTo: [private-cloud, on-premise]
+lastVerified: 2026-12-23
+---
+
+## Goal
+
+Choose the right type for a number, a text, a date and an amount of money, and predict what ABAP does when types don't match.
+
+## Prerequisites
+
+[Lesson 01: Your first ABAP program, on your laptop](/guides/abap-basics/first-program).
+
+## The idea
+
+Two technicians share a 7-hour air-con job, so each gets 7 / 2 hours. A developer stores the result in a whole number, and ABAP says **4**. Payroll now pays half an hour too much to each of them, on every such job, without an error.
+
+ABAP converts between types on its own, and it **rounds**. Many other languages cut the decimals off and give 3. That's why types come first.
+
+| Type | Holds | HomeCrew example |
+| --- | --- | --- |
+| `i` | Whole numbers | Number of technicians |
+| `p LENGTH n DECIMALS d` | Exact decimal numbers, called "packed" | Prices, hours |
+| `string` | Text of any length | The customer's problem description |
+| `c LENGTH n` | Text with a fixed length | Currency `MYR`, plant `HCKL` |
+| `n LENGTH n` | Digits only, filled with zeros on the left | Booking number `000042` |
+| `d` | A date, stored as `YYYYMMDD` | Due date |
+| `t` | A time, stored as `HHMMSS` | Start of the job |
+
+Three habits follow from this table:
+
+- **Money and quantities are `p`**, never `f` (floating point). `f` can't store 0.10 exactly.
+- **Codes are `c` or `n`**, because that's how SAP stores them in its tables.
+- **Free text is `string`.**
+
+## Hands-on
+
+### 1. Write the program
+
+**Where:** `src/zhc_types.prog.abap`
+**Free?** Yes, local (`local-abap`).
+
+```abap
+REPORT zhc_types.
+
+DATA hours    TYPE i VALUE 7.
+DATA price    TYPE p LENGTH 9 DECIMALS 2 VALUE '180.00'.
+DATA currency TYPE c LENGTH 3 VALUE 'MYR'.
+DATA booking  TYPE n LENGTH 6.
+DATA due      TYPE d VALUE '20261228'.
+DATA note     TYPE string VALUE `Pipe under the sink`.
+
+booking = '42'.
+WRITE / |Booking { booking }: { note }|.
+WRITE / |Price   { price } { currency }|.
+WRITE / |Due     { due DATE = ISO }|.
+
+due = due + 7.
+WRITE / |+7 days { due DATE = ISO }|.
+
+DATA half TYPE i.
+half = hours / 2.
+WRITE / |7 / 2 in an integer: { half }|.
+
+DATA exact TYPE p LENGTH 5 DECIMALS 2.
+exact = hours / 2.
+WRITE / |7 / 2 in a packed number: { exact }|.
+WRITE / |DIV and MOD: { hours DIV 2 } and { hours MOD 2 }|.
+
+currency = 'RINGGIT'.
+WRITE / |A 3-character field after 'RINGGIT': { currency }|.
+```
+
+### 2. Predict, then run
+
+Write down what you expect for the last five lines of output. Then:
+
+```bash
+npm run abap zhc_types
+```
+
+**Expected:**
+
+```
+Booking 000042: Pipe under the sink
+Price   180.00 MYR
+Due     2026-12-28
++7 days 2027-01-04
+7 / 2 in an integer: 4
+7 / 2 in a packed number: 3.50
+DIV and MOD: 3 and 1
+A 3-character field after 'RINGGIT': RIN
+```
+
+### 3. What happened
+
+1. **`000042`:** type `n` fills up with zeros. SAP document numbers look like this in the tables, and screens hide the zeros.
+2. **`due + 7`:** a date counts in days, so adding 7 crossed the year end correctly. No date library needed.
+3. **4 and 3.50:** the division is the same. The **target** decides the result: `i` rounds, `p` with two decimals keeps the half.
+4. **`DIV` and `MOD`:** the whole-number division and its rest, for when you do want 3.
+5. **`RIN`:** seven letters into three places. ABAP cut the rest off without a word.
+
+### 4. Make it fail loudly
+
+Add this at the end and run again:
+
+```abap
+hours = `abc`.
+```
+
+**Expected:** the program stops with `cx_sy_conversion_no_number`. On a real system that's a **short dump**: the user sees an error screen, and you find the details in <Tcode title="ABAP runtime errors">ST22</Tcode>. Remove the line again.
+
+<Callout type="gotcha">
+Remember which conversions stop you and which are silent. Text that isn't a number **stops** the program. Rounding and cutting off are **silent**, and the silent ones reach the invoice.
+</Callout>
+
+## Tcodes and tools
+
+| Tool or tcode | What it is for | When you'll use it |
+| --- | --- | --- |
+| <Tcode title="ABAP runtime errors">ST22</Tcode> | Read short dumps | Whenever a program stops on a real system |
+| <Tcode title="ABAP Dictionary">SE11</Tcode> | See the type and length of any table field | Before you declare a variable for it |
+| `DATA x TYPE table-field` | Copy the type of a database field | Almost always, instead of guessing a length |
+| `{ x DATE = ISO }`, `{ x WIDTH = 10 }` | Formatting inside a string template | Lists and messages |
+
+## Common mistakes
+
+- **Storing a division in an `i`.** It rounds: 1 / 2 becomes 1.
+- **Using `f` for money.** Totals end up a cent off. Use `p` with decimals.
+- **Guessing a length.** `c LENGTH 30` for a name that is 40 long in the table cuts names off. Take the type from the table field instead (lesson 07).
+- **Comparing numbers stored as text.** `'42'` and `'000042'` aren't the same text. Many "order not found" bugs are missing zeros.
+
+## Check yourself
+
+<details>
+<summary>1. What is 5 / 2 when the result goes into a variable of type `i`?</summary>
+
+3. ABAP rounds 2.5 up.
+</details>
+
+<details>
+<summary>2. A supplier invoice for 1,234.50 has to be stored. Which type, and why not `f`?</summary>
+
+A packed number, for example `p LENGTH 9 DECIMALS 2`. Floating point can't hold most decimal amounts exactly, so sums drift.
+</details>
+
+<details>
+<summary>3. An interface sends plant `HCKL1` into a field `TYPE c LENGTH 4`. What do you predict, and who notices?</summary>
+
+The field contains `HCKL`. No error is raised, so nobody notices until something is posted to the Kuala Lumpur plant that shouldn't be there. Check the length yourself when data comes from outside.
+</details>
+
+## Next lesson
+
+[Decisions and loops](/guides/abap-basics/control-flow) — decisions and loops.

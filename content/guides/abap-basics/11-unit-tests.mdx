@@ -1,0 +1,174 @@
+---
+title: "ABAP Unit: a test that finds the bug first"
+summary: "Write three tests for the price rule. One fails, and it's right."
+path: abap-basics
+status: live
+level: 2
+duration: 18
+prerequisites: [abap-basics/exceptions]
+tools: [local-abap]
+appliesTo: [public-cloud, private-cloud, on-premise]
+lastVerified: 2026-12-23
+---
+
+## Goal
+
+Write unit tests for a class, read a failing test, fix the code, and see all tests pass.
+
+## Prerequisites
+
+[Lesson 10: Exceptions](/guides/abap-basics/exceptions).
+
+## The idea
+
+HomeCrew's rule: "We bill at least one hour." A developer writes the price class, tries it with 3 hours, sees 270 and ships it. Two weeks later a customer holds an invoice of MYR 0 for a ten-minute visit.
+
+A **unit test** is a small method that calls your code and compares the result with what you expect. ABAP has this built in. It's called **ABAP Unit**. The tests sit next to the class, in their own section, so they travel with the code.
+
+A test has three steps:
+
+1. **Given:** create the object. The `setup` method does it before every test.
+2. **When:** call the method.
+3. **Then:** `cl_abap_unit_assert=>assert_equals( act = ... exp = ... )`. `act` is the actual value, `exp` the expected one.
+
+The habit that finds bugs: one test for the normal case, and one for each **edge**, such as zero, the smallest, the largest, the empty list.
+
+## Hands-on
+
+### 1. Write the class
+
+**Where:** `src/zcl_hc_price.clas.abap`. It's a **global** class, so it gets its own file.
+**Free?** Yes, local (`local-abap`).
+
+```abap
+CLASS zcl_hc_price DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    METHODS total
+      IMPORTING hours         TYPE i
+                emergency     TYPE abap_bool DEFAULT abap_false
+      RETURNING VALUE(result) TYPE i.
+ENDCLASS.
+
+CLASS zcl_hc_price IMPLEMENTATION.
+  METHOD total.
+    result = hours * 90.
+    IF emergency = abap_true.
+      result = result + 120.
+    ENDIF.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+### 2. Write the tests
+
+**Where:** `src/zcl_hc_price.clas.testclasses.abap`
+
+```abap
+CLASS ltcl_price DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
+  PRIVATE SECTION.
+    DATA cut TYPE REF TO zcl_hc_price.
+    METHODS setup.
+    METHODS normal_job FOR TESTING.
+    METHODS emergency_adds_callout FOR TESTING.
+    METHODS less_than_an_hour_bills_one FOR TESTING.
+ENDCLASS.
+
+CLASS ltcl_price IMPLEMENTATION.
+  METHOD setup.
+    cut = NEW #( ).
+  ENDMETHOD.
+
+  METHOD normal_job.
+    cl_abap_unit_assert=>assert_equals( act = cut->total( hours = 3 )
+                                        exp = 270 ).
+  ENDMETHOD.
+
+  METHOD emergency_adds_callout.
+    cl_abap_unit_assert=>assert_equals( act = cut->total( hours = 3 emergency = abap_true )
+                                        exp = 390 ).
+  ENDMETHOD.
+
+  METHOD less_than_an_hour_bills_one.
+    cl_abap_unit_assert=>assert_equals( act = cut->total( hours = 0 )
+                                        exp = 90
+                                        msg = 'The minimum is one hour' ).
+  ENDMETHOD.
+ENDCLASS.
+```
+
+`cut` stands for "code under test", a name you'll see in many ABAP tests. `FOR TESTING` marks a class and its methods as tests.
+
+### 3. Run them
+
+```bash
+npm run abap test
+```
+
+**Expected:** the first two tests run. The third stops with a long error. In it you'll find `The minimum is one hour`, an `actual` value of `0` and an `expected` value of `90`.
+
+The test is right and the class is wrong: nobody wrote the minimum into it.
+
+### 4. Fix the class, not the test
+
+In `total`, replace `result = hours * 90.` with:
+
+```abap
+result = nmax( val1 = hours val2 = 1 ) * 90.
+```
+
+`nmax` returns the larger of two numbers. Run the tests again.
+
+**Expected:** all three run through without an error:
+
+```
+ZCL_HC_PRICE: running ltcl_price->normal_job
+ZCL_HC_PRICE: running ltcl_price->emergency_adds_callout
+ZCL_HC_PRICE: running ltcl_price->less_than_an_hour_bills_one
+```
+
+Now you can change this class next year. If you break the minimum, the test tells you in seconds instead of a customer in weeks.
+
+<Callout type="tip">
+No time to test everything? Start with the rules that cost money: prices, dates, status changes. They're also the easiest to test, because they don't need a database.
+</Callout>
+
+## Tcodes and tools
+
+| Tool | What it is for | When you'll use it |
+| --- | --- | --- |
+| `Ctrl+Shift+F10` in ADT | Run the unit tests of the open object | After every change |
+| `cl_abap_unit_assert` | Compare actual and expected | Every test |
+| `RISK LEVEL`, `DURATION` | Say what a test may touch and how long it takes | Every test class |
+| ABAP Test Cockpit (<Tcode title="ABAP Test Cockpit">ATC</Tcode>) | Automatic code checks, can run unit tests too | Before a transport |
+| Test doubles | Stand-ins for the database or other classes | When the code reads data |
+
+## Common mistakes
+
+- **Changing the test to make it green.** First ask which one is wrong.
+- **Swapping `act` and `exp`.** The test still works, but the error message says the opposite of the truth.
+- **Tests that need yesterday's data.** They fail on another system. Create what you need in `setup`, and use test doubles for the database.
+- **One giant test.** When it fails, you don't know why. One rule, one test, and a name that says the rule.
+
+## Check yourself
+
+<details>
+<summary>1. What does `setup` do, and how often does it run?</summary>
+
+It prepares the object. It runs before every test method, so no test sees leftovers from another.
+</details>
+
+<details>
+<summary>2. Why did the class pass the developer's own check but fail the test?</summary>
+
+They tried a normal value, 3 hours. The bug was at the edge, below 1 hour.
+</details>
+
+<details>
+<summary>3. You change the hourly rate from 90 to 95. Which tests fail, and is that good?</summary>
+
+All three, because each expects an amount based on 90. That's right: the price changed, and someone has to confirm the new amounts. If it bothers you, pass the rate in, as in lesson 09.
+</details>
+
+## Next lesson
+
+[From your laptop to a real SAP system](/guides/abap-basics/real-system) — what is different when you sit in front of a real SAP system.
