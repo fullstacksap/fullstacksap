@@ -1,0 +1,266 @@
+---
+title: "Bind the page to a service"
+summary: "Show the price list and the bookings from the CAP service, without writing a single fetch."
+path: fiori
+status: live
+level: 2
+duration: 30
+prerequisites: [fiori/first-ui5-view]
+tools: [local-cap]
+appliesTo: [btp, public-cloud, private-cloud]
+lastVerified: 2026-12-23
+---
+
+## Goal
+
+Connect a UI5 page to an OData V4 service, show two lists, and read the requests it sends.
+
+## Prerequisites
+
+[Lesson 06: Your first UI5 view and controller](/guides/fiori/first-ui5-view). The booking page from that lesson.
+
+## The idea
+
+The `ui` model holds two numbers in the browser. Services and bookings are on the server. In UI5 the view doesn't care: you bind to a path, and the **OData model** gets the data.
+
+Write `items="{/Services}"` on a list and this happens:
+
+1. The list tells the model it needs `/Services`.
+2. The model looks at the bindings *inside* the list item: `name`, `price`, `currency`.
+3. It sends `GET Services?$select=ID,currency,name,price`. Only what the screen shows.
+4. For every row it makes one copy of your item.
+
+Step 3 is called **autoExpandSelect**. If you bind `{service/name}` in a booking, the model adds the `$expand` for you.
+
+### Types make it readable
+
+The service sends `2026-12-15` and `180.00`. People read "Dec 15, 2026" and "180.00 MYR". A **type** in the binding translates in both directions. A **formatter** is your own small function for the rest, such as status to colour.
+
+### One request or many
+
+By default the model packs its requests into one `$batch`. Here that causes trouble: the price list is public, but the bookings need a login. When the login is missing, the browser can't ask for it halfway through a batch. So this app sends its reads one by one, with `"groupId": "$direct"`. You can also read them more easily in the Network tab.
+
+## Hands-on
+
+### 1. Point the app at the service
+
+**Where:** `app/book/webapp/manifest.json` (replace the file)
+**Free?** Yes, local (`local-cap`).
+
+```json
+{
+  "_version": "1.65.0",
+  "sap.app": {
+    "id": "homecrew.book",
+    "type": "application",
+    "i18n": "i18n/i18n.properties",
+    "title": "{{appTitle}}",
+    "applicationVersion": {
+      "version": "1.0.0"
+    },
+    "dataSources": {
+      "bookingService": {
+        "uri": "/odata/v4/booking/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
+      }
+    }
+  },
+  "sap.ui5": {
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": {
+        "sap.m": {}
+      }
+    },
+    "rootView": {
+      "viewName": "homecrew.book.view.App",
+      "type": "XML",
+      "id": "app"
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "homecrew.book.i18n.i18n",
+          "supportedLocales": [
+            ""
+          ],
+          "fallbackLocale": ""
+        }
+      },
+      "": {
+        "dataSource": "bookingService",
+        "settings": {
+          "autoExpandSelect": true,
+          "operationMode": "Server",
+          "groupId": "$direct"
+        }
+      }
+    }
+  }
+}
+```
+
+`dataSources` names the service. The model with the empty name `""` is the default, so its bindings need no prefix: `{name}`, not `{service>name}`.
+
+### 2. Add the texts
+
+**Where:** `app/book/webapp/i18n/i18n.properties`, at the end
+
+```properties
+priceList=What we do
+myBookings=Bookings
+noBookings=No bookings yet
+service=Service
+date=Date
+address=Address
+status=Status
+```
+
+### 3. Add the two lists
+
+**Where:** `app/book/webapp/view/App.view.xml`, after `</Panel>`
+
+```xml
+      <List
+          headerText="{i18n>priceList}"
+          items="{path: '/Services', sorter: {path: 'name'}}"
+          class="sapUiMediumMarginTop">
+        <ObjectListItem
+            title="{name}"
+            number="{
+              parts: ['price', 'currency'],
+              type: 'sap.ui.model.type.Currency',
+              formatOptions: {showMeasure: false}
+            }"
+            numberUnit="{currency}" />
+      </List>
+
+      <Table
+          id="bookings"
+          headerText="{i18n>myBookings}"
+          noDataText="{i18n>noBookings}"
+          items="{path: '/Bookings', sorter: {path: 'preferredDate', descending: true}}"
+          class="sapUiMediumMarginTop">
+        <columns>
+          <Column><Text text="{i18n>service}" /></Column>
+          <Column><Text text="{i18n>date}" /></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>address}" /></Column>
+          <Column hAlign="End"><Text text="{i18n>status}" /></Column>
+        </columns>
+        <items>
+          <ColumnListItem>
+            <Text text="{service/name}" />
+            <Text text="{path: 'preferredDate', type: 'sap.ui.model.odata.type.Date', formatOptions: {style: 'medium'}}" />
+            <Text text="{address}" />
+            <ObjectStatus text="{status}" state="{path: 'status', formatter: '.statusState'}" />
+          </ColumnListItem>
+        </items>
+      </Table>
+```
+
+- `sorter` is sent to the server as `$orderby`. The database sorts, not the browser.
+- `{service/name}` follows the association from the booking to its service.
+- `demandPopin` moves the address under the row on a phone, so nobody scrolls sideways.
+
+### 4. Colour the status
+
+**Where:** `app/book/webapp/controller/App.controller.js` (replace the file)
+
+```js
+sap.ui.define([
+  "sap/ui/core/mvc/Controller",
+  "sap/ui/model/json/JSONModel"
+], function (Controller, JSONModel) {
+  "use strict";
+
+  const RATE = 90;
+  const STATE = { NEW: "Warning", IN_PROGRESS: "Information", DONE: "Success", CANCELLED: "Error" };
+
+  return Controller.extend("homecrew.book.controller.App", {
+    onInit() {
+      this.getView().setModel(new JSONModel({ hours: 2, answer: "" }), "ui");
+      this.onHoursChange();
+    },
+
+    async onHoursChange() {
+      const ui = this.getView().getModel("ui");
+      const texts = await this.getOwnerComponent().getModel("i18n").getResourceBundle();
+      const hours = ui.getProperty("/hours");
+      ui.setProperty("/answer", texts.getText("answer", [hours * RATE, hours]));
+    },
+
+    statusState(status) {
+      return STATE[status] || "None";
+    }
+  });
+});
+```
+
+`statusState` is the formatter. It gets a status and returns one of UI5's state names. For Nadia the service sent a number, because Fiori elements needs one. Here you write the page, so you decide.
+
+### 5. Look at it
+
+Reload **http://localhost:4004/book/webapp/index.html** and log in as `aisyah` with an empty password.
+
+**Expected:** four services with prices, sorted by name, and three bookings with the newest date first.
+
+One of the three is Mr Tan's. Aisyah can see it because our service doesn't filter by customer yet. The CAP path said so in [What changes for production](/guides/cap/production), and now you can see it on a screen. Never fix this in the page: hiding a row in the view doesn't stop the data from arriving.
+
+### 6. Read the requests
+
+`F12` → **Network** → filter on `odata`, and reload.
+
+**Expected:** `$metadata` first, then `Services` and `Bookings`. Click `Bookings` and read its address: `$select`, `$expand=service($select=ID,name)` and `$orderby=preferredDate desc`. Compare it with your view. Every part came from a binding.
+
+### 7. Break it on purpose
+
+In the view, change `{address}` to `{adress}` and reload.
+
+**Expected:** the column is empty and the page still works. The console says the path `does not point to a property`. A wrong name in a binding never stops the page, so when a field is empty, look in the console first.
+
+Change it back.
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| `items="{/Bookings}"` | One row per record | Every list and table |
+| `sap.ui.model.odata.type.*` | Dates, numbers and times for people | Every bound date or amount |
+| `formatter: '.name'` | Your own conversion for display | Status colours, combined texts |
+| `F12` → Network | What did the page ask for? | Empty or slow lists |
+| <Tcode title="SAP Gateway error log">/IWFND/ERROR_LOG</Tcode> | The server side of a failed V2 request on S/4HANA | When the service is ABAP |
+
+## Common mistakes
+
+- **Filtering for security in the view.** The data is already in the browser. Filter in the service.
+- **`{Services}` without the slash at the top level.** `/Services` starts at the root. Without the slash the path is relative to a row that doesn't exist here, and the list stays empty.
+- **Loading data in `onInit` with `fetch`.** You'd rebuild sorting, paging, types and error handling by hand.
+- **Formatting dates with string functions.** It works until a user in another country opens the page. Use the type.
+
+## Check yourself
+
+<details>
+<summary>1. You never wrote `$expand=service`. Why is it in the request?</summary>
+
+The view binds `{service/name}`, and with `autoExpandSelect` the model works out what it needs from the bindings.
+</details>
+
+<details>
+<summary>2. Who sorts the bookings, the browser or the database?</summary>
+
+The database. The sorter becomes `$orderby` in the request.
+</details>
+
+<details>
+<summary>3. You add a filter to the table so Aisyah sees only `customer_ID = C1001`. Mr Tan's row is gone from the screen. Is the problem solved?</summary>
+
+No. The filter is part of a request the browser sends, and anyone can send it without the filter. Mr Tan's address is one `curl` away. The rule belongs in the service.
+</details>
+
+## Next lesson
+
+[A form that shows what's wrong](/guides/fiori/booking-form) — Aisyah can look. Next, she books.
