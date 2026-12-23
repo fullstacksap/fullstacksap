@@ -1,0 +1,158 @@
+---
+title: "Moving to SAP's generative AI hub"
+summary: "One file changes. What you get for it: many models behind one API, masking, filtering, and an invoice."
+path: business-ai
+status: live
+level: 3
+duration: 20
+prerequisites: [business-ai/evaluation]
+tools: []
+appliesTo: [btp]
+---
+
+## Goal
+
+Say what SAP's generative AI hub adds, what it needs, and which file of our app changes.
+
+## Prerequisites
+
+[Lesson 06: Know if a change made it better](/guides/business-ai/evaluation). Our app with the AI features from this path.
+
+## The idea
+
+Our app calls a model in exactly one place, `srv/ai/model.js`. To go live at an SAP customer, you replace that one file. The triage, the facts, the checks and the golden set stay.
+
+### Why go through SAP at all
+
+You could call a model provider directly. Companies usually go through the hub, for these reasons:
+
+| Question from the customer | What the hub offers |
+| --- | --- |
+| "Can we change the model later?" | One API for models from several providers |
+| "Who pays, and under which contract?" | The SAP contract they already have |
+| "What about personal data?" | A masking step before the model |
+| "What about harmful content?" | Content filters before and after the model |
+| "Where do our keys live?" | In one service binding, not in each app |
+
+These steps run in the hub's **orchestration service**. You describe the steps in a configuration, and it runs them in order: fill the template, look up documents, mask, filter, call the model, filter again. Only the template and the model are required. The rest is optional.
+
+### What it needs
+
+- An **SAP AI Core** instance in a BTP subaccount, on the **Extended** plan. SAP's own tutorial says the generative AI hub isn't part of the Free and Standard plans.
+- A service key, or a binding between your CAP app and that instance.
+- **SAP AI Launchpad**, if you want to try prompts in a browser.
+
+SAP's website also offers a 30-day trial of the generative AI hub. SAP's other BTP trials went offline in November 2026, so check whether you can still register before you plan with it.
+
+## Hands-on
+
+**We haven't run this lesson's code against SAP's service**, because we don't have a paid AI Core instance. We checked it with the TypeScript compiler against version 2.19.2 of SAP's SDK: the names and options exist and fit together. Treat it as a well-checked draft.
+
+### 1. Read the replacement
+
+This would be the new `srv/ai/model.js`. It uses the SAP Cloud SDK for AI (`npm install @sap-ai-sdk/orchestration`):
+
+```js
+import {
+  OrchestrationClient,
+  buildAzureContentSafetyFilter,
+  buildDpiMaskingProvider,
+} from '@sap-ai-sdk/orchestration'
+
+export async function askModel(messages, options = {}) {
+  const client = new OrchestrationClient({
+    promptTemplating: {
+      model: { name: 'gpt-5' },
+      prompt: { response_format: options.response_format },
+    },
+    masking: {
+      masking_providers: [
+        buildDpiMaskingProvider({
+          method: 'anonymization',
+          entities: ['profile-email', 'profile-phone', 'profile-address'],
+        }),
+      ],
+    },
+    filtering: {
+      input: { filters: [buildAzureContentSafetyFilter('input', { prompt_shield: true })] },
+    },
+  })
+
+  const answer = await client.chatCompletion({ messages })
+  return answer.getContent()
+}
+```
+
+Same function name, same input, same output. `triage.js` and `answer.js` don't notice.
+
+### 2. Match it with what you built
+
+On paper, connect each part of the code above to the lesson where you did it by hand.
+
+<details>
+<summary>Answer</summary>
+
+| Here | Your version |
+| --- | --- |
+| `response_format` | The JSON schema in lesson 03, passed through |
+| `masking` | `mask.js` in lesson 05 |
+| `prompt_shield` | Nothing. We limited what the model can do instead, and you still should |
+| `model: { name: … }` | `MODEL_URL` in lesson 02 |
+
+What's *not* here: your check of the answer, the source of a fact, the fallback and the golden set. No service does those for you.
+</details>
+
+### 3. Plan the first day
+
+Write down, in order, what you'd do on the day the customer gives you access. Compare it with ours.
+
+<details>
+<summary>Our plan</summary>
+
+1. Send one prompt in SAP AI Launchpad, to see that the access works.
+2. Replace `model.js`, on a test system.
+3. Run the golden set. Compare the score with the goal, not with the stand-in.
+4. Keep our own `mask.js` in front, because its pattern for Malaysian identity cards is ours. Check with the privacy officer what may leave.
+5. Set a budget alert before the first real customer.
+6. Show suggestions to one dispatcher for two weeks, and count how often she changes them.
+</details>
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| [SAP Cloud SDK for AI](https://sap.github.io/ai-sdk/) | Call the hub from JavaScript or Java | The replacement for `model.js` |
+| `AICORE_SERVICE_KEY` | The service key, for running on your laptop | Local tests against the real service |
+| SAP AI Launchpad | Try and compare prompts in the browser | Before you write code |
+| [SAP Discovery Center](https://discovery-center.cloud.sap/) | Plans and prices of SAP AI Core | The budget question |
+
+## Common mistakes
+
+- **Putting the service key in the repository.** It's a password with a bill attached. Use a binding, or a file that git ignores.
+- **Removing your own checks because the hub has filters.** Filters look for harmful content. They don't know that ROOFING isn't a trade.
+- **Choosing the biggest model first.** Sorting a sentence into four words is easy work. Try a small one and let the golden set decide.
+- **No budget alert.** A loop that calls a model by mistake doesn't crash. It sends an invoice.
+
+## Check yourself
+
+<details>
+<summary>1. Which files change when you move from the stand-in to the hub?</summary>
+
+`srv/ai/model.js`, plus the binding to SAP AI Core. Everything else calls `askModel`.
+</details>
+
+<details>
+<summary>2. The hub has data masking. Why might you keep your own `mask.js` as well?</summary>
+
+For the formats you know and it may not, such as local identity numbers. And because then the data is masked before it leaves your app at all.
+</details>
+
+<details>
+<summary>3. The customer switches to a new model on a Friday, without telling you, by changing the configuration. On Monday, dispatchers complain. What do you do first?</summary>
+
+Run the golden set against the new model. If the score fell, you have proof and a list of examples, and you can go back to the old model the same day. If you never made a golden set, you have opinions.
+</details>
+
+## Next lesson
+
+That's the Business AI path. Back in the [curriculum](/guides), Integration Suite shows how HomeCrew's systems talk to each other.
