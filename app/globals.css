@@ -365,6 +365,11 @@
   .blog-ul li,
   .blog-ol li { margin-bottom: 0.35rem; }
 
+  /* A bare URL or a long ID in the text wraps, so phones don't scroll sideways. */
+  .blog-p,
+  .blog-ul li,
+  .blog-ol li { overflow-wrap: anywhere; }
+
   .blog-post-content strong { color: var(--foreground); font-weight: 600; }
 
   .blog-post-content table {
