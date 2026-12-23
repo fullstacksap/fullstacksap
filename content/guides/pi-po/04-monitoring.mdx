@@ -1,0 +1,149 @@
+---
+title: "When a message doesn't arrive"
+summary: "Delivery guarantees, message states, and a search order that finds a lost message in minutes."
+path: pi-po
+status: live
+level: 2
+duration: 30
+prerequisites: [pi-po/idocs]
+tools: []
+appliesTo: [on-premise]
+---
+
+## Goal
+
+Explain the three qualities of service, read a message's state, and find a missing message without guessing.
+
+## Prerequisites
+
+[Lesson 03: IDocs](/guides/pi-po/idocs). IDoc status numbers from that lesson.
+
+## The idea
+
+PI promises something for each message. You choose the promise in the interface, and it's called **quality of service**:
+
+| | Name | Promise | Use it for |
+| --- | --- | --- | --- |
+| **BE** | Best Effort | Synchronous. You get an answer or an error, now | "What's the price?" |
+| **EO** | Exactly Once | It arrives, and only once. The order doesn't matter | Invoices |
+| **EOIO** | Exactly Once In Order | As EO, and one after the other | Create, change, cancel of the same order |
+
+EO is the normal choice. PI stores the message first, tries to deliver it, and by default tries **3 more times, 5 minutes apart**. After that it stops and waits for a person.
+
+EOIO is stricter than people expect. Messages stand in a **queue**. If the first one fails, *all others behind it wait*. That's the promise: in order. So one wrong customer number can hold up 400 orders. Use EOIO only when the order really matters, with a separate queue for each business object if you can.
+
+### Message states
+
+In the message monitor each message has a state:
+
+| State | Means | You do |
+| --- | --- | --- |
+| **Delivered** | Handed to the receiver | Nothing, or look at the receiver |
+| **To Be Delivered**, **Delivering** | On its way | Wait a moment |
+| **Waiting** | Failed, another try is planned | Watch. Fix the cause if you know it |
+| **Holding** | EOIO: standing behind a failed one | Find the *first* in the queue |
+| **System Error** | All tries used up | Read the error, fix it, resend |
+| **Canceled** | Someone stopped it | Ask who and why |
+
+### The search order
+
+Never start in the middle. Walk with the message:
+
+1. **Did it leave the sender?** IDoc status in `WE02`, or is the file still in the folder?
+2. **Did PI get it?** Message monitor, by time and interface. On dual-stack also `SXMB_MONI`.
+3. **Which state?** Use the table above.
+4. **What does the audit log say?** Each message has one, line by line, with times.
+5. **Did the receiver take it?** Delivered, but not visible? Now it's on the other side.
+
+## Hands-on
+
+Paper exercise. With access to a real PI, open `/pimon` → Message Monitor and look at one delivered message and its audit log.
+
+### 1. Read an audit log
+
+This is a shortened example:
+
+```text
+10:02:11  Message successfully received by messaging system
+10:02:11  Executing Request Mapping "OM_Invoice_to_Bank"
+10:02:12  Message successfully put into the queue
+10:02:12  Trying to send to https://bank.homecrew.example/invoices
+10:02:42  Delivery failed: java.net.SocketTimeoutException: Read timed out
+10:02:42  Message status set to WAIT, next try at 10:07:42
+```
+
+Answer: Did the sender do its part? Did the mapping work? What went wrong? Would you do anything at 10:04?
+
+<details>
+<summary>Answers</summary>
+
+Yes, at 10:02:11. Yes, it was executed without an error. The bank took the connection and didn't answer within 30 seconds. At 10:04: **no**. PI tries again at 10:07. Look then.
+
+One more thought. *Read timed out* means we don't know whether the bank got the invoice. It may have saved it and answered too late. If the second try creates a second invoice, the bank's side has to recognise our invoice number.
+</details>
+
+### 2. The queue that stands still
+
+At 9:00 the phone rings: "No orders since 6:30." In the monitor you see 1 message in *System Error* and 212 in *Holding*, all in the same EOIO queue. Write down what you do, step by step.
+
+<details>
+<summary>How we'd do it</summary>
+
+1. Leave the 212 alone. They're fine, they're only waiting.
+2. Open the one with the error and read its audit log.
+3. If the cause can be fixed (a password, a missing customer): fix it and resend this one. The rest follow by themselves.
+4. If it can't be fixed today: ask the business whether this one may be cancelled. It's their decision, because the messages behind it may depend on it.
+5. Afterwards ask why one queue holds the orders of *all* customers. One queue for each customer, and next time only one customer waits.
+</details>
+
+### 3. The end of the default
+
+Work out how long PI tries with the default settings, from the first failure to *System Error*. HomeCrew's S/4HANA has a maintenance window of 2 hours every Sunday. What happens to messages that arrive at the start of it?
+
+<details>
+<summary>Answer</summary>
+
+3 tries, 5 minutes apart: about **15 minutes**. After that they're in *System Error*, and somebody has to resend all of them on Monday. Either stop the channels during the window, so that messages wait, or plan an automatic restart afterwards.
+</details>
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| `/pimon` → Message Monitor | Find a message, read its audit log | Every support call |
+| `/pimon` → Communication Channel Monitor | Is a channel running, and with which error? | Many messages fail at once |
+| `/nwa` → Log Viewer | The Java server's log | The audit log isn't enough |
+| <Tcode title="Messages in the ABAP engine">SXMB_MONI</Tcode> | Dual-stack PI and ABAP proxies | "Not in the message monitor" |
+| <Tcode title="Outbound queues">SMQ1</Tcode> and <Tcode title="Inbound queues">SMQ2</Tcode> | Queues on the ABAP side | EOIO with proxies |
+| Alert configuration | A mail when something fails | Before go-live |
+
+## Common mistakes
+
+- **EOIO "to be safe".** It's the opposite of safe if the order doesn't matter.
+- **Cancelling the first message to free the queue.** Then an order gets changed that was never created.
+- **Resending everything after an outage.** Check with the receiver first. Some of it may have arrived.
+- **No alert, because "someone looks every morning".** Until that person is on holiday.
+
+## Check yourself
+
+<details>
+<summary>1. What does EO promise, and what doesn't it promise?</summary>
+
+That each message arrives, and only once. It doesn't promise the order.
+</details>
+
+<details>
+<summary>2. 1 message has an error and 80 are in Holding. How many problems do you have?</summary>
+
+One. The 80 are waiting for it.
+</details>
+
+<details>
+<summary>3. You set the number of tries to 100, so nobody has to resend after a maintenance window. Then a mapping sends an invoice with a wrong tax code, and the receiver refuses it. What happens?</summary>
+
+It's tried 100 times over eight hours, and it's refused every time. The alert comes at the end, so finance hears about it the next day. More tries help with systems that are down. They only delay the news about wrong data.
+</details>
+
+## Next lesson
+
+[From PI/PO to Integration Suite](/guides/pi-po/migration) — You can run it. The last lesson is about leaving it.
