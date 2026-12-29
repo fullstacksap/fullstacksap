@@ -1,7 +1,11 @@
 import Link from "next/link";
 
 import { REPO } from "@/lib/site";
+import { cn } from "@/lib/utils";
 import { BrandMark, BrandName } from "./Brand";
+import PaperObject from "./PaperObject";
+
+const STREET = ["guides", "business-ai", "cap", "certifications", "beyond-sap", "btp-admin", "pi-po", "labs", "practice"];
 
 /** Project-only footer: no personal links (those live on /about). */
 const COLUMNS = [
@@ -40,24 +44,24 @@ const COLUMNS = [
   },
 ];
 
-const linkClass = "text-[14px] text-muted-foreground transition-colors hover:text-foreground";
+const linkClass = "text-[15px] text-muted-foreground transition-colors hover:text-foreground";
 
 export default function Footer() {
   return (
-    <footer className="relative mt-24 overflow-hidden border-t border-border">
-      <div className="mx-auto grid max-w-300 gap-10 px-5 pt-14 pb-10 sm:grid-cols-2 md:grid-cols-[1.6fr_1fr_1fr_1fr] md:px-8">
+    <footer className="relative mt-24 overflow-hidden ">
+      <div className="mx-auto grid max-w-316 gap-10 px-5 pt-14 pb-10 sm:grid-cols-2 md:grid-cols-[1.6fr_1fr_1fr_1fr] md:px-8">
         <div>
-          <p className="mb-2 flex items-center gap-2 font-mono text-[14px] font-extrabold tracking-tight">
+          <p className="mb-2 flex items-center gap-2 font-heading text-[19px] font-extrabold tracking-tight">
             <BrandMark />
             <BrandName />
           </p>
-          <p className="max-w-xs text-[14px] text-muted-foreground">
+          <p className="max-w-xs text-[15.5px] text-muted-foreground">
             Free, open-source SAP guides that start from the basics.
           </p>
         </div>
         {COLUMNS.map((c) => (
           <div key={c.title}>
-            <p className="label mb-3 text-dim">{c.title}</p>
+            <p className="mb-3 text-[15px] font-semibold">{c.title}</p>
             <ul className="space-y-2">
               {c.links.map((l) => (
                 <li key={l.href}>
@@ -82,7 +86,7 @@ export default function Footer() {
         ))}
       </div>
 
-      <div className="mx-auto flex max-w-300 flex-wrap justify-between gap-2 px-5 pb-6 md:px-8">
+      <div className="mx-auto flex max-w-316 flex-wrap justify-between gap-2 px-5 pb-6 md:px-8">
         <p className="label text-dim">
           © {new Date().getFullYear()} fullstackSAP ·{" "}
           <a href={`${REPO.home}/blob/main/LICENSE`} className="hover:text-foreground">
@@ -96,12 +100,15 @@ export default function Footer() {
         <p className="label text-dim">Not affiliated with SAP SE</p>
       </div>
 
-      <p
-        aria-hidden
-        className="reveal-rise pointer-events-none -mb-[0.22em] text-center font-mono text-[clamp(56px,13.5vw,200px)] leading-none font-extrabold tracking-[-0.06em] text-wordmark select-none"
-      >
-        fullstackSAP
-      </p>
+      {/* The whole street, standing on the name. */}
+      <div aria-hidden className="reveal-rise pointer-events-none select-none">
+        <div className="mx-auto -mb-[0.9vw] flex max-w-[1500px] items-end justify-center">
+          {STREET.map((name, i) => (
+            <PaperObject key={name} name={name} sizes="180px" className={cn("w-[11%] min-w-0 flex-1", i > 5 && "max-sm:hidden")} />
+          ))}
+        </div>
+        <p className="-mb-[0.2em] text-center font-heading text-[clamp(60px,15.5vw,250px)] leading-none font-extrabold tracking-[-0.05em] text-wordmark">fullstackSAP</p>
+      </div>
     </footer>
   );
 }

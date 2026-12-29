@@ -43,7 +43,7 @@ export default function Quiz({ cert, questions, pass, titles }: { cert: string; 
 
   return (
     <div className="rounded-xl border border-border bg-card p-5">
-      <p className="mb-1 font-mono text-[15px] font-bold">{questions.length} questions</p>
+      <p className="mb-1 font-heading tracking-[-0.015em] text-[16.5px] font-bold">{questions.length} questions</p>
       <p className="mb-5 text-[14.5px] text-muted-foreground">
         {mounted && right + wrong.length > 0
           ? `Last time you got ${right} right and ${wrong.length} wrong.${state.best[cert] ? ` Best timed round: ${state.best[cert]}%.` : ""}`
@@ -105,7 +105,7 @@ function Round({ cert, run, pass, titles, onClose }: { cert: string; run: Run; p
     const missed = run.items.map((x, i) => ({ q: x, pick: picks[i] })).filter(({ q: x, pick: p }) => p === undefined || !x.options[p].right);
     return (
       <div className="rounded-xl border border-border bg-card p-5" aria-live="polite">
-        <p className={cn("mb-1 font-mono text-[28px] font-bold", percent >= pass ? "text-live" : "text-foreground")}>{percent}%</p>
+        <p className={cn("mb-1 font-heading tracking-[-0.015em] text-[28px] font-bold", percent >= pass ? "text-live" : "text-foreground")}>{percent}%</p>
         <p className="mb-5 text-[15px] text-muted-foreground">
           {score} of {run.items.length} right{timeUp && !finished ? ", and the time is up" : ""}.{" "}
           {exam && (percent >= pass ? `The real exam wants ${pass}%.` : `The real exam wants ${pass}%, in a different format. Go through these again.`)}
@@ -140,7 +140,7 @@ function Round({ cert, run, pass, titles, onClose }: { cert: string; run: Run; p
   const last = at === run.items.length - 1;
   return (
     <div className="rounded-xl border border-border bg-card">
-      <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-3 font-mono text-[12.5px] text-dim">
+      <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-3 text-[14px] text-dim">
         <span>
           {at + 1} of {run.items.length} · {q.topic}
         </span>
@@ -181,7 +181,7 @@ function Round({ cert, run, pass, titles, onClose }: { cert: string; run: Run; p
                   )}
                 >
                   <span aria-hidden className="mt-0.5 w-4 shrink-0">
-                    {show && o.right ? <Check className="size-4" /> : show && pick === i ? <X className="size-4" /> : <span className="font-mono text-[13px] text-dim">{"abcd"[i]}</span>}
+                    {show && o.right ? <Check className="size-4" /> : show && pick === i ? <X className="size-4" /> : <span className="text-[14px] text-dim">{"abcd"[i]}</span>}
                   </span>
                   <span className="min-w-0">
                     <Inline>{o.text}</Inline>

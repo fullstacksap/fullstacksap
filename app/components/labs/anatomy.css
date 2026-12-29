@@ -1,28 +1,17 @@
 /* Isometric lab figures (anatomy kit). Kit classes, mapped to this site's tokens. */
 .anatomy {
-  --an-paper: var(--card);
-  --an-0: #dcdcd9;
-  --an-1: #e5e5e2;
-  --an-2: #ededea;
-  --an-3: #f4f4f1;
+  /* White paper on blue ground, by day and by night. */
+  --an-paper: #f3f6ff;
+  --an-0: #a9b8e6;
+  --an-1: #c3cff2;
+  --an-2: #d9e2fa;
+  --an-3: #eaf0ff;
   --an-top: #ffffff;
-  --an-hi: #26262a;
-  --an-mid: #8a8a8f;
-  --an-lo: #b4b4b8;
-  --an-faint: #d4d4d6;
-  --an-halo: rgba(138, 138, 128, 0.32);
-}
-.dark .anatomy {
-  --an-0: #131316;
-  --an-1: #19191d;
-  --an-2: #202025;
-  --an-3: #27272d;
-  --an-top: #2d2d34;
-  --an-hi: #ededee;
-  --an-mid: #8a8a94;
-  --an-lo: #5c5c66;
-  --an-faint: #3d3d45;
-  --an-halo: rgba(0, 0, 0, 0.85);
+  --an-hi: #0d1637;
+  --an-mid: #56659d;
+  --an-lo: #7f8dc0;
+  --an-faint: #aab6de;
+  --an-halo: rgba(8, 20, 70, 0.3);
 }
 .anatomy svg path,
 .anatomy svg circle { vector-effect: non-scaling-stroke; }
@@ -42,36 +31,35 @@
 .anatomy .iso-face-text[data-tone="hi"] { fill: var(--an-hi); }
 
 /* Lab 01: the ball track */
-.anatomy .track-ball { fill: var(--primary); stroke: var(--brand-text); stroke-width: 1px; }
+.anatomy .track-ball { fill: #ff7a5a; stroke: #b8401f; stroke-width: 1px; }
 .anatomy .track-shine { fill: #ffffff; opacity: 0.55; }
 .anatomy .track-void { fill: var(--an-0); }
 .anatomy .track-lamp { fill: var(--an-0); stroke: var(--an-mid); stroke-width: 0.7px; transition: fill 150ms; }
-.anatomy .track-lamp[data-state="passed"] { fill: var(--live); }
-.anatomy .track-lamp[data-state="stopped"] { fill: var(--destructive); }
-.anatomy [data-down] .track-blade .iso-edge { stroke: var(--destructive); stroke-width: 1.6px; }
+.anatomy .track-lamp[data-state="passed"] { fill: #1fc48b; }
+.anatomy .track-lamp[data-state="stopped"] { fill: #f0412a; }
+.anatomy [data-down] .track-blade .iso-edge { stroke: #f0412a; stroke-width: 1.6px; }
 .anatomy [data-mouth]:not([data-on]) { display: none; }
 .anatomy .track-hit { fill: transparent; cursor: pointer; }
 .anatomy .track-hit:hover { fill: var(--hover); }
 
 /* Lab 02: the parcel line */
-.anatomy { --an-wait: #b45309; }
-.dark .anatomy { --an-wait: #fbbf24; }
-.anatomy .line-ours .iso-fill { fill: var(--primary); }
-.anatomy .line-ours .iso-shade { fill: var(--primary); }
+.anatomy { --an-wait: #ffb300; }
+.anatomy .line-ours .iso-fill { fill: #ff7a5a; }
+.anatomy .line-ours .iso-shade { fill: #ff7a5a; }
 .anatomy .line-ours .iso-shade[data-shade="0"],
 .anatomy .line-ours .iso-shade[data-shade="1"] { filter: brightness(0.8); }
-.anatomy .line-ours .iso-top { fill: color-mix(in srgb, var(--primary) 82%, white); }
-.anatomy .line-raw .iso-edge { stroke: var(--brand-text); }
-.anatomy .line-hollow { fill: none; stroke: var(--brand-text); stroke-width: 1px; stroke-dasharray: 3 3; }
+.anatomy .line-ours .iso-top { fill: #ff9d84; }
+.anatomy .line-raw .iso-edge { stroke: #0062d6; }
+.anatomy .line-hollow { fill: none; stroke: #0062d6; stroke-width: 1px; stroke-dasharray: 3 3; }
 .anatomy .line-label { fill: var(--an-top); stroke: var(--an-mid); stroke-width: 0.5px; }
 .anatomy .line-tape { fill: var(--an-top); }
 .anatomy .line-signal .iso-shade,
 .anatomy .line-signal .iso-fill,
 .anatomy .line-signal .iso-top { transition: fill 150ms; }
-.anatomy [data-signal="completed"] .line-signal-completed :is(.iso-shade, .iso-fill, .iso-top) { fill: var(--live); }
+.anatomy [data-signal="completed"] .line-signal-completed :is(.iso-shade, .iso-fill, .iso-top) { fill: #1fc48b; }
 .anatomy [data-signal="retry"] .line-signal-retry :is(.iso-shade, .iso-fill, .iso-top) { fill: var(--an-wait); }
-.anatomy [data-signal="parked"] .line-signal-parked :is(.iso-shade, .iso-fill, .iso-top) { fill: var(--destructive); }
-.anatomy [data-tool][data-off] .iso-edge { stroke: var(--destructive); stroke-width: 1.3px; }
+.anatomy [data-signal="parked"] .line-signal-parked :is(.iso-shade, .iso-fill, .iso-top) { fill: #f0412a; }
+.anatomy [data-tool][data-off] .iso-edge { stroke: #f0412a; stroke-width: 1.3px; }
 @media (prefers-reduced-motion: no-preference) {
   .anatomy [data-blade] { transition: transform 220ms cubic-bezier(0.5, 0, 0.75, 0); }
 }

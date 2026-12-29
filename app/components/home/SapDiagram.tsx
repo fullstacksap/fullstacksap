@@ -60,7 +60,7 @@ export default function SapDiagram({ on }: { on: boolean }) {
 
   return (
     <figure className="w-full">
-      <div className="relative mx-auto aspect-[640/560] w-full max-w-170 [container-type:inline-size] lg:max-w-[min(42.5rem,calc((100svh-170px)*1.143))]">
+      <div className="relative mx-auto aspect-[640/560] w-full max-w-170 [container-type:inline-size]">
         {/* Zones */}
         {GROUPS.map((g) => (
           <div
@@ -71,7 +71,7 @@ export default function SapDiagram({ on }: { on: boolean }) {
             style={{ left: px(g.x), top: py(g.y), width: px(g.w), height: py(g.h) }}
           >
             <span
-              className={`label absolute text-[clamp(6px,1.45cqw,9.5px)] text-dim ${
+              className={`label absolute text-[clamp(9px,2.1cqw,13px)] text-dim ${
                 g.id === "onprem" ? "bottom-[3%] left-[7%]" : "top-[6%] left-[2.5%]"
               }`}
             >
@@ -118,7 +118,7 @@ export default function SapDiagram({ on }: { on: boolean }) {
         {LINKS.map((l, i) => (
           <span
             key={l.id}
-            className="absolute z-10 -translate-1/2 rounded-md bg-primary px-[0.9cqw] py-[0.35cqw] font-mono text-[clamp(6px,1.5cqw,10px)] whitespace-nowrap text-primary-foreground shadow-sm"
+            className="absolute z-10 -translate-1/2 rounded-md bg-primary px-[1.1cqw] py-[0.4cqw] font-medium text-[clamp(8px,1.95cqw,12.5px)] whitespace-nowrap text-primary-foreground shadow-sm"
             style={{
               left: px(l.lx),
               top: py(l.ly),
@@ -155,7 +155,7 @@ export default function SapDiagram({ on }: { on: boolean }) {
               ) : (
                 <Sparkles aria-hidden className="h-[45%] w-auto text-[#0064d9]" />
               )}
-              <span className="text-center font-mono text-[clamp(5px,1.35cqw,9px)] leading-none font-semibold text-zinc-700">
+              <span className="text-center text-[clamp(7px,1.75cqw,11px)] leading-none font-semibold text-zinc-700">
                 {n.label}
               </span>
             </div>
@@ -172,7 +172,7 @@ export default function SapDiagram({ on }: { on: boolean }) {
             ["development", "Development"],
           ] as const
         ).map(([type, name]) => (
-          <span key={type} className="label inline-flex items-center gap-2 text-[10px] text-dim">
+          <span key={type} className="label inline-flex items-center gap-2 text-dim">
             <svg width="26" height="6" aria-hidden>
               <path d="M1 3 H25" stroke={STROKE[type].color} strokeWidth="1.6" strokeDasharray={STROKE[type].dash} />
             </svg>

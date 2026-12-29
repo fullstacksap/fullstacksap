@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { primaryButton, quietButton } from "./bits";
 import { EXAMPLES } from "./examples";
 
-const CodeEditor = dynamic(() => import("./CodeEditor"), { ssr: false, loading: () => <p className="p-4 font-mono text-[13px] text-dim">Loading the editor…</p> });
+const CodeEditor = dynamic(() => import("./CodeEditor"), { ssr: false, loading: () => <p className="p-4 text-[14px] text-dim">Loading the editor…</p> });
 const draft = createStore<{ code: string }>("fss-playground-v1", { code: "" });
 
 export default function Playground({ data }: { data: ReactNode }) {
@@ -86,7 +86,7 @@ function Live({ data }: { data: ReactNode }) {
     <>
       <div className="overflow-hidden rounded-xl border border-border bg-card">
         <div className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-2.5">
-          <label className="flex items-center gap-2 font-mono text-[12.5px] text-dim">
+          <label className="flex items-center gap-2 text-[14px] text-dim">
             Example
             <select
               value=""
@@ -94,7 +94,7 @@ function Live({ data }: { data: ReactNode }) {
                 const example = EXAMPLES.find((x) => x.id === e.target.value);
                 if (example) change(example.code);
               }}
-              className="h-9 rounded-md border border-border bg-background px-2 text-[13px] text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="h-9 rounded-md border border-border bg-background px-2 text-[14px] text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               <option value="" disabled>
                 Choose one
@@ -122,7 +122,7 @@ function Live({ data }: { data: ReactNode }) {
           <div aria-live="polite" className="max-h-[520px] min-h-[200px] min-w-0 overflow-auto border-t border-border p-4 lg:border-t-0 lg:border-l">
             <p className="label mb-3 text-dim">Output{result && !result.problems.length ? ` · ${result.ms} ms` : ""}</p>
             {Boolean(failure || result?.error || result?.problems.length) && (
-              <div className="mb-3 flex gap-2 font-mono text-[13px] leading-relaxed text-destructive">
+              <div className="mb-3 flex gap-2 font-mono text-[13.5px] leading-relaxed text-destructive">
                 <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
                 <div className="min-w-0 break-words whitespace-pre-wrap">
                   {failure || result?.error || result?.problems.map((p) => <p key={`${p.line}${p.message}`}>{`Line ${p.line}: ${p.message}`}</p>)}
@@ -130,9 +130,9 @@ function Live({ data }: { data: ReactNode }) {
               </div>
             )}
             {result?.output ? (
-              <pre className="font-mono text-[13px] leading-relaxed text-prose">{result.output}</pre>
+              <pre className="font-mono text-[13.5px] leading-relaxed text-prose">{result.output}</pre>
             ) : (
-              !failure && !result?.error && !result?.problems.length && <p className="font-mono text-[13px] text-dim">{result ? "The program ran and wrote nothing." : "Press Run. Your code stays in this browser."}</p>
+              !failure && !result?.error && !result?.problems.length && <p className="text-[14px] text-dim">{result ? "The program ran and wrote nothing." : "Press Run. Your code stays in this browser."}</p>
             )}
           </div>
         </div>

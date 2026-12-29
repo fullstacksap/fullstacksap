@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 
-/** Browser-ish frame used for previews: a URL-style caption bar, then content. */
+/** A card with a name, and sometimes a fact on the right. */
 export default function Panel({ caption, meta, children }: { caption: string; meta?: string; children: ReactNode }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-card">
-      <div className="label flex items-center justify-between border-b border-border px-4 py-3 text-[10.5px] text-dim">
-        <span>{caption}</span>
+    <div className="overflow-hidden rounded-[26px] border border-border bg-card">
+      <div className="flex items-center justify-between gap-4 px-5 pt-4 pb-1 text-[14px] text-dim">
+        <span className="font-semibold text-foreground">{caption}</span>
         {meta && <span>{meta}</span>}
       </div>
       {children}

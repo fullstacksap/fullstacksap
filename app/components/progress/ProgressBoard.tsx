@@ -67,7 +67,7 @@ export default function ProgressBoard({ paths, challenges, certs }: { paths: Pat
           ].map(([k, a, b]) => (
             <div key={k} className="bg-card p-5">
               <dt className="label mb-2 text-dim">{k}</dt>
-              <dd className="font-mono text-[30px] leading-none font-extrabold">
+              <dd className="font-heading tracking-[-0.015em] text-[30px] leading-none font-extrabold">
                 {a}
                 <span className="text-[16px] font-normal text-dim"> of {b}</span>
               </dd>
@@ -76,7 +76,7 @@ export default function ProgressBoard({ paths, challenges, certs }: { paths: Pat
         </dl>
       </div>
 
-      <h2 className="mb-4 font-mono text-[20px] font-bold">Paths</h2>
+      <h2 className="mb-4 font-heading tracking-[-0.015em] text-[21.5px] font-bold">Paths</h2>
       <ul className="mb-12 grid gap-x-10 gap-y-5 md:grid-cols-2">
         {paths.map((p) => {
           const n = p.lessons.filter((l) => lessons[`${p.slug}/${l.slug}`]).length;
@@ -87,7 +87,7 @@ export default function ProgressBoard({ paths, challenges, certs }: { paths: Pat
                 <Link href={next ? `/guides/${p.slug}/${next.slug}` : `/guides/${p.slug}`} className="truncate font-medium hover:text-brand">
                   {p.title}
                 </Link>
-                <span className="shrink-0 font-mono text-[13px] text-dim">
+                <span className="shrink-0 text-[14px] text-dim">
                   {n} of {p.lessons.length}
                 </span>
               </p>
@@ -97,16 +97,16 @@ export default function ProgressBoard({ paths, challenges, certs }: { paths: Pat
         })}
       </ul>
 
-      <h2 className="mb-4 font-mono text-[20px] font-bold">Certifications</h2>
+      <h2 className="mb-4 font-heading tracking-[-0.015em] text-[21.5px] font-bold">Certifications</h2>
       <ul className="mb-12 divide-y divide-border border-y border-border">
         {certs.map((c) => {
           const right = Object.entries(cert.answers).filter(([k, v]) => v && k.startsWith(`${c.slug}/`)).length;
           return (
             <li key={c.slug}>
               <Link href={`/certifications/${c.slug}`} className="grid grid-cols-[6rem_minmax(0,1fr)_auto] items-center gap-4 py-3 hover:bg-hover">
-                <span className="font-mono text-[13px] text-dim">{c.code}</span>
+                <span className="text-[14px] text-dim">{c.code}</span>
                 <Bar value={right} of={c.questions} />
-                <span className="w-36 text-right font-mono text-[13px] text-dim">
+                <span className="w-36 text-right text-[14px] text-dim">
                   {cert.best[c.slug] !== undefined ? `best round ${cert.best[c.slug]}%` : `${right} of ${c.questions} right`}
                 </span>
               </Link>
@@ -115,7 +115,7 @@ export default function ProgressBoard({ paths, challenges, certs }: { paths: Pat
         })}
       </ul>
 
-      <h2 className="mb-2 font-mono text-[20px] font-bold">Keep it</h2>
+      <h2 className="mb-2 font-heading tracking-[-0.015em] text-[21.5px] font-bold">Keep it</h2>
       <p className="mb-4 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
         All of this is stored in this browser and nowhere else. If you clear your browser data, it&apos;s gone. Save a file from time to time, or to move to another computer.
       </p>

@@ -87,13 +87,13 @@ export default function SearchDialog({ className }: { className?: string }) {
       <Dialog.Trigger
         aria-label="Search"
         className={cn(
-          "inline-flex h-9 items-center gap-2 rounded-full border border-border px-3 text-[13px] text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+          "inline-flex h-9 items-center gap-2 rounded-full border border-border px-3 text-[14px] text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
           className
         )}
       >
         <Search aria-hidden className="size-4" />
         <span className="hidden xl:inline">Search</span>
-        <kbd className="hidden rounded border border-border px-1 font-mono text-[11px] text-dim xl:inline">/</kbd>
+        <kbd className="hidden rounded border border-border px-1 text-[14px] text-dim xl:inline">/</kbd>
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-200 bg-background/80" />
@@ -121,7 +121,7 @@ export default function SearchDialog({ className }: { className?: string }) {
               placeholder="A tcode, a word, a lesson, an error"
               className="h-14 min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-dim"
             />
-            <kbd className="rounded border border-border px-1.5 font-mono text-[11px] text-dim max-sm:hidden">esc</kbd>
+            <kbd className="rounded border border-border px-1.5 text-[14px] text-dim max-sm:hidden">esc</kbd>
           </div>
           <ul ref={list} id="search-results" role="listbox" aria-label="Results" className="min-h-0 overflow-y-auto p-2">
             {results.map((r, i) => (
@@ -134,8 +134,8 @@ export default function SearchDialog({ className }: { className?: string }) {
                 onClick={() => go(r)}
                 className={cn("grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 rounded-lg px-3 py-2.5", i === active && "bg-hover")}
               >
-                <span className="truncate font-mono text-[14.5px] font-bold">{r.t}</span>
-                <span className="label text-[10px] text-dim">{r.k}</span>
+                <span className="truncate font-heading tracking-[-0.015em] text-[16px] font-bold">{r.t}</span>
+                <span className="label text-[13px] text-dim">{r.k}</span>
                 <span className="col-span-2 truncate text-[13.5px] text-muted-foreground">{r.d}</span>
               </li>
             ))}

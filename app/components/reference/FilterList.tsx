@@ -22,7 +22,7 @@ export default function FilterList({ items, placeholder, headings = false, class
           onChange={(e) => setQuery(e.target.value)}
           placeholder={placeholder}
           aria-label={placeholder}
-          className="h-11 w-full max-w-xl rounded-lg border border-border bg-card px-4 text-[15px] placeholder:text-dim focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="h-13 w-full max-w-xl rounded-[16px] border border-border bg-card px-5 text-[17px] placeholder:text-dim focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         />
         <div role="group" aria-label="Group" className="flex flex-wrap gap-2">
           {[null, ...groups].map((g) => (
@@ -32,7 +32,7 @@ export default function FilterList({ items, placeholder, headings = false, class
               aria-pressed={group === g}
               onClick={() => setGroup(g)}
               className={cn(
-                "rounded-full border border-border px-3 py-1 font-mono text-[12.5px] text-muted-foreground capitalize hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                "rounded-full border border-border px-3.5 py-1.5 text-[15px] text-muted-foreground capitalize hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                 group === g && "border-foreground bg-foreground text-background hover:text-background"
               )}
             >
@@ -41,7 +41,7 @@ export default function FilterList({ items, placeholder, headings = false, class
           ))}
         </div>
       </div>
-      <p className="mb-3 font-mono text-[12.5px] text-dim" aria-live="polite">
+      <p className="mb-3 text-[14px] text-dim" aria-live="polite">
         {shown.length} of {items.length}
       </p>
       {groups.map((g) => {
@@ -49,7 +49,7 @@ export default function FilterList({ items, placeholder, headings = false, class
         if (!rows.length) return null;
         return (
           <section key={g} className={headings ? "mb-12" : "contents"}>
-            {headings && <h3 className="mb-3 font-mono text-[18px] font-bold">{g}</h3>}
+            {headings && <h3 className="mb-4 text-[28px] font-extrabold">{g}</h3>}
             <ul className={className}>
               {rows.map((i) => (
                 <li key={i.key} id={i.key} className="min-w-0 scroll-mt-24">

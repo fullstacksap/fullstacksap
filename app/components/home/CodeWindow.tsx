@@ -46,7 +46,7 @@ function FileBadge({ file }: { file: string }) {
         ? ["JS", "#e8c547"]
         : ["CDS", "#4c9aff"];
   return (
-    <span aria-hidden className="font-sans text-[8.5px] font-bold tracking-wide" style={{ color }}>
+    <span aria-hidden className="font-sans text-[10px] font-bold tracking-wide" style={{ color }}>
       {text}
     </span>
   );
@@ -144,13 +144,13 @@ export default function CodeWindow({ steps, label }: { steps: MorphStep[]; label
       <div
         onFocus={() => setPaused(true)}
         onBlur={() => setPaused(false)}
-        className="group relative overflow-hidden rounded-xl border border-border bg-background shadow-sm"
+        className="group relative overflow-hidden rounded-[22px] border border-border bg-card"
       >
         {/* Chrome: terminal title or editor tabs */}
-        <div key={step.view} className="cw-fade flex h-9 items-center border-b border-border bg-card pl-3">
+        <div key={step.view} className="cw-fade flex h-9 items-center border-b border-border bg-hover pl-3">
           <Dots />
           {step.view === "terminal" ? (
-            <p className="flex-1 pr-14 text-center font-mono text-[11px] text-dim">zsh — {step.cwd}</p>
+            <p className="flex-1 pr-14 text-center font-mono text-[12.5px] text-dim">zsh — {step.cwd}</p>
           ) : (
             <ul className="ml-3 flex h-full min-w-0 flex-1 items-end overflow-hidden">
               {tabs.map((f) => {
@@ -159,9 +159,9 @@ export default function CodeWindow({ steps, label }: { steps: MorphStep[]; label
                   <li
                     key={f}
                     title={f}
-                    className={`flex h-full shrink-0 items-center gap-1.5 border-r border-border px-3 font-mono text-[11.5px] ${
+                    className={`flex h-full shrink-0 items-center gap-1.5 border-r border-border px-3 font-mono text-[12.5px] ${
                       active
-                        ? "relative -mb-px bg-background text-foreground before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-brand"
+                        ? "relative -mb-px bg-card text-foreground before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-brand"
                         : "hidden text-muted-foreground sm:flex"
                     }`}
                   >
@@ -175,7 +175,7 @@ export default function CodeWindow({ steps, label }: { steps: MorphStep[]; label
         </div>
 
         {/* Code */}
-        <div className="code-morph relative h-[clamp(184px,25svh,250px)] overflow-auto px-4 py-3 font-mono text-[12px] leading-[1.65] [font-variant-ligatures:none]">
+        <div className="code-morph relative h-[340px] overflow-auto px-4 py-3 font-mono text-[13.5px] leading-[1.65] [font-variant-ligatures:none]">
           {compiled ? (
             <ShikiMagicMovePrecompiled steps={compiled} step={index} options={morph} />
           ) : (
@@ -224,14 +224,14 @@ export default function CodeWindow({ steps, label }: { steps: MorphStep[]; label
         </div>
       </div>
 
-      <figcaption className="mt-2.5 flex items-baseline justify-between gap-4 px-1 text-[13px]" aria-live="polite">
+      <figcaption className="mt-3 flex items-baseline justify-between gap-4 px-1 text-[15px]" aria-live="polite">
         <span className="text-muted-foreground">
-          <span className="mr-2 font-mono text-[11px] text-brand">
+          <span className="mr-2 font-mono text-[12.5px] text-brand">
             {String(index + 1).padStart(2, "0")}/{String(steps.length).padStart(2, "0")}
           </span>
           {step.title}
         </span>
-        <span className="hidden truncate font-mono text-[11px] text-dim sm:block">
+        <span className="hidden truncate font-mono text-[12.5px] text-dim sm:block">
           {step.view === "editor" ? step.file : "terminal"}
         </span>
       </figcaption>

@@ -1,92 +1,31 @@
-"use client";
-
-import { REPO_URL } from "@/lib/site";
-import { useState, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import Link from "next/link";
-import { useReducedMotion } from "motion/react";
-import { FaGithub } from "react-icons/fa6";
-import { SapMark } from "./SapMark";
-import SapDiagram from "./SapDiagram";
-import CodeWindow from "./CodeWindow";
-import { SAP_FLOW } from "./sap-flow-steps";
-import HeroDots from "./HeroDots";
-import HeroHeadline from "./HeroHeadline";
-import RotatingPaths from "./RotatingPaths";
-import { useSapSound } from "./useSapSound";
+import Town from "../town/Town";
 
 /** First-load entrance step (see .enter in globals.css). */
 const step = (i: number) => ({ "--i": i }) as CSSProperties;
 
-const pill =
-  "inline-flex h-12 items-center justify-center rounded-full px-6 font-mono text-[14px] transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
-
-
-/**
- * Landing hero. "SAP" in the headline is the original 3D mark: click it and
- * the system map on the right connects. Click again to reset. A short click
- * sound plays on connect and on reset, except under prefers-reduced-motion.
- */
-export default function Hero() {
-  const [on, setOn] = useState(false);
-  const reduceMotion = useReducedMotion();
-  const playOn = useSapSound("/sounds/sap-on.mp3");
-  const playOff = useSapSound("/sounds/sap-off.mp3");
-
-  const toggle = () => {
-    if (!reduceMotion) (on ? playOff : playOn)();
-    setOn(!on);
-  };
-
+/** The headline on the left, the paper town behind it and to the right. On phones the town stands below. */
+export default function Hero({ lessons }: { lessons: number }) {
   return (
-    <section className="relative overflow-hidden px-5 pt-28 pb-16 md:px-8 md:pt-32 lg:flex lg:h-svh lg:min-h-[640px] lg:items-center lg:pt-16 lg:pb-4">
-      <HeroDots />
-      {/* Phone order: headline, intro, map, terminal. Desktop: map in its own sticky column. */}
-      <div className="relative mx-auto grid w-full max-w-300 grid-cols-1 gap-x-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="min-w-0 lg:col-start-1 lg:row-start-1">
-          <HeroHeadline />
-
-          <button
-            type="button"
-            aria-pressed={on}
-            aria-label={on ? "SAP: disconnect the system map" : "SAP: connect the system map"}
-            onClick={toggle}
-            style={step(1)}
-            className="enter mt-5 mb-10 block w-[68%] max-w-105 cursor-pointer rounded-lg lg:mt-[1.5svh] lg:mb-[3svh] lg:w-[min(60%,29svh)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          >
-            <SapMark lit={on} />
-          </button>
-        </div>
-
-        <div className="min-w-0 lg:col-start-1 lg:row-start-2">
-          <p style={step(2)} className="enter mb-9 max-w-xl text-[18px] leading-relaxed text-muted-foreground lg:mb-[3svh] lg:text-[17px]">
-            A free, open-source path into SAP, one lesson at a time. Start at what SAP actually is, then learn{" "}
-            <RotatingPaths />
-          </p>
-
-          <div style={step(3)} className="enter mb-12 flex flex-wrap gap-3 lg:mb-[3.5svh]">
-            <Link href="/guides/sap-basics" className={`${pill} bg-foreground text-background hover:opacity-85`}>
-              Get started
+    <section className="relative overflow-hidden bg-linear-to-b from-(--sky) to-background to-70% pt-24 lg:h-svh lg:max-h-[980px] lg:min-h-[640px] lg:pt-16">
+      <div className="pointer-events-none relative z-1 mx-auto flex h-full max-w-316 flex-col justify-center px-5 md:px-8">
+        <h1 style={step(0)} className="enter text-[clamp(58px,min(6.7vw,12.5svh),112px)] leading-[0.88] font-extrabold tracking-[-0.04em]">
+          <span className="block">Learn SAP</span> <span className="block">by playing</span> <span className="block">with it.</span>
+        </h1>
+        <p style={step(1)} className="enter mt-6 max-w-[27rem] text-[18px] leading-relaxed text-pretty text-muted-foreground lg:max-w-[20.5rem]">
+          Run ABAP in your browser, break a BTP landscape, take apart an iFlow. {lessons} free lessons go with it, starting from zero.
+        </p>
+        <div style={step(2)} className="enter mt-8 flex flex-wrap gap-3 sm:gap-4 *:pointer-events-auto">
+            <Link href="/guides/sap-basics" className="key h-13 px-5 text-[16.5px] sm:px-6 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+              Start from zero
             </Link>
-            <a
-              href={REPO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`${pill} gap-2 border border-border text-foreground hover:border-foreground/40`}
-            >
-              <FaGithub aria-hidden className="size-4" />
-              Star on GitHub
-            </a>
-          </div>
-        </div>
-
-        <div style={step(2)} className="enter mb-12 min-w-0 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:mb-0 lg:self-center">
-          <SapDiagram on={on} />
-        </div>
-
-        <div style={step(4)} className="enter min-w-0 lg:col-start-1 lg:row-start-3">
-          <CodeWindow steps={SAP_FLOW} label="From cf login to deployment" />
+            <Link href="/practice" className="key key-paper h-13 px-5 text-[16.5px] sm:px-6 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+              Write some ABAP
+            </Link>
         </div>
       </div>
+      <Town className="relative mt-2 h-[min(96vw,30rem)] lg:absolute lg:inset-0 lg:mt-0 lg:h-auto" />
     </section>
   );
 }

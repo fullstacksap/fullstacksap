@@ -13,32 +13,22 @@ export default function TrackProgress({ track, lessons }: { track: string; lesso
   const started = done.length > 0;
 
   return (
-    <div className="mb-8 rounded-xl border border-border bg-card p-5">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="min-w-0">
-          <p className="label text-dim">
-            Your progress · {done.length} of {lessons.length} live lessons done
-          </p>
-          <div className="mt-3 flex gap-1" aria-hidden>
-            {lessons.map((l) => (
-              <span
-                key={l.slug}
-                className={`h-1.5 w-8 rounded-full ${progress[lessonKey(track, l.slug)] ? "bg-live" : "bg-border"}`}
-              />
-            ))}
-          </div>
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-5 rounded-[26px] border border-border bg-card p-5 md:p-6">
+      <div className="min-w-0 flex-1 basis-64">
+        <p className="text-[17px] font-semibold">{started ? `${done.length} of ${lessons.length} lessons done` : "You haven't started this path yet."}</p>
+        <div className="mt-3 flex max-w-xl gap-1.5" aria-hidden>
+          {lessons.map((l) => (
+            <span key={l.slug} className={`h-2.5 flex-1 rounded-full ${progress[lessonKey(track, l.slug)] ? "bg-live" : "bg-accent"}`} />
+          ))}
         </div>
-        {next ? (
-          <Link
-            href={`/guides/${track}/${next.slug}`}
-            className="inline-flex h-10 items-center rounded-lg bg-primary px-4 font-mono text-[13px] text-primary-foreground hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          >
-            {started ? "Continue" : "Start"}: lesson {String(next.order).padStart(2, "0")} →
-          </Link>
-        ) : (
-          <p className="font-mono text-[13px] text-live">All live lessons done. More are on the way.</p>
-        )}
       </div>
+      {next ? (
+        <Link href={`/guides/${track}/${next.slug}`} className="key h-12 px-5 text-[16px] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+          {started ? `Go on with lesson ${next.order}` : `Start with lesson ${next.order}`}
+        </Link>
+      ) : (
+        <p className="text-[16px] font-semibold text-live">You&apos;ve done them all.</p>
+      )}
     </div>
   );
 }

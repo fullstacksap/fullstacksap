@@ -18,7 +18,7 @@ export default function Upcoming({
       <div aria-hidden className="pointer-events-none h-full opacity-55 blur-[2.5px] select-none">
         {children}
       </div>
-      <span className="label absolute top-3 right-3 rounded-full border border-border bg-background/90 px-2.5 py-1 text-[10px] text-muted-foreground">
+      <span className="label absolute top-3 right-3 rounded-full border border-border bg-background/90 px-2.5 py-1 text-[13px] text-muted-foreground">
         {label}
       </span>
     </div>

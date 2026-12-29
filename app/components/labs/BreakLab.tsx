@@ -113,14 +113,14 @@ export default function BreakLab({ pieces, scenario, heading, hint, success, not
             <button
               type="button"
               onClick={newMystery}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 font-mono text-[12px] hover:bg-card"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 text-[14px] hover:bg-card"
             >
               <Shuffle aria-hidden className="size-3.5" /> Mystery fault
             </button>
             <button
               type="button"
               onClick={reset}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 font-mono text-[12px] hover:bg-card"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 text-[14px] hover:bg-card"
             >
               <RotateCcw aria-hidden className="size-3.5" /> Reset
             </button>
@@ -146,7 +146,7 @@ export default function BreakLab({ pieces, scenario, heading, hint, success, not
                       className="mt-1 size-4 accent-[var(--primary)]"
                     />
                     <span className="min-w-0">
-                      <span className="block font-mono text-[13.5px] font-bold">
+                      <span className="block font-heading tracking-[-0.015em] text-[14.5px] font-bold">
                         {String(i + 1).padStart(2, "0")} {p.name}
                       </span>
                       <span className="mt-0.5 block text-[13.5px] leading-snug text-muted-foreground">{p.role}</span>
@@ -167,7 +167,7 @@ export default function BreakLab({ pieces, scenario, heading, hint, success, not
                           : "border-border bg-card hover:border-foreground/30"
                     }`}
                   >
-                    <span className="block font-mono text-[13.5px] font-bold">
+                    <span className="block font-heading tracking-[-0.015em] text-[14.5px] font-bold">
                       {String(i + 1).padStart(2, "0")} {p.name}
                     </span>
                   </button>
@@ -177,7 +177,7 @@ export default function BreakLab({ pieces, scenario, heading, hint, success, not
           })}
         </ol>
         {mode === "explore" && (
-          <p className="mt-3 text-[13px] text-dim">{hint}</p>
+          <p className="mt-3 text-[14px] text-dim">{hint}</p>
         )}
       </section>
 
@@ -190,7 +190,7 @@ export default function BreakLab({ pieces, scenario, heading, hint, success, not
           <p className="text-[14.5px] leading-relaxed text-muted-foreground">{scenario}</p>
 
           {!broken && (
-            <p className="mt-4 flex items-center gap-2 font-mono text-[13.5px] text-live">
+            <p className="mt-4 flex items-center gap-2 text-[14px] text-live">
               <Check aria-hidden className="size-4" /> {success}
             </p>
           )}
@@ -198,13 +198,13 @@ export default function BreakLab({ pieces, scenario, heading, hint, success, not
           {broken && (mode === "explore" || guess) && (
             <div className="mt-4 space-y-4">
               {mode === "mystery" && (
-                <p className={`font-mono text-[13.5px] ${guess === mystery ? "text-live" : "text-destructive"}`}>
+                <p className={`text-[14px] ${guess === mystery ? "text-live" : "text-destructive"}`}>
                   {guess === mystery ? "Right." : "Not this one."} The broken piece is {String(brokenIndex + 1).padStart(2, "0")}{" "}
                   {broken.name}.
                 </p>
               )}
               <div>
-                <p className="flex items-center gap-2 font-mono text-[13.5px] text-destructive">
+                <p className="flex items-center gap-2 text-[14px] text-destructive">
                   <X aria-hidden className="size-4 shrink-0" />{" "}
                   {broken.outcome ?? `Stops at ${String(brokenIndex + 1).padStart(2, "0")} ${broken.name}`}
                 </p>

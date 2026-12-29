@@ -18,16 +18,12 @@ export default function MarkDone({ track, lesson }: { track: string; lesson: str
           setLessonDone(key, !done);
           if (!done) recordActivity();
         }}
-        className={`inline-flex h-10 items-center gap-2 rounded-lg border px-4 font-mono text-[13px] transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
-          done
-            ? "border-live-border text-live hover:bg-card"
-            : "border-border bg-primary text-primary-foreground hover:opacity-90"
-        }`}
+        className={`key h-12 px-5 text-[16px] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${done ? "[--key-side:#13875c] [--key:#45d9a4] [--on-key:#0d1637]" : ""}`}
       >
-        <Check aria-hidden className="size-4" />
+        <Check aria-hidden className="size-5" />
         {done ? "Done" : "Mark as done"}
       </button>
-      <span className="text-[13px] text-dim">
+      <span className="text-[15px] text-dim">
         {done ? "Click again to undo. " : ""}Progress is saved in this browser.
       </span>
     </div>

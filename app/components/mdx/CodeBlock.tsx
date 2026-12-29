@@ -1,46 +1,22 @@
-"use client";
+import type { ReactNode } from "react";
+import { highlight } from "@/lib/highlight";
+import CopyButton from "./CopyButton";
 
-import { useRef, useState, type ComponentProps } from "react";
-import { Check, Copy } from "lucide-react";
+const NAMES: Record<string, string> = { abap: "ABAP", bash: "Terminal", cds: "CDS", csv: "CSV", groovy: "Groovy", html: "HTML", js: "JavaScript", json: "JSON", markdown: "Markdown", properties: "Properties", python: "Python", ts: "TypeScript", xml: "XML", yaml: "YAML" };
 
-/** MDX `pre`: language label from the code class, and a copy button. */
-export default function CodeBlock(props: ComponentProps<"pre">) {
-  const ref = useRef<HTMLPreElement>(null);
-  const [copied, setCopied] = useState(false);
-  const child = props.children as { props?: { className?: string } } | undefined;
-  // Untagged fences carry only the inline-code class, which isn't a language.
-  const lang =
-    child?.props?.className
-      ?.split(" ")
-      .find((c) => c.startsWith("language-"))
-      ?.replace("language-", "") ?? "";
-
-  async function copy() {
-    const text = ref.current?.innerText ?? "";
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Clipboard can be blocked (insecure context, permissions); the text stays selectable.
-    }
-  }
-
+/** A code block in a lesson or post: coloured on the server, with its language and a copy button. */
+export default async function CodeBlock({ children }: { children?: ReactNode }) {
+  const child = (children as { props?: { className?: string; children?: ReactNode } } | undefined)?.props;
+  const lang = /language-(\w+)/.exec(child?.className ?? "")?.[1] ?? "";
+  const code = String(child?.children ?? "").replace(/\n$/, "");
+  const html = await highlight(code, lang);
   return (
-    <div className="group relative my-7">
-      <div className="label flex items-center justify-between rounded-t-[10px] border border-b-0 border-border bg-card px-4 py-2 text-[10px] text-dim">
-        <span>{lang || "code"}</span>
-        <button
-          type="button"
-          onClick={copy}
-          aria-label={copied ? "Copied" : "Copy code"}
-          className="inline-flex items-center gap-1.5 rounded px-1.5 py-0.5 text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-        >
-          {copied ? <Check aria-hidden className="size-3.5" /> : <Copy aria-hidden className="size-3.5" />}
-          {copied ? "Copied" : "Copy"}
-        </button>
+    <div className="my-7 overflow-hidden rounded-[18px] border border-border bg-card">
+      <div className="flex items-center justify-between pt-2 pr-2 pl-5 text-[14px] text-dim">
+        <span>{NAMES[lang] ?? ""}</span>
+        <CopyButton text={code} />
       </div>
-      <pre ref={ref} {...props} className="blog-code-block !mt-0 rounded-t-none" />
+      <div role="region" aria-label={`${NAMES[lang] ?? "Text"} example`} tabIndex={0} className="shiki-block overflow-x-auto px-5 pt-1 pb-5 font-mono text-[14px] leading-[1.7] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset" dangerouslySetInnerHTML={{ __html: html }} />
     </div>
   );
 }

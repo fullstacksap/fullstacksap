@@ -8,7 +8,11 @@
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-heading: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-heading: var(--font-display), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* the colour of the tile you are in, see .tone-* */
+  --color-tone: var(--tone);
+  --color-on-tone: var(--on-tone);
 
   /* site-specific */
   --color-brand: var(--brand-text);
@@ -62,110 +66,125 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* ── Tokens. Light on :root, dark on .dark (next-themes sets the class; dark is the default). ── */
+/* ── Tokens. The site is the sky over the paper town: day on :root, night on .dark
+   (next-themes sets the class; night is the default). ── */
 :root {
-  --background: #fafaf9;
-  --foreground: #18181b;
+  --background: #eaf2ff;
+  --foreground: #0d1637;
   --card: #ffffff;
-  --card-foreground: #18181b;
+  --card-foreground: #0d1637;
   --popover: #ffffff;
-  --popover-foreground: #18181b;
+  --popover-foreground: #0d1637;
 
-  --primary: #0064d9;
+  --primary: #0062d6;
   --primary-foreground: #ffffff;
-  --secondary: #f1f1f0;
-  --secondary-foreground: #18181b;
-  --muted: #f1f1f0;
-  --muted-foreground: #52525b;
-  --accent: #ececea;
-  --accent-foreground: #18181b;
-  --destructive: #dc2626;
+  --secondary: #dde8fb;
+  --secondary-foreground: #0d1637;
+  --muted: #dde8fb;
+  --muted-foreground: #46527a;
+  --accent: #dbe7fc;
+  --accent-foreground: #0d1637;
+  --destructive: #c42b1c;
 
-  --border: rgba(0, 0, 0, 0.1);
-  --input: rgba(0, 0, 0, 0.14);
+  --border: rgba(13, 38, 112, 0.14);
+  --input: rgba(13, 38, 112, 0.2);
   --ring: #0058c2;
 
-  --chart-1: #0064d9;
+  --chart-1: #0062d6;
   --chart-2: #3b8ef5;
   --chart-3: #6aa9f7;
   --chart-4: #9cc4fa;
   --chart-5: #c9ddfc;
 
-  --radius: 0.75rem;
+  --radius: 1rem;
 
   --sidebar: #ffffff;
-  --sidebar-foreground: #18181b;
-  --sidebar-primary: #0064d9;
+  --sidebar-foreground: #0d1637;
+  --sidebar-primary: #0062d6;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #ececea;
-  --sidebar-accent-foreground: #18181b;
-  --sidebar-border: rgba(0, 0, 0, 0.1);
+  --sidebar-accent: #dbe7fc;
+  --sidebar-accent-foreground: #0d1637;
+  --sidebar-border: rgba(13, 38, 112, 0.14);
   --sidebar-ring: #0058c2;
 
-  --brand-text: #0058c2;   /* blue text and links, AA on the background */
-  --dim: #71717a;          /* labels and meta */
-  --prose: #3f3f46;        /* long-form body text */
-  --hover: rgba(0, 0, 0, 0.035);
-  --offset-shadow: rgba(0, 0, 0, 0.08);
-  --wordmark: rgba(0, 0, 0, 0.05);
-  --dot: rgba(0, 0, 0, 0.18);
-  --live: #047857;
-  --live-border: rgba(4, 120, 87, 0.35);
-  --code-bg: rgba(0, 0, 0, 0.05);
-  --warn: #b45309;         /* medium difficulty, gotchas */
-  --code-keyword: #0058c2; /* editor syntax */
-  --code-string: #047857;
-  --code-number: #b45309;
+  --brand-text: #0055bd;   /* blue text and links, AA on the background */
+  --dim: #566189;          /* labels and meta, AA too */
+  --prose: #2a3560;        /* long-form body text */
+  --hover: rgba(13, 38, 112, 0.05);
+  --offset-shadow: rgba(13, 38, 112, 0.12);
+  --wordmark: rgba(13, 38, 112, 0.08);
+  --dot: rgba(13, 38, 112, 0.2);
+  --live: #04724d;
+  --live-border: rgba(4, 114, 77, 0.4);
+  --code-bg: rgba(13, 38, 112, 0.07);
+  --warn: #9a4a06;         /* medium difficulty, gotchas */
+  --code-keyword: #0055bd; /* editor syntax */
+  --code-string: #04724d;
+  --code-number: #9a4a06;
   --code-type: #6d28d9;
+  --stage: #8cc3ff;        /* ground under the lab machines */
+  --sky: #c6deff;          /* top of the landing page */
 }
 
 .dark {
-  --background: #0a0a0b;
-  --foreground: #ededee;
-  --card: #111113;
-  --card-foreground: #ededee;
-  --popover: #111113;
-  --popover-foreground: #ededee;
+  --background: #0a1024;
+  --foreground: #f1f4ff;
+  --card: #131b38;
+  --card-foreground: #f1f4ff;
+  --popover: #131b38;
+  --popover-foreground: #f1f4ff;
 
   --primary: #0070f2;
   --primary-foreground: #ffffff;
-  --secondary: #18181b;
-  --secondary-foreground: #ededee;
-  --muted: #18181b;
-  --muted-foreground: #9b9ba3;
-  --accent: #1c1c20;
-  --accent-foreground: #ededee;
-  --destructive: #f87171;
+  --secondary: #1b2548;
+  --secondary-foreground: #f1f4ff;
+  --muted: #1b2548;
+  --muted-foreground: #aeb9dc;
+  --accent: #1f2a52;
+  --accent-foreground: #f1f4ff;
+  --destructive: #ff8f7a;
 
-  --border: rgba(255, 255, 255, 0.09);
-  --input: rgba(255, 255, 255, 0.12);
-  --ring: #4c9aff;
+  --border: rgba(158, 182, 255, 0.16);
+  --input: rgba(158, 182, 255, 0.24);
+  --ring: #7bb8ff;
 
   --chart-1: #0070f2;
 
-  --sidebar: #111113;
-  --sidebar-foreground: #ededee;
+  --sidebar: #131b38;
+  --sidebar-foreground: #f1f4ff;
   --sidebar-primary: #0070f2;
-  --sidebar-accent: #1c1c20;
-  --sidebar-accent-foreground: #ededee;
-  --sidebar-border: rgba(255, 255, 255, 0.09);
-  --sidebar-ring: #4c9aff;
+  --sidebar-accent: #1f2a52;
+  --sidebar-accent-foreground: #f1f4ff;
+  --sidebar-border: rgba(158, 182, 255, 0.16);
+  --sidebar-ring: #7bb8ff;
 
-  --brand-text: #4c9aff;
-  --dim: #6e6e76;
-  --prose: #c9c9cf;
-  --hover: rgba(255, 255, 255, 0.03);
-  --offset-shadow: rgba(255, 255, 255, 0.06);
-  --wordmark: rgba(255, 255, 255, 0.045);
-  --dot: rgba(255, 255, 255, 0.16);
-  --live: #34d399;
-  --live-border: rgba(52, 211, 153, 0.4);
-  --code-bg: rgba(255, 255, 255, 0.08);
-  --warn: #fbbf24;
-  --code-keyword: #6cb0ff;
-  --code-string: #6ee7b7;
-  --code-number: #fbbf24;
-  --code-type: #c4b5fd;
+  --brand-text: #74b4ff;
+  --dim: #8c98c2;
+  --prose: #cfd7f2;
+  --hover: rgba(158, 182, 255, 0.07);
+  --offset-shadow: rgba(158, 182, 255, 0.1);
+  --wordmark: rgba(158, 182, 255, 0.09);
+  --dot: rgba(158, 182, 255, 0.2);
+  --live: #4be0ab;
+  --live-border: rgba(75, 224, 171, 0.4);
+  --code-bg: rgba(158, 182, 255, 0.13);
+  --warn: #ffc83d;
+  --code-keyword: #7cbcff;
+  --code-string: #7be8bd;
+  --code-number: #ffc83d;
+  --code-type: #cbbcff;
+  --stage: #1c2f7d;
+  --sky: #121d4b;
+}
+
+/* ── Paper colours. A tile, header or badge takes one: background --tone, text --on-tone. ── */
+@layer components {
+  .tone-blue { --tone: #0068e0; --on-tone: #ffffff; --tone-deep: #004da8; }
+  .tone-sky { --tone: #7cc0ff; --on-tone: #0d1637; --tone-deep: #4d97dd; }
+  .tone-sun { --tone: #ffc83d; --on-tone: #0d1637; --tone-deep: #d99b10; }
+  .tone-coral { --tone: #ff7a5a; --on-tone: #0d1637; --tone-deep: #d1502f; }
+  .tone-mint { --tone: #45d9a4; --on-tone: #0d1637; --tone-deep: #1fa877; }
+  .tone-lilac { --tone: #b09dff; --on-tone: #0d1637; --tone-deep: #8069dd; }
 }
 
 @layer base {
@@ -185,7 +204,7 @@
   h1,
   h2,
   h3 {
-    @apply font-heading tracking-[-0.02em];
+    @apply font-heading tracking-[-0.025em];
   }
 }
 
@@ -195,171 +214,92 @@
     min-height: 100vh;
   }
 
-  /* Dot-matrix field behind the hero, fading out toward the edges. */
-  .dot-field {
-    background-image: radial-gradient(var(--dot) 1px, transparent 1.4px);
-    background-size: 14px 14px;
-    mask-image: radial-gradient(ellipse 70% 60% at 70% 40%, #000 20%, transparent 75%);
-  }
-
-  /* Small label used for eyebrows, counters and meta lines. */
+  /* Small label: counters, captions, meta lines. */
   .label {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-  }
-
-  /* ── Blog index: plain reverse-chronological list, grouped by year ── */
-  .blog-index {
-    padding: 7rem 2.5rem 4rem;
-    max-width: 760px;
-    margin: 0 auto;
-  }
-
-  .blog-index h1 {
-    font-family: var(--font-heading);
-    font-size: clamp(28px, 4vw, 38px);
-    font-weight: 800;
-    letter-spacing: -1px;
-    margin-bottom: 1.5rem;
-  }
-
-  .blog-tag-filter {
-    display: flex;
-    gap: 6px;
-    margin-bottom: 2.5rem;
-    flex-wrap: wrap;
-  }
-
-  .blog-tag-filter a {
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--muted-foreground);
-    text-decoration: none;
-    padding: 6px 16px;
-    border-radius: 100px;
-    background: var(--hover);
-    border: 1px solid var(--border);
-    transition: color 0.2s, background 0.2s, border-color 0.2s;
-  }
-
-  .blog-tag-filter a:hover {
-    color: var(--foreground);
-    background: var(--accent);
-  }
-
-  .blog-tag-filter a.active {
-    color: var(--brand-text);
-    background: color-mix(in oklab, var(--primary) 12%, transparent);
-    border-color: color-mix(in oklab, var(--primary) 30%, transparent);
-  }
-
-  .blog-year-group {
-    margin-bottom: 2.5rem;
-  }
-
-  .blog-year-heading {
     font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    color: var(--brand-text);
-    padding-bottom: 0.6rem;
-    margin-bottom: 0;
-  }
-
-  .blog-year-count {
     font-weight: 500;
-    letter-spacing: normal;
-    color: var(--dim);
+    line-height: 1.4;
   }
 
-  .blog-post-list {
-    list-style: none;
-    border-top: 1px solid var(--border);
-  }
-
-  .blog-post-list-item {
-    border-bottom: 1px solid var(--border);
-  }
-
-  .blog-post-list-item a {
-    display: block;
-    padding: 1.25rem 0;
-    text-decoration: none;
-  }
-
-  .blog-post-list-item h2 {
-    font-size: 18px;
-    font-weight: 700;
-    color: var(--foreground);
-    margin-bottom: 0.4rem;
-    transition: color 0.2s;
-  }
-
-  .blog-post-list-item a:hover h2 {
-    color: var(--brand-text);
-  }
-
-  .blog-post-list-item p {
-    font-size: 13px;
-    color: var(--muted-foreground);
-    line-height: 1.6;
-    margin-bottom: 0.6rem;
-  }
-
-  .blog-post-meta {
-    font-size: 11px;
-    color: var(--dim);
-    letter-spacing: 0.3px;
-  }
-
-  /* ── Blog post page ── */
-  .blog-post {
-    max-width: 680px;
-    margin: 0 auto;
-    padding: 7rem 2.5rem 5rem;
-  }
-
-  .blog-post-header {
-    margin-bottom: 2.5rem;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 1.5rem;
-  }
-
-  .blog-post-header h1 {
-    font-size: clamp(24px, 3.4vw, 32px);
-    font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-    margin-bottom: 0.75rem;
-  }
-
-  .blog-post-tags {
-    display: flex;
-    gap: 6px;
-    list-style: none;
-    margin-top: 0.75rem;
-  }
-
-  .blog-post-tags li {
-    font-size: 10px;
+  /* A button you can press, like the letters in the town: it has a side, and it sinks. */
+  .key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 14px;
     font-weight: 600;
-    letter-spacing: 0.3px;
-    color: var(--brand-text);
-    background: color-mix(in oklab, var(--primary) 12%, transparent);
-    border: 1px solid color-mix(in oklab, var(--primary) 30%, transparent);
-    border-radius: 100px;
-    padding: 3px 10px;
+    background: var(--key, var(--primary));
+    color: var(--on-key, var(--primary-foreground));
+    box-shadow: 0 var(--key-h, 4px) 0 var(--key-side, #0049a5);
+    transition: translate 90ms ease-out, box-shadow 90ms ease-out, filter 150ms;
+  }
+  .key:hover { filter: brightness(1.07); }
+  .key:active { translate: 0 calc(var(--key-h, 4px) - 1px); box-shadow: 0 1px 0 var(--key-side, #0049a5); }
+  .key:disabled { opacity: 0.55; }
+  .key-paper { --key: var(--card); --on-key: var(--foreground); --key-side: color-mix(in oklab, var(--foreground) 24%, var(--background)); }
+  .key-sun { --key: #ffc83d; --on-key: #0d1637; --key-side: #c98d0a; }
+
+  /* A coloured paper tile with an object standing on it. */
+  .tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 26px;
+    background: var(--tone, var(--card));
+    color: var(--on-tone, var(--foreground));
+    transition: translate 260ms var(--ease-out), box-shadow 260ms var(--ease-out);
+  }
+  a.tile:hover, a:hover > .tile { translate: 0 -5px; box-shadow: 0 5px 0 var(--tone-deep, var(--border)); }
+  /* An exam ticket: notches where it tears. */
+  .ticket::before,
+  .ticket::after {
+    content: "";
+    position: absolute;
+    bottom: 5.35rem;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--background);
+  }
+  .ticket::before { left: -11px; }
+  .ticket::after { right: -11px; }
+  .tile .object { transition: transform 420ms var(--ease-out); transform-origin: 50% 85%; }
+  a.tile:hover .object, a:hover > .tile .object { transform: scale(1.07) rotate(-2deg); }
+
+  /* ── Lessons and posts: contents on the left, text beside it ── */
+  .lesson-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+  }
+  @media (min-width: 1024px) {
+    .lesson-columns { grid-template-columns: 15rem minmax(0, 46rem); gap: 4.5rem; }
+  }
+  /* How far you are, along the top of the page. */
+  .read-bar {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 110;
+    height: 4px;
+    background: #ffc83d;
+    transform-origin: 0 50%;
+    scale: 0 1;
+  }
+  @supports (animation-timeline: scroll()) {
+    @keyframes read { to { scale: 1 1; } }
+    .read-bar { animation: read linear both; animation-timeline: scroll(root); }
   }
 
-  .blog-h1 { font-size: 1.8rem; font-weight: 700; margin: 2rem 0 1rem; }
-  .blog-h2 { font-size: 1.4rem; font-weight: 700; margin: 2rem 0 1rem; }
-  .blog-h3 { font-size: 1.1rem; font-weight: 700; margin: 1.5rem 0 0.75rem; }
+  .blog-h1 { font-size: 2rem; font-weight: 800; margin: 2.5rem 0 1rem; }
+  .blog-h2 { font-size: clamp(26px, 3vw, 34px); font-weight: 800; line-height: 1.08; letter-spacing: -0.03em; margin: 3.4rem 0 1.1rem; scroll-margin-top: 6rem; }
+  .blog-h3 { font-size: 1.3rem; font-weight: 700; line-height: 1.2; margin: 2.2rem 0 0.75rem; scroll-margin-top: 6rem; }
+  .blog-post-content > .blog-h2:first-child { margin-top: 0; }
 
   .blog-p {
-    font-size: 16.5px;
-    line-height: 1.75;
+    font-size: 17.5px;
+    line-height: 1.72;
     color: var(--prose);
     margin-bottom: 1.25rem;
   }
@@ -368,9 +308,9 @@
   .blog-ul,
   .blog-ol {
     margin: 0 0 1.25rem 1.25rem;
-    line-height: 1.75;
+    line-height: 1.72;
     color: var(--prose);
-    font-size: 16.5px;
+    font-size: 17.5px;
   }
 
   .blog-ul li,
@@ -387,7 +327,7 @@
     width: 100%;
     border-collapse: collapse;
     margin: 1.75rem 0;
-    font-size: 15px;
+    font-size: 16px;
   }
   .blog-post-content th,
   .blog-post-content td {
@@ -416,27 +356,12 @@
     overflow-wrap: anywhere; /* long JSON or URLs wrap instead of widening the page */
     background: var(--code-bg);
     color: var(--brand-text);
-    padding: 0.15rem 0.45rem;
-    border-radius: 4px;
+    padding: 0.12rem 0.4rem;
+    border-radius: 6px;
     font-size: 0.85em;
-    font-family: "SFMono-Regular", Consolas, monospace;
+    font-family: var(--font-mono);
   }
 
-  .blog-code-block {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 1.25rem;
-    overflow-x: auto;
-    margin: 1.75rem 0;
-    font-size: 13px;
-  }
-
-  .blog-code-block code {
-    background: none;
-    padding: 0;
-    color: var(--foreground);
-  }
 
   .blog-link,
   .blog-link-external {
@@ -450,20 +375,14 @@
     font-size: 0.8em;
   }
 
-  @media (max-width: 768px) {
-    .blog-index,
-    .blog-post {
-      padding: 5.5rem 1.25rem 3rem;
-    }
-  }
 }
 
 @layer components {
   /* Check-yourself questions: <details><summary>Question</summary>Answer</details> */
   .blog-post-content details {
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 0.9rem 1.1rem;
+    border-radius: 18px;
+    padding: 1.05rem 1.3rem;
     margin: 0 0 0.75rem;
     background: var(--card);
   }
@@ -489,7 +408,8 @@
     margin-bottom: 0;
   }
   .callout-body .blog-p {
-    font-size: 15.5px;
+    font-size: 16.5px;
+    line-height: 1.6;
   }
 }
 
@@ -603,6 +523,206 @@
 .practice-text li .blog-p:last-child {
   margin-bottom: 0;
 }
-.practice-text .blog-code-block {
-  font-size: 12.5px;
+
+
+@layer components {
+/* ── The town on the landing page (app/components/town) ── */
+.town {
+  container-type: size;
 }
+/* The picture sits exactly where the 3D town will be drawn: 47 units wide, 34 high. */
+.town-picture {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(100cqw, 138.24cqh);
+  aspect-ratio: 47 / 34;
+  translate: -50% -50%;
+  transition: opacity 500ms;
+}
+@media (min-width: 1024px) {
+  .town-picture {
+    left: calc(var(--focus) * 100%);
+    width: min(calc((1 - var(--focus)) * 200cqw), 138.24cqh);
+  }
+}
+.town-sign {
+  pointer-events: auto;
+  position: relative;
+  display: block;
+  padding: 0.3rem 0.75rem;
+  border-radius: 10px;
+  background: #fff8ea;
+  color: #0d1637;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 rgb(0 0 0 / 0.28);
+  transition: background 150ms, translate 200ms var(--ease-out), scale 200ms var(--ease-out);
+}
+.town-sign::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 3px;
+  height: 13px;
+  margin-left: -1.5px;
+  background: inherit;
+}
+.town-sign:hover,
+.town-sign[data-near],
+.town-sign:focus-visible {
+  background: #ffc83d;
+  translate: 0 -4px;
+  scale: 1.08;
+}
+.town-switch {
+  position: absolute;
+  left: 50%;
+  bottom: 0.75rem;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.95rem 0.4rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: color-mix(in oklab, var(--card) 88%, transparent);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.town-switch:hover { border-color: var(--brand-text); }
+.town-lever {
+  width: 42px;
+  height: 25px;
+  border-radius: 999px;
+  padding: 3px;
+  background: color-mix(in oklab, var(--foreground) 26%, transparent);
+  transition: background 200ms;
+}
+.town-lever span {
+  display: block;
+  width: 19px;
+  height: 19px;
+  border-radius: 999px;
+  background: #fff;
+  transition: translate 220ms var(--ease-out);
+}
+[aria-checked="true"] > .town-lever { background: #0070f2; }
+[aria-checked="true"] > .town-lever span { translate: 17px 0; }
+@media (min-width: 1024px) {
+  .town-switch { left: calc(var(--focus) * 100%); bottom: 1.5rem; }
+}
+}
+
+@layer components {
+  /* The blue ground the lab machines stand on. */
+  .lab-stage {
+    position: relative;
+    overflow: hidden;
+    border-radius: 26px;
+    background: var(--stage);
+  }
+}
+
+/* Outside the layers on purpose, so it wins over the utilities on the link.
+   The action in a page header: always a paper button, whatever colour the header has. */
+.head-action > a,
+.head-action > button {
+  display: inline-flex;
+  align-items: center;
+  height: 2.75rem;
+  padding: 0 1.15rem;
+  border: 0;
+  border-radius: 14px;
+  background: #fff8ea;
+  color: #0d1637;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  text-decoration: none;
+  box-shadow: 0 4px 0 rgb(13 22 55 / 0.3);
+  transition: translate 90ms ease-out, box-shadow 90ms ease-out;
+}
+.head-action > a:hover { color: #0d1637; background: #ffffff; text-decoration: none; }
+.head-action > a:active { translate: 0 3px; box-shadow: 0 1px 0 rgb(13 22 55 / 0.3); }
+
+@layer components {
+  /* Departure board (app/components/home/FlapBoard.tsx). Letters scale with the board. */
+  .flaps {
+    container-type: inline-size;
+    padding: 0.9rem;
+    border-radius: 18px;
+    background: #0b1230;
+    color: #f1f4ff;
+  }
+  .flap-row { display: flex; gap: 0.35cqw; }
+  .flap-row + .flap-row { margin-top: 0.9cqw; }
+  .flap {
+    display: grid;
+    place-items: center;
+    flex: 1 1 0;
+    aspect-ratio: 0.72;
+    overflow: hidden;
+    border-radius: 0.6cqw;
+    background: linear-gradient(#222e60 49%, #0b1230 49% 52%, #1a2450 52%);
+    font-family: var(--font-mono);
+    font-size: 2.9cqw;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .flap[data-hot] { color: #ffc83d; }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes flap {
+      from { transform: rotateX(-92deg); opacity: 0.2; }
+      60% { transform: rotateX(14deg); opacity: 1; }
+    }
+    .flap > span { animation: flap 260ms ease-out both; }
+  }
+}
+
+@layer components {
+  /* A calendar page: a coloured strip with two rings, the date in it. */
+  .calendar {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    margin-top: 0.75rem;
+    border-radius: 26px;
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+  .calendar-date {
+    position: relative;
+    border-radius: 25px 25px 0 0;
+    padding: 1.6rem 1.75rem 1rem;
+    background: var(--tone);
+    color: var(--on-tone);
+    font-family: var(--font-heading);
+    font-size: clamp(34px, 4vw, 50px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .calendar-date::before,
+  .calendar-date::after {
+    content: "";
+    position: absolute;
+    top: -0.75rem;
+    width: 12px;
+    height: 30px;
+    border-radius: 6px;
+    background: var(--foreground);
+  }
+  .calendar-date::before { left: 28%; }
+  .calendar-date::after { right: 28%; }
+}
+
+/* Code coloured on the server (lib/highlight.ts). */
+.shiki-block .shiki { background: none; }
+.shiki-block .shiki span { color: var(--shiki-light); }
+.dark .shiki-block .shiki span { color: var(--shiki-dark); }

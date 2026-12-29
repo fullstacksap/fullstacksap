@@ -28,6 +28,9 @@ const MORE = [
   { label: "Sign in", href: "/sign-in" },
 ];
 
+/** /now is active on /now and /now/…, not on /nowhere. */
+const isIn = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
 const focus = "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
 function MobileMenu({ pathname }: { pathname: string }) {
@@ -41,7 +44,7 @@ function MobileMenu({ pathname }: { pathname: string }) {
         <Dialog.Popup className="fixed inset-0 z-200 overflow-y-auto bg-background px-5 pb-10 outline-none md:px-8">
           <Dialog.Title className="sr-only">Menu</Dialog.Title>
           <div className="flex h-16 items-center justify-between">
-            <span className="flex items-center gap-2 font-mono text-[14px] font-extrabold">
+            <span className="flex items-center gap-2 font-heading tracking-[-0.015em] text-[15.5px] font-extrabold">
               <BrandMark />
               <BrandName />
             </span>
@@ -56,10 +59,10 @@ function MobileMenu({ pathname }: { pathname: string }) {
                   <Link
                     href={l.href}
                     onClick={() => setOpen(false)}
-                    aria-current={pathname.startsWith(l.href) ? "page" : undefined}
+                    aria-current={isIn(pathname, l.href) ? "page" : undefined}
                     className={cn("flex items-baseline justify-between gap-4 py-3.5", focus)}
                   >
-                    <span className={cn("font-mono text-[20px] font-bold", pathname.startsWith(l.href) && "text-brand")}>{l.label}</span>
+                    <span className={cn("font-heading tracking-[-0.015em] text-[21.5px] font-bold", isIn(pathname, l.href) && "text-brand")}>{l.label}</span>
                     <span className="text-right text-[14px] text-muted-foreground">{l.text}</span>
                   </Link>
                 </li>
@@ -94,8 +97,8 @@ export default function Nav() {
 
   return (
     <header className={cn("fixed inset-x-0 top-0 z-100 border-b border-transparent transition-colors duration-300", scrolled && "border-border bg-background/80 backdrop-blur-md")}>
-      <nav aria-label="Main" className="mx-auto flex h-16 max-w-300 items-center gap-3 px-5 sm:gap-5 md:px-8">
-        <Link href="/" aria-label="fullstackSAP home" className={cn("flex h-10 shrink-0 items-center gap-2 rounded-md font-mono text-[14px] font-extrabold tracking-tight", focus)}>
+      <nav aria-label="Main" className="mx-auto flex h-16 max-w-316 items-center gap-3 px-4 sm:gap-5 md:px-8">
+        <Link href="/" aria-label="fullstackSAP home" className={cn("flex h-10 shrink-0 items-center gap-2 rounded-md font-heading text-[15.5px] font-extrabold tracking-tight", focus)}>
           <BrandMark />
           <BrandName />
         </Link>
@@ -103,7 +106,7 @@ export default function Nav() {
         <MotionConfig reducedMotion="user">
           <ul className="hidden items-center lg:flex">
             {MAIN.map((l) => {
-              const active = pathname.startsWith(l.href);
+              const active = isIn(pathname, l.href);
               return (
                 <li key={l.href}>
                   <Link
@@ -133,7 +136,7 @@ export default function Nav() {
           <ThemeToggle />
           <Link
             href="/progress"
-            className={cn("hidden h-9 items-center rounded-full bg-foreground px-4 font-mono text-[12.5px] text-background transition-opacity hover:opacity-85 lg:inline-flex", focus)}
+            className={cn("hidden h-9 items-center rounded-full bg-foreground px-4 text-[14px] text-background transition-opacity hover:opacity-85 lg:inline-flex", focus)}
           >
             My progress
           </Link>
