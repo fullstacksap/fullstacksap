@@ -1,0 +1,209 @@
+---
+code: C_CPE
+title: Backend Developer - SAP Cloud Application Programming Model
+type: system
+pass: 100
+hours: 3
+topics: ["Data modeling and data initialization (41-50%)", "Service exposure and deployment (41-50%)"]
+url: https://learning.sap.com/certifications/sap-certified-associate-backend-developer-sap-cloud-programming-model
+paths: [cap, fiori]
+practice: odata
+order: 2
+---
+
+The pass score is 100%. That sounds cruel, and it's fair: the tasks build on each other, and an app that nearly deploys is an app that doesn't deploy. You have three hours, the documentation and as many `cds` commands as you like. Speed comes from having done the whole way from `cds init` to a running app two or three times.
+
+## Tasks
+
+### From an empty folder to data | 40
+
+HomeCrew wants to lend tools to its technicians. Build the model and fill it.
+
+- `cds init`, and the project starts with `cds watch`
+- Entities `Tools` and `Loans` with `cuid` and `managed`. A loan belongs to a tool
+- A code list for the state of a tool, with a default
+- CSV files in `db/data` with the right file names, and the rows show up in the preview
+- At least one localized text, with a second language
+
+### A service that says no | 45
+
+The storekeeper lends out the tools. Give her a service that knows the rules.
+
+- A service `LoanService` that exposes the tools read-only and the loans with all operations
+- `@mandatory` and `@assert.range` where they fit
+- A handler that refuses to lend a tool that's already out, with status 409 and a message the user understands
+- An unbound function that returns the number of tools that are out
+- Only the role `storekeeper` may create a loan. The rest may read
+- A test with `cds.test` that proves the refusal
+
+### Make it deployable | 45
+
+You don't need a BTP account for most of this. The last point waits until the trial is back.
+
+- `cds add hana,xsuaa,mta` and you can explain every module in `mta.yaml`
+- `cds build --production` runs without an error, and you know what is in `gen`
+- `xs-security.json` has the scope and the role template for `storekeeper`
+- An external OData service imported with `cds import`, with a mock for local work
+- `mbt build` and `cf deploy`, and the app answers with 401 when you call it without a login
+
+## Questions
+
+### [Model] What does the aspect `managed` add to an entity?
+- [x] `createdAt`, `createdBy`, `modifiedAt` and `modifiedBy`, filled by CAP
+- [ ] A UUID key
+- [ ] A draft table, so that users can continue their work the next day
+- [ ] A lock against changes
+> The key comes from `cuid`. The two are often written together: `entity Jobs : cuid, managed { … }`.
+= cap/model-data
+
+### [Model] A job has spare parts, and they make no sense without the job. What do you model?
+- [x] A composition of many parts
+- [ ] An association to many parts, with a rule for deleting
+- [ ] Two entities without a relation
+- [ ] An array of strings
+> With a composition, creating and deleting the job includes its parts. With an association, the parts live on their own.
+= cap/model-data
+
+### [Model] Which file name fills the entity `Jobs` in the namespace `homecrew`?
+- [x] `homecrew-Jobs.csv`
+- [ ] `Jobs.csv`
+- [ ] `homecrew_jobs.data.csv`
+- [ ] `init-Jobs.csv`
+> Namespace, a dash, the entity. When the data doesn't show up, look at the file name before you look at anything else.
+= cap/model-data
+
+### [Model] `technician : Association to Technicians;` What's in the database?
+- [x] A column `technician_ID`, if the key of `Technicians` is `ID`
+- [ ] A column `technician` that holds the name of the technician
+- [ ] Nothing. It's only used in queries
+- [ ] A separate link table
+> CAP creates the foreign key for a managed association. In a CSV file you write `technician_ID` in the header.
+= cap/model-data
+
+### [Model] What does `localized` do to a field?
+- [x] It creates a texts table and returns the text in the user's language
+- [ ] It translates the text automatically when a user logs in with another language
+- [ ] It formats dates and numbers
+- [ ] It limits the field to one country
+> The field keeps the default language. The others go into `…_texts`. Which one comes back depends on `Accept-Language`.
+= cap/model-data
+
+### [Service] Why don't you expose `db.Jobs` with every field?
+- [x] The service is a contract. It shows what this user needs, and hides the rest
+- [ ] CAP allows only ten fields for each entity
+- [ ] A projection has its own table in the database, and that one is faster to read
+- [ ] OData doesn't support all types
+> A second reason: what's exposed gets used, and what's used can't be changed any more.
+= cap/service
+
+### [Service] Which annotation makes an entity read-only in a service?
+- [x] `@readonly`
+- [ ] `@restrict`
+- [ ] `@cds.persistence.skip`
+- [ ] `@UI.hidden`
+> `@UI.hidden` only hides a field on the screen. The service would still accept a change.
+= cap/service
+
+### [Service] What's a bound action?
+- [x] An operation on one entry, such as `complete` on a job
+- [ ] An action that runs in the background and answers later
+- [ ] An action only the owner can call
+- [ ] A `POST` to the entity set
+> The rule of thumb: a function reads and an action changes something. Bound means it needs an instance.
+= cap/service
+
+### [Handlers] You want to check the input before a job is created. Where?
+- [x] `this.before('CREATE', Jobs, …)`
+- [ ] `this.after('CREATE', Jobs, …)`
+- [ ] `this.on('READ', Jobs, …)`
+- [ ] In the Fiori app
+> `before` for checks, `on` to do the work yourself, `after` to add something to the result. A check in the app alone is no check.
+= cap/handlers
+
+### [Handlers] Your `on('CREATE')` handler runs, and nothing is saved. Why?
+- [x] It replaces the generic handler and never calls `next()`
+- [ ] `on` handlers run after the commit, so the data is lost
+- [ ] The database is read-only
+- [ ] CAP ignores custom handlers for `CREATE`
+> With `on`, you take over the job. Either you write to the database, or you pass it on with `return next()`.
+= cap/handlers
+
+### [Handlers] What's the difference between `req.reject` and `req.error`?
+- [x] `reject` stops at once. `error` collects, so that the user sees all problems together
+- [ ] `error` is for the log only
+- [ ] `reject` can't have a status code. `error` always needs one, or the client gets a 500
+- [ ] None
+> For a form with five fields, `req.error` is kinder. Nobody likes to fix one mistake and get the next.
+= cap/handlers
+
+### [Handlers] How do you read `Technicians` in a handler, inside the current transaction?
+- [x] `await SELECT.from(Technicians)…`
+- [ ] A `fetch` to your own service
+- [ ] A new connection with the database driver
+- [ ] `fs.readFile` on the CSV
+> `cds.ql` uses the transaction of the request. A call to your own service from inside would open a second one, without the user's changes.
+= cap/handlers
+
+### [Security] What does `@requires: 'authenticated-user'` on a service mean?
+- [x] Any user with a valid login gets in. What they may do is decided somewhere else
+- [ ] Only users with at least one role from this application get in
+- [ ] The service needs an API key
+- [ ] It's the same as no annotation
+> Login says who you are. Authorization says what you may do. For the second, use a role with `@requires` or `@restrict`.
+= cap/authorization
+
+### [Security] Technicians may see only their own jobs. What do you write?
+- [x] `@restrict` with a `where` on the user, for example `technician.user = $user`
+- [ ] A filter in the Fiori app
+- [ ] A role for each technician, with the number of the technician in its name
+- [ ] `@requires: 'technician'`
+> The condition becomes part of every query. The role alone would show all jobs to every technician.
+= cap/authorization
+
+### [Security] Where does the role in your model come from in production?
+- [x] From a scope in the token, defined in `xs-security.json` and given to users through a role collection
+- [ ] From `package.json`
+- [ ] From the CSV file with the users, which CAP deploys to the database together with your model
+- [ ] CAP reads it from the BTP cockpit
+> Three things must have the same name: the role in the CDS file, the scope in `xs-security.json` and the role template. A typo gives you 403, without a hint.
+= cap/production
+
+### [Deployment] Which profile does `cds watch` use on your laptop?
+- [x] `development`, with SQLite and mock users
+- [ ] `production`
+- [ ] `hybrid`, with the services from your subaccount
+- [ ] None. It reads `mta.yaml`
+> `hybrid` means that your local code talks to services in the cloud, with `cds bind`. It's the best way to find problems before you deploy.
+= cap/production
+
+### [Deployment] What does the `db-deployer` module in `mta.yaml` do?
+- [x] It creates or changes the tables in the HDI container, and then it stops
+- [ ] It keeps the database running
+- [ ] It copies production data to the test system each night, and then it stops
+- [ ] It serves the CSV files to the app
+> In the cockpit it shows as stopped after the deployment. That's correct, and nobody has to start it.
+= cap/production
+
+### [Deployment] `cds.requires` points to an SAP API, and your laptop has no access to it. How do you work?
+- [x] Import the API with `cds import`, and let CAP mock it with local data
+- [ ] Wait for the destination
+- [ ] Copy the handler, change the URL and turn off the login for local work
+- [ ] Call the productive system
+> `cds watch` mocks required services that have no credentials. That's how you can finish the app before the firewall ticket is closed.
+= cap/side-by-side
+
+### [Deployment] After the deployment, the app returns 502. Where do you look first?
+- [x] `cf logs <app> --recent`
+- [ ] The Fiori launchpad
+- [ ] The HANA cockpit
+- [ ] The Git history
+> 502 from the router usually means that the app behind it crashed or never started. The log says why in the last twenty lines.
+= cap/production
+
+### [Extension] Why build next to S/4HANA and not inside it?
+- [x] The core stays clean: it can be upgraded without testing your code against each change
+- [ ] It's always cheaper, because BTP costs less than an ABAP developer on the project
+- [ ] ABAP can't build web apps
+- [ ] SAP doesn't allow extensions in S/4HANA
+> It's a trade-off. Side by side costs you a network call and a second place to run things. If the logic must be in the same transaction as the sales order, build it on the stack with ABAP Cloud.
+= cap/side-by-side

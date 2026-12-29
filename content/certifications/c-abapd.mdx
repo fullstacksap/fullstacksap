@@ -1,0 +1,227 @@
+---
+code: C_ABAPD
+title: Backend Developer - ABAP Cloud
+note: Beta version of the practical exam
+type: system
+pass: 67
+hours: 3
+topics: ["Using ABAP and building data models (61%)", "Designing effective object-oriented code (21-30%)", "Basic techniques and concepts (11-20%)"]
+url: https://learning.sap.com/certifications/sap-certified-associate-back-end-developer-abap-cloud
+paths: [abap-basics, abap-cloud]
+practice: abap
+order: 1
+---
+
+You work in your own Eclipse with the ABAP development tools, against a system SAP gives you. So the exam starts before the exam: update Eclipse and ADT, and know where things are. Nobody asks you what a value table is. You get a task, and at the end the objects are active or they aren't.
+
+## Tasks
+
+### Build a data model for service visits | 45
+
+HomeCrew wants to keep a list of service visits. Each visit has a number, a job, a technician, a start, an end and a status. Build it in a package of your own.
+
+- A database table with a UUID key, a readable number, and the admin fields (created and changed, by whom and when)
+- Data elements with useful labels, not only `CHAR10`
+- A root view entity on the table with names people understand, such as `StartTime` and not `start_ts`
+- An association to the technician, exposed in the field list
+- A calculated field for the length of the visit
+- The preview in ADT shows data that a small class with `if_oo_adt_classrun` inserted
+
+### Make the visits editable | 60
+
+Put a RAP business object on the model from the first task.
+
+- A managed behavior definition with `strict ( 2 )`, a lock master and an etag
+- The number is filled by the system and is read-only for the user
+- A validation: the end must be after the start. The message points at the field
+- A determination that sets the first status when a visit is created
+- An action `complete` that is only possible when the visit isn't complete yet
+- A projection, a service definition and a V4 UI binding. The preview app lets you create, change and complete a visit
+
+### Repair a class | 30
+
+Take any older class you wrote, or the solution of one of the practice challenges, and improve it as if a colleague had to maintain it.
+
+- One class has one job. Everything that reads the database sits behind an interface
+- No `SELECT` inside a `LOOP`
+- Errors are raised as exceptions with a class of your own, not returned as text
+- At least three unit tests that need no database
+- The ATC check shows no finding of priority 1 or 2
+
+## Questions
+
+### [ABAP] A `READ TABLE` finds nothing. Which statement tells you so in the next line?
+- [x] `IF sy-subrc <> 0.`
+- [ ] `IF sy-tabix = 0.`
+- [ ] `IF itab IS INITIAL.`
+- [ ] `CATCH cx_sy_itab_line_not_found.`
+> `READ TABLE` never raises an exception. It sets `sy-subrc`. The exception belongs to table expressions such as `itab[ 1 ]`.
+= abap-basics/internal-tables
+
+### [ABAP] You look up a customer by number 50,000 times in a table of 50,000 rows. Which table type fits?
+- [x] A hashed table with the number as unique key
+- [ ] A standard table, because `APPEND` is fastest
+- [ ] A sorted table with a non-unique key on the name
+- [ ] Any type, because memory is so fast that it makes no difference at all
+> A hashed table finds a row in the same time however large it is. A standard table searches from the top each time, and 50,000 × 50,000 is a coffee break.
+= abap-basics/internal-tables
+
+### [ABAP] What does `DATA(x) = 7 / 2.` give you?
+- [x] An integer with the value 4
+- [ ] An integer with the value 3
+- [ ] A decimal with the value 3.5
+- [ ] A syntax error
+> The type comes from the operands, so `x` is an integer. ABAP rounds when it assigns to an integer. It doesn't cut off, and that surprises people who come from Java.
+= abap-basics/data-types
+
+### [ABAP] Which type do you use for an amount of money?
+- [x] A packed number (`P` with decimals), together with a currency key
+- [ ] `F`, because it's exact
+- [ ] `I`, always in cents
+- [ ] `STRING`
+> Binary floats can't hold 0.10 exactly. A packed number can. And an amount without its currency is only a number: yen has no decimals, dinar has three.
+= abap-basics/data-types
+
+### [ABAP SQL] Which statement reads 20 rows and not the whole table?
+- [x] `SELECT … ORDER BY due_date INTO TABLE @t UP TO 20 ROWS.`
+- [ ] `SELECT … INTO TABLE @t. DELETE t FROM 21.`
+- [ ] `SELECT SINGLE … INTO TABLE @t.`
+- [ ] `SELECT … INTO TABLE @t PACKAGE SIZE 20.`
+> `UP TO` limits the rows in the database. `PACKAGE SIZE` still reads everything, only in portions. Add `ORDER BY`, or you get any 20 rows.
+= abap-basics/abap-sql
+
+### [ABAP SQL] `FOR ALL ENTRIES IN @jobs` runs and `jobs` is empty. What happens?
+- [x] The condition on `jobs` is ignored, and far too many rows come back
+- [ ] No rows come back
+- [ ] The program stops with a dump, because an empty table isn't allowed there
+- [ ] `sy-subrc` is 8
+> This has filled many work processes. Check `IF jobs IS NOT INITIAL` first, or use a join.
+= abap-basics/abap-sql
+
+### [CDS] What's the difference between an association and a join in a view entity?
+- [x] An association becomes a join only when somebody uses a field from it
+- [ ] An association is always an inner join
+- [ ] A join can be used in a Fiori app, an association can't
+- [ ] There's none. The database runs the same join, and an association is only a shorter way to write it
+> That's why you can expose ten associations and pay for the two that an app needs.
+= abap-cloud/cds-views
+
+### [CDS] Where do you put the labels and the order of the columns for a Fiori list?
+- [x] In annotations, best in a metadata extension
+- [ ] In the behavior definition, next to the fields they belong to
+- [ ] In the service binding
+- [ ] In the database table
+> `@UI.lineItem` says what the list shows. In a metadata extension, the view itself stays readable.
+= abap-cloud/services
+
+### [CDS] Who may see which rows of a view entity. Where do you define it?
+- [x] In an access control (DCL) for the view
+- [ ] In the `WHERE` clause of every program that reads the view
+- [ ] In the service definition
+- [ ] In the metadata extension
+> The access control runs with every ABAP SQL read of the view, so nobody can forget it.
+= abap-cloud/cds-views
+
+### [RAP] When does a managed business object write to the database?
+- [x] In the save phase, after the checks have passed
+- [ ] At once, with every field the user changes
+- [ ] When you call `COMMIT WORK` at the end of a determination
+- [ ] When the browser is closed
+> First the interaction phase works on a buffer, then the save phase writes everything together. A `COMMIT WORK` in your handler isn't allowed, and it ends in a dump.
+= abap-cloud/rap-logic
+
+### [RAP] The end of a visit is before its start. Which part refuses that?
+- [x] A validation `on save`
+- [ ] A determination `on modify`
+- [ ] An action
+- [ ] The projection view
+> A validation checks and reports. A determination changes data. If a "validation" starts to correct values, it's in the wrong place.
+= abap-cloud/rap-logic
+
+### [RAP] Two users open the same visit and both save. What notices that?
+- [x] The etag
+- [ ] The lock master, for as long as both have the page open
+- [ ] The draft table
+- [ ] The number range
+> The lock only holds while a request changes data. The etag compares the time of the last change with the one you read. If it moved, somebody was faster.
+= abap-cloud/rap-object
+
+### [RAP] In a handler method, how do you read the business object's own data?
+- [x] `READ ENTITIES OF … IN LOCAL MODE`
+- [ ] `SELECT` from the database table
+- [ ] `SELECT` from the root view entity
+- [ ] `CALL FUNCTION` with `IN UPDATE TASK`
+> The database doesn't know yet what the user typed a second ago. The buffer does. `IN LOCAL MODE` skips the authorization checks, because they already ran.
+= abap-cloud/rap-logic
+
+### [RAP] What does the service binding decide?
+- [x] The protocol, such as OData V4 for a UI or a Web API
+- [ ] Which entities belong to the service
+- [ ] Which user may call the service
+- [ ] The names of the database tables
+> The service definition lists what is exposed. The binding says how. One definition can have several bindings.
+= abap-cloud/services
+
+### [Objects] A class reads jobs from the database and you want to test its calculation. What do you change?
+- [x] Pass in an interface that delivers the jobs, and give the test a fake one
+- [ ] Write test data to the real table in `setup`, and delete it again in `teardown`
+- [ ] Make the calculation method public and static
+- [ ] Test it in the quality system
+> That's dependency injection, in one sentence. The test then runs in milliseconds and doesn't care which client it's in.
+= abap-basics/unit-tests
+
+### [Objects] What does `PROTECTED SECTION` mean?
+- [x] The class and its subclasses can use it
+- [ ] Only the class itself can use it
+- [ ] All classes in the same package can use it, and no others
+- [ ] It needs an authorization
+> Start with `PRIVATE`. Open it up when a subclass really needs it. The other direction hurts, because somebody already uses it.
+= abap-basics/classes
+
+### [Objects] Which exception class forces the caller to handle it or to declare it?
+- [x] One that inherits from `cx_static_check`
+- [ ] One that inherits from `cx_no_check`
+- [ ] One that inherits from `cx_dynamic_check`
+- [ ] Every exception class
+> With `cx_static_check`, the syntax check complains about a caller that ignores it. Use it for problems a caller can do something about.
+= abap-basics/exceptions
+
+### [ABAP Cloud] What does "released" mean for an SAP object?
+- [x] SAP promises to keep it stable for your code, under a contract such as C1
+- [ ] It has been tested by SAP and transported to production
+- [ ] It's active
+- [ ] It can be modified
+> In ABAP Cloud you only use released objects. That's what lets SAP upgrade the system without asking you first.
+= abap-cloud/abap-cloud
+
+### [ABAP Cloud] Your cloud code needs the bookings from table `VBAK`. What do you read?
+- [x] The released view, `I_SalesDocument` or a more specific one such as `I_SalesOrder`
+- [ ] `VBAK` itself with `SELECT`
+- [ ] A copy of `VBAK` in your own namespace, filled every night by a job of your own
+- [ ] `VBAK` through dynamic SQL
+> In ADT, the message on `VBAK` often names the successor. Dynamic SQL gets past the editor and fails at runtime.
+= abap-cloud/abap-cloud
+
+### [Techniques] What does ATC do?
+- [x] It checks code against rules, such as cloud readiness, performance and security
+- [ ] It transports code
+- [ ] It measures how long each statement of a program runs and shows the slowest
+- [ ] It creates test data
+> ATC is the ABAP test cockpit. It reads your code and never runs it. For the runtime there's the ABAP profiler in ADT.
+= abap-basics/real-system
+
+### [Techniques] A report is slow. What do you do first?
+- [x] Measure it, for example with the ABAP profiler or an SQL trace
+- [ ] Turn all standard tables into hashed tables, because they're faster
+- [ ] Add an index to the database table
+- [ ] Rewrite it in CDS
+> Guessing is how a fast part gets faster. The trace usually points at one `SELECT` in a loop.
+= abap-basics/real-system
+
+### [Techniques] Joule writes you a method that compiles. What's the minimum before you use it?
+- [x] Read it, run your unit tests and ATC, and check that the APIs it calls exist and are released
+- [ ] Nothing. It compiles
+- [ ] Ask Joule to check its own answer, and use the method when it says that everything is correct
+- [ ] Add a comment that says it's generated
+> A model answers with what's likely. That includes a parameter that never existed. The exam lets you use AI, and it still counts what the system does at the end.
+= business-ai/risks
