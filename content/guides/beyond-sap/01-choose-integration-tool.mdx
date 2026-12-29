@@ -1,0 +1,124 @@
+---
+title: "Which integration tool for which job?"
+summary: "SAP Integration Suite next to MuleSoft, Boomi, Azure, Camel, Kafka and n8n, compared with one HomeCrew case and no winner."
+path: beyond-sap
+status: live
+level: 1
+duration: 20
+prerequisites: [integration-suite/why-integration]
+tools: []
+appliesTo: [public-cloud, private-cloud, on-premise, btp]
+---
+
+## Goal
+
+Compare integration tools by what they're good at, and defend a choice in front of people who already have a favourite.
+
+## Prerequisites
+
+[Why integration](/guides/integration-suite/why-integration) explains the problem that all of these tools solve.
+
+## The idea
+
+### Everybody has a hammer
+
+HomeCrew has S/4HANA, a booking app, a mall that sends XML files, and a new online shop. The SAP consultant says Integration Suite. The shop's agency says n8n. The new head of IT comes from a company with MuleSoft. All of them are right, somewhere.
+
+So don't ask "which tool is best?". Ask **four questions about the job**:
+
+1. **What talks to what?** Mostly SAP, or mostly something else?
+2. **What travels?** A single order, a million rows at night, or "something has happened"?
+3. **Who builds and repairs it?** Integration developers, any developer, or the office?
+4. **What happens at three in the morning** when it stops? Who sees it, and with which tool?
+
+### The tools
+
+| Tool | What it is | Strong when | Think twice when |
+| --- | --- | --- | --- |
+| **SAP Integration Suite** | SAP's cloud platform: flows, APIs, events, B2B | One side is SAP. IDocs, RFC and OData adapters, ready packages, partner standards such as EDIFACT | Nothing in the picture is SAP |
+| **MuleSoft Anypoint** | Integration and API platform from Salesforce, with its own mapping language DataWeave | API-led design across many systems, Salesforce in the centre | Small team, few interfaces |
+| **Boomi** | Integration platform with much drawing and little code | Many standard cloud apps, quick results | You want everything in Git as readable text |
+| **Azure Integration Services** | Logic Apps, Service Bus, API Management, Functions | The company lives in Azure already | The knowledge would have to be built first |
+| **Apache Camel** | Open-source library with a component for nearly everything | Developers who want code, tests and Git. Any size | Nobody wants to run and watch it |
+| **Apache Kafka** | A log of events that many readers read at their own speed | High volume, many receivers, "read it again from yesterday" | Ten orders a day |
+| **n8n** | Drawn workflows, source available under its own licence | Office tasks, prototypes, a model in the middle | The company's invoices depend on it and nobody owns it |
+
+Two surprises. **Camel is the engine inside SAP Cloud Integration.** What you draw as an iFlow runs as a Camel route. And **n8n workflows** are part of Joule Studio now. The worlds are closer than the people in them.
+
+### Often it's two
+
+Large companies rarely have one tool. A common shape: Integration Suite close to SAP, the company's own platform for the rest, and events between them. That's fine, if there's **one rule that says which goes where**. Without the rule you get both, twice.
+
+## Hands-on
+
+### 1. Four jobs
+
+**Where:** paper, or a table in your notes
+**Free?** Yes.
+
+HomeCrew has four interfaces to build. Answer the four questions for each, and choose a tool.
+
+1. The mall sends 200 orders a day as XML over SFTP. They become sales orders in S/4HANA.
+2. When a job is completed, billing, the wall display and the customer app must know. More receivers will come.
+3. The office manager wants a message in the team chat when a customer writes an angry review.
+4. Each night, 3 million meter readings go from sensors to a data lake. SAP needs only the daily total.
+
+### 2. Write one sentence for each choice
+
+Use this form. It forces you to say the price:
+
+```text
+We take ___ for ___, because ___. We accept that ___.
+```
+
+<details>
+<summary>Our answers</summary>
+
+1. We take **Integration Suite**, because one side is S/4HANA, and mapping, SFTP and retries are ready. We accept the licence cost for each message.
+2. We take **events**: Event Mesh if the rest runs on BTP, Kafka if the company has it. We accept that nobody sees the whole process without extra monitoring.
+3. We take **n8n** or Power Automate, because the office can change it alone. We accept that it may stop for a day. It isn't important enough for more.
+4. We take **Kafka or the tools of the data lake**, and send SAP one number. We accept that SAP can't show the single readings. Three million messages through an integration platform would be slow and expensive.
+</details>
+
+### 3. Attack your own choice
+
+Take the choice you like most and argue against it for one minute. If you find nothing, you don't know the tool well enough yet.
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| [SAP Business Accelerator Hub](https://api.sap.com) | Ready integration packages | Before you build anything |
+| SAP Integration Solution Advisory Methodology | SAP's own method to sort interfaces and choose tools | When there are more than 30 interfaces |
+| Your operations team | They know what stops at night | Before the decision, not after it |
+
+## Common mistakes
+
+- **Choosing by the demo.** Every tool copies an order from A to B in five minutes. Ask to see what happens when B is down.
+- **Comparing licence prices only.** Three years of running and changing cost more.
+- **"We can build it ourselves in a week."** You can. Then add monitoring, retries, alerts, certificates and a holiday.
+- **Replacing a tool because it's old.** Replace it when it hurts, or when support ends.
+
+## Check yourself
+
+<details>
+<summary>1. Why isn't Kafka a replacement for an integration platform?</summary>
+
+Kafka keeps and delivers events. It doesn't map an XML to an IDoc, it doesn't talk SFTP, and it doesn't know what an order is. Something has to do that before or after it.
+</details>
+
+<details>
+<summary>2. A colleague wants to send all interfaces through one tool, "to keep it simple". What do you answer?</summary>
+
+One rule is simple. One tool for angry reviews and three million sensor values isn't. Agree on two or three tools, and on which job goes where.
+</details>
+
+<details>
+<summary>3. What's the first question when you see a tool in a demo?</summary>
+
+"Show me what happens when the receiver is down, and who finds out."
+</details>
+
+## Next lesson
+
+[An iFlow without SAP: Apache Camel on your laptop](/guides/beyond-sap/camel-on-your-laptop) — Camel is the engine inside Cloud Integration. So you can practise iFlows without Cloud Integration.
