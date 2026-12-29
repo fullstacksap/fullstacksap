@@ -18,16 +18,17 @@ export default function BlogPage() {
   const years = [...new Set(posts.map((p) => p.frontmatter.date.slice(0, 4)))];
 
   return (
-    <main className="pt-24">
-      <Section h1
+    <main className="pt-20">
+      <Section
+        h1
         id="blog"
-        eyebrow={`Blog · ${posts.length} posts · RSS`}
+        eyebrow={`${posts.length} posts`}
         title="Where SAP is heading."
         intro={
           <>
             One post on the 1st of every month: what changed in SAP the month before, and what it means if you build
             on it. Subscribe with{" "}
-            <a href="/blog/rss.xml" className="text-foreground underline decoration-foreground/30 underline-offset-4">
+            <a href="/blog/rss.xml" className="underline">
               RSS
             </a>
             .
@@ -36,21 +37,21 @@ export default function BlogPage() {
       >
         {years.map((year) => (
           <section key={year} aria-labelledby={`y${year}`} className="mb-12">
-            <h3 id={`y${year}`} className="label mb-2 text-dim">
+            <h2 id={`y${year}`} className="mb-4 text-[30px] font-extrabold">
               {year}
-            </h3>
-            <ul className="divide-y divide-border border-y border-border">
+            </h2>
+            <ul className="grid gap-3">
               {posts
                 .filter((p) => p.frontmatter.date.startsWith(year))
                 .map((p) => (
                   <li key={p.slug}>
                     <Link
                       href={`/blog/${p.slug}`}
-                      className="group grid gap-1 py-5 md:grid-cols-[9rem_minmax(0,1fr)] md:gap-6"
+                      className="group grid gap-1 rounded-[22px] border border-border bg-card p-5 transition-colors hover:border-brand md:grid-cols-[8rem_minmax(0,1fr)] md:gap-6 md:p-6 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     >
-                      <span className="pt-1 font-mono text-[12px] text-dim">{formatDate(p.frontmatter.date)}</span>
+                      <span className="pt-1 text-[14px] text-dim">{formatDate(p.frontmatter.date)}</span>
                       <span className="min-w-0">
-                        <span className="block font-mono text-[17px] leading-snug font-bold group-hover:text-brand">
+                        <span className="block font-heading tracking-[-0.015em] text-[23px] leading-[1.15] font-bold group-hover:text-brand">
                           {p.frontmatter.title}
                         </span>
                         <span className="mt-1.5 block text-[15px] leading-relaxed text-muted-foreground">

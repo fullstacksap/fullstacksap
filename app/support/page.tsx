@@ -42,8 +42,9 @@ const card = "flex h-full flex-col rounded-xl border border-border bg-card p-6";
 
 export default function SupportPage() {
   return (
-    <main className="pt-24">
-      <Section h1
+    <main className="pt-20">
+      <Section
+        h1
         id="support"
         eyebrow="Support us"
         title="Help keep SAP learning free."
@@ -54,10 +55,10 @@ export default function SupportPage() {
             <li key={title}>
               <div className={card}>
                 <Icon aria-hidden className="mb-4 size-5 text-brand" />
-                <p className="mb-2 font-mono text-[16px] font-bold">{title}</p>
+                <p className="mb-2 font-heading tracking-[-0.015em] text-[17.5px] font-bold">{title}</p>
                 <p className="mb-6 text-[15px] leading-relaxed text-muted-foreground">{text}</p>
                 {href.startsWith("/") ? (
-                  <Link href={href} className="mt-auto font-mono text-[13px] text-brand hover:underline">
+                  <Link href={href} className="mt-auto text-[14px] text-brand hover:underline">
                     {cta} →
                   </Link>
                 ) : (
@@ -65,7 +66,7 @@ export default function SupportPage() {
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-auto font-mono text-[13px] text-brand hover:underline"
+                    className="mt-auto text-[14px] text-brand hover:underline"
                   >
                     {cta} ↗
                   </a>
@@ -77,7 +78,7 @@ export default function SupportPage() {
             <Upcoming>
               <div className={card}>
                 <HandHeart aria-hidden className="mb-4 size-5 text-brand" />
-                <p className="mb-2 font-mono text-[16px] font-bold">Sponsor</p>
+                <p className="mb-2 font-heading tracking-[-0.015em] text-[17.5px] font-bold">Sponsor</p>
                 <p className="text-[15px] leading-relaxed text-muted-foreground">
                   Financial support to cover hosting and keep lessons free. Not set up yet.
                 </p>

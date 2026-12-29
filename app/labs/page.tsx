@@ -1,53 +1,51 @@
 import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
 import Section from "../components/Section";
-import Link from "next/link";
-import Panel from "../components/home/Panel";
-import BtpLabPreview from "../components/home/BtpLabPreview";
-import IflowLabPreview from "../components/labs/IflowLabPreview";
 
 export const metadata: Metadata = pageMetadata({
   title: "Labs",
-  description:
-    "Interactive SAP models you can break on purpose, from a BTP landscape to an integration flow.",
+  description: "Interactive SAP models you can break on purpose, from a BTP landscape to an integration flow.",
   path: "/labs",
 });
 
 const LABS = [
   {
     slug: "btp-landscape",
+    tone: "tone-lilac",
     title: "Break a BTP landscape",
-    text: "Global account, subaccount, space, destination and the S/4HANA behind them. Remove one piece and see what stops working.",
-    preview: <BtpLabPreview />,
+    text: "Global account, subaccount, space, destination and the S/4HANA behind them. Drop one gate and see where the request stops.",
+    size: [1732, 804],
   },
   {
     slug: "iflow",
+    tone: "tone-sky",
     title: "Break an iFlow",
     text: "Three orders ride through an integration flow like parcels on a belt. Break a station and compare what monitoring says with what arrived.",
-    preview: <IflowLabPreview />,
+    size: [1800, 794],
   },
 ];
 
 export default function LabsPage() {
   return (
-    <main className="pt-24">
-      <Section h1
+    <main className="pt-20">
+      <Section
+        h1
         id="labs"
-        eyebrow="Labs"
         title="Break it on purpose."
         intro="Each lab is a working model of one part of SAP. You run it, break one piece, and learn what you would check on a real system."
       >
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="grid gap-4">
           {LABS.map((l) => (
             <li key={l.slug}>
-              <Link href={`/labs/${l.slug}`} className="block h-full rounded-xl transition-colors hover:border-foreground/30 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
-                <Panel caption={`fullstacksap.com/labs/${l.slug}`}>
-                  <div className="border-b border-border p-5">
-                    <p className="mb-1 font-mono text-[16px] font-bold">{l.title}</p>
-                    <p className="text-[14.5px] text-muted-foreground">{l.text}</p>
-                  </div>
-                  {l.preview}
-                </Panel>
+              <Link href={`/labs/${l.slug}`} className={`tile ${l.tone} focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none lg:min-h-[430px] lg:flex-row lg:items-center`}>
+                <div className="relative z-1 p-7 pb-0 md:p-10 lg:w-[37%] lg:shrink-0 lg:pr-0">
+                  <h2 className="text-[clamp(30px,3.6vw,48px)] leading-none font-extrabold">{l.title}</h2>
+                  <p className="mt-4 text-[17px] leading-relaxed opacity-90">{l.text}</p>
+                  <span className="key mt-6 h-12 px-5 text-[16px] [--key-side:#050a1f] [--key:#0d1637]">Open the lab</span>
+                </div>
+                <Image src={`/town/lab-${l.slug}.webp`} alt="" aria-hidden width={l.size[0]} height={l.size[1]} sizes="(min-width: 1024px) 760px, 100vw" className="object min-w-0 p-5 lg:w-[63%] lg:p-6" />
               </Link>
             </li>
           ))}

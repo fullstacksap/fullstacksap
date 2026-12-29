@@ -6,7 +6,6 @@ import Panel from "../components/home/Panel";
 import ActivityGrid from "../components/practice/ActivityGrid";
 import ChallengeList from "../components/practice/ChallengeList";
 import Today from "../components/practice/Today";
-import { quietButton } from "../components/practice/bits";
 import { getChallenges, toMeta } from "@/lib/practice";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
 
@@ -20,7 +19,7 @@ export const metadata: Metadata = pageMetadata({
 export default function PracticePage() {
   const challenges = getChallenges().map(toMeta);
   return (
-    <main className="pt-24">
+    <main className="pt-20">
       <JsonLd
         data={{
           "@type": "ItemList",
@@ -28,24 +27,25 @@ export default function PracticePage() {
           itemListElement: challenges.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.title, url: absoluteUrl(`/practice/${c.slug}`) })),
         }}
       />
-      <Section h1
+      <Section
+        h1
         id="practice"
-        eyebrow={`Practice · ${challenges.length} challenges`}
+        eyebrow={`${challenges.length} challenges in ABAP, OData and XPath`}
         title="Write ABAP. Run it here."
         intro="Small jobs from HomeCrew's daily business. You write the code, real tests check it, and all of it runs in your browser. You need no SAP system and no account."
         action={
-          <Link href="/practice/playground" className={quietButton}>
-            Open the playground →
+          <Link href="/practice/playground">
+            Open the playground
           </Link>
         }
       >
-        <div className="mb-12 grid gap-4 md:grid-cols-2">
-          <Panel caption="Today" meta="new at midnight">
+        <div className="mb-10 grid gap-4 md:grid-cols-2">
+          <Panel caption="Today's challenge" meta="new at midnight">
             <div className="p-5">
               <Today challenges={challenges} />
             </div>
           </Panel>
-          <Panel caption="You" meta="saved in this browser">
+          <Panel caption="Your days" meta="saved in this browser">
             <div className="p-5">
               <ActivityGrid />
             </div>

@@ -5,11 +5,12 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
 import rehypeSlug from "rehype-slug";
 import JsonLd from "../../components/JsonLd";
+import { PageHead } from "../../components/Section";
+import Toc from "../../components/Toc";
 import { POST_AUTHOR, formatDate, getAllPosts, getPost } from "@/lib/blog";
+import { headings } from "@/lib/headings";
 import { mdxComponents } from "@/lib/mdx-components";
 import { ORGANIZATION, absoluteUrl, breadcrumbs, pageMetadata } from "@/lib/seo";
-
-const mono = "font-mono uppercase tracking-[0.14em]";
 
 export function generateStaticParams() {
   return getAllPosts().map((p) => ({ slug: p.slug }));
@@ -40,7 +41,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   const older = all[i + 1];
 
   return (
-    <article className="blog-post">
+    <article className="mx-auto w-full max-w-300 px-4 pt-20 pb-10 md:px-8 xl:px-0">
       <JsonLd
         data={[
           {
@@ -60,46 +61,48 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           ]),
         ]}
       />
-      <header className="blog-post-header">
-        <p className={`mb-4 text-[11px] text-brand ${mono}`}>
-          <Link href="/blog" className="hover:underline">
-            Blog
-          </Link>
-          {fm.series && ` · ${fm.series}`}
-        </p>
-        <h1>{fm.title}</h1>
-        <p className="blog-post-meta">
-          <time dateTime={fm.date}>{formatDate(fm.date)}</time> · {p.readingTime} min ·{" "}
-          <Link href={POST_AUTHOR.path} className="hover:text-foreground">
-            {POST_AUTHOR.name}
-          </Link>
-        </p>
-      </header>
-
-      <div className="blog-post-content">
-        <MDXRemote
-          source={p.content}
-          components={mdxComponents}
-          options={{ mdxOptions: { remarkPlugins: [remarkGfm], rehypePlugins: [rehypeSlug] } }}
-        />
+      <PageHead
+        id="post"
+        wears="blog"
+        eyebrow={
+          <>
+            <Link href="/blog">Blog</Link>, <time dateTime={fm.date}>{formatDate(fm.date)}</time>
+          </>
+        }
+        title={fm.title}
+        intro={
+          <>
+            {fm.description}
+            <span className="mt-3 block text-[15px] font-semibold">
+              {p.readingTime} min, by <Link href={POST_AUTHOR.path}>{POST_AUTHOR.name}</Link>
+            </span>
+          </>
+        }
+      />
+      <div className="lesson-columns">
+        <Toc items={headings(p.content)} />
+        <div className="min-w-0">
+          <div className="blog-post-content">
+            <MDXRemote
+              source={p.content}
+              components={mdxComponents}
+              options={{ mdxOptions: { remarkPlugins: [remarkGfm], rehypePlugins: [rehypeSlug] } }}
+            />
+          </div>
+          <nav aria-label="More posts" className="mt-14 grid gap-4 sm:grid-cols-2">
+            {[older, newer].map((x, i) =>
+              x ? (
+                <Link key={x.slug} href={`/blog/${x.slug}`} className="block rounded-[22px] border border-border bg-card p-5 transition-colors hover:border-brand focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                  <span className="text-[15px] text-dim">{i ? "Next post" : "Post before"}</span>
+                  <span className="mt-1 block font-heading text-[20px] leading-[1.15] font-bold tracking-[-0.015em]">{x.frontmatter.title}</span>
+                </Link>
+              ) : (
+                <span key={i} className="max-sm:hidden" />
+              )
+            )}
+          </nav>
+        </div>
       </div>
-
-      <nav aria-label="More posts" className="mt-14 grid gap-4 border-t border-border pt-6 sm:grid-cols-2">
-        {older ? (
-          <Link href={`/blog/${older.slug}`} className="group block">
-            <span className={`text-[10px] text-dim ${mono}`}>← Previous</span>
-            <span className="mt-1 block font-mono text-[14px] font-bold group-hover:text-brand">{older.frontmatter.title}</span>
-          </Link>
-        ) : (
-          <span />
-        )}
-        {newer && (
-          <Link href={`/blog/${newer.slug}`} className="group block sm:text-right">
-            <span className={`text-[10px] text-dim ${mono}`}>Next →</span>
-            <span className="mt-1 block font-mono text-[14px] font-bold group-hover:text-brand">{newer.frontmatter.title}</span>
-          </Link>
-        )}
-      </nav>
     </article>
   );
 }

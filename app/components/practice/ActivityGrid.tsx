@@ -22,9 +22,9 @@ export default function ActivityGrid() {
 
   return (
     <div>
-      <p className="mb-3 font-mono text-[15px] font-bold">
+      <p className="mb-3 font-heading tracking-[-0.015em] text-[16.5px] font-bold">
         {streak ? `${streak} ${streak === 1 ? "day" : "days"} in a row` : "No streak yet"}
-        <span className="ml-3 text-[13px] font-normal text-dim">{mounted && active ? `${active} active ${active === 1 ? "day" : "days"}` : "Solve one today to start"}</span>
+        <span className="ml-3 text-[14px] font-normal text-dim">{mounted && active ? `${active} active ${active === 1 ? "day" : "days"}` : "Solve one today to start"}</span>
       </p>
       <div role="img" aria-label={`Activity of the last ${WEEKS} weeks`} className="grid w-fit grid-flow-col grid-rows-7 gap-[3px]">
         {cells.map((c, i) => (

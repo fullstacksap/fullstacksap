@@ -32,7 +32,7 @@ export default function TaskCard({ cert, task, scenario }: { cert: string; task:
   return (
     <article className="rounded-xl border border-border bg-card p-5">
       <header className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h3 className="font-mono text-[17px] font-bold">{task.title}</h3>
+        <h3 className="font-heading tracking-[-0.015em] text-[18.5px] font-bold">{task.title}</h3>
         <button
           type="button"
           onClick={() => {

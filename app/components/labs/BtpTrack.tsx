@@ -158,16 +158,16 @@ export default function BtpTrack({ track, closed, hidden, onGate }: Props) {
 
   return (
     <figure className="anatomy">
-      <div ref={root} className="relative overflow-hidden rounded-xl border border-border bg-card">
-        <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5 font-mono text-[12px]">
-          <span ref={readout} className="min-w-0 truncate text-muted-foreground">
+      <div ref={root} className="lab-stage">
+        <div className="flex items-center justify-between gap-3 px-4 pt-4 text-[14px] font-medium">
+          <span ref={readout} className="min-w-0 truncate rounded-lg bg-background/70 px-2.5 py-1">
             ready
           </span>
           <button
             type="button"
             disabled={hidden}
             onClick={() => setSent((n) => n + 1)}
-            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-border px-3 hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-45"
+            className="key key-sun h-10 shrink-0 px-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-45"
           >
             <Play aria-hidden className="size-3.5" /> Send request
           </button>

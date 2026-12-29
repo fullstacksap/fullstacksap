@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 const provider =
-  "flex h-11 w-full items-center justify-center gap-2.5 rounded-full border border-border font-mono text-[13.5px] text-muted-foreground opacity-60";
+  "flex h-11 w-full items-center justify-center gap-2.5 rounded-full border border-border text-[14px] text-muted-foreground opacity-60";
 
 /**
  * Boilerplate. No auth is wired up: the buttons are disabled and nothing is
@@ -36,7 +36,7 @@ export default function SignInPage() {
         </div>
         <Link
           href="/guides/sap-basics"
-          className="mt-7 flex h-11 items-center justify-center rounded-full bg-foreground font-mono text-[13.5px] text-background hover:opacity-85"
+          className="mt-7 flex h-11 items-center justify-center rounded-full bg-foreground text-[14px] text-background hover:opacity-85"
         >
           Get started without an account
         </Link>

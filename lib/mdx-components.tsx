@@ -4,18 +4,18 @@ import Link from "next/link";
 import CodeBlock from "@/app/components/mdx/CodeBlock";
 
 const CALLOUT = {
-  tip: { label: "Tip", rule: "border-l-brand" },
-  gotcha: { label: "Gotcha", rule: "border-l-amber-500" },
-  "real-project": { label: "From a real project", rule: "border-l-foreground/40" },
+  tip: { label: "Tip", tone: "tone-mint" },
+  gotcha: { label: "Gotcha", tone: "tone-coral" },
+  "real-project": { label: "From a real project", tone: "tone-sun" },
 } as const;
 
 /** `<Callout type="tip|gotcha|real-project">` — one per screen of text at most. */
 export function Callout({ type = "tip", children }: { type?: keyof typeof CALLOUT; children: ReactNode }) {
   const c = CALLOUT[type] ?? CALLOUT.tip;
   return (
-    <aside className={`my-7 rounded-r-lg border border-l-[3px] border-border bg-card px-5 py-4 ${c.rule}`}>
-      <p className="label mb-2 text-[10.5px] text-dim">{c.label}</p>
-      <div className="callout-body text-[15.5px] leading-relaxed">{children}</div>
+    <aside className={`${c.tone} my-8 rounded-[20px] bg-[color-mix(in_oklab,var(--tone)_18%,var(--card))] px-5 pt-5 pb-5 md:px-6`}>
+      <p className="mb-2 inline-block rounded-lg bg-tone px-2.5 py-1 text-[14px] leading-none font-semibold text-on-tone">{c.label}</p>
+      <div className="callout-body text-[16px] leading-relaxed">{children}</div>
     </aside>
   );
 }
@@ -26,7 +26,7 @@ export function Tcode({ children, title }: { children: ReactNode; title?: string
     <kbd
       title={title}
       aria-label={title ? `transaction ${String(children)}, ${title}` : undefined}
-      className="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[0.85em] font-semibold text-brand"
+      className="rounded-md border border-b-2 border-border bg-card px-1.5 py-0.5 font-mono text-[0.85em] font-semibold text-brand"
     >
       {children}
     </kbd>
@@ -42,7 +42,7 @@ export const mdxComponents: MDXComponents = {
   ol: (props) => <ol className="blog-ol" {...props} />,
   blockquote: (props) => <blockquote className="blog-blockquote" {...props} />,
   code: (props) => <code className="blog-inline-code" {...props} />,
-  pre: (props) => <CodeBlock {...props} />,
+  pre: ({ children }) => <CodeBlock>{children}</CodeBlock>,
   // Wide tables scroll inside their own box instead of pushing the page sideways on phones.
   table: (props) => (
     <div className="my-6 overflow-x-auto" tabIndex={0} role="region" aria-label="Table">

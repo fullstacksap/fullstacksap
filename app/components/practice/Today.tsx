@@ -19,7 +19,7 @@ export default function Today({ challenges }: { challenges: ChallengeMeta[] }) {
         <Level level={c.difficulty} />
         <EngineTag engine={c.engine} />
       </p>
-      <p className="mb-4 font-mono text-[20px] leading-snug font-bold">{c.title}</p>
+      <p className="mb-4 font-heading tracking-[-0.015em] text-[21.5px] leading-snug font-bold">{c.title}</p>
       <Link href={`/practice/${c.slug}`} className={primaryButton}>
         {done ? "Solved. Look again →" : "Solve today's challenge →"}
       </Link>

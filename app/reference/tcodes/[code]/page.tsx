@@ -42,7 +42,7 @@ export default async function TcodePage({ params }: Params) {
     ["In S/4HANA Cloud, or for new work", t.now],
   ];
   return (
-    <main className="pt-24">
+    <main className="pt-20">
       <JsonLd
         data={[
           breadcrumbs([
@@ -54,7 +54,11 @@ export default async function TcodePage({ params }: Params) {
         ]}
       />
       <Section
+        h1
         id="tcode"
+        wears="reference"
+        title={t.code}
+        intro={t.name}
         eyebrow={
           <>
             <Link href="/reference/tcodes" className="text-brand hover:underline">
@@ -64,23 +68,21 @@ export default async function TcodePage({ params }: Params) {
           </>
         }
       >
-        <h1 className="-mt-4 font-mono text-[clamp(32px,6vw,60px)] leading-none font-extrabold break-all text-brand">{t.code}</h1>
-        <p className="mt-3 mb-10 text-[20px] text-muted-foreground">{t.name}</p>
-        <dl className="max-w-3xl divide-y divide-border border-y border-border">
+        <dl className="max-w-4xl divide-y divide-border border-y border-border">
           {rows.map(([k, v]) => (
             <div key={k} className="grid gap-x-8 gap-y-1 py-5 md:grid-cols-[13rem_minmax(0,1fr)]">
-              <dt className="label pt-1 text-dim">{k}</dt>
-              <dd className="text-[16.5px] leading-relaxed">
+              <dt className="pt-0.5 text-[16px] font-semibold">{k}</dt>
+              <dd className="text-[17px] leading-relaxed">
                 <Inline>{v}</Inline>
               </dd>
             </div>
           ))}
           {t.related.length > 0 && (
             <div className="grid gap-x-8 gap-y-1 py-5 md:grid-cols-[13rem_minmax(0,1fr)]">
-              <dt className="label pt-1 text-dim">Used together with</dt>
+              <dt className="pt-0.5 text-[16px] font-semibold">Used together with</dt>
               <dd className="flex flex-wrap gap-2">
                 {t.related.map((r) => (
-                  <Link key={r} href={`/reference/tcodes/${tcodeSlug(r)}`} className="rounded border border-border bg-card px-2 py-1 font-mono text-[14px] font-semibold text-brand hover:border-foreground/30">
+                  <Link key={r} href={`/reference/tcodes/${tcodeSlug(r)}`} className="rounded border border-border bg-card px-2 py-1 text-[14px] font-semibold text-brand hover:border-foreground/30">
                     {r}
                   </Link>
                 ))}
@@ -89,7 +91,7 @@ export default async function TcodePage({ params }: Params) {
           )}
           {lessons.length > 0 && (
             <div className="grid gap-x-8 gap-y-1 py-5 md:grid-cols-[13rem_minmax(0,1fr)]">
-              <dt className="label pt-1 text-dim">In our lessons</dt>
+              <dt className="pt-0.5 text-[16px] font-semibold">In our lessons</dt>
               <dd>
                 <ul className="space-y-1.5">
                   {lessons.map((l) => (

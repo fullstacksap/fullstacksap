@@ -42,7 +42,7 @@ const SECTIONS = [
   { id: "contributors", title: "Contributors" },
 ];
 
-const h2 = "mb-3 font-sans text-[clamp(24px,2.6vw,30px)] font-bold tracking-tight";
+const h2 = "mb-3 text-[clamp(30px,3.6vw,46px)] leading-[1.03] font-extrabold";
 const intro = "mb-10 max-w-3xl text-[17px] leading-[1.7] text-muted-foreground";
 const link = "font-medium text-foreground underline underline-offset-4 hover:text-brand";
 
@@ -56,7 +56,7 @@ function MemberCard({ m }: { m: Member }) {
         height={112}
         className="size-24 rounded-full object-cover"
       />
-      <p className="mt-5 font-sans text-[19px] font-semibold tracking-tight">{m.name}</p>
+      <p className="mt-5 font-heading text-[22px] font-bold tracking-[-0.015em]">{m.name}</p>
       <p className="mt-1 text-[15px] text-muted-foreground">
         {m.role} · Joined {m.joined} · {m.location}
       </p>
@@ -85,7 +85,7 @@ export default function TeamPage() {
       <div className="mx-auto max-w-6xl">
         {/* ── Header ── */}
         <header className="text-center">
-          <h1 className="font-sans text-[clamp(32px,4.4vw,48px)] font-bold tracking-tight">Meet the team</h1>
+          <h1 className="text-[clamp(42px,6.4vw,84px)] leading-[0.95] font-extrabold">Meet the team</h1>
           <p className="mx-auto mt-5 max-w-2xl text-[18px] leading-[1.7] text-muted-foreground">
             fullstackSAP is run by people who want SAP to be easier to learn. Right now that&apos;s a team of one,
             and there&apos;s room for more.
@@ -165,7 +165,7 @@ export default function TeamPage() {
               <span className="grid size-24 place-items-center rounded-full border border-dashed border-border font-sans text-[32px] text-dim">
                 +
               </span>
-              <p className="mt-5 font-sans text-[18px] font-semibold tracking-tight">This could be you</p>
+              <p className="mt-5 font-heading text-[21px] font-bold tracking-[-0.015em]">This could be you</p>
               <p className="mt-1 text-[15px] text-muted-foreground">Start by contributing a lesson fix</p>
             </a>
           </div>

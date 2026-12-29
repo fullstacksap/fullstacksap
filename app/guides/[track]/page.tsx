@@ -3,14 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TRACKS, getTrack } from "@/lib/tracks";
 import { getLessons, isTrackOpen } from "@/lib/guides";
+import { look } from "@/lib/look";
 import Section from "../../components/Section";
-import Upcoming from "../../components/Upcoming";
 import LessonNumber from "../../components/progress/LessonNumber";
 import TrackProgress from "../../components/progress/TrackProgress";
 import JsonLd from "../../components/JsonLd";
 import { ORGANIZATION, absoluteUrl, breadcrumbs, pageMetadata } from "@/lib/seo";
-
-const mono = "font-mono uppercase tracking-[0.14em]";
 
 export const dynamicParams = false;
 
@@ -29,15 +27,28 @@ export async function generateMetadata({ params }: { params: Promise<{ track: st
   });
 }
 
-function LessonRow({ n, title, summary, num }: { n: number; title: string; summary: string; num?: React.ReactNode }) {
-  return (
-    <div className="grid grid-cols-[3rem_minmax(0,1fr)] gap-4 py-5 pr-4 md:pr-32">
-      <span className={`pt-1 text-[12px] text-brand ${mono}`}>{num ?? String(n).padStart(2, "0")}</span>
-      <div>
-        <p className="mb-1 text-lg font-semibold">{title}</p>
-        <p className="text-muted-foreground">{summary}</p>
-      </div>
-    </div>
+type Row = { track: string; slug: string; order: number; title: string; summary: string; minutes?: number };
+
+/** One stop on the path. Without a link it's a lesson that isn't written yet. */
+function Stop({ track, slug, order, title, summary, minutes }: Row) {
+  const live = minutes !== undefined;
+  const body = (
+    <>
+      <LessonNumber track={track} lesson={slug} n={order} live={live} />
+      <span className="min-w-0 flex-1">
+        <span className="block font-heading text-[20px] leading-[1.15] font-bold tracking-[-0.015em] md:text-[23px]">{title}</span>
+        <span className="mt-1.5 block text-[16px] leading-relaxed text-muted-foreground">{summary}</span>
+      </span>
+      <span className="shrink-0 self-center text-[15px] text-dim max-md:hidden">{live ? `${minutes} min` : "on the way"}</span>
+    </>
+  );
+  const box = "flex gap-4 rounded-[22px] border p-4 md:gap-6 md:p-5";
+  return live ? (
+    <Link href={`/guides/${track}/${slug}`} className={`${box} border-border bg-card transition-[translate,border-color] duration-200 hover:translate-x-1.5 hover:border-(--tone) focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none`}>
+      {body}
+    </Link>
+  ) : (
+    <div className={`${box} border-dashed border-border`}>{body}</div>
   );
 }
 
@@ -49,7 +60,7 @@ export default async function TrackPage({ params }: { params: Promise<{ track: s
   const live = lessons.filter((l) => l.live);
 
   return (
-    <main className="pt-24">
+    <main className="pt-20">
       <JsonLd
         data={[
           {
@@ -72,14 +83,16 @@ export default async function TrackPage({ params }: { params: Promise<{ track: s
           ]),
         ]}
       />
-      <Section h1
+      <Section
+        h1
         id="track"
-        eyebrow={t.area}
+        wears={track}
+        eyebrow={`${live.length} lessons, about ${Math.round(live.reduce((n, l) => n + l.readingTime, 0) / 60 * 2) / 2} hours of reading`}
         title={t.title}
         intro={t.description}
         action={
-          <Link href="/guides" className={`text-[11px] text-brand hover:underline ${mono}`}>
-            ← All tracks
+          <Link href="/guides">
+            All paths
           </Link>
         }
       >
@@ -87,28 +100,10 @@ export default async function TrackPage({ params }: { params: Promise<{ track: s
           track={track}
           lessons={live.map((l) => ({ slug: l.slug, title: l.frontmatter.title, order: l.order }))}
         />
-        <ol className="border-t border-border">
+        <ol className={`tone-${look(track).tone} trail space-y-3`}>
           {lessons.map((l) => (
-            <li key={l.slug} className="border-b border-border">
-              {!l.live ? (
-                <Upcoming>
-                  <LessonRow n={l.order} {...l.frontmatter} />
-                </Upcoming>
-              ) : (
-                <Link
-                  href={`/guides/${track}/${l.slug}`}
-                  className="relative block transition-colors hover:bg-card/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                >
-                  <LessonRow
-                    n={l.order}
-                    {...l.frontmatter}
-                    num={<LessonNumber track={track} lesson={l.slug} n={l.order} />}
-                  />
-                  <span className={`absolute top-1/2 right-4 hidden -translate-y-1/2 text-[10.5px] text-dim md:block ${mono}`}>
-                    {l.readingTime} min →
-                  </span>
-                </Link>
-              )}
+            <li key={l.slug}>
+              <Stop track={track} slug={l.slug} order={l.order} title={l.frontmatter.title} summary={l.frontmatter.summary} minutes={l.live ? l.readingTime : undefined} />
             </li>
           ))}
         </ol>

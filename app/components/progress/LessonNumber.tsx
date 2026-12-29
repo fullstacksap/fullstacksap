@@ -2,18 +2,26 @@
 
 import { Check } from "lucide-react";
 import { lessonKey, useProgress } from "@/lib/progress";
+import { cn } from "@/lib/utils";
 
-/** Lesson number in a path list, or a check once the lesson is done. */
-export default function LessonNumber({ track, lesson, n }: { track: string; lesson: string; n: number }) {
+/** The numbered block in front of a lesson. A done lesson has a check instead. */
+export default function LessonNumber({ track, lesson, n, live = true }: { track: string; lesson: string; n: number; live?: boolean }) {
   const done = Boolean(useProgress()[lessonKey(track, lesson)]);
-  const num = String(n).padStart(2, "0");
-  return done ? (
-    <span className="inline-flex items-center gap-1 text-live" title="Done">
-      <Check aria-hidden className="size-3.5" />
-      <span className="sr-only">Done: lesson </span>
-      {num}
+  return (
+    <span
+      className={cn(
+        "relative grid size-12 shrink-0 place-items-center rounded-[14px] font-heading text-[21px] font-extrabold md:size-14 md:text-[24px]",
+        live ? "bg-tone text-on-tone" : "border border-dashed border-border text-dim"
+      )}
+    >
+      {done ? (
+        <>
+          <Check aria-hidden strokeWidth={3} className="size-6" />
+          <span className="sr-only">Done: lesson {n}</span>
+        </>
+      ) : (
+        n
+      )}
     </span>
-  ) : (
-    <span>{num}</span>
   );
 }

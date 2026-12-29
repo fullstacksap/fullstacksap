@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function ProgressPage() {
   return (
-    <main className="pt-24">
+    <main className="pt-20">
       <Section id="progress" h1 eyebrow="Your progress" title="How far you've come." intro="No account, no email. This page reads what your browser remembers.">
         <ProgressBoard
           paths={TRACKS.filter((t) => isTrackOpen(t.slug)).map((t) => ({ slug: t.slug, title: t.title, lessons: getPublishedLessons(t.slug).map((l) => ({ slug: l.slug, title: l.frontmatter.title })) }))}

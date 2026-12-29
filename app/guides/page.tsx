@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/seo";
 import Section from "../components/Section";
 import TrackGrid from "../components/TrackGrid";
 import { TRACKS } from "@/lib/tracks";
-import { getLessons } from "@/lib/guides";
+import { getPublishedLessons } from "@/lib/guides";
 
 export const metadata: Metadata = pageMetadata({
   title: "Guides",
@@ -13,14 +13,15 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default function GuidesPage() {
-  const planned = TRACKS.reduce((n, t) => n + getLessons(t.slug).length, 0);
+  const live = TRACKS.reduce((n, t) => n + getPublishedLessons(t.slug).length, 0);
   return (
-    <main className="pt-24">
-      <Section h1
+    <main className="pt-20">
+      <Section
+        h1
         id="guides"
-        eyebrow={`Curriculum · ${TRACKS.length} tracks · ${planned} lessons planned`}
+        eyebrow={`${TRACKS.length} paths, ${live} lessons`}
         title="Learn SAP in order."
-        intro="Start with SAP Basics, even if you already code. Every later track assumes you know how a company runs on SAP."
+        intro="Start with SAP Basics, even if you already code. Every later path assumes you know how a company runs on SAP."
       >
         <TrackGrid />
       </Section>

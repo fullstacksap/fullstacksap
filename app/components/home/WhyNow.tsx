@@ -44,39 +44,28 @@ const EVENTS: { date: string; what: string; meaning: string; paths: string[]; so
   },
 ];
 
-function PathChip({ slug }: { slug: string }) {
-  const track = getTrack(slug);
-  if (!track) return null;
-  const cls = "label rounded-full border px-2.5 py-1 text-[10px]";
-  return isTrackOpen(slug) ? (
-    <Link href={`/guides/${slug}`} className={`${cls} border-brand/50 text-brand hover:border-brand`}>
-      {track.title} →
-    </Link>
-  ) : (
-    <span className={`${cls} border-border text-dim`}>{track.title} · soon</span>
-  );
-}
+const TONES = ["tone-lilac", "tone-mint", "tone-coral", "tone-sun"];
 
+/** Four pages torn off a calendar. */
 export default function WhyNow() {
   return (
-    <ol className="grid gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-2">
-      {EVENTS.map((e) => (
-        <li key={e.what} className="flex flex-col bg-card p-6">
-          <p className="font-mono text-[13px] font-bold text-brand">{e.date}</p>
-          <p className="mt-3 text-[16px] leading-snug font-semibold">{e.what}</p>
-          <p className="mt-2 text-[14.5px] leading-relaxed text-muted-foreground">{e.meaning}</p>
-          <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
-            {e.paths.map((p) => (
-              <PathChip key={p} slug={p} />
-            ))}
-            <a
-              href={e.source.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="label ml-auto text-[10px] text-dim hover:text-foreground"
-            >
-              Source: {e.source.label} ↗
-            </a>
+    <ol className="grid gap-4 md:grid-cols-2">
+      {EVENTS.map((e, i) => (
+        <li key={e.what} className={`calendar ${TONES[i]}`}>
+          <p className="calendar-date">{e.date}</p>
+          <div className="flex flex-1 flex-col p-6 md:p-7">
+            <h3 className="text-[23px] leading-[1.15] font-bold">{e.what}</h3>
+            <p className="mt-3 text-[16px] leading-relaxed text-muted-foreground">{e.meaning}</p>
+            <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-6 text-[15px]">
+              {e.paths.filter(isTrackOpen).map((p) => (
+                <Link key={p} href={`/guides/${p}`} className="font-semibold text-brand hover:underline">
+                  {getTrack(p)?.title}
+                </Link>
+              ))}
+              <a href={e.source.href} target="_blank" rel="noopener noreferrer" className="ml-auto text-[14px] text-dim hover:text-foreground">
+                Source: {e.source.label} ↗
+              </a>
+            </div>
           </div>
         </li>
       ))}

@@ -1,12 +1,19 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
 import Nav from "./components/Nav";
 import Footer from "./components/Footer";
 import ThemeProvider from "./components/ThemeProvider";
 import { cn } from "@/lib/utils";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { SITE_DESCRIPTION } from "@/lib/seo";
+
+/** Headlines. Its notches look cut with a knife, like the paper town. */
+const display = Bricolage_Grotesque({
+  subsets: ["latin"],
+  axes: ["opsz"],
+  variable: "--font-display",
+});
 
 const mono = JetBrains_Mono({
   subsets: ["latin"],
@@ -31,14 +38,14 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0b" },
-    { media: "(prefers-color-scheme: light)", color: "#fafaf9" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a1024" },
+    { media: "(prefers-color-scheme: light)", color: "#eaf2ff" },
   ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={cn("font-sans", inter.variable, mono.variable)}>
+    <html lang="en" suppressHydrationWarning className={cn("font-sans", inter.variable, mono.variable, display.variable)}>
       <body>
         <ThemeProvider>
           <div className="fss-root">

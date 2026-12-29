@@ -11,7 +11,7 @@ import { markSolved, savedCode, saveCode, usePractice } from "@/lib/practice-sto
 import { checkAbapAnswer, checkOData, checkXPath, type Outcome, type Spec } from "./check-answer";
 import { primaryButton, quietButton } from "./bits";
 
-const CodeEditor = dynamic(() => import("./CodeEditor"), { ssr: false, loading: () => <p className="p-4 font-mono text-[13px] text-dim">Loading the editor…</p> });
+const CodeEditor = dynamic(() => import("./CodeEditor"), { ssr: false, loading: () => <p className="p-4 text-[14px] text-dim">Loading the editor…</p> });
 
 type Props = {
   slug: string;
@@ -70,7 +70,7 @@ export default function Workspace({ slug, spec, starter, file, header, problem, 
                 tabIndex={tab === t.id ? 0 : -1}
                 onClick={() => setTab(t.id)}
                 className={cn(
-                  "shrink-0 border-b-2 border-transparent py-2.5 font-mono text-[13px] text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                  "shrink-0 border-b-2 border-transparent py-2.5 text-[14px] text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                   tab === t.id && "border-foreground text-foreground"
                 )}
               >
@@ -197,9 +197,9 @@ function Answer({ slug, spec, starter, file, solved, why, next }: Pick<Props, "s
   return (
     <>
       <div className="flex items-center gap-3 border-b border-border px-4 py-2.5">
-        <span className="label min-w-0 truncate text-[10.5px] text-dim">{file}</span>
+        <span className="label min-w-0 truncate text-[13px] text-dim">{file}</span>
         {solved && (
-          <span className="inline-flex items-center gap-1 font-mono text-[12px] text-live">
+          <span className="inline-flex items-center gap-1 text-[14px] text-live">
             <Check aria-hidden className="size-3.5" /> Solved
           </span>
         )}
@@ -226,19 +226,19 @@ function Answer({ slug, spec, starter, file, solved, why, next }: Pick<Props, "s
 
       <div aria-live="polite" className={cn("min-h-[180px] overflow-y-auto border-t border-border px-4 py-4", isAbap ? "lg:flex-[2]" : "lg:flex-1")}>
         {!outcome && (
-          <p className="font-mono text-[13px] text-dim">
+          <p className="text-[14px] text-dim">
             Press Run, or <kbd>Ctrl</kbd> + <kbd>Enter</kbd> (<kbd>⌘</kbd> on a Mac). Your code runs in this browser. Nothing is sent anywhere.
           </p>
         )}
         {outcome?.error && (
-          <p className="mb-4 flex gap-2 font-mono text-[13px] leading-relaxed whitespace-pre-wrap text-destructive">
+          <p className="mb-4 flex gap-2 font-mono text-[13.5px] leading-relaxed whitespace-pre-wrap text-destructive">
             <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
             <span className="min-w-0 break-words">{outcome.error}</span>
           </p>
         )}
         {outcome && outcome.tests.length > 0 && (
           <>
-            <p className={cn("mb-3 font-mono text-[14px] font-bold", all ? "text-live" : "text-foreground")}>
+            <p className={cn("mb-3 font-heading tracking-[-0.015em] text-[15.5px] font-bold", all ? "text-live" : "text-foreground")}>
               {all ? `All ${passed} tests pass.` : `${passed} of ${outcome.tests.length} tests pass.`}
             </p>
             <ul className="space-y-2">
@@ -247,7 +247,7 @@ function Answer({ slug, spec, starter, file, solved, why, next }: Pick<Props, "s
                   <p className="flex items-center gap-2 font-mono text-[13px]">
                     {t.ok ? <Check aria-label="passed" className="size-4 text-live" /> : <X aria-label="failed" className="size-4 text-destructive" />}
                     <span className="min-w-0 truncate">{t.name}</span>
-                    <span className="ml-auto shrink-0 text-[11.5px] text-dim">{t.ms < 1 ? "<1" : Math.round(t.ms)} ms</span>
+                    <span className="ml-auto shrink-0 text-[13.5px] text-dim">{t.ms < 1 ? "<1" : Math.round(t.ms)} ms</span>
                   </p>
                   {!t.ok && (
                     <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 font-mono text-[12.5px]">
@@ -280,7 +280,7 @@ function Answer({ slug, spec, starter, file, solved, why, next }: Pick<Props, "s
         {!isAbap && outcome?.output && (
           <div className="mt-5">
             <p className="label mb-2 text-dim">What your answer returned</p>
-            <pre className="max-h-80 overflow-auto rounded-lg border border-border bg-background p-3 font-mono text-[12.5px] leading-relaxed text-prose">{outcome.output}</pre>
+            <pre className="max-h-80 overflow-auto rounded-lg border border-border bg-background p-3 font-mono text-[13.5px] leading-relaxed text-prose">{outcome.output}</pre>
           </div>
         )}
       </div>

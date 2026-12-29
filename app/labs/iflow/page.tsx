@@ -13,15 +13,16 @@ export const metadata: Metadata = pageMetadata({
   path: "/labs/iflow",
 });
 
-const mono = "font-mono uppercase tracking-[0.14em]";
 const link = "text-brand underline-offset-4 hover:underline";
 
 export default function IflowLabPage() {
   return (
-    <main className="pt-24">
-      <Section h1
+    <main className="pt-20">
+      <Section
+        h1
         id="lab"
-        eyebrow="Lab 02 · goes with Integration Suite · runs in your browser"
+        wears="labs"
+        eyebrow="Goes with Integration Suite"
         title="Break an iFlow."
         intro={
           <>
@@ -31,8 +32,8 @@ export default function IflowLabPage() {
           </>
         }
         action={
-          <Link href="/labs" className={`text-[11px] text-brand hover:underline ${mono}`}>
-            ← All labs
+          <Link href="/labs">
+            All labs
           </Link>
         }
       >

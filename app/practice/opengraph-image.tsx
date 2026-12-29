@@ -5,5 +5,5 @@ export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
 export default function Image() {
-  return ogImage({ eyebrow: "Practice", title: "ABAP that runs in your browser", description: "Challenges with real tests, and an empty editor." });
+  return ogImage({ wears: "practice", eyebrow: "Practice", title: "ABAP that runs in your browser", description: "Challenges with real tests, and an empty editor." });
 }

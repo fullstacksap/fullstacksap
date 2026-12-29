@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 const QUESTIONS: { q: string; a: ReactNode }[] = [
   {
     q: "Do I need access to an SAP system?",
-    a: "Not to start. SAP Basics needs no install, and CAP, Fiori and ABAP basics run on your own laptop. SAP took its BTP and ABAP trials offline in November 2026 and says they return in 2027, with new accounts: old ones aren't restored. Lessons that need a real SAP system say so.",
+    a: "Not to start. ABAP runs on this page. SAP Basics needs no install, and CAP and Fiori run on your own laptop. SAP took its BTP and ABAP trials offline in November 2026 and says they return in 2027, with new accounts: old ones aren't restored. Lessons that need a real SAP system say so.",
   },
   {
     q: "Why learn PI/PO if it's being replaced?",
@@ -39,13 +39,13 @@ export default function Faq() {
       {QUESTIONS.map(({ q, a }) => (
         <li key={q} className="border-b border-border">
           <details className="group py-5">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-[17px] font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-6 font-heading text-[clamp(19px,2vw,25px)] font-bold tracking-[-0.015em] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [&::-webkit-details-marker]:hidden">
               {q}
-              <span aria-hidden className="font-mono text-brand transition-transform group-open:rotate-45">
+              <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent text-[22px] leading-none text-brand transition-transform duration-200 group-open:rotate-45">
                 +
               </span>
             </summary>
-            <div className="mt-3 max-w-3xl text-[16px] leading-relaxed text-muted-foreground">{a}</div>
+            <div className="mt-3 max-w-3xl text-[17px] leading-relaxed text-muted-foreground">{a}</div>
           </details>
         </li>
       ))}
