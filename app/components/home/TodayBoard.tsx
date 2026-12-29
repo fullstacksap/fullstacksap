@@ -35,7 +35,7 @@ export default function TodayBoard({ days }: { days: DaySet[] }) {
       </Panel>
       <Panel caption="Answer" meta={mounted ? q.code : "1 question"}>
         <div className={cn("p-5", !mounted && "invisible")}>
-          <Ask key={q.id} q={q} />
+          <Ask key={q.id} q={q} day={set.day} />
         </div>
       </Panel>
       <Panel caption="Know" meta="1 tcode">
@@ -54,10 +54,10 @@ export default function TodayBoard({ days }: { days: DaySet[] }) {
   );
 }
 
-function Ask({ q }: { q: DailyQuestion }) {
+function Ask({ q, day }: { q: DailyQuestion; day: number }) {
   const [pick, setPick] = useState<number | null>(null);
   // Same order for everybody today, and the right answer isn't always the first.
-  const shift = dayNumber() % q.options.length;
+  const shift = day % q.options.length;
   const options = [...q.options.slice(shift), ...q.options.slice(0, shift)];
   return (
     <>

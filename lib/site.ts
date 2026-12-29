@@ -1,5 +1,9 @@
-/** One place for the public URL, so the sitemap, RSS and canonical links never fall back to a placeholder. */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.fullstacksap.com").replace(/\/$/, "");
+/**
+ * The one public address, for canonical links, the sitemap, RSS and share images.
+ * Not an environment variable on purpose: an old value in the hosting settings once
+ * told search engines that the real site lives somewhere else.
+ */
+export const SITE_URL = "https://www.fullstacksap.com";
 
 export const SITE_NAME = "fullstackSAP";
 
