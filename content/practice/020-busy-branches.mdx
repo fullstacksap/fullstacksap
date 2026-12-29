@@ -1,0 +1,85 @@
+---
+title: "The busy branches"
+engine: abap
+difficulty: medium
+topics: ["ABAP SQL", "GROUP BY"]
+lesson: abap-basics/abap-sql
+---
+
+For each branch, add up the hours of all jobs that aren't `DONE`. Return only the branches with **5 hours or more**, sorted by branch: `HCJB 8,HCKL 9`.
+
+Let the database do the adding.
+
+```abap starter
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS busy
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD busy.
+    TYPES: BEGIN OF ty_total,
+             plant TYPE zhc_job-plant,
+             hours TYPE i,
+           END OF ty_total.
+    DATA totals TYPE STANDARD TABLE OF ty_total WITH EMPTY KEY.
+    DATA lines  TYPE STANDARD TABLE OF string WITH EMPTY KEY.
+
+    " your SELECT … INTO TABLE @totals
+
+    LOOP AT totals INTO DATA(total).
+      APPEND |{ total-plant } { total-hours }| TO lines.
+    ENDLOOP.
+    result = concat_lines_of( table = lines sep = `,` ).
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```abap solution
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS busy
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD busy.
+    TYPES: BEGIN OF ty_total,
+             plant TYPE zhc_job-plant,
+             hours TYPE i,
+           END OF ty_total.
+    DATA totals TYPE STANDARD TABLE OF ty_total WITH EMPTY KEY.
+    DATA lines  TYPE STANDARD TABLE OF string WITH EMPTY KEY.
+
+    SELECT plant, SUM( hours ) AS hours
+      FROM zhc_job
+      WHERE status <> 'DONE'
+      GROUP BY plant
+      HAVING SUM( hours ) >= 5
+      ORDER BY plant
+      INTO TABLE @totals.
+
+    LOOP AT totals INTO DATA(total).
+      APPEND |{ total-plant } { total-hours }| TO lines.
+    ENDLOOP.
+    result = concat_lines_of( table = lines sep = `,` ).
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```json tests
+[
+  {"name": "Today", "code": "WRITE zcl_solution=>busy( ).", "expect": "HCJB 8,HCKL 9,HCSG 9"},
+  {"name": "After a small job", "code": "DATA job TYPE zhc_job. job = VALUE #( job_id = '000091' plant = 'HCPG' status = 'NEW' hours = 3 ). INSERT zhc_job FROM @job. WRITE zcl_solution=>busy( ). DELETE FROM zhc_job WHERE job_id = '000091'.", "expect": "HCJB 8,HCKL 9,HCPG 5,HCSG 9"}
+]
+```
+
+## Hints
+
+- `WHERE` filters rows before adding. `HAVING` filters groups after adding.
+- Every field in the list that isn't inside `SUM( )` belongs in `GROUP BY`.
+
+## Why it matters
+
+You could read all jobs and add them up in ABAP. With 8 jobs nobody notices. With 8 million, you'd move the whole table through the network to get four numbers.

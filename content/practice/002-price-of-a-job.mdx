@@ -1,0 +1,59 @@
+---
+title: "The price of a job"
+engine: abap
+difficulty: easy
+topics: ["arithmetic", "built-in functions"]
+lesson: abap-basics/unit-tests
+---
+
+HomeCrew charges 90 MYR for each hour. Every visit costs at least one hour, also when the technician finds nothing to do.
+
+Return the price for a number of hours.
+
+```abap starter
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS price
+      IMPORTING hours         TYPE i
+      RETURNING VALUE(result) TYPE i.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD price.
+    result = hours * 90.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```abap solution
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS price
+      IMPORTING hours         TYPE i
+      RETURNING VALUE(result) TYPE i.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD price.
+    result = nmax( val1 = hours val2 = 1 ) * 90.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```json tests
+[
+  {"name": "Two hours", "code": "WRITE |{ zcl_solution=>price( 2 ) }|.", "expect": "180"},
+  {"name": "Exactly one", "code": "WRITE |{ zcl_solution=>price( 1 ) }|.", "expect": "90"},
+  {"name": "Nothing to do", "code": "WRITE |{ zcl_solution=>price( 0 ) }|.", "expect": "90"},
+  {"name": "A long day", "code": "WRITE |{ zcl_solution=>price( 8 ) }|.", "expect": "720"}
+]
+```
+
+## Hints
+
+- What should the method return for 0 hours?
+- `nmax( val1 = … val2 = … )` returns the bigger of two numbers. An `IF` works too.
+
+## Why it matters
+
+Put the minimum on the hours and not on the price. If the hourly rate changes next year, the rule "at least one hour" stays right.

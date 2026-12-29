@@ -1,0 +1,97 @@
+---
+title: "Which transport goes first?"
+engine: abap
+difficulty: hard
+topics: ["graphs", "sorting by dependency"]
+lesson: abap-basics/internal-tables
+---
+
+Some transports need others to be imported before them. Return an order that works: every transport comes after all the ones it needs. When several are possible, take the smallest name first.
+
+If they need each other in a circle, return `circle`.
+
+```abap starter
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    TYPES ty_names TYPE STANDARD TABLE OF string WITH EMPTY KEY.
+    TYPES: BEGIN OF ty_need,
+             transport TYPE string,
+             needs     TYPE string,
+           END OF ty_need,
+           ty_needs TYPE STANDARD TABLE OF ty_need WITH EMPTY KEY.
+    CLASS-METHODS order
+      IMPORTING transports    TYPE ty_names
+                needs         TYPE ty_needs
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD order.
+    " your code
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```abap solution
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    TYPES ty_names TYPE STANDARD TABLE OF string WITH EMPTY KEY.
+    TYPES: BEGIN OF ty_need,
+             transport TYPE string,
+             needs     TYPE string,
+           END OF ty_need,
+           ty_needs TYPE STANDARD TABLE OF ty_need WITH EMPTY KEY.
+    CLASS-METHODS order
+      IMPORTING transports    TYPE ty_names
+                needs         TYPE ty_needs
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD order.
+    DATA done TYPE ty_names.
+    DATA next TYPE string.
+    DATA(waiting) = transports.
+    DATA(open) = needs.
+    SORT waiting BY table_line.
+
+    WHILE lines( waiting ) > 0.
+      CLEAR next.
+      LOOP AT waiting INTO DATA(name).
+        READ TABLE open TRANSPORTING NO FIELDS WITH KEY transport = name.
+        IF sy-subrc <> 0.
+          next = name.
+          EXIT.
+        ENDIF.
+      ENDLOOP.
+      IF next IS INITIAL.
+        result = `circle`.
+        RETURN.
+      ENDIF.
+      APPEND next TO done.
+      DELETE waiting WHERE table_line = next.
+      DELETE open WHERE needs = next.
+    ENDWHILE.
+    result = concat_lines_of( table = done sep = `,` ).
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```json tests
+[
+  {"name": "A chain", "code": "WRITE zcl_solution=>order( transports = VALUE #( ( `K3` ) ( `K1` ) ( `K2` ) ) needs = VALUE #( ( transport = `K3` needs = `K2` ) ( transport = `K2` needs = `K1` ) ) ).", "expect": "K1,K2,K3"},
+  {"name": "The other way round", "code": "WRITE zcl_solution=>order( transports = VALUE #( ( `K1` ) ( `K2` ) ( `K3` ) ) needs = VALUE #( ( transport = `K1` needs = `K3` ) ) ).", "expect": "K2,K3,K1"},
+  {"name": "Two needs", "code": "WRITE zcl_solution=>order( transports = VALUE #( ( `K1` ) ( `K2` ) ( `K3` ) ( `K4` ) ) needs = VALUE #( ( transport = `K1` needs = `K4` ) ( transport = `K1` needs = `K3` ) ) ).", "expect": "K2,K3,K4,K1"},
+  {"name": "A circle", "code": "WRITE zcl_solution=>order( transports = VALUE #( ( `K1` ) ( `K2` ) ) needs = VALUE #( ( transport = `K1` needs = `K2` ) ( transport = `K2` needs = `K1` ) ) ).", "expect": "circle"}
+]
+```
+
+## Hints
+
+- Which transports need nothing? Any of them can go first.
+- After one is imported, it's no longer a reason to wait. Remove it from the needs.
+- When some are still waiting and none of them is free, you've found a circle.
+
+## Why it matters
+
+"It works in quality and fails in production" is very often this: the transports were released in one order and imported in another. Basis imports a queue in release order, and that's not always the order you need.

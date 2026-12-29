@@ -1,0 +1,83 @@
+---
+title: "Text for an old form"
+engine: abap
+difficulty: hard
+topics: ["strings", "word wrap"]
+lesson: abap-basics/variables-and-types
+---
+
+An old form has lines of a fixed width. Break a text into lines without cutting words. A word that's longer than the line gets a line of its own and is cut at the width.
+
+Join the lines with `/`. For width 10, `Please call before you come` becomes `Please/call/before you/come`. `Please call` has 11 characters, so it doesn't fit.
+
+```abap starter
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS wrap
+      IMPORTING text          TYPE string
+                width         TYPE i
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD wrap.
+    " your code
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```abap solution
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS wrap
+      IMPORTING text          TYPE string
+                width         TYPE i
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD wrap.
+    DATA lines TYPE STANDARD TABLE OF string WITH EMPTY KEY.
+    DATA line TYPE string.
+
+    SPLIT condense( text ) AT ` ` INTO TABLE DATA(words).
+    LOOP AT words INTO DATA(word).
+      IF line IS NOT INITIAL AND strlen( line ) + 1 + strlen( word ) <= width.
+        line = |{ line } { word }|.
+        CONTINUE.
+      ENDIF.
+      IF line IS NOT INITIAL.
+        APPEND line TO lines.
+      ENDIF.
+      WHILE strlen( word ) > width.
+        APPEND substring( val = word off = 0 len = width ) TO lines.
+        word = substring( val = word off = width ).
+      ENDWHILE.
+      line = word.
+    ENDLOOP.
+    IF line IS NOT INITIAL.
+      APPEND line TO lines.
+    ENDIF.
+    result = concat_lines_of( table = lines sep = `/` ).
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```json tests
+[
+  {"name": "Width 10", "code": "WRITE zcl_solution=>wrap( text = `Please call before you come` width = 10 ).", "expect": "Please/call/before you/come"},
+  {"name": "Fits exactly", "code": "WRITE zcl_solution=>wrap( text = `call Aisyah` width = 11 ).", "expect": "call Aisyah"},
+  {"name": "A very long word", "code": "WRITE zcl_solution=>wrap( text = `see ABCDEFGHIJKL now` width = 5 ).", "expect": "see/ABCDE/FGHIJ/KL/now"},
+  {"name": "Empty", "code": "WRITE |[{ zcl_solution=>wrap( text = `` width = 10 ) }]|.", "expect": "[]"}
+]
+```
+
+## Hints
+
+- Split the text into words and build one line at a time.
+- Before you add a word, count: the line, one space, the word.
+- Don't forget the last line after the loop.
+
+## Why it matters
+
+SAPscript and Smart Forms still print letters in many companies, and long texts are stored in lines of 132 characters. Somebody has to break them. Now you know why the last line goes missing so often.

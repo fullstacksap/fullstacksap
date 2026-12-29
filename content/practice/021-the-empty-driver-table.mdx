@@ -1,0 +1,94 @@
+---
+title: "The report that listed everything"
+engine: abap
+difficulty: medium
+topics: ["ABAP SQL", "FOR ALL ENTRIES"]
+lesson: abap-basics/abap-sql
+---
+
+This method should return the spare parts for the given jobs. When the list of jobs is **empty**, it returns every part in the database.
+
+Find out why, and fix it. For no jobs, return an empty string.
+
+```abap starter
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    TYPES: BEGIN OF ty_job,
+             job_id TYPE zhc_job-job_id,
+           END OF ty_job,
+           ty_jobs TYPE STANDARD TABLE OF ty_job WITH EMPTY KEY.
+    CLASS-METHODS parts_for
+      IMPORTING jobs          TYPE ty_jobs
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD parts_for.
+    DATA parts TYPE STANDARD TABLE OF zhc_part WITH EMPTY KEY.
+    DATA lines TYPE STANDARD TABLE OF string WITH EMPTY KEY.
+
+    SELECT * FROM zhc_part
+      FOR ALL ENTRIES IN @jobs
+      WHERE job_id = @jobs-job_id
+      INTO TABLE @parts.
+
+    SORT parts BY job_id item.
+    LOOP AT parts INTO DATA(part).
+      APPEND |{ part-part }| TO lines.
+    ENDLOOP.
+    result = concat_lines_of( table = lines sep = `,` ).
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```abap solution
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    TYPES: BEGIN OF ty_job,
+             job_id TYPE zhc_job-job_id,
+           END OF ty_job,
+           ty_jobs TYPE STANDARD TABLE OF ty_job WITH EMPTY KEY.
+    CLASS-METHODS parts_for
+      IMPORTING jobs          TYPE ty_jobs
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD parts_for.
+    DATA parts TYPE STANDARD TABLE OF zhc_part WITH EMPTY KEY.
+    DATA lines TYPE STANDARD TABLE OF string WITH EMPTY KEY.
+
+    IF jobs IS INITIAL.
+      RETURN.
+    ENDIF.
+
+    SELECT * FROM zhc_part
+      FOR ALL ENTRIES IN @jobs
+      WHERE job_id = @jobs-job_id
+      INTO TABLE @parts.
+
+    SORT parts BY job_id item.
+    LOOP AT parts INTO DATA(part).
+      APPEND |{ part-part }| TO lines.
+    ENDLOOP.
+    result = concat_lines_of( table = lines sep = `,` ).
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```json tests
+[
+  {"name": "One job", "code": "WRITE zcl_solution=>parts_for( VALUE #( ( job_id = '000008' ) ) ).", "expect": "PIPE-15MM,VALVE"},
+  {"name": "Two jobs", "code": "WRITE zcl_solution=>parts_for( VALUE #( ( job_id = '000001' ) ( job_id = '000002' ) ) ).", "expect": "PIPE-15MM,TAPE,FILTER"},
+  {"name": "No jobs", "code": "WRITE |[{ zcl_solution=>parts_for( VALUE #( ) ) }]|.", "expect": "[]"}
+]
+```
+
+## Hints
+
+- Run it first and look at the third test.
+- With an empty driver table, `FOR ALL ENTRIES` drops the whole `WHERE`.
+
+## Why it matters
+
+This is the most expensive line of code that ABAP allows. With an empty table, SAP reads *everything*, across all rows, and the report shows data that nobody asked for. Check the table before each `FOR ALL ENTRIES`. In new code, use a join.

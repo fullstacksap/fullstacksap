@@ -1,0 +1,84 @@
+---
+title: "Hours for each technician"
+engine: abap
+difficulty: medium
+topics: ["internal tables", "COLLECT", "grouping"]
+lesson: abap-basics/totals-and-groups
+---
+
+Add up the hours for each technician. Return one line for each, sorted by name, joined with a comma: `Faizal 6,Kumar 5`.
+
+Leave out jobs without a technician.
+
+```abap starter
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    TYPES: BEGIN OF ty_job,
+             technician TYPE string,
+             hours      TYPE i,
+           END OF ty_job,
+           ty_jobs TYPE STANDARD TABLE OF ty_job WITH EMPTY KEY.
+    CLASS-METHODS totals
+      IMPORTING jobs          TYPE ty_jobs
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD totals.
+    " your code
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```abap solution
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    TYPES: BEGIN OF ty_job,
+             technician TYPE string,
+             hours      TYPE i,
+           END OF ty_job,
+           ty_jobs TYPE STANDARD TABLE OF ty_job WITH EMPTY KEY.
+    CLASS-METHODS totals
+      IMPORTING jobs          TYPE ty_jobs
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD totals.
+    DATA sums TYPE SORTED TABLE OF ty_job WITH UNIQUE KEY technician.
+    DATA lines TYPE STANDARD TABLE OF string WITH EMPTY KEY.
+
+    LOOP AT jobs INTO DATA(job) WHERE technician IS NOT INITIAL.
+      READ TABLE sums ASSIGNING FIELD-SYMBOL(<sum>) WITH TABLE KEY technician = job-technician.
+      IF sy-subrc = 0.
+        <sum>-hours = <sum>-hours + job-hours.
+      ELSE.
+        INSERT job INTO TABLE sums.
+      ENDIF.
+    ENDLOOP.
+
+    LOOP AT sums INTO DATA(sum).
+      APPEND |{ sum-technician } { sum-hours }| TO lines.
+    ENDLOOP.
+    result = concat_lines_of( table = lines sep = `,` ).
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```json tests
+[
+  {"name": "Two technicians", "code": "WRITE zcl_solution=>totals( VALUE #( ( technician = `Kumar` hours = 3 ) ( technician = `Faizal` hours = 2 ) ( technician = `Kumar` hours = 2 ) ( technician = `Faizal` hours = 4 ) ) ).", "expect": "Faizal 6,Kumar 5"},
+  {"name": "Nobody assigned", "code": "WRITE zcl_solution=>totals( VALUE #( ( technician = `` hours = 8 ) ( technician = `Hafiz` hours = 1 ) ) ).", "expect": "Hafiz 1"},
+  {"name": "Empty", "code": "WRITE |[{ zcl_solution=>totals( VALUE #( ) ) }]|.", "expect": "[]"}
+]
+```
+
+## Hints
+
+- Keep a second table with one row for each technician. A `SORTED TABLE … WITH UNIQUE KEY technician` stays in order by itself.
+- Read the technician's row with `ASSIGNING FIELD-SYMBOL(<sum>)`, and you can change it in place.
+- `COLLECT` does the adding for you, if all other fields are part of the key.
+
+## Why it matters
+
+You can also write `LOOP AT … GROUP BY`. Know both: the loop with a second table is what you'll find in twenty years of existing code.

@@ -1,0 +1,22 @@
+---
+title: "Jobs that used a filter"
+engine: odata
+difficulty: hard
+topics: ["lambda", "any"]
+lesson: fiori/odata-binding
+---
+
+Find the jobs that used at least one spare part `FILTER`. Return only `jobID`.
+
+```odata solution
+Jobs?$filter=parts/any(p:p/part eq 'FILTER')&$select=jobID
+```
+
+## Hints
+
+- `parts` is a list, so you can't write `parts/part eq …`.
+- `any(p: … )` reads: is there any `p` for which this is true? Inside, write `p/part`.
+
+## Why it matters
+
+`any` turns into an `EXISTS` in the database. Its brother `all` has a surprise: a job with *no* parts at all passes every `all`, because there's none that breaks the rule.

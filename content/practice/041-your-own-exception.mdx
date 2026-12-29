@@ -1,0 +1,65 @@
+---
+title: "An exception with a message"
+engine: abap
+difficulty: medium
+topics: ["classes", "exceptions"]
+lesson: abap-basics/exceptions
+---
+
+A booking for a date in the past must be refused. Raise the exception `cx_sy_range_out_of_bounds` when the date is before today, and return `ok` otherwise.
+
+The caller decides what to show. Your method only raises.
+
+```abap starter
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS book
+      IMPORTING day           TYPE d
+                today         TYPE d
+      RETURNING VALUE(result) TYPE string
+      RAISING   cx_sy_range_out_of_bounds.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD book.
+    result = `ok`.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```abap solution
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS book
+      IMPORTING day           TYPE d
+                today         TYPE d
+      RETURNING VALUE(result) TYPE string
+      RAISING   cx_sy_range_out_of_bounds.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD book.
+    IF day < today.
+      RAISE EXCEPTION TYPE cx_sy_range_out_of_bounds.
+    ENDIF.
+    result = `ok`.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```json tests
+[
+  {"name": "Next week", "code": "WRITE zcl_solution=>book( day = '20270112' today = '20270105' ).", "expect": "ok"},
+  {"name": "Today", "code": "WRITE zcl_solution=>book( day = '20270105' today = '20270105' ).", "expect": "ok"},
+  {"name": "Yesterday", "code": "TRY. WRITE zcl_solution=>book( day = '20270104' today = '20270105' ). CATCH cx_sy_range_out_of_bounds. WRITE 'refused'. ENDTRY.", "expect": "refused"}
+]
+```
+
+## Hints
+
+- `RAISE EXCEPTION TYPE …` stops the method at once.
+- Dates of type `D` compare in the right order: `day < today`.
+
+## Why it matters
+
+In a real project you'd write your own class, for example `zcx_booking_refused`, that inherits from `cx_static_check`. Then the compiler reminds every caller to handle it. An error text in the return value reminds nobody.

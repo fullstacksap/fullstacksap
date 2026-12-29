@@ -1,0 +1,82 @@
+---
+title: "Who gets a call?"
+engine: abap
+difficulty: easy
+topics: ["IF", "MOD"]
+lesson: abap-basics/if-case-and-loops
+---
+
+The office calls customers after a visit. For job numbers from 1 to `last`, write one line each:
+
+- every 3rd job: `Call`
+- every 5th job: `Mail`
+- every job that is both: `Call and mail`
+- all others: the job number
+
+Join the lines with a comma and no spaces. For 5: `1,2,Call,4,Mail`
+
+```abap starter
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS plan
+      IMPORTING last          TYPE i
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD plan.
+    DO last TIMES.
+      " sy-index counts from 1
+    ENDDO.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```abap solution
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS plan
+      IMPORTING last          TYPE i
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD plan.
+    DATA line TYPE string.
+    DO last TIMES.
+      IF sy-index MOD 15 = 0.
+        line = `Call and mail`.
+      ELSEIF sy-index MOD 3 = 0.
+        line = `Call`.
+      ELSEIF sy-index MOD 5 = 0.
+        line = `Mail`.
+      ELSE.
+        line = |{ sy-index }|.
+      ENDIF.
+      IF result IS INITIAL.
+        result = line.
+      ELSE.
+        result = |{ result },{ line }|.
+      ENDIF.
+    ENDDO.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```json tests
+[
+  {"name": "Five jobs", "code": "WRITE zcl_solution=>plan( 5 ).", "expect": "1,2,Call,4,Mail"},
+  {"name": "One job", "code": "WRITE zcl_solution=>plan( 1 ).", "expect": "1"},
+  {"name": "Fifteen jobs", "code": "WRITE zcl_solution=>plan( 15 ).", "expect": "1,2,Call,4,Mail,Call,7,8,Call,Mail,11,Call,13,14,Call and mail"},
+  {"name": "No jobs", "code": "WRITE |[{ zcl_solution=>plan( 0 ) }]|.", "expect": "[]"}
+]
+```
+
+## Hints
+
+- `7 MOD 3` is 1: what's left after dividing.
+- Check the case "both" first. If you check `Call` first, 15 never gets there.
+
+## Why it matters
+
+You've met FizzBuzz, dressed for the office. The order of the branches is the whole problem, and the same mistake sits in a lot of real pricing code: the special case comes after the general one and never runs.

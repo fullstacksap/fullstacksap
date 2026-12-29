@@ -1,0 +1,68 @@
+---
+title: "How many jobs are new?"
+engine: abap
+difficulty: easy
+topics: ["internal tables", "REDUCE"]
+lesson: abap-basics/internal-tables
+---
+
+You get a table of jobs. Return how many have the status `NEW`.
+
+```abap starter
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    TYPES: BEGIN OF ty_job,
+             id     TYPE i,
+             status TYPE string,
+           END OF ty_job,
+           ty_jobs TYPE STANDARD TABLE OF ty_job WITH EMPTY KEY.
+    CLASS-METHODS count_new
+      IMPORTING jobs          TYPE ty_jobs
+      RETURNING VALUE(result) TYPE i.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD count_new.
+    " your code
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```abap solution
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    TYPES: BEGIN OF ty_job,
+             id     TYPE i,
+             status TYPE string,
+           END OF ty_job,
+           ty_jobs TYPE STANDARD TABLE OF ty_job WITH EMPTY KEY.
+    CLASS-METHODS count_new
+      IMPORTING jobs          TYPE ty_jobs
+      RETURNING VALUE(result) TYPE i.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD count_new.
+    LOOP AT jobs TRANSPORTING NO FIELDS WHERE status = `NEW`.
+      result = result + 1.
+    ENDLOOP.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```json tests
+[
+  {"name": "Two of three", "code": "WRITE |{ zcl_solution=>count_new( VALUE #( ( id = 1 status = `NEW` ) ( id = 2 status = `DONE` ) ( id = 3 status = `NEW` ) ) ) }|.", "expect": "2"},
+  {"name": "None", "code": "WRITE |{ zcl_solution=>count_new( VALUE #( ( id = 1 status = `DONE` ) ) ) }|.", "expect": "0"},
+  {"name": "Empty table", "code": "WRITE |{ zcl_solution=>count_new( VALUE #( ) ) }|.", "expect": "0"}
+]
+```
+
+## Hints
+
+- `LOOP AT jobs INTO DATA(job) WHERE status = 'NEW'.` visits only the rows you want.
+- You don't need the content of the rows. `TRANSPORTING NO FIELDS` says so.
+
+## Why it matters
+
+`TRANSPORTING NO FIELDS` skips copying each row. It doesn't matter with 3 jobs. It does with 300,000.

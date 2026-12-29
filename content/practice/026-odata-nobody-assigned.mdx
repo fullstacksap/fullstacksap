@@ -1,0 +1,23 @@
+---
+title: "Jobs without a technician"
+engine: odata
+difficulty: medium
+topics: ["null", "dates"]
+lesson: fiori/list-report
+---
+
+Which jobs due on or before 6 January 2027 have nobody assigned? Return all fields.
+
+```odata solution
+Jobs?$filter=techID eq null and dueDate le 2027-01-06
+```
+
+## Hints
+
+- "No value" is `null`, without quotes.
+- Dates have no quotes either: `2027-01-06`.
+- "On or before" is `le`.
+
+## Why it matters
+
+In ABAP, empty and "no value" look the same. In OData they don't: `techID eq ''` and `techID eq null` are two questions. If a filter finds nothing and you're sure there's data, try the other one.

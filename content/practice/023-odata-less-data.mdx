@@ -1,0 +1,22 @@
+---
+title: "Three columns are enough"
+engine: odata
+difficulty: easy
+topics: ["$select", "$orderby"]
+lesson: fiori/odata-binding
+---
+
+Show all jobs with the longest first. The screen needs only `jobID`, `trade` and `hours`, in that order. When two jobs have the same hours, the lower job number comes first.
+
+```odata solution
+Jobs?$select=jobID,trade,hours&$orderby=hours desc,jobID
+```
+
+## Hints
+
+- `$select` lists the columns, `$orderby` the order. Join the two with `&`.
+- `desc` means highest first. After a comma you can name a second field.
+
+## Why it matters
+
+In a table with 200 fields, `$select` is often the difference between a fast app and a slow one. Fiori elements writes it for you. In freestyle UI5, `autoExpandSelect` does.

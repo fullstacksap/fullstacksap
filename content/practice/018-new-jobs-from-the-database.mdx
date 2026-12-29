@@ -1,0 +1,69 @@
+---
+title: "The new jobs"
+engine: abap
+difficulty: medium
+topics: ["ABAP SQL"]
+lesson: abap-basics/abap-sql
+---
+
+Read the numbers of all jobs with status `NEW` from the table `ZHC_JOB`, sorted by due date and then by job number. Join them with a comma.
+
+The table is under **Data**, next to the task.
+
+```abap starter
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS new_jobs
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD new_jobs.
+    SELECT job_id
+      FROM zhc_job
+      INTO TABLE @DATA(jobs).
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```abap solution
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS new_jobs
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD new_jobs.
+    DATA lines TYPE STANDARD TABLE OF string WITH EMPTY KEY.
+
+    SELECT job_id
+      FROM zhc_job
+      WHERE status = 'NEW'
+      ORDER BY due_date, job_id
+      INTO TABLE @DATA(jobs).
+
+    LOOP AT jobs INTO DATA(job).
+      APPEND |{ job-job_id }| TO lines.
+    ENDLOOP.
+    result = concat_lines_of( table = lines sep = `,` ).
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```json tests
+[
+  {"name": "Two new jobs", "code": "WRITE zcl_solution=>new_jobs( ).", "expect": "000003,000006"},
+  {"name": "After one more", "code": "DATA job TYPE zhc_job. job = VALUE #( job_id = '000090' trade = 'PLUMBING' status = 'NEW' due_date = '20270102' ). INSERT zhc_job FROM @job. WRITE zcl_solution=>new_jobs( ). DELETE FROM zhc_job WHERE job_id = '000090'.", "expect": "000090,000003,000006"}
+]
+```
+
+## Hints
+
+- `WHERE status = 'NEW'` comes after `FROM`, and `INTO` comes last.
+- `ORDER BY due_date, job_id` needs the comma.
+- `jobs` has rows with one field. Use `job-job_id`.
+
+## Why it matters
+
+Without `ORDER BY`, the database returns the rows in any order it likes. It'll look sorted for years, until someone adds an index.

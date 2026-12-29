@@ -1,0 +1,71 @@
+---
+title: "A counter that remembers"
+engine: abap
+difficulty: medium
+topics: ["classes", "instance attributes"]
+lesson: abap-basics/classes
+---
+
+Write a class for job numbers. Each call of `next( )` returns the next number, starting after the number given to the constructor.
+
+Two counters must not disturb each other.
+
+```abap starter
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    METHODS constructor
+      IMPORTING last TYPE i DEFAULT 0.
+    METHODS next
+      RETURNING VALUE(result) TYPE i.
+  PRIVATE SECTION.
+    CLASS-DATA current TYPE i.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD constructor.
+    current = last.
+  ENDMETHOD.
+  METHOD next.
+    result = current.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```abap solution
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    METHODS constructor
+      IMPORTING last TYPE i DEFAULT 0.
+    METHODS next
+      RETURNING VALUE(result) TYPE i.
+  PRIVATE SECTION.
+    DATA current TYPE i.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD constructor.
+    current = last.
+  ENDMETHOD.
+  METHOD next.
+    current = current + 1.
+    result = current.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```json tests
+[
+  {"name": "Starts at one", "code": "DATA(c) = NEW zcl_solution( ). WRITE |{ c->next( ) }|.", "expect": "1"},
+  {"name": "Counts on", "code": "DATA(c) = NEW zcl_solution( 41 ). c->next( ). WRITE |{ c->next( ) }|.", "expect": "43"},
+  {"name": "Two counters", "code": "DATA(a) = NEW zcl_solution( 100 ). DATA(b) = NEW zcl_solution( 7 ). a->next( ). b->next( ). WRITE |{ a->next( ) } { b->next( ) }|.", "expect": "102 9"}
+]
+```
+
+## Hints
+
+- The third test fails even when the counting is right. What's the difference between `CLASS-DATA` and `DATA`?
+- `CLASS-DATA` exists once for the whole class. `DATA` exists once for each object.
+
+## Why it matters
+
+In a real system, two users work in two sessions, and neither of these would be safe. SAP has **number ranges** (`SNRO`) for that. This class is fine for numbering lines inside one document.

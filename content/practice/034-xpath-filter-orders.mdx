@@ -1,0 +1,37 @@
+---
+title: "Only the big ones"
+engine: xpath
+difficulty: medium
+topics: ["conditions"]
+lesson: integration-suite/iflow-anatomy
+---
+
+Select the orders with **more than 4 hours**.
+
+```xml orders
+<Orders>
+  <Order id="7001"><Trade>AIRCON</Trade><Hours>3</Hours></Order>
+  <Order id="7002"><Trade>PLUMBING</Trade><Hours>10</Hours></Order>
+  <Order id="7003"><Trade>AIRCON</Trade><Hours>8</Hours></Order>
+</Orders>
+```
+
+```xml edge
+<Orders>
+  <Order id="7030"><Trade>AIRCON</Trade><Hours>4</Hours></Order>
+  <Order id="7031"><Trade>AIRCON</Trade><Hours>5</Hours></Order>
+</Orders>
+```
+
+```xpath solution
+/Orders/Order[Hours > 4]
+```
+
+## Hints
+
+- A condition goes in square brackets behind the element it's about.
+- Inside the brackets you're already at the order: write `Hours`, not `/Orders/Order/Hours`.
+
+## Why it matters
+
+Compare with a number, not with text. `Hours > '4'` compares letters, and then `10` is smaller than `4`.

@@ -1,0 +1,22 @@
+---
+title: "The first page"
+engine: odata
+difficulty: easy
+topics: ["$top", "$skip", "$count"]
+lesson: fiori/odata-binding
+---
+
+A list shows three jobs on each page, sorted by `jobID`. Fetch the **second** page, and also ask for the total number of jobs.
+
+```odata solution
+Jobs?$orderby=jobID&$skip=3&$top=3&$count=true
+```
+
+## Hints
+
+- Skip the first page, then take three.
+- `$count=true` adds the total to the answer, no matter how many rows you take.
+
+## Why it matters
+
+Without `$orderby`, the pages can overlap: the database is free to return another order each time, and one job shows up twice while another never does.

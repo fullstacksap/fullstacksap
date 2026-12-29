@@ -1,0 +1,22 @@
+---
+title: "Only the new jobs"
+engine: odata
+difficulty: easy
+topics: ["$filter"]
+lesson: fiori/odata-binding
+---
+
+Nadia's list should show only the jobs with status `NEW`. Write the query.
+
+```odata solution
+Jobs?$filter=status eq 'NEW'
+```
+
+## Hints
+
+- The entity set is `Jobs`, with a capital J.
+- OData has no `=` in a filter. It's `eq`, and text goes in single quotes.
+
+## Why it matters
+
+You'll read queries like this in the Network tab of every Fiori app. The filter runs in the database, so ten jobs travel to the phone and not ten thousand.

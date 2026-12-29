@@ -1,0 +1,65 @@
+---
+title: "Who's free?"
+engine: abap
+difficulty: medium
+topics: ["ABAP SQL", "subqueries"]
+lesson: abap-basics/abap-sql
+---
+
+Return the names of the technicians who have **no open job** (open means: not `DONE`), sorted by name and joined with a comma.
+
+```abap starter
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS free
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD free.
+    " your code
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```abap solution
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS free
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD free.
+    DATA lines TYPE STANDARD TABLE OF string WITH EMPTY KEY.
+
+    SELECT tech_id, name FROM zhc_tech ORDER BY name INTO TABLE @DATA(techs).
+    SELECT tech_id FROM zhc_job WHERE status <> 'DONE' INTO TABLE @DATA(busy).
+    SORT busy BY tech_id.
+
+    LOOP AT techs INTO DATA(tech).
+      READ TABLE busy TRANSPORTING NO FIELDS WITH KEY tech_id = tech-tech_id BINARY SEARCH.
+      IF sy-subrc <> 0.
+        APPEND |{ tech-name }| TO lines.
+      ENDIF.
+    ENDLOOP.
+    result = concat_lines_of( table = lines sep = `,` ).
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```json tests
+[
+  {"name": "Today", "code": "WRITE zcl_solution=>free( ).", "expect": "Hafiz"},
+  {"name": "When Mei Ling is done", "code": "UPDATE zhc_job SET status = 'DONE' WHERE job_id = '000008'. WRITE zcl_solution=>free( ). UPDATE zhc_job SET status = 'ASSIGNED' WHERE job_id = '000008'.", "expect": "Hafiz,Mei Ling"}
+]
+```
+
+## Hints
+
+- Technician T03 has one job that's done and one that isn't. Is she free?
+- One way: read all technicians and all busy ones, and compare. Another: `WHERE NOT EXISTS ( SELECT … )`.
+
+## Why it matters
+
+"Technicians with a job that's `DONE`" and "technicians without an open job" sound alike and aren't. Say the question out loud before you write the `WHERE`.

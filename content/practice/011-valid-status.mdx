@@ -1,0 +1,71 @@
+---
+title: "What may a job do next?"
+engine: abap
+difficulty: easy
+topics: ["CASE"]
+lesson: abap-basics/if-case-and-loops
+---
+
+A job moves from `NEW` to `ASSIGNED` to `IN_PROGRESS` to `DONE`. A job that's `NEW` or `ASSIGNED` can also become `CANCELLED`. Nothing else is allowed.
+
+Return `X` when the move is allowed and a space when it isn't, using `abap_true` and `abap_false`.
+
+```abap starter
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS allowed
+      IMPORTING from          TYPE string
+                to            TYPE string
+      RETURNING VALUE(result) TYPE abap_bool.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD allowed.
+    result = abap_false.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```abap solution
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS allowed
+      IMPORTING from          TYPE string
+                to            TYPE string
+      RETURNING VALUE(result) TYPE abap_bool.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD allowed.
+    CASE from.
+      WHEN `NEW`.
+        result = xsdbool( to = `ASSIGNED` OR to = `CANCELLED` ).
+      WHEN `ASSIGNED`.
+        result = xsdbool( to = `IN_PROGRESS` OR to = `CANCELLED` ).
+      WHEN `IN_PROGRESS`.
+        result = xsdbool( to = `DONE` ).
+      WHEN OTHERS.
+        result = abap_false.
+    ENDCASE.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```json tests
+[
+  {"name": "Assign a new job", "code": "WRITE |[{ zcl_solution=>allowed( from = `NEW` to = `ASSIGNED` ) }]|.", "expect": "[X]"},
+  {"name": "Skip a step", "code": "WRITE |[{ zcl_solution=>allowed( from = `NEW` to = `DONE` ) }]|.", "expect": "[]"},
+  {"name": "Cancel in time", "code": "WRITE |[{ zcl_solution=>allowed( from = `ASSIGNED` to = `CANCELLED` ) }]|.", "expect": "[X]"},
+  {"name": "Cancel too late", "code": "WRITE |[{ zcl_solution=>allowed( from = `IN_PROGRESS` to = `CANCELLED` ) }]|.", "expect": "[]"},
+  {"name": "Reopen", "code": "WRITE |[{ zcl_solution=>allowed( from = `DONE` to = `NEW` ) }]|.", "expect": "[]"}
+]
+```
+
+## Hints
+
+- `CASE from. WHEN 'NEW'. …` reads better than a long `IF`.
+- `xsdbool( condition )` turns a condition into `abap_true` or `abap_false`.
+
+## Why it matters
+
+List what's allowed and refuse the rest. If you list what's forbidden, the first new status somebody adds is allowed everywhere.

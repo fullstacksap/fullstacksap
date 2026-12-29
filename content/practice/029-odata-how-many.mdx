@@ -1,0 +1,22 @@
+---
+title: "Just the number"
+engine: odata
+difficulty: medium
+topics: ["$count path"]
+lesson: fiori/odata-binding
+---
+
+A tile on the launchpad shows how many plumbing jobs aren't `DONE`. Fetch only the number, not the jobs.
+
+```odata solution
+Jobs/$count?$filter=trade eq 'PLUMBING' and status ne 'DONE'
+```
+
+## Hints
+
+- `$count` can be the last part of the path: `Jobs/$count`.
+- The filter stays behind the question mark.
+
+## Why it matters
+
+Tiles on the Fiori launchpad do exactly this, for every user, every few minutes. Fetching all jobs to count them is how a launchpad becomes slow.

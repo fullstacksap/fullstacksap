@@ -1,0 +1,71 @@
+---
+title: "The longest job"
+engine: abap
+difficulty: easy
+topics: ["internal tables", "SORT"]
+lesson: abap-basics/internal-tables
+---
+
+Return the number of the job with the most hours. If two jobs have the same hours, return the one with the lower number. For an empty table, return 0.
+
+```abap starter
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    TYPES: BEGIN OF ty_job,
+             id    TYPE i,
+             hours TYPE i,
+           END OF ty_job,
+           ty_jobs TYPE STANDARD TABLE OF ty_job WITH EMPTY KEY.
+    CLASS-METHODS longest
+      IMPORTING jobs          TYPE ty_jobs
+      RETURNING VALUE(result) TYPE i.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD longest.
+    " your code
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```abap solution
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    TYPES: BEGIN OF ty_job,
+             id    TYPE i,
+             hours TYPE i,
+           END OF ty_job,
+           ty_jobs TYPE STANDARD TABLE OF ty_job WITH EMPTY KEY.
+    CLASS-METHODS longest
+      IMPORTING jobs          TYPE ty_jobs
+      RETURNING VALUE(result) TYPE i.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD longest.
+    DATA(sorted) = jobs.
+    SORT sorted BY hours DESCENDING id ASCENDING.
+    READ TABLE sorted INDEX 1 INTO DATA(first).
+    result = first-id.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```json tests
+[
+  {"name": "One winner", "code": "WRITE |{ zcl_solution=>longest( VALUE #( ( id = 1 hours = 2 ) ( id = 2 hours = 6 ) ( id = 3 hours = 4 ) ) ) }|.", "expect": "2"},
+  {"name": "A tie", "code": "WRITE |{ zcl_solution=>longest( VALUE #( ( id = 9 hours = 6 ) ( id = 4 hours = 6 ) ( id = 5 hours = 1 ) ) ) }|.", "expect": "4"},
+  {"name": "Empty", "code": "WRITE |{ zcl_solution=>longest( VALUE #( ) ) }|.", "expect": "0"},
+  {"name": "Zero hours", "code": "WRITE |{ zcl_solution=>longest( VALUE #( ( id = 8 hours = 0 ) ( id = 7 hours = 0 ) ) ) }|.", "expect": "7"}
+]
+```
+
+## Hints
+
+- `jobs` is an importing parameter, so you can't sort it. Copy it first: `DATA(sorted) = jobs.`
+- `SORT sorted BY hours DESCENDING id ASCENDING.` settles the tie.
+- `sorted[ 1 ]` raises an exception when the table is empty. `READ TABLE` doesn't.
+
+## Why it matters
+
+Two traps in one: the tie and the empty table. Both are missing from most first versions, and both come up in the first week of use.

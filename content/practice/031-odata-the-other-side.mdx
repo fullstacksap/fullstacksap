@@ -1,0 +1,22 @@
+---
+title: "Each technician's open work"
+engine: odata
+difficulty: hard
+topics: ["$expand with options"]
+lesson: fiori/object-page
+---
+
+Return the technicians with `name` only, sorted by name. For each one, add the jobs that aren't `DONE`, with `jobID` and `hours`, the longest first.
+
+```odata solution
+Technicians?$select=name&$orderby=name&$expand=jobs($filter=status ne 'DONE';$select=jobID,hours;$orderby=hours desc)
+```
+
+## Hints
+
+- Start from `Technicians` and expand `jobs`.
+- Inside the brackets, options are separated by a **semicolon**, not by `&`.
+
+## Why it matters
+
+The semicolon costs everyone an hour once. Now it has cost you five minutes. Also look at Hafiz: he's in the list with an empty table. A filter inside `$expand` never removes the parent.

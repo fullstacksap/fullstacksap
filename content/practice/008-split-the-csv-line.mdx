@@ -1,0 +1,64 @@
+---
+title: "One line of a CSV file"
+engine: abap
+difficulty: easy
+topics: ["strings", "SPLIT"]
+lesson: abap-basics/variables-and-types
+---
+
+The mall sends orders as text: `WO-7001;AIRCON;3`. Return the sentence `WO-7001: 3 h of AIRCON`.
+
+If the line doesn't have exactly three parts, return `Invalid line`.
+
+```abap starter
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS read_line
+      IMPORTING line          TYPE string
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD read_line.
+    " your code
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```abap solution
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS read_line
+      IMPORTING line          TYPE string
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD read_line.
+    SPLIT line AT `;` INTO TABLE DATA(parts).
+    IF lines( parts ) = 3.
+      result = |{ parts[ 1 ] }: { parts[ 3 ] } h of { parts[ 2 ] }|.
+    ELSE.
+      result = `Invalid line`.
+    ENDIF.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```json tests
+[
+  {"name": "A good line", "code": "WRITE zcl_solution=>read_line( `WO-7001;AIRCON;3` ).", "expect": "WO-7001: 3 h of AIRCON"},
+  {"name": "Too short", "code": "WRITE zcl_solution=>read_line( `WO-7002;PLUMBING` ).", "expect": "Invalid line"},
+  {"name": "Too long", "code": "WRITE zcl_solution=>read_line( `WO-7003;PLUMBING;2;urgent` ).", "expect": "Invalid line"},
+  {"name": "Empty", "code": "WRITE zcl_solution=>read_line( `` ).", "expect": "Invalid line"}
+]
+```
+
+## Hints
+
+- `SPLIT line AT ';' INTO TABLE DATA(parts).` gives one row for each part.
+- `lines( parts )` counts them before you touch them.
+
+## Why it matters
+
+`SPLIT … INTO a b c` puts everything that's left over into `c`, without telling you. Splitting into a table and counting is how you notice a broken line.

@@ -1,0 +1,60 @@
+---
+title: "Round to 5 sen"
+engine: abap
+difficulty: easy
+topics: ["arithmetic", "packed numbers"]
+lesson: abap-basics/variables-and-types
+---
+
+In Malaysia, a cash total is rounded to the nearest 5 sen: 1 and 2 go down to 0, 3 and 4 go up to 5, 6 and 7 go down to 5, 8 and 9 go up to 10.
+
+Return the rounded amount, in sen. `10323` (103.23 MYR) becomes `10325`.
+
+```abap starter
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS cash
+      IMPORTING sen           TYPE i
+      RETURNING VALUE(result) TYPE i.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD cash.
+    result = sen.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```abap solution
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS cash
+      IMPORTING sen           TYPE i
+      RETURNING VALUE(result) TYPE i.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD cash.
+    result = ( sen + 2 ) DIV 5 * 5.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```json tests
+[
+  {"name": "Up to 5", "code": "WRITE |{ zcl_solution=>cash( 10323 ) }|.", "expect": "10325"},
+  {"name": "Down to 0", "code": "WRITE |{ zcl_solution=>cash( 10322 ) }|.", "expect": "10320"},
+  {"name": "Down to 5", "code": "WRITE |{ zcl_solution=>cash( 10327 ) }|.", "expect": "10325"},
+  {"name": "Up to 10", "code": "WRITE |{ zcl_solution=>cash( 10328 ) }|.", "expect": "10330"},
+  {"name": "Already round", "code": "WRITE |{ zcl_solution=>cash( 10320 ) }|.", "expect": "10320"}
+]
+```
+
+## Hints
+
+- `DIV` divides and drops the rest: `17 DIV 5` is 3.
+- `x DIV 5 * 5` always rounds down. What do you have to add first, so that 3 goes up and 2 doesn't?
+
+## Why it matters
+
+Working in the smallest unit (sen, cent) keeps you away from decimals. In ABAP, `/` rounds and `DIV` cuts off. If you write `sen / 5 * 5` in one expression, the result depends on the calculation type, and you'll be surprised.

@@ -1,0 +1,88 @@
+---
+title: "One calendar from two"
+engine: abap
+difficulty: hard
+topics: ["sorting", "two pointers"]
+lesson: abap-basics/internal-tables
+---
+
+A technician has busy times from two systems. Merge them into one list: times that overlap or touch become one block. `9-11`, `11-12` and `14-15` become `9-12,14-15`.
+
+```abap starter
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    TYPES: BEGIN OF ty_block,
+             from_hour TYPE i,
+             to_hour   TYPE i,
+           END OF ty_block,
+           ty_blocks TYPE STANDARD TABLE OF ty_block WITH EMPTY KEY.
+    CLASS-METHODS merge
+      IMPORTING one           TYPE ty_blocks
+                two           TYPE ty_blocks
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD merge.
+    " your code
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```abap solution
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    TYPES: BEGIN OF ty_block,
+             from_hour TYPE i,
+             to_hour   TYPE i,
+           END OF ty_block,
+           ty_blocks TYPE STANDARD TABLE OF ty_block WITH EMPTY KEY.
+    CLASS-METHODS merge
+      IMPORTING one           TYPE ty_blocks
+                two           TYPE ty_blocks
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD merge.
+    DATA merged TYPE ty_blocks.
+    DATA lines TYPE STANDARD TABLE OF string WITH EMPTY KEY.
+    DATA(all) = one.
+    APPEND LINES OF two TO all.
+    SORT all BY from_hour to_hour.
+
+    LOOP AT all INTO DATA(block).
+      READ TABLE merged ASSIGNING FIELD-SYMBOL(<last>) INDEX lines( merged ).
+      IF sy-subrc = 0 AND block-from_hour <= <last>-to_hour.
+        <last>-to_hour = nmax( val1 = <last>-to_hour val2 = block-to_hour ).
+      ELSE.
+        APPEND block TO merged.
+      ENDIF.
+    ENDLOOP.
+
+    LOOP AT merged INTO block.
+      APPEND |{ block-from_hour }-{ block-to_hour }| TO lines.
+    ENDLOOP.
+    result = concat_lines_of( table = lines sep = `,` ).
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```json tests
+[
+  {"name": "Touching blocks", "code": "WRITE zcl_solution=>merge( one = VALUE #( ( from_hour = 9 to_hour = 11 ) ( from_hour = 14 to_hour = 15 ) ) two = VALUE #( ( from_hour = 11 to_hour = 12 ) ) ).", "expect": "9-12,14-15"},
+  {"name": "One inside the other", "code": "WRITE zcl_solution=>merge( one = VALUE #( ( from_hour = 8 to_hour = 17 ) ) two = VALUE #( ( from_hour = 10 to_hour = 11 ) ) ).", "expect": "8-17"},
+  {"name": "Nothing in common", "code": "WRITE zcl_solution=>merge( one = VALUE #( ( from_hour = 13 to_hour = 14 ) ) two = VALUE #( ( from_hour = 8 to_hour = 9 ) ) ).", "expect": "8-9,13-14"},
+  {"name": "Both empty", "code": "WRITE |[{ zcl_solution=>merge( one = VALUE #( ) two = VALUE #( ) ) }]|.", "expect": "[]"}
+]
+```
+
+## Hints
+
+- Put both lists into one table and sort it by start.
+- Compare each block with the last one in your result. Does it start before that one ends?
+- When one block lies inside the other, the end must not move back.
+
+## Why it matters
+
+The second test is where most first versions fail: they set the end to 11 and lose the afternoon. `nmax` is one word, and it's the difference.

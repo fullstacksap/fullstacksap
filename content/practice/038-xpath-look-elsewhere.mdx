@@ -1,0 +1,48 @@
+---
+title: "The customer of order 7002"
+engine: xpath
+difficulty: hard
+topics: ["joining inside a document"]
+lesson: integration-suite/xslt-mapping
+---
+
+Orders and customers stand in two places in the same message. Return the **name** of the customer who placed order `7002`.
+
+```xml message
+<Message>
+  <Customers>
+    <Customer id="C1001"><Name>Puan Aisyah</Name></Customer>
+    <Customer id="C1002"><Name>Mr Tan</Name></Customer>
+  </Customers>
+  <Orders>
+    <Order id="7001" customer="C1002"/>
+    <Order id="7002" customer="C1001"/>
+  </Orders>
+</Message>
+```
+
+```xml other
+<Message>
+  <Customers>
+    <Customer id="C1003"><Name>Seri Indah Mall</Name></Customer>
+    <Customer id="C1002"><Name>Mr Tan</Name></Customer>
+  </Customers>
+  <Orders>
+    <Order id="7002" customer="C1003"/>
+  </Orders>
+</Message>
+```
+
+```xpath solution
+/Message/Customers/Customer[@id = /Message/Orders/Order[@id = '7002']/@customer]/Name/string()
+```
+
+## Hints
+
+- First find the customer number of the order: `/Message/Orders/Order[@id = '7002']/@customer`.
+- Then use that whole path inside a condition on `Customer`.
+- `/string()` at the end gives you the text and not the element.
+
+## Why it matters
+
+That's a join, written in XPath. It's fine for a few hundred customers. For many thousands, use `xsl:key` in a mapping, or it searches the whole list again for each order.
