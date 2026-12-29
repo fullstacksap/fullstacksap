@@ -103,11 +103,12 @@ Before opening a pull request:
 ```bash
 bun run typecheck
 bun run lint
+bun run test:content
+bun run test:practice
 bun run build
 ```
 
-`NEXT_PUBLIC_SITE_URL` is the only setting, and it's optional. It defaults to
-`https://fullstacksap.com`. See [`.env.example`](.env.example).
+There's nothing to configure and there are no secrets.
 
 ## How the repo is laid out
 
