@@ -12,6 +12,7 @@ The project is called **fullstackSAP** (one word, "SAP" in capitals), never "Ful
 | Add a hands-on step or an external link | `sap-free-resources` |
 | Write any example, sample data, scenario or exercise | `homecrew-case` |
 | Build or change a lab | `sap-3d-lab` |
+| Add a practice challenge | `CONTRIBUTING.md`, "Add a practice challenge", + `sap-senior-voice` |
 
 ## Mission
 
@@ -41,9 +42,12 @@ Two questions a reader should never have to ask:
 app/                     routes (App Router)
   page.tsx               landing
   guides/                curriculum index, /guides/[path], /guides/[path]/[lesson]
+  practice/              challenges (/practice/[slug]) and the ABAP playground
   labs/  about/  team/  support/  sign-in/   (team is not in the nav; sign-in is boilerplate)
   components/            site components (Nav, Footer, Section, TrackGrid, …)
   components/home/       landing-only pieces
+engine/                  ABAP, OData and XPath for /practice; bundled to public/engine (not in git)
+scripts/                 build-engine.ts, test-practice.ts
 components/ui/           shadcn primitives
 components/reactbits/    React Bits components (keep the source header comment)
 lib/                     content loaders and config
@@ -51,6 +55,7 @@ lib/                     content loaders and config
   guides.ts  blog.ts  tracks.ts  site.ts  mdx-components.tsx
 content/
   guides/<path>/NN-<lesson>.mdx   lessons; NN sets the order
+  practice/NNN-<slug>.mdx          challenges; `bun run test:practice` runs every solution
   blog/<slug>.mdx                  Ariff's posts (/blog, RSS at /blog/rss.xml)
 public/
   brand/                 fullstackSAP logo: mark, app icon, wordmarks (see fullstacksap-design)
@@ -82,8 +87,8 @@ TechEd 2026 virtually; that is the only event attendance a post may mention.
 
 - Work on a branch and open a PR. Never push to `main`. Agents may merge their own PRs
   for guides, labs and code once CI passes. Blog PRs wait for Ariff to merge.
-- Before every PR: `bun run typecheck`, `bun run lint`, `bun run build` must pass
-  (CI runs the same three).
+- Before every PR: `bun run typecheck`, `bun run lint`, `bun run test:practice`, `bun run build` must pass
+  (CI runs the same four).
   If Turbopack fails on `next/font/google`, delete `.next` and rebuild.
 - Check changed pages at 1440px and 390px wide. No horizontal scroll.
 - Every page exports metadata through `pageMetadata()` in `lib/seo.ts` (title,

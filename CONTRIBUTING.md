@@ -110,6 +110,21 @@ checklist at the end of `sap-lesson-author`.
 A lesson can be merged as `upcoming` with `TODO(verify)` notes. It goes `live`
 once every hands-on step has been run on a free system on the `lastVerified` date.
 
+## Add a practice challenge
+
+One file for each challenge: `content/practice/NNN-<slug>.mdx`. Copy a neighbour and change it.
+
+- **Frontmatter**: `title`, `engine` (`abap`, `odata` or `xpath`), `difficulty` (`easy`, `medium`, `hard`),
+  `topics`, and `lesson` (`<path>/<lesson>`) if a lesson explains the idea.
+- **Task** first, in plain words, about HomeCrew. Say what goes in and what must come out.
+- **Code blocks**: `abap starter`, `abap solution` and `json tests`. Each test is ABAP that ends in `WRITE`, and
+  the text it must print. OData and XPath need only a solution. XPath also needs one or more `xml <name>` documents.
+- **Hints**, from vague to concrete. Then **Why it matters**: where this shows up in real work.
+- Add a test that catches the mistake most people make, and say in the last part what that mistake is.
+
+Run it: `bun run test:practice <slug>`. The solution must pass and the starter must fail. CI checks all of them.
+Never copy a challenge from another site, a book or a course.
+
 ## Change the site
 
 You need **Node.js 20.9+** and **Bun 1.x**.
