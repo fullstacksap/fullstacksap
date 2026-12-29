@@ -13,6 +13,7 @@ The project is called **fullstackSAP** (one word, "SAP" in capitals), never "Ful
 | Write any example, sample data, scenario or exercise | `homecrew-case` |
 | Build or change a lab | `sap-3d-lab` |
 | Add a certification question or task | `CONTRIBUTING.md`, "Add a certification question". Never real exam content |
+| Change trial status, events, offers or news | `content/now/now.json`: only from an official page, with its link, and set `checked` |
 | Add a practice challenge | `CONTRIBUTING.md`, "Add a practice challenge", + `sap-senior-voice` |
 
 ## Mission
@@ -45,6 +46,8 @@ app/                     routes (App Router)
   guides/                curriculum index, /guides/[path], /guides/[path]/[lesson]
   practice/              challenges (/practice/[slug]) and the ABAP playground
   certifications/        exam practice, one page for each exam
+  now/                   trial status, offers, events, changes (reads content/now/now.json)
+  open-source/           directory of tools (content/open-source.json)
   reference/             tcodes, glossary, ABAP cheat sheet, IDoc status
   labs/  about/  team/  support/  sign-in/   (team is not in the nav; sign-in is boilerplate)
   components/            site components (Nav, Footer, Section, TrackGrid, …)

@@ -1,0 +1,197 @@
+{
+  "checked": "2026-12-29",
+  "systems": [
+    {
+      "name": "SAP BTP trial",
+      "state": "off",
+      "live": "btp",
+      "text": "Offline since late November 2026. SAP says that old accounts and their content won't come back, and that a new trial is planned for 2027, without a date.",
+      "instead": "CAP and UI5 run on your laptop.",
+      "link": "/guides/cap",
+      "source": "https://www.sap.com/products/technology-platform/trial.html"
+    },
+    {
+      "name": "ABAP environment trial",
+      "state": "off",
+      "text": "It ran on the BTP trial, so it's gone with it.",
+      "instead": "Write ABAP here in the browser.",
+      "link": "/practice/playground",
+      "source": "https://www.sap.com/products/technology-platform/trial.html"
+    },
+    {
+      "name": "Integration Suite trial",
+      "state": "off",
+      "text": "SAP's trial page shows the same notice.",
+      "instead": "Run the engine behind it on your laptop.",
+      "link": "/guides/beyond-sap/camel-on-your-laptop",
+      "source": "https://www.sap.com/products/technology-platform/trial.html"
+    },
+    {
+      "name": "ABAP Cloud Developer Trial (Docker)",
+      "state": "gone",
+      "text": "Discontinued on 17 November 2026. SAP says it won't return.",
+      "instead": "The open-source ABAP tools.",
+      "link": "/open-source",
+      "source": "https://www.sap.com/products/try-sap/trials-downloads.html"
+    },
+    {
+      "name": "S/4HANA Cloud Public Edition trial",
+      "state": "on",
+      "text": "Guided tours through real business processes. No development.",
+      "source": "https://www.sap.com/products/try-sap/trials-downloads.html"
+    },
+    {
+      "name": "SAP Learning",
+      "state": "on",
+      "text": "The learning journeys are free. Practice systems and exams need a subscription.",
+      "source": "https://learning.sap.com"
+    },
+    {
+      "name": "SAP Business Accelerator Hub",
+      "state": "on",
+      "text": "All published APIs with documentation. Reading needs no account.",
+      "source": "https://api.sap.com"
+    }
+  ],
+  "offers": [
+    {
+      "until": "2026-12-31",
+      "title": "One free exam: SAP Certified - Joule Studio Developer",
+      "text": "Any learner with an SAP Universal ID can claim one attempt until 31 December. It includes 24 hours of access to the practice system. SAP's pages disagree about the last day for the exam itself: one says 31 January 2027, another 31 December 2026. Check before you wait.",
+      "link": "/certifications/c-jsd",
+      "source": "https://learning.sap.com/helpcenter/certification-support/free-joule-studio"
+    },
+    {
+      "title": "SAP TechEd 2026 replays",
+      "text": "The virtual sessions from Berlin are on demand.",
+      "source": "https://www.sap.com/events/teched.html"
+    }
+  ],
+  "events": [
+    {
+      "start": "2027-01-23",
+      "title": "SAP Inside Track Netherlands (sitNL)",
+      "place": "'s-Hertogenbosch, Netherlands",
+      "cost": "free",
+      "text": "A full day of talks by the community, in two tracks, with a pub quiz at the end.",
+      "source": "https://sitnl.nl/"
+    },
+    {
+      "start": "2027-02-25",
+      "end": "2027-02-26",
+      "title": "SAP TechEd Bengaluru",
+      "place": "Bengaluru, India",
+      "cost": "see page",
+      "text": "SAP's own developer event, on the road to India.",
+      "source": "https://www.sap.com/events/teched.html"
+    },
+    {
+      "start": "2027-04-09",
+      "title": "SAP Inside Track Madrid",
+      "place": "Madrid, Spain",
+      "cost": "free",
+      "text": "Community talks. Registration opens on the event's page.",
+      "source": "https://sitmadrid.com/"
+    },
+    {
+      "start": "2027-05-25",
+      "end": "2027-05-26",
+      "title": "SAP Sapphire Virtual",
+      "place": "Online",
+      "cost": "see page",
+      "text": "Keynotes and highlights from Orlando. More strategy than code.",
+      "source": "https://www.sap.com/events.html"
+    },
+    {
+      "start": "2027-11-02",
+      "end": "2027-11-04",
+      "title": "SAP TechEd Barcelona",
+      "place": "Barcelona, Spain",
+      "cost": "paid",
+      "text": "The big one for developers. In past years, a virtual edition ran at the same time.",
+      "source": "https://www.sap.com/events/teched.html"
+    }
+  ],
+  "changes": [
+    {
+      "date": "2026-12-31",
+      "area": "AI",
+      "title": "The free AI features in SAP Build end",
+      "text": "SAP's promotion for the generative AI features in SAP Build and in the classic Joule Studio runs out at the end of the year.",
+      "source": "https://community.sap.com/t5/technology-blog-posts-by-sap/sap-joule-for-developers-end-of-the-promotional-period-and-the-path-forward/ba-p/14490003"
+    },
+    {
+      "date": "2026-12-17",
+      "area": "CAP",
+      "title": "CAP for Node.js 10.2.3, and 9.9.5 for the older line",
+      "text": "Patch releases. If you're still on 9, there's a migration path with `cds upgrade`.",
+      "source": "https://www.npmjs.com/package/@sap/cds?activeTab=versions"
+    },
+    {
+      "date": "2026-12-08",
+      "area": "Security",
+      "title": "Patch day with two notes rated 10.0",
+      "text": "32 new notes. The two worst are in Commerce Cloud (note 3847861) and in the API gateway of the Kyma runtime (note 3850693).",
+      "source": "https://onapsis.com/blog/sap-security-patch-day-december-2026/"
+    },
+    {
+      "date": "2026-11",
+      "area": "Learning",
+      "title": "The BTP trial goes offline",
+      "text": "And with it the ABAP environment trial and the Integration Suite trial.",
+      "source": "https://www.sap.com/products/technology-platform/trial.html"
+    },
+    {
+      "date": "2026-11-17",
+      "area": "Learning",
+      "title": "No more ABAP Cloud Developer Trial",
+      "text": "The Docker image that gave you an ABAP system at home is discontinued.",
+      "source": "https://www.sap.com/products/try-sap/trials-downloads.html"
+    },
+    {
+      "date": "2026-10-27",
+      "area": "Events",
+      "title": "SAP TechEd in Berlin",
+      "text": "The sessions are on demand now.",
+      "source": "https://www.sap.com/events/teched.html"
+    },
+    {
+      "date": "2026-09-30",
+      "area": "AI",
+      "title": "ABAP AI features cost money now",
+      "text": "The free phase of Joule for Developers in ABAP has ended. SAP charges in AI units. The ABAP tools themselves and the MCP server's standard tools need no licence.",
+      "source": "https://pages.community.sap.com/topics/abap/abap-ai-faq"
+    },
+    {
+      "date": "2026-06",
+      "area": "AI",
+      "title": "An official MCP server for ABAP",
+      "text": "It comes with ADT for Eclipse and for VS Code, so your own AI assistant can read, check and test ABAP in a system.",
+      "link": "/guides/ai-at-work/mcp-servers",
+      "source": "https://community.sap.com/t5/technology-blog-posts-by-sap/abap-ai-chapter-3-we-go-agentic/ba-p/14391469"
+    },
+    {
+      "date": "2026-06",
+      "area": "CAP",
+      "title": "CAP 10",
+      "text": "A major release: new versions of cds, the compiler and the database services, and CAP Java 5.",
+      "source": "https://cap.cloud.sap/docs/releases/2026/jun26"
+    },
+    {
+      "date": "2026-04-27",
+      "area": "Integration",
+      "title": "SAP's new API policy limits AI agents",
+      "text": "Agents that choose API calls by themselves may use SAP's APIs only in ways that SAP endorses.",
+      "link": "/guides/ai-at-work/api-policy",
+      "source": "https://d.dam.sap.com/x/UL9AiqH/SAP_API_Policy_FAQ_v1.3_June.pdf"
+    },
+    {
+      "date": "2025-11",
+      "area": "Learning",
+      "title": "SAP exams become practical",
+      "text": "Tasks in a system or a talk with an AI avatar, with the documentation open.",
+      "link": "/certifications",
+      "source": "https://learning.sap.com/helpcenter/certification-support/certification-practical-exam"
+    }
+  ]
+}

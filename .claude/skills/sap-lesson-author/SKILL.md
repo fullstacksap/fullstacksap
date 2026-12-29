@@ -88,10 +88,12 @@ Deployment differences are handled three ways:
 | 04 | `fiori` | Fiori and UI5 | Fiori elements on the CAP service, then freestyle UI5, all with `local-cap`. |
 | 05 | `integration-suite` | Integration Suite (CPI) | iFlows, XSLT (`local-node`), Groovy (`local-java`), error handling, monitoring, API Management. |
 | 06 | `business-ai` | SAP Business AI | Landscape, then a CAP app against a local stand-in model (a word list, and the lessons say so). |
+| 07 | `ai-at-work` | AI for SAP developers | Assistants, rules files, MCP servers, checking generated code, data rules, SAP's API policy. |
 
 Electives (outside the main line, may be linked from it): `pi-po` (for readers
 supporting existing PI/PO landscapes) and `btp-admin` (accounts, entitlements,
-destinations, Cloud Connector). TODO: Ariff to confirm.
+destinations, Cloud Connector), and `beyond-sap` (tool comparison, Apache Camel, events, Python,
+all local). TODO: Ariff to confirm.
 
 Each path page shows a **PathMap**: the lessons as nodes, the reader's progress
 from `LessonProgress`, and "Next: <lesson>" as the single primary action.
