@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Vendored drawing kit, kept as published.
     "lib/anatomy/**",
+    // Built by scripts/build-engine.ts.
+    "public/engine/**",
   ]),
 ]);
 
