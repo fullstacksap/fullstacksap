@@ -11,6 +11,7 @@ import { BrandMark, BrandName } from "./Brand";
 const NAV_LINKS = [
   { label: "Guides", href: "/guides" },
   { label: "Practice", href: "/practice" },
+  { label: "Certify", href: "/certifications" },
   { label: "Labs", href: "/labs" },
   { label: "Blog", href: "/blog" },
   { label: "About", href: "/about" },
