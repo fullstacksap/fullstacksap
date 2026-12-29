@@ -2,6 +2,7 @@
 import { getCertifications } from "../lib/certifications";
 import { getPublishedLessons } from "../lib/guides";
 import { getChallenges } from "../lib/practice";
+import { IDOC_STATUS, TCODES, tcodeSlug, TERMS, termSlug } from "../lib/reference";
 import { TRACKS } from "../lib/tracks";
 
 const problems: string[] = [];
@@ -22,6 +23,13 @@ for (const c of getCertifications()) {
     need(!q.lesson || lessons.has(q.lesson), `${c.slug}: no lesson ${q.lesson}`);
   }
 }
+
+const unique = (list: string[], name: string) => list.forEach((x, i) => need(list.indexOf(x) === i, `${name}: ${x} is there twice`));
+unique(TCODES.map((t) => tcodeSlug(t.code)), "tcodes");
+unique(TERMS.map((t) => termSlug(t.term)), "glossary");
+unique(IDOC_STATUS.map((s) => s.status), "idoc-status");
+for (const t of TCODES) for (const r of t.related) need(TCODES.some((x) => x.code === r), `tcode ${t.code}: no tcode ${r}`);
+for (const t of TERMS) need(!t.lesson || lessons.has(t.lesson), `glossary ${t.term}: no lesson ${t.lesson}`);
 
 console.log(problems.length ? problems.join("\n") : "content is complete");
 process.exit(problems.length ? 1 : 0);

@@ -136,6 +136,12 @@ Questions, tasks and scenarios live in `content/certifications/<code>.mdx`. Copy
 
 Check it: `bun run test:content`.
 
+## Add a tcode, a term or an ABAP example
+
+These are rows in `content/reference/*.json`. Say it in your own words and don't copy SAP's documentation.
+Every "new" example in `abap-cheat-sheet.json` is run in CI, so it has to print something.
+Check with `bun run test:content` and `bun run test:practice`.
+
 ## Change the site
 
 You need **Node.js 20.9+** and **Bun 1.x**.

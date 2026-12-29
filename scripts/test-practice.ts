@@ -6,6 +6,7 @@ import { run } from "../engine/abap";
 import { OTHER_DATA, PRACTICE_DATA, query } from "../engine/odata";
 import { xpath } from "../engine/xpath";
 import { getChallenges } from "../lib/practice";
+import { runnable, SNIPPETS } from "../lib/reference";
 
 let bad = 0;
 const report = (name: string, message: string) => {
@@ -41,6 +42,12 @@ for (const c of getChallenges().filter((x) => !only || x.slug.includes(only))) {
     if (!answers[0]?.items.length) report(name, "the solution finds nothing in the first document");
     if (process.argv.includes("--show")) console.log(name, answers.map((a) => a.items));
   }
+}
+for (const s of only ? [] : SNIPPETS) {
+  const r = await run(runnable(s), []);
+  const wrong = r.problems.map((p) => `${p.line}: ${p.message}`).join("\n") || r.error || (r.output ? "" : "no output");
+  if (wrong) report(`cheat sheet: ${s.title}`, wrong);
+  else if (process.argv.includes("--show")) console.log(s.title, "=>", r.output.replace(/\n/g, " | "));
 }
 console.log(bad ? `${bad} problems` : "all challenges pass");
 process.exit(bad ? 1 : 0);
