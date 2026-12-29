@@ -1,0 +1,215 @@
+---
+title: "SAP data in Python, without surprises"
+summary: "Read an OData service with requests and pandas, get all pages, and avoid the sum that turns into 180.00350.00."
+path: beyond-sap
+status: live
+level: 1
+duration: 25
+prerequisites: [cap/authorization]
+tools: [local-cap, local-python]
+appliesTo: [public-cloud, private-cloud, on-premise, btp]
+lastVerified: 2026-12-29
+---
+
+## Goal
+
+Read business data from an OData service into Python and build a small report with correct totals.
+
+## Prerequisites
+
+The HomeCrew app from the [CAP path](/guides/cap/authorization), or any OData V4 service you may read. Python 3.10 or newer.
+
+## The idea
+
+### A door, not a window
+
+People get data out of SAP in the strangest ways: export to Excel, a robot that clicks, a copy of a table by email. There's a proper door. **OData** is a web address, and Python can read web addresses.
+
+It's the same door that the Fiori app uses. So you get the same data, **with the same rights**. If your user may not see salaries in the app, your script can't either. That's a feature.
+
+### Three surprises
+
+Data from a business system isn't like data from a tutorial. Three things catch everyone:
+
+1. **Pages.** The service gives you 1,000 rows and a link to the next ones. If you ignore the link, your report is wrong and looks fine.
+2. **Numbers as text.** Money comes as `"180.00"`, because a decimal must stay exact on its way. Python then "adds" two texts by putting them behind each other.
+3. **Yesterday's status.** The data is from this moment. Tomorrow the same script gives other numbers. Write the time into the report.
+
+## Hands-on
+
+### 1. Start the app and get some data
+
+**Where:** terminal, folder `homecrew-bookings`
+**Free?** Yes, local.
+
+```bash
+cds watch
+```
+
+In a second folder, for the scripts:
+
+```bash
+pip install requests pandas openpyxl
+```
+
+`fill.py` creates twelve bookings as Puan Aisyah:
+
+```python
+from datetime import date, timedelta
+import requests
+
+URL = "http://localhost:4004/odata/v4/booking"
+services = requests.get(f"{URL}/Services", timeout=10).json()["value"]
+tomorrow = date.today() + timedelta(days=1)
+
+for i in range(12):
+    booking = {
+        "customer_ID": "C1001",
+        "service_ID": services[i % len(services)]["ID"],
+        "address": f"{i + 1} Jalan Bukit, Kuala Lumpur",
+        "preferredDate": str(tomorrow + timedelta(days=i % 5)),
+        "problem": "Practice booking",
+    }
+    answer = requests.post(f"{URL}/Bookings", json=booking, auth=("aisyah", ""), timeout=10)
+    print(answer.status_code, booking["preferredDate"], "" if answer.ok else answer.json()["error"]["message"])
+```
+
+```bash
+python fill.py
+```
+
+**Expected:** twelve lines that start with `201`, which means "created".
+
+### 2. The obvious way, and the first surprise
+
+Try this one:
+
+```python
+import pandas as pd
+import requests
+
+answer = requests.get(
+    "http://localhost:4004/odata/v4/job/Bookings",
+    params={"$expand": "service($select=trade,price)", "$top": 2},
+    auth=("nadia", ""),
+    timeout=10,
+)
+jobs = pd.json_normalize(answer.json()["value"])
+print(jobs["service.price"].sum())
+```
+
+You expect a number. You get two prices glued together, such as `180.00350.00`. They're texts. With a `groupby`, the same thing happens inside your report, and with some luck you see it.
+
+### 3. The report, done right
+
+`report.py`:
+
+```python
+import pandas as pd
+import requests
+
+URL = "http://localhost:4004/odata/v4/job/Bookings"
+
+
+def read_all(url, params, auth):
+    """Follows @odata.nextLink, so you get every page and not only the first."""
+    rows = []
+    while url:
+        answer = requests.get(url, params=params, auth=auth, timeout=10)
+        answer.raise_for_status()
+        page = answer.json()
+        rows += page["value"]
+        link = page.get("@odata.nextLink")
+        url, params = (URL.rsplit("/", 1)[0] + "/" + link, None) if link else (None, None)
+    return rows
+
+
+rows = read_all(URL, {"$select": "ID,status,preferredDate", "$expand": "service($select=name,trade,price)"}, ("nadia", ""))
+jobs = pd.json_normalize(rows)
+jobs["service.price"] = pd.to_numeric(jobs["service.price"])
+jobs["preferredDate"] = pd.to_datetime(jobs["preferredDate"])
+
+report = (
+    jobs.groupby("service.trade")
+    .agg(jobs=("ID", "count"), value=("service.price", "sum"))
+    .sort_values("value", ascending=False)
+)
+print(report)
+print()
+print(jobs.groupby(jobs["preferredDate"].dt.day_name())["ID"].count())
+report.to_excel("report.xlsx")
+```
+
+```bash
+python report.py
+```
+
+**Expected** (the weekdays depend on today):
+
+```text
+               jobs   value
+service.trade              
+AIRCON            8  2120.0
+CLEANING          3  1200.0
+PLUMBING          4   480.0
+```
+
+That's 12 of yours and 3 that came with the app. And there's a file `report.xlsx` for the people who need one.
+
+### 4. Check it with another tool
+
+Never trust a total that comes from one place. Ask the service itself:
+
+```bash
+curl -u nadia: 'http://localhost:4004/odata/v4/job/Bookings/$count'
+```
+
+**Expected:** `15`. Eight, three and four make fifteen. The report is complete.
+
+### 5. The same with a real S/4HANA system
+
+Only three things change:
+
+- **The address.** You find it on the [SAP Business Accelerator Hub](https://api.sap.com), for example for sales orders.
+- **The login.** A communication user or a token, and never your own password in the script. Read it from an environment variable.
+- **The size.** Filter in the address (`$filter`) and choose columns (`$select`). Don't load everything and filter in pandas. The system also works for other people.
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| `requests` and `pandas` | Read and calculate | Analysis, checks, small reports |
+| [SAP Business Accelerator Hub](https://api.sap.com) | Which APIs exist, and a try-out | Before you ask for a new one |
+| `hdbcli`, `hana-ml` | SAP's Python packages for HANA | When you may work in the database directly |
+| [OData challenges](/practice) | Practice for `$filter` and `$expand` | Now |
+
+## Common mistakes
+
+- **Ignoring `@odata.nextLink`.** 1,000 rows is a suspicious number. So is 5,000.
+- **`float` for money.** Good enough for a chart. For anything that's booked, use `decimal.Decimal`.
+- **The password in the script.** The script goes to a colleague, and then into Git.
+- **A script that runs each night and that nobody knows about.** When it's important, it belongs into a proper tool with monitoring.
+
+## Check yourself
+
+<details>
+<summary>1. Why does OData send `"180.00"` with quotes?</summary>
+
+So that the value stays exact. A JSON number becomes a binary float in many languages, and 0.10 can't be stored exactly in one. A text arrives as it was sent.
+</details>
+
+<details>
+<summary>2. Your report shows exactly 1,000 orders for the year. What do you suspect?</summary>
+
+That you read only the first page. Look for `@odata.nextLink` in the answer, or compare with `/$count`.
+</details>
+
+<details>
+<summary>3. A colleague wants direct access to the database tables, "because it's faster". What are two arguments for the API?</summary>
+
+The API checks the user's rights, and it stays stable. The tables have neither: no check, and a structure that SAP may change.
+</details>
+
+## Next lesson
+
+That's the path. If you want to go on with integration, build your first flow in [Integration Suite](/guides/integration-suite). If you liked Python and data, add a model to it with [SAP Business AI](/guides/business-ai).
