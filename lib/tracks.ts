@@ -55,6 +55,19 @@ export const TRACKS: Track[] = [
     description: "Joule, the generative AI hub, and CAP apps that call an LLM safely.",
   },
   {
+    slug: "ai-at-work",
+    area: "AI",
+    title: "AI for SAP developers",
+    description: "Work faster with AI assistants and MCP servers, check what they write, and know what you may not paste.",
+  },
+  {
+    slug: "beyond-sap",
+    area: "Elective",
+    title: "Beyond SAP",
+    description: "The open tools next to SAP: Apache Camel, events, Python, and how integration platforms compare.",
+    elective: true,
+  },
+  {
     slug: "pi-po",
     area: "Elective",
     title: "PI/PO",

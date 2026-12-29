@@ -1,0 +1,147 @@
+---
+title: "One page of rules for your team"
+summary: "A short AI agreement that people read, with an owner, a list of tools and what happens when something goes wrong."
+path: ai-at-work
+status: live
+level: 1
+duration: 25
+prerequisites: [ai-at-work/what-not-to-paste, ai-at-work/check-what-it-writes]
+tools: []
+appliesTo: [public-cloud, private-cloud, on-premise, btp]
+---
+
+## Goal
+
+Write one page that tells your team what they may do with AI, and measure if it helps.
+
+## Prerequisites
+
+[What you may not paste](/guides/ai-at-work/what-not-to-paste) and [Let a machine check the machine](/guides/ai-at-work/check-what-it-writes). This page puts them together.
+
+## The idea
+
+### Why one page
+
+There are two bad situations. In the first, nobody has said anything. Then everybody uses something, and nobody talks about it. In the second, there's a document of 40 pages, and the result is the same.
+
+One page that people have read is worth more. It answers the four questions that come up on a Tuesday afternoon:
+
+1. **Which tool** may I use?
+2. **What** may I put into it?
+3. **What do I have to do** before the result goes on?
+4. **Whom do I tell** when something went wrong?
+
+### Risks, and what limits them
+
+| Risk | How it shows up in an SAP project | What limits it |
+| --- | --- | --- |
+| Wrong and convincing | A class that doesn't exist, a posting to the wrong account | Checks, tests, a person who knows the topic |
+| Data leaves the house | A dump with customer data in a chat | Approved tools, cleaning, small examples |
+| Somebody gives the model orders | "Ignore your rules" in an order text | The model may do little. Approval for the rest |
+| Nobody understands the code | The person who pasted it has left | A review, where the author explains it |
+| Too much power | An agent with a user that has `SAP_ALL` | An own user, few rights, a log |
+| Costs run away | An agent in a loop over the weekend | Limits for each user and day |
+| The skill fades | Juniors never learn to debug | Tasks without AI, on purpose |
+
+Look at the right column. Nothing in it is new. It's what we've always done with outside code and new colleagues. **AI makes old rules more important. It doesn't replace them.**
+
+### Laws
+
+Depending on the country and the use, laws apply, for example the EU AI Act and data protection laws. Helping a developer write code is usually a small case. Deciding about people, such as applicants or credit, isn't. If your idea decides something about a person, talk to legal first.
+
+## Hands-on
+
+### 1. Take the page
+
+**Where:** your team's wiki, or `AI.md` in the repository
+**Free?** Yes.
+
+```markdown
+# How we use AI at HomeCrew IT
+Owner: Kumar · Last change: 2027-01-05 · Read it in 3 minutes
+
+## Tools
+| Tool | For | Data |
+| --- | --- | --- |
+| Company assistant (contract until 12/2027) | Code, texts, questions | Free + Company |
+| ABAP MCP server in ADT | Development system only | Company |
+| Everything else | Practice, public questions | Free only |
+
+## Never in any tool
+Personal data, passwords and keys, prices and contracts, anything from a client without a written yes.
+
+## Before it goes on
+- I can explain every line. If I can't, it doesn't go in.
+- The checks ran (ATC or abaplint) and there's a test with values I chose.
+- The pull request says what the AI did, in one line. That's no confession. It helps the reviewer.
+
+## Agents
+- Own user, own role, development only. Production needs a yes from Kumar and security.
+- Everything that can't be undone waits for a person.
+
+## Something went wrong?
+Tell Kumar the same day. Nobody gets into trouble for telling. We change the page or the check, not the person.
+```
+
+### 2. Make it yours
+
+Replace names, tools and dates. Then delete everything you can't check or don't mean. A rule that the boss breaks on the first day costs you the whole page.
+
+### 3. Test it with three cases
+
+Give the page to a colleague and ask, without helping:
+
+1. "A client sent an XML with an error. May I paste it?"
+2. "The assistant wrote 80 lines, and I understand 70 of them. What now?"
+3. "I pasted a password into a chat ten minutes ago."
+
+If the answers aren't on the page, the page isn't finished. For the third one, there's a first step missing: **change the password**, then tell Kumar. Add it.
+
+### 4. Measure something
+
+Choose two numbers for the next three months. Not "lines of code", because more isn't better.
+
+- How long does a small change take, from the ticket to production?
+- How many bugs come back within 30 days?
+
+If the first goes down and the second doesn't go up, it helps. Anything else is a feeling.
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| `AI.md` or the wiki | The page | Read on the first day, changed when something happens |
+| ATC and the pipeline | Rules that enforce themselves | Everything a machine can check |
+| <Tcode title="Role Maintenance">PFCG</Tcode> | A role for an agent's user | Before an agent gets into a system |
+| <Tcode title="Security Audit Log">SM20</Tcode> | What did this user do? | When you want to know what the agent did |
+
+## Common mistakes
+
+- **Forbidding everything.** People use it on their phones then, and you've lost the last bit of control.
+- **No owner.** The tools change every month. A page without a name on it is wrong by summer.
+- **Punishing the first person who reports a mistake.** There won't be a second one.
+- **Letting juniors skip the hard part.** Somebody has to be able to judge the answers in five years.
+
+## Check yourself
+
+<details>
+<summary>1. Why should a pull request say what the AI did?</summary>
+
+The reviewer reads differently. AI code looks clean even when the idea is wrong, so the reviewer spends the time on the idea and not on the style.
+</details>
+
+<details>
+<summary>2. An agent needs a user in the development system. Why not use the developer's own?</summary>
+
+Because the log can't tell them apart then, and the agent has all of the developer's rights. With its own user, you give it less and you see what it did.
+</details>
+
+<details>
+<summary>3. Which of the seven risks can't be limited by a tool?</summary>
+
+That nobody understands the code, and that skills fade. Both need time that somebody plans for: reviews where the author explains, and tasks without AI.
+</details>
+
+## Next lesson
+
+That's the path. Go back to [practice](/practice) and solve three challenges **without** an assistant. You'll judge its answers better afterwards. Or build something with a model inside: [SAP Business AI](/guides/business-ai).

@@ -3,6 +3,8 @@ import { getCertifications } from "../lib/certifications";
 import { getPublishedLessons } from "../lib/guides";
 import { getChallenges } from "../lib/practice";
 import { IDOC_STATUS, TCODES, tcodeSlug, TERMS, termSlug } from "../lib/reference";
+import openSource from "../content/open-source.json";
+import { NOW } from "../lib/now";
 import { TRACKS } from "../lib/tracks";
 
 const problems: string[] = [];
@@ -30,6 +32,12 @@ unique(TERMS.map((t) => termSlug(t.term)), "glossary");
 unique(IDOC_STATUS.map((s) => s.status), "idoc-status");
 for (const t of TCODES) for (const r of t.related) need(TCODES.some((x) => x.code === r), `tcode ${t.code}: no tcode ${r}`);
 for (const t of TERMS) need(!t.lesson || lessons.has(t.lesson), `glossary ${t.term}: no lesson ${t.lesson}`);
+
+unique(openSource.map((p) => p.name), "open source");
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+for (const e of NOW.events) need(DAY.test(e.start) && (!e.end || (DAY.test(e.end) && e.end >= e.start)) && e.source.startsWith("https://"), `event ${e.title}: date or source is wrong`);
+for (const c of NOW.changes) need(/^\d{4}-\d{2}(-\d{2})?$/.test(c.date) && c.source.startsWith("https://"), `change ${c.title}: date or source is wrong`);
+for (const x of [...NOW.systems, ...NOW.offers, ...NOW.changes]) need(!x.link || !x.link.startsWith("/guides/") || x.link.split("/").length === 3 || lessons.has(x.link.slice(8)), `now: no page ${x.link}`);
 
 console.log(problems.length ? problems.join("\n") : "content is complete");
 process.exit(problems.length ? 1 : 0);

@@ -1,0 +1,153 @@
+---
+title: "Tell it how your team works"
+summary: "A short rules file in the project, so that you don't repeat \"no SELECT in a loop\" in every chat."
+path: ai-at-work
+status: live
+level: 1
+duration: 20
+prerequisites: [ai-at-work/where-ai-helps]
+tools: [local-node, vscode]
+appliesTo: [public-cloud, private-cloud, on-premise, btp]
+lastVerified: 2026-12-29
+---
+
+## Goal
+
+Write a rules file that your assistant reads at the start, and see which rules work and which are noise.
+
+## Prerequisites
+
+[Lesson 01: What AI is good at, and what it makes up](/guides/ai-at-work/where-ai-helps). An editor with an AI assistant that can read files in the project.
+
+## The idea
+
+### The first day at work
+
+A new developer gets an hour with you on the first day. "We're on 2023. Names start with `ZHC_`. We don't touch the old Dynpro screens. Tests run with this command." After that hour, half of the mistakes don't happen.
+
+An assistant has its first day **every time you open a chat**. So write the hour down once. Most tools read a file from the root of the project before they answer. **`AGENTS.md`** is the name many of them share. Some have a name of their own, and you can let that one point to `AGENTS.md`.
+
+### What belongs in it
+
+Only what the assistant **can't see** in the code and would get wrong without you:
+
+1. **What this is.** One or two sentences.
+2. **The system.** Release, cloud or on-premise, and what's therefore forbidden.
+3. **How to check.** The exact commands for tests and checks.
+4. **Rules that were broken before.** Each one has a story behind it.
+5. **Where things are**, if the names don't say it.
+
+What doesn't belong in it: "write clean code", "be careful", "you are a world-class ABAP expert". They change nothing, and they push the good rules out of sight.
+
+### A rule needs a reason
+
+"No `SELECT *`" is weaker than "No `SELECT *`. Our job table has 214 columns and two of them are long texts." With the reason, the assistant also handles the case you didn't think of.
+
+## Hands-on
+
+### 1. Write the file
+
+**Where:** `AGENTS.md` in the root of your project
+**Free?** Yes, local.
+
+This one is for HomeCrew's booking app from the [CAP path](/guides/cap). Change it for yours.
+
+```markdown
+# HomeCrew bookings
+
+A CAP app (Node.js). Customers book a service, dispatchers assign technicians.
+It runs next to S/4HANA. It never writes to the ERP directly.
+
+## Check your work
+- `npm test` must pass.
+- `npx cds compile srv --to edmx --service all > /dev/null` must run without a warning.
+- Start with `cds watch`. Log in as `nadia` (dispatcher) or `aisyah` (customer), without a password.
+
+## Rules
+- Checks belong in `@mandatory`, `@assert` and `before` handlers, never only in the UI.
+  Customers have called the API directly before.
+- Messages to users are short and say what to do next. No technical words.
+- Money is `Decimal(10,2)` with a currency next to it. Never a float.
+- Don't add a package without asking. Say what it's for and who maintains it.
+- If you aren't sure that a CAP function exists, look it up in the CAP docs. Don't guess.
+
+## Where things are
+- `db/schema.cds` model, `srv/*.cds` services, `srv/*.js` handlers, `test/` tests
+```
+
+### 2. Ask the same question twice
+
+Rename the file to `AGENTS.off`, open a new chat and ask:
+
+```text
+Customers must not be able to book more than three open jobs. Add that.
+```
+
+Keep the answer. Name the file `AGENTS.md` again, open a **new** chat, and ask the same thing.
+
+### 3. Compare with a list, not with a feeling
+
+The answers will differ from ours and from your colleague's. So check facts:
+
+| Question | Without | With |
+| --- | --- | --- |
+| Is the check in a `before` handler, or only in the app? | | |
+| Does the message tell Aisyah what to do next? | | |
+| Did it write or run a test? | | |
+| Did it add a package? | | |
+| Did it use a CAP function that you can't find in the docs? | | |
+
+### 4. Throw rules out
+
+Delete one rule and ask again. Nothing changed? Then the rule wasn't needed. A file of 25 lines gets read. A file of 400 lines gets skimmed, by a model as well as by a person.
+
+### 5. The ABAP version
+
+There's no project folder in an ABAP system, but the idea stays. If you work with abapGit or ADT for VS Code, put the file into the repository. If not, keep it as a text that you paste first:
+
+```markdown
+- System: S/4HANA 2023, on-premise. ABAP for Cloud Development in package ZHC_CLOUD, standard ABAP elsewhere.
+- In ZHC_CLOUD only released objects. Check the API state in ADT before you use a class.
+- No SELECT in a loop. No SELECT *. ORDER BY whenever the order matters.
+- Exceptions inherit from ZCX_HC_ROOT. Don't return error texts.
+- Every public method of a new class has a unit test. Database access sits behind an interface.
+```
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| `AGENTS.md` | Rules for the assistant and for new colleagues | Every project |
+| Your ATC variant | The same rules, enforced by a machine | Rules that can be checked belong there first |
+| Pull request template | The questions a reviewer asks | To remind people, not models |
+
+## Common mistakes
+
+- **Putting secrets in the file.** It's committed. System names and passwords stay out.
+- **Rules that a tool could enforce.** If ATC or a linter can check it, let them. The file is for what's left.
+- **Never cleaning up.** "Use Node 18" from two years ago makes every answer worse today.
+- **Long files that copy the documentation.** Link to it, or give the assistant a tool to search it. That's the next lesson.
+
+## Check yourself
+
+<details>
+<summary>1. Why write the reason next to a rule?</summary>
+
+So that the assistant, and the next colleague, can decide correctly in a case that the rule doesn't mention.
+</details>
+
+<details>
+<summary>2. A rule says "always write good, clean code". What do you do with it?</summary>
+
+Delete it. Nobody would write bad code on purpose, so the line changes no answer. Replace it with the one thing that went wrong last month.
+</details>
+
+<details>
+<summary>3. You have a rule "no SELECT in a loop", and an ATC check for the same thing. Do you need both?</summary>
+
+The check is the one you can rely on. The rule only saves a round, because the assistant gets it right the first time. If the file is getting long, this is the line that goes.
+</details>
+
+## Next lesson
+
+[Give it eyes: MCP servers for SAP](/guides/ai-at-work/mcp-servers) — Rules tell it how you work. Tools let it look at what's really there.

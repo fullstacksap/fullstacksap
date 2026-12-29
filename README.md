@@ -11,7 +11,7 @@
 **Free, open-source SAP guides for people starting from zero.**
 What SAP is first, then ABAP, CAP, Fiori, integration and BTP, one lesson at a time.
 
-[fullstacksap.com](https://fullstacksap.com) · [Start with lesson 01](https://fullstacksap.com/guides/sap-basics/what-sap-is) · [Contribute](CONTRIBUTING.md) · [Discussions](https://github.com/fullstacksap/fullstacksap/discussions)
+[fullstacksap.com](https://fullstacksap.com) · [Start with lesson 01](https://www.fullstacksap.com/guides/sap-basics/what-sap-is) · [Contribute](CONTRIBUTING.md) · [Discussions](https://github.com/fullstacksap/fullstacksap/discussions)
 
 [![CI](https://github.com/fullstacksap/fullstacksap/actions/workflows/ci.yml/badge.svg)](https://github.com/fullstacksap/fullstacksap/actions/workflows/ci.yml)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-0070f2)](LICENSE)
@@ -45,17 +45,29 @@ fullstackSAP is one path through it:
 
 | # | Path | What you learn |
 | --- | --- | --- |
-| 00 | [SAP Basics](https://fullstacksap.com/guides/sap-basics) | What SAP is, the system landscape, navigation, Order to Cash and Procure to Pay |
-| 01 | [ABAP basics](https://fullstacksap.com/guides/abap-basics) | Syntax, internal tables, the data dictionary, ABAP SQL, classes and unit tests |
-| 02 | [ABAP Cloud: RAP and CDS](https://fullstacksap.com/guides/abap-cloud) | Clean core, CDS view entities, business objects and services |
-| 03 | [CAP](https://fullstacksap.com/guides/cap) | Node.js services from `cds init` to ready for production |
-| 04 | [Fiori and UI5](https://fullstacksap.com/guides/fiori) | Fiori elements for the dispatcher, then freestyle UI5 for the customer |
-| 05 | [Integration Suite](https://fullstacksap.com/guides/integration-suite) | iFlows, XSLT and Groovy, error handling, monitoring, API Management |
-| 06 | [SAP Business AI](https://fullstacksap.com/guides/business-ai) | Joule and the generative AI hub, and a CAP app that calls a model safely |
-| — | Electives | [PI/PO](https://fullstacksap.com/guides/pi-po) for existing landscapes, [BTP administration](https://fullstacksap.com/guides/btp-admin) |
+| 00 | [SAP Basics](https://www.fullstacksap.com/guides/sap-basics) | What SAP is, the system landscape, navigation, Order to Cash and Procure to Pay |
+| 01 | [ABAP basics](https://www.fullstacksap.com/guides/abap-basics) | Syntax, internal tables, the data dictionary, ABAP SQL, classes and unit tests |
+| 02 | [ABAP Cloud: RAP and CDS](https://www.fullstacksap.com/guides/abap-cloud) | Clean core, CDS view entities, business objects and services |
+| 03 | [CAP](https://www.fullstacksap.com/guides/cap) | Node.js services from `cds init` to ready for production |
+| 04 | [Fiori and UI5](https://www.fullstacksap.com/guides/fiori) | Fiori elements for the dispatcher, then freestyle UI5 for the customer |
+| 05 | [Integration Suite](https://www.fullstacksap.com/guides/integration-suite) | iFlows, XSLT and Groovy, error handling, monitoring, API Management |
+| 06 | [SAP Business AI](https://www.fullstacksap.com/guides/business-ai) | Joule and the generative AI hub, and a CAP app that calls a model safely |
+| 07 | [AI for SAP developers](https://www.fullstacksap.com/guides/ai-at-work) | Assistants, MCP servers, checking what they write, what you may not paste, SAP's API policy |
+| — | Electives | [PI/PO](https://www.fullstacksap.com/guides/pi-po) for existing landscapes, [BTP administration](https://www.fullstacksap.com/guides/btp-admin), [Beyond SAP](https://www.fullstacksap.com/guides/beyond-sap): Apache Camel, events and Python |
 
-All nine paths are open. A few lessons need a real SAP system and wait as `upcoming` until SAP's trials are back.
+All eleven paths are open. A few lessons need a real SAP system and wait as `upcoming` until SAP's trials are back.
 The site shows which ones. The code for the lessons is in [homecrew](https://github.com/fullstacksap/homecrew).
+
+## More than lessons
+
+| Page | What it's for |
+| --- | --- |
+| [Practice](https://www.fullstacksap.com/practice) | 48 challenges in ABAP, OData and XPath, and an ABAP playground. All of it runs in the browser |
+| [Certifications](https://www.fullstacksap.com/certifications) | Tasks, scenarios and original questions for SAP's practical exams |
+| [Labs](https://www.fullstacksap.com/labs) | Models of SAP landscapes that you can break |
+| [Reference](https://www.fullstacksap.com/reference) | Transaction codes, a glossary, old and new ABAP, IDoc status codes |
+| [Open source](https://www.fullstacksap.com/open-source) | Tools by SAP and the community, with licence and last change |
+| [Right now](https://www.fullstacksap.com/now) | Trial status, free offers, events, and what changed |
 
 ## The free SAP landscape, honestly
 
@@ -158,5 +170,5 @@ whose community-first approach this project tries to copy. UI pieces come from
 [Magic UI](https://magicui.design). The code window uses
 [shiki-magic-move](https://github.com/shikijs/shiki-magic-move).
 
-Started by [Ariff Azman](https://fullstacksap.com/team), maintained with
+Started by [Ariff Azman](https://www.fullstacksap.com/team), maintained with
 [everyone who contributes](https://github.com/fullstacksap/fullstacksap/graphs/contributors).

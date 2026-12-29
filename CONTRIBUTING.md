@@ -142,6 +142,13 @@ These are rows in `content/reference/*.json`. Say it in your own words and don't
 Every "new" example in `abap-cheat-sheet.json` is run in CI, so it has to print something.
 Check with `bun run test:content` and `bun run test:practice`.
 
+## Add an event, an offer or a tool
+
+- **Events, free offers, trial status, news**: `content/now/now.json`. Each entry needs a link to the official page.
+  Events disappear by themselves when they're over. Add free community events first.
+- **Open-source tools**: `content/open-source.json`. Say what it's for and when you'd use it, in your own words.
+  It must have a licence and a commit in the last twelve months. Your own project is welcome. Say so in the pull request.
+
 ## Change the site
 
 You need **Node.js 20.9+** and **Bun 1.x**.

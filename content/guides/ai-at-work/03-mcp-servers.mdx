@@ -1,0 +1,217 @@
+---
+title: "Give it eyes: MCP servers for SAP"
+summary: "Connect an assistant to CAP, UI5, Fiori and ABAP, and see with your own script what it sees."
+path: ai-at-work
+status: live
+level: 2
+duration: 30
+prerequisites: [ai-at-work/give-it-context]
+tools: [local-node, vscode]
+appliesTo: [public-cloud, private-cloud, on-premise, btp]
+lastVerified: 2026-12-29
+---
+
+## Goal
+
+Know what an MCP server is, which ones SAP offers, and call one yourself before you give it to an assistant.
+
+## Prerequisites
+
+[Lesson 02: Tell it how your team works](/guides/ai-at-work/give-it-context). Node.js 22 or newer. If you don't have a CAP project, the two small files in step 1 are enough.
+
+## The idea
+
+### Asking somebody to describe a room they can't see
+
+"What are the fields of our entity `Jobs`?" Without help, the assistant guesses: `ID`, `description`, `priority`. Plausible, and wrong. It can't see the room.
+
+The **Model Context Protocol (MCP)** is an open standard that gives it eyes and hands. A small program, the **MCP server**, offers **tools** with a name, a description and parameters. The assistant reads the descriptions, picks a tool and gets the real answer.
+
+Think of a USB port. The assistant has the port, and anybody can build a device for it.
+
+### What SAP offers
+
+| Server | What it gives the assistant | Where |
+| --- | --- | --- |
+| `@cap-js/mcp-server` | Your compiled model, and a search in the CAP documentation | npm, Apache 2.0 |
+| `@ui5/mcp-server` | UI5 guidelines, the API reference, the UI5 linter | npm, Apache 2.0 |
+| `@sap-ux/fiori-mcp-server` | Create and change Fiori apps | npm, Apache 2.0 |
+| ABAP MCP server | Read, check, change and test ABAP in a real system | Comes with ADT for Eclipse and for VS Code |
+
+The first three run on your laptop with your files. The ABAP server is another thing: it works **in a system, with your user**. You switch it on yourself and choose the systems it may reach. Standard tools need no licence. SAP charges for its own AI tools behind them, in AI units.
+
+### Eyes first, hands later
+
+A tool that reads can waste your time. A tool that writes can delete your work. Start every server read-only, on a development system, and look at the list of tools before you switch it on.
+
+## Hands-on
+
+### 1. A small CAP model
+
+**Where:** a new folder `homecrew-ai`
+**Free?** Yes, local.
+
+```bash
+mkdir homecrew-ai && cd homecrew-ai
+npm init -y
+npm pkg set type=module
+npm install @sap/cds @cap-js/mcp-server @modelcontextprotocol/sdk
+mkdir db srv
+```
+
+`db/schema.cds`:
+
+```cds
+namespace homecrew;
+
+entity Technicians {
+  key ID    : String(4);
+      name  : String;
+      trade : String(10);
+      jobs  : Association to many Jobs on jobs.technician = $self;
+}
+
+entity Jobs {
+  key ID         : String(6);
+      trade      : String(10);
+      hours      : Integer;
+      status     : String(12) default 'NEW';
+      technician : Association to Technicians;
+}
+```
+
+`srv/planning.cds`:
+
+```cds
+using { homecrew as db } from '../db/schema';
+
+service PlanningService {
+  entity Jobs        as projection on db.Jobs actions { action complete(); };
+  @readonly entity Technicians as projection on db.Technicians;
+}
+```
+
+### 2. A script that plays the assistant
+
+You don't need an AI to use an MCP server. This script connects like an assistant does. Save it as `look.js`.
+
+```js
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
+
+const client = new Client({ name: 'look', version: '1.0.0' })
+await client.connect(new StdioClientTransport({ command: 'npx', args: ['cds-mcp'] }))
+
+const [tool, argument] = process.argv.slice(2)
+if (!tool) {
+  const { tools } = await client.listTools()
+  for (const t of tools) console.log(t.name, '-', Object.keys(t.inputSchema.properties).join(', '))
+} else {
+  const answer = await client.callTool({ name: tool, arguments: JSON.parse(argument) })
+  console.log(answer.content.map((c) => c.text).join('\n').slice(0, 1500))
+}
+await client.close()
+```
+
+### 3. What can it do?
+
+```bash
+node look.js
+```
+
+**Expected:**
+
+```text
+search_model - projectPath, name, kind, topN, namesOnly
+search_docs - query, maxResults
+```
+
+Two tools. This list, with a description for each, is everything the assistant gets to know. The server may also print a line about "embeddings" first. That's the index for the documentation search.
+
+### 4. Look through its eyes
+
+```bash
+node look.js search_model '{"projectPath":".","name":"Jobs","kind":"entity","topN":1}'
+```
+
+**Expected (shortened):**
+
+```text
+[{"kind":"entity","elements":{"ID":{"key":true,"type":"cds.String","length":6,
+"$location":{"file":"db/schema.cds","line":11,"col":7}},"trade":{"type":"cds.String",
+"length":10, … "technician_ID":{"type":"cds.String","length":4,
+"@odata.foreignKey4":"technician"}}, … "name":"homecrew.Jobs"}]
+```
+
+Look at `technician_ID`. It isn't in your file. CAP makes it, and the server shows the **compiled** model. That's more than the assistant would find by reading the source.
+
+### 5. Ask the documentation
+
+```bash
+node look.js search_docs '{"query":"add a bound action to an entity","maxResults":1}'
+```
+
+You get a passage from the CAP documentation. This one needs the internet, because the server loads its search index first.
+
+### 6. Give it to your assistant
+
+Many tools read a file `.mcp.json` in the project:
+
+```json
+{
+  "mcpServers": {
+    "cap": { "command": "npx", "args": ["-y", "@cap-js/mcp-server"] }
+  }
+}
+```
+
+VS Code uses `.vscode/mcp.json` and the word `servers`:
+
+```json
+{
+  "servers": {
+    "cap": { "type": "stdio", "command": "npx", "args": ["-y", "@cap-js/mcp-server"] }
+  }
+}
+```
+
+Now ask: *"Which fields does Jobs have, and which of them can a user of PlanningService change?"* Your tool shows that it calls `search_model`. If it answers without the call, it's guessing again. Say "use the CAP tool".
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| `npx -y @cap-js/mcp-server` | Start the CAP server | Your tool does this for you |
+| ADT settings, AI or MCP | Switch on the ABAP server and allow systems | Only for development systems |
+| Your assistant's MCP log | See which tools were called with which values | When an answer looks strange |
+
+## Common mistakes
+
+- **Installing every server you find.** Each one adds descriptions to every question, and each one is a program that runs with your rights. Read who made it.
+- **An ABAP server from the internet with your password in a config file.** SAP ships one with ADT that uses the login you already have.
+- **Allowing writes everywhere because the question box is annoying.** The box is there for the one time in fifty.
+- **Believing the answer because a tool was called.** Look at what the tool returned.
+
+## Check yourself
+
+<details>
+<summary>1. What does the assistant know about a tool before it calls it?</summary>
+
+Its name, its description and its parameters. A badly described tool isn't used, or is used wrongly.
+</details>
+
+<details>
+<summary>2. Why did we call the server from a script first?</summary>
+
+To see what it offers and returns, without a model in between. If the script gets a wrong answer, no prompt will repair it.
+</details>
+
+<details>
+<summary>3. A colleague wants to connect the ABAP server to production, "only to read". What do you say?</summary>
+
+It reads with his user, and everything it reads goes to the model: customers, prices, salaries. "Only to read" is about changes. The question here is what may leave the building.
+</details>
+
+## Next lesson
+
+[Let a machine check the machine](/guides/ai-at-work/check-what-it-writes) — It can see your code now. That doesn't make its own code correct.

@@ -1,0 +1,125 @@
+---
+title: "Agents and SAP's API policy"
+summary: "What SAP's rules from 2026 say about AI agents that call SAP systems, and which ways in are allowed."
+path: ai-at-work
+status: live
+level: 2
+duration: 20
+prerequisites: [ai-at-work/what-not-to-paste, ai-at-work/mcp-servers]
+tools: []
+appliesTo: [public-cloud, private-cloud, on-premise, btp]
+---
+
+## Goal
+
+Explain in two minutes why an agent can't just call every SAP API, and choose an allowed way for a given idea.
+
+## Prerequisites
+
+[Lesson 05: What you may not paste](/guides/ai-at-work/what-not-to-paste). [Lesson 03](/guides/ai-at-work/mcp-servers) helps, because it explains tools and MCP.
+
+## The idea
+
+### The rule
+
+In April 2026, SAP published a new version of its **API policy**. One paragraph (2.2.2) changed many plans. In plain words:
+
+> An AI system that **plans, chooses or runs a series of API calls by itself** may use SAP's APIs only in ways that SAP endorses.
+
+A second rule: use **published** APIs, the ones on the SAP Business Accelerator Hub or in the documentation. An internal service that you found with the browser's developer tools doesn't count.
+
+SAP says this protects the systems. Critics say it protects SAP's own AI products. Both can be true, and for your project it doesn't matter. It's part of the contract.
+
+### What's affected, and what isn't
+
+| Situation | Affected? |
+| --- | --- |
+| Your CAP app reads orders with a fixed query and sends a text to a model for a summary | Your code decides which call runs. This isn't an agent choosing calls. Check the data rules from the last lesson |
+| An agent gets ten SAP APIs as tools and decides which to call | **Yes**, this is what the paragraph means |
+| The same agent, but it only reads | **Yes.** Reading isn't an exception |
+| A developer uses an assistant with the ABAP MCP server in ADT | SAP ships this server for that purpose |
+
+### The ways in that SAP names
+
+From SAP's own FAQ (version 1.3, June 2026):
+
+1. **MCP Gateway** in SAP Integration Suite. You publish existing APIs as tools, with login, limits and a log. Good for agents from other vendors.
+2. **MCP servers from Joule Studio.** For agents that you build on SAP's platform.
+3. **A2A, agent to agent.** Your agent doesn't call the API. It asks an SAP agent to do the job, over the Agent Gateway.
+
+What about your own MCP server in front of published APIs? The FAQ doesn't forbid it. SAP doesn't support it either, and all responsibility is yours. Before you build that, let somebody read the contract who's paid to read contracts.
+
+*We read this on 29 December 2026. A policy can change with a new PDF, so open the current version before you decide something expensive. This lesson isn't legal advice.*
+
+## Hands-on
+
+### 1. Find the current text
+
+**Where:** [SAP's API policy FAQ (PDF)](https://d.dam.sap.com/x/UL9AiqH/SAP_API_Policy_FAQ_v1.3_June.pdf)
+**Free?** Yes, reading only.
+
+Look for three things and write them down: the version, the date, and the names of the endorsed ways. If they differ from this lesson, the PDF is right.
+
+### 2. Decide five cases
+
+HomeCrew has five ideas. For each one, decide: *no problem*, *use an endorsed way*, or *don't*.
+
+1. A nightly job sends all complaints of the day to a model and gets a summary for Nadia.
+2. A chat assistant from another vendor gets the sales order API as a tool, so that sales people can ask anything.
+3. An agent logs in with a technical user and clicks through SAP GUI screens, because there's no API.
+4. A developer lets an assistant write a CDS view in the development system through ADT.
+5. An agent may read stock levels in S/4HANA, and never changes anything.
+
+<details>
+<summary>Our answers</summary>
+
+1. **No problem** with this policy: fixed code, one fixed call. Complaints contain personal data, so mask them.
+2. **Use an endorsed way.** The MCP Gateway fits: the vendor's assistant gets the tool, and you keep login, limits and log.
+3. **Don't.** No published API, no real user behind the clicks, and a log that says "RFC_BOT did it". Ask why there's no API, and build a proper one with RAP or CAP.
+4. **No problem**: that's what SAP's ABAP MCP server is for. Development system only.
+5. **Use an endorsed way.** Reading only isn't an exception. It's still an agent that chooses calls.
+</details>
+
+### 3. Say it to your boss
+
+Write three sentences for somebody who has never heard of MCP: what you want to build, what SAP's rule is, and which way you'll take. Read them aloud. If you need a fourth sentence, the first three aren't clear yet.
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| [SAP Business Accelerator Hub](https://api.sap.com) | The published APIs | To check that yours is one of them |
+| MCP Gateway in Integration Suite | APIs as tools, with limits and a log | Agents from other vendors. Check which edition you need |
+| Joule Studio | Agents and MCP servers on SAP's platform | When the work is mostly inside SAP |
+| Agent Gateway | Agents talk to agents | When SAP already has an agent for the job |
+
+## Common mistakes
+
+- **"We're the customer, it's our data."** The data is yours. The rules for the API are in the contract you signed.
+- **Reading a headline and stopping the project.** Most ideas have an allowed way. It's often the better design too.
+- **A proxy to hide the agent.** Going around the rule with a gateway of your own is exactly what the rule means.
+- **Building on a service that isn't published.** It breaks with an upgrade, policy or no policy.
+
+## Check yourself
+
+<details>
+<summary>1. What makes a system "an agent" in the sense of this rule?</summary>
+
+It plans, chooses or runs a series of API calls by itself. A program that always runs the same call isn't one, even if a model works with the result.
+</details>
+
+<details>
+<summary>2. Why is the MCP Gateway more than a legal trick?</summary>
+
+It gives you what you need anyway: a login for each agent, a limit on the number of calls, and a log that shows who asked for what.
+</details>
+
+<details>
+<summary>3. A vendor says: "Our agent is certified, you don't have to worry about SAP's policy." What do you ask?</summary>
+
+Certified by whom, for which way in, and where that's written. Then compare it with the current version of the policy.
+</details>
+
+## Next lesson
+
+[One page of rules for your team](/guides/ai-at-work/team-rules) — You know the rules. Now make some for your own team, on one page.

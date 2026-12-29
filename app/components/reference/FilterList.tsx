@@ -52,7 +52,7 @@ export default function FilterList({ items, placeholder, headings = false, class
             {headings && <h3 className="mb-3 font-mono text-[18px] font-bold">{g}</h3>}
             <ul className={className}>
               {rows.map((i) => (
-                <li key={i.key} id={i.key} className="scroll-mt-24">
+                <li key={i.key} id={i.key} className="min-w-0 scroll-mt-24">
                   {i.node}
                 </li>
               ))}
