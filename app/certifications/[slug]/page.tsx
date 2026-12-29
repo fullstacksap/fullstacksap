@@ -40,7 +40,7 @@ export default async function CertificationPage({ params }: Params) {
   ];
 
   return (
-    <main className="pt-24">
+    <main className="pt-20">
       <JsonLd
         data={[
           breadcrumbs([
@@ -50,8 +50,10 @@ export default async function CertificationPage({ params }: Params) {
           { "@type": "LearningResource", name: `${c.code} practice: ${c.title}`, description: describe(c), url: absoluteUrl(`/certifications/${slug}`), learningResourceType: "Practice exam", isAccessibleForFree: true, provider: ORGANIZATION },
         ]}
       />
-      <Section h1
+      <Section
+        h1
         id="exam"
+        wears="certifications"
         eyebrow={
           <>
             <Link href="/certifications" className="text-brand hover:underline">
@@ -67,7 +69,7 @@ export default async function CertificationPage({ params }: Params) {
           {facts.map(([k, v]) => (
             <div key={k} className="border-border p-4 not-last:border-r max-md:odd:border-r max-md:[&:nth-child(-n+2)]:border-b">
               <dt className="label mb-1 text-dim">{k}</dt>
-              <dd className="font-mono text-[14.5px] font-bold">{v}</dd>
+              <dd className="font-heading tracking-[-0.015em] text-[16px] font-bold">{v}</dd>
             </div>
           ))}
         </dl>

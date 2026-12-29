@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Section from "./components/Section";
-import Feature from "./components/home/Feature";
-import Panel from "./components/home/Panel";
-import BtpLabPreview from "./components/home/BtpLabPreview";
 import Faq from "./components/home/Faq";
 import Hero from "./components/home/Hero";
 import CaseFile from "./components/home/CaseFile";
+import Dots from "./components/home/Dots";
+import Toolbox from "./components/home/Toolbox";
 import WhyNow from "./components/home/WhyNow";
 import RunAbap from "./components/home/RunAbap";
 import TodayBoard, { type DaySet } from "./components/home/TodayBoard";
@@ -15,6 +14,9 @@ import { dayNumber, pickOfTheDay } from "@/lib/day";
 import { getCertifications } from "@/lib/certifications";
 import { getChallenges, toMeta } from "@/lib/practice";
 import { playgroundLink, TCODES, tcodeSlug } from "@/lib/reference";
+import { highlight } from "@/lib/highlight";
+import { getPublishedLessons } from "@/lib/guides";
+import { TRACKS } from "@/lib/tracks";
 import { ORGANIZATION, SITE_DESCRIPTION, pageMetadata } from "@/lib/seo";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -38,7 +40,11 @@ function daySets(): DaySet[] {
   });
 }
 
-export default function Home() {
+export default async function Home() {
+  const snippets = await Promise.all(
+    EXAMPLES.filter((x) => ["sql", "group", "class"].includes(x.id)).map(async (x) => ({ ...x, link: playgroundLink(x.code), html: await highlight(x.code, "abap") }))
+  );
+  const lessons = TRACKS.reduce((n, t) => n + getPublishedLessons(t.slug).length, 0);
   return (
     <main>
       <JsonLd
@@ -55,57 +61,37 @@ export default function Home() {
           },
         ]}
       />
-      <Hero />
+      <Hero lessons={lessons} />
 
-      <Section id="today" eyebrow="Today" title="Five minutes a day." intro="One thing to solve, one to answer, one to know. New at midnight.">
-        <TodayBoard days={daySets()} />
-      </Section>
-
-      <Section
-        id="run"
-        eyebrow="Practice"
-        title="This is ABAP. Press Run."
-        intro="It runs right here, database tables included. The practice arena has challenges with real tests, and you need no SAP system for any of them."
-      >
-        <RunAbap snippets={EXAMPLES.filter((x) => ["sql", "group", "class"].includes(x.id)).map((x) => ({ ...x, link: playgroundLink(x.code) }))} />
+      <Section id="run" title="This is ABAP. Press Run." intro="It runs right here, database tables included. You need no SAP system for any of it.">
+        <RunAbap snippets={snippets} />
       </Section>
 
       <Section
         id="case"
-        eyebrow="One company, every path"
-        title="Every lesson builds part of HomeCrew."
-        intro="HomeCrew is fictional: air-con, plumbing and cleaning across Malaysia and Singapore, big enough to run SAP. Each path fixes one of its problems, so what you learn in one path shows up in the next."
+        title="One company, and everything that goes wrong there."
+        intro="HomeCrew is fictional: air-con, plumbing and cleaning across Malaysia and Singapore, big enough to run SAP. Each path fixes one of its problems, so what you learn in one shows up in the next."
       >
         <CaseFile />
       </Section>
 
-      <Section
-        id="why-now"
-        eyebrow="Why these paths, now"
-        title="Four dates behind these paths."
-        intro="What changed, what it means for the work, and the path that covers it."
-      >
+      <Section id="tools" title="The rest of the town.">
+        <Toolbox />
+      </Section>
+
+      <Section id="today" title="Five minutes a day." intro="One thing to solve, one to answer, one to know. New at midnight.">
+        <TodayBoard days={daySets()} />
+      </Section>
+
+      <Section id="dots" title="Connecting the dots in SAP." intro="S/4HANA sits in the middle. Everything you learn here connects to it in one of three ways.">
+        <Dots />
+      </Section>
+
+      <Section id="why-now" title="Four dates behind these paths." intro="What changed, what it means for the work, and the path that covers it.">
         <WhyNow />
       </Section>
 
-      <section className="px-5 md:px-8">
-        <div className="reveal mx-auto max-w-300">
-          <Feature
-            name="Labs"
-            title="Break BTP on purpose."
-            body="The first lab is a working model of a BTP landscape: global account, subaccount, destinations and the S/4HANA behind them. Remove one piece and see exactly what stops working, and why."
-            href="/labs"
-            cta="see labs"
-            preview={
-              <Panel caption="fullstacksap.com/labs/btp-landscape">
-                <BtpLabPreview />
-              </Panel>
-            }
-          />
-        </div>
-      </section>
-
-      <Section id="faq" eyebrow="Questions" title="Before you start.">
+      <Section id="faq" title="Before you start.">
         <Faq />
       </Section>
     </main>

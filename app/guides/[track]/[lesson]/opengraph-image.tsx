@@ -15,7 +15,8 @@ export default async function Image({ params }: { params: Promise<{ track: strin
   const l = getPublishedLessons(track).find((x) => x.slug === lesson);
   const n = String(l?.order ?? 0).padStart(2, "0");
   return ogImage({
-    eyebrow: `${getTrack(track)?.title ?? "Guide"} · Lesson ${n}`,
+    wears: track,
+    eyebrow: `${getTrack(track)?.title ?? "Guide"}, lesson ${n}`,
     title: l?.frontmatter.title ?? "Lesson",
     description: l?.frontmatter.summary,
   });

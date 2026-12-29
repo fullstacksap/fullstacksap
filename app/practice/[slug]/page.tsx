@@ -70,7 +70,7 @@ export default async function ChallengePage({ params }: Params) {
         spec={{ engine: c.engine, solution: c.solution, tests: c.tests, documents: c.documents, namespaces: c.namespaces, condition: c.condition }}
         header={
           <>
-            <p className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[12px] text-dim">
+            <p className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-dim">
               <Link href="/practice" className="text-brand hover:underline">
                 Practice
               </Link>
@@ -110,7 +110,7 @@ export default async function ChallengePage({ params }: Params) {
         solution={<Md>{`\`\`\`${c.engine === "abap" ? "abap" : c.engine}\n${c.solution}\n\`\`\``}</Md>}
         why={
           <>
-            <h2 className="mb-2 font-mono text-[15px] font-bold text-foreground">Why it matters</h2>
+            <h2 className="mb-2 font-heading tracking-[-0.015em] text-[16.5px] font-bold text-foreground">Why it matters</h2>
             <Md>{c.why}</Md>
           </>
         }

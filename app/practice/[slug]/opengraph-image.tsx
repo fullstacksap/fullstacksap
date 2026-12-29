@@ -9,5 +9,5 @@ export const generateStaticParams = () => getChallenges().map(({ slug }) => ({ s
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const c = getChallenge((await params).slug);
-  return ogImage({ eyebrow: `${c ? ENGINES[c.engine] : "Practice"} challenge · ${c?.difficulty ?? ""}`, title: c?.title ?? "Practice", description: "Solve it in your browser. No SAP system, no sign-up." });
+  return ogImage({ wears: "practice", eyebrow: `${c ? ENGINES[c.engine] : "Practice"} challenge, ${c?.difficulty ?? ""}`, title: c?.title ?? "Practice", description: "Solve it in your browser. No SAP system, no sign-up." });
 }

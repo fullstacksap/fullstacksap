@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
-import { Map, TerminalSquare, BadgeCheck, GitBranch } from "lucide-react";
+import PaperObject from "../components/PaperObject";
 import { FaGithub } from "react-icons/fa6";
 import { getLessons } from "@/lib/guides";
 import { TRACKS } from "@/lib/tracks";
@@ -21,28 +21,28 @@ export const metadata: Metadata = pageMetadata({
 
 const EXPECT = [
   {
-    icon: Map,
+    art: "guides",
     title: "A full roadmap into SAP",
     text: "A free, ordered curriculum that starts at what SAP is and builds up to ABAP, CAP, Fiori, integration and SAP Business AI. Wherever you start, you know what to learn next.",
   },
   {
-    icon: TerminalSquare,
+    art: "practice",
     title: "Learn by doing",
     text: "Hands-on steps run on your own laptop or on SAP's free trials, never on a company system. Every step names the free tool it uses.",
   },
   {
-    icon: BadgeCheck,
+    art: "cap",
     title: "Built from real projects",
     text: "Examples and gotchas come from real SAP project work, with no client names and no internal code. Each lesson says when it was last checked.",
   },
   {
-    icon: GitBranch,
+    art: "open-source",
     title: "Open source and community driven",
     text: "Every lesson lives on GitHub. Fixing a mistake or writing a lesson helps the next person, and sharpens your own SAP and Git skills.",
   },
 ];
 
-const h2 = "font-sans text-[clamp(24px,2.6vw,30px)] font-bold tracking-tight";
+const h2 = "text-[clamp(30px,3.6vw,46px)] leading-[1.03] font-extrabold";
 const card = "rounded-xl border border-border bg-card p-8 shadow-sm md:p-10";
 const prose = "space-y-5 text-[16.5px] leading-[1.75] text-muted-foreground";
 const link = "font-medium text-foreground underline underline-offset-4 hover:text-brand";
@@ -61,7 +61,7 @@ export default function AboutPage() {
     <main className="pt-28 md:pt-36">
       {/* ── Intro ── */}
       <section className="px-5 text-center md:px-8">
-        <h1 className="font-sans text-[clamp(32px,4.4vw,48px)] font-bold tracking-tight">About fullstackSAP</h1>
+        <h1 className="text-[clamp(42px,6.4vw,84px)] leading-[0.95] font-extrabold">About fullstackSAP</h1>
         <p className="mx-auto mt-6 max-w-3xl text-[18px] leading-[1.75] text-muted-foreground">
           fullstackSAP is the resource we wish we&apos;d had when we started learning SAP. It&apos;s for people
           teaching themselves who still want a high-quality path, without an expensive course or access to a company
@@ -73,12 +73,10 @@ export default function AboutPage() {
       <section className="px-5 pt-24 md:px-8">
         <h2 className={`${h2} text-center`}>What you can expect at fullstackSAP</h2>
         <ul className="mx-auto mt-14 grid max-w-5xl gap-x-16 gap-y-16 md:grid-cols-2">
-          {EXPECT.map(({ icon: Icon, title, text }) => (
+          {EXPECT.map(({ art, title, text }) => (
             <li key={title} className="text-center">
-              <span className="mx-auto mb-6 grid size-28 place-items-center rounded-full border border-border bg-card">
-                <Icon aria-hidden strokeWidth={1.4} className="size-12 text-brand" />
-              </span>
-              <h3 className="mb-3 font-sans text-[20px] font-semibold tracking-tight">{title}</h3>
+              <PaperObject name={art} sizes="260px" className="mx-auto mb-4 w-56" />
+              <h3 className="mb-3 text-[24px] leading-tight font-bold">{title}</h3>
               <p className="mx-auto max-w-md text-[16px] leading-[1.7] text-muted-foreground">{text}</p>
             </li>
           ))}
@@ -91,7 +89,7 @@ export default function AboutPage() {
         <dl className="mx-auto mt-10 grid max-w-4xl gap-10 text-center sm:grid-cols-3">
           {stats.map((s) => (
             <div key={s.label}>
-              <dd className="font-sans text-[clamp(36px,4.4vw,52px)] font-bold tracking-tight text-brand">{s.value}</dd>
+              <dd className="font-heading text-[clamp(44px,6vw,76px)] leading-none font-extrabold tracking-[-0.035em] text-brand">{s.value}</dd>
               <dt className="mt-1 text-[16px] text-muted-foreground">{s.label}</dt>
             </div>
           ))}

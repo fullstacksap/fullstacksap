@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://fullstacksap.com">
+<a href="https://www.fullstacksap.com">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="public/brand/wordmark-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="public/brand/wordmark-light.svg">
@@ -18,13 +18,15 @@ What SAP is first, then ABAP, CAP, Fiori, integration and BTP, one lesson at a t
 [![Lessons: CC BY 4.0](https://img.shields.io/badge/lessons-CC%20BY%204.0-0070f2)](content/LICENSE)
 [![Good first issues](https://img.shields.io/github/issues/fullstacksap/fullstacksap/good%20first%20issue?label=good%20first%20issues&color=34d399)](https://github.com/fullstacksap/fullstacksap/issues?q=is%3Aopen+label%3A%22good+first+issue%22)
 
-<a href="https://fullstacksap.com">
+<a href="https://www.fullstacksap.com">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.png">
     <source media="(prefers-color-scheme: light)" srcset=".github/assets/hero-light.png">
     <img src=".github/assets/hero-dark.png" alt="Connecting the dots in SAP: the fullstackSAP hero with the learning path in order (SAP Basics, ABAP basics, ABAP Cloud, CAP, Fiori and UI5, Integration Suite, SAP Business AI, PI/PO, BTP administration) next to a map of how SAP systems connect, from SAP ECC and PI/PO on-premise to S/4HANA, CPI, CAP and Fiori on SAP BTP." width="860">
   </picture>
 </a>
+
+<a href="https://www.fullstacksap.com"><img src="assets/town-lit.webp" alt="The paper town on the landing page: every building is a part of the site" width="760"></a>
 
 </div>
 
@@ -119,6 +121,8 @@ engine/                                 runs ABAP, OData queries and XPath (see 
 lib/tracks.ts                           the list of learning paths
 app/                                    Next.js routes and site components
 components/ui/                          shadcn/ui primitives
+app/components/town/                    the 3D paper town on the landing page
+scripts/sprites/                        draws the paper objects in public/town/
 .claude/skills/                         the style guides (voice, lessons, design, free resources)
 ```
 
@@ -167,8 +171,9 @@ Not covered by either licence:
 
 The About and Team pages follow the layout of [The Odin Project](https://www.theodinproject.com),
 whose community-first approach this project tries to copy. UI pieces come from
-[shadcn/ui](https://ui.shadcn.com), [React Bits](https://reactbits.dev) and
-[Magic UI](https://magicui.design). The code window uses
+[shadcn/ui](https://ui.shadcn.com) and [Magic UI](https://magicui.design). The paper
+town is drawn with [three.js](https://threejs.org), headlines are set in
+[Bricolage Grotesque](https://github.com/ateliertriay/bricolage). The code window uses
 [shiki-magic-move](https://github.com/shikijs/shiki-magic-move).
 
 Started by [Ariff Azman](https://www.fullstacksap.com/team), maintained with

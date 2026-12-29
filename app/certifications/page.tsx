@@ -12,6 +12,7 @@ export const metadata: Metadata = pageMetadata({
   ownImage: true,
 });
 
+const TONES = ["sun", "sky", "mint", "lilac", "blue", "coral"];
 const link = "text-foreground underline decoration-foreground/30 underline-offset-4";
 
 export default function CertificationsPage() {
@@ -19,40 +20,46 @@ export default function CertificationsPage() {
   const questions = certs.reduce((n, c) => n + c.questions.length, 0);
   const tasks = certs.reduce((n, c) => n + c.tasks.length, 0);
   return (
-    <main className="pt-24">
+    <main className="pt-20">
       <JsonLd data={{ "@type": "ItemList", name: "SAP certification practice", itemListElement: certs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: `${c.code} ${c.title}`, url: absoluteUrl(`/certifications/${c.slug}`) })) }} />
-      <Section h1
+      <Section
+        h1
         id="certifications"
-        eyebrow={`Certifications · ${certs.length} exams · ${tasks} tasks · ${questions} questions`}
+        eyebrow={`${certs.length} exams, ${tasks} tasks, ${questions} questions`}
         title="The exam has changed. So has the practice."
         intro={
           <>
             Since November 2025, SAP has been replacing multiple choice with practical exams. You{" "}
-            <strong className="font-semibold text-foreground">do tasks in a real system</strong>, or you{" "}
-            <strong className="font-semibold text-foreground">explain your solution to an AI avatar</strong>. The documentation is open, and so is AI.
+            <strong className="font-semibold">do tasks in a real system</strong>, or you{" "}
+            <strong className="font-semibold">explain your solution to an AI avatar</strong>. The documentation is open, and so is AI.
             Learning answers by heart doesn&apos;t help any more.
           </>
         }
       >
-        <ul className="divide-y divide-border border-y border-border">
-          {certs.map((c) => (
+        <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {certs.map((c, i) => (
             <li key={c.slug}>
-              <Link href={`/certifications/${c.slug}`} className="group grid gap-x-6 gap-y-1 py-5 hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:grid-cols-[7rem_minmax(0,1fr)_12rem_5rem_4rem] md:items-center">
-                <span className="font-mono text-[13px] text-dim">{c.code}</span>
-                <span className="min-w-0">
-                  <span className="block font-mono text-[16.5px] font-bold group-hover:text-brand">{c.title}</span>
-                  {c.note && <span className="text-[13.5px] text-muted-foreground">{c.note}</span>}
-                </span>
-                <span className="text-[14px] text-muted-foreground">{TYPE_LABEL[c.type]}</span>
-                <span className="font-mono text-[13px] text-muted-foreground max-md:hidden">pass {c.pass}%</span>
-                <span className="font-mono text-[13px] text-muted-foreground max-md:hidden">{c.hours} h</span>
+              <Link href={`/certifications/${c.slug}`} className={`tile ticket tone-${TONES[i % TONES.length]} h-full min-h-72 p-6 focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none`}>
+                <p className="text-[15px] font-semibold">{c.code}</p>
+                <h2 className="mt-2 text-[27px] leading-[1.04] font-extrabold">{c.title}</h2>
+                <p className="mt-3 mb-6 text-[15.5px] leading-snug opacity-90">
+                  {TYPE_LABEL[c.type]}.{c.note && ` ${c.note.replace(/\.$/, "")}.`}
+                </p>
+                <p className="mt-auto grid grid-cols-2 gap-4 border-t-2 border-dashed border-current/30 pt-4 text-[15px]">
+                  <span>
+                    <span className="block font-heading text-[30px] leading-none font-extrabold">{c.pass}%</span> to pass
+                  </span>
+                  <span>
+                    <span className="block font-heading text-[30px] leading-none font-extrabold">{c.hours} h</span> on the clock
+                  </span>
+                </p>
               </Link>
             </li>
           ))}
         </ul>
         <div className="mt-10 grid gap-10 text-[15.5px] leading-relaxed text-muted-foreground md:grid-cols-2">
           <div>
-            <h2 className="mb-2 font-mono text-[17px] font-bold text-foreground">How the new exams work</h2>
+            <h2 className="mb-2 font-heading tracking-[-0.015em] text-[18.5px] font-bold text-foreground">How the new exams work</h2>
             <ul className="blog-ul">
               <li>Nobody watches you, and you may look things up. SAP says so in its <a className={link} href="https://learning.sap.com/helpcenter/certification-support/practical-exam-preparation" target="_blank" rel="noopener noreferrer">exam guide</a>.</li>
               <li>The type is fixed for each certification. You can&apos;t choose it.</li>
@@ -61,7 +68,7 @@ export default function CertificationsPage() {
             </ul>
           </div>
           <div>
-            <h2 className="mb-2 font-mono text-[17px] font-bold text-foreground">How to practise here</h2>
+            <h2 className="mb-2 font-heading tracking-[-0.015em] text-[18.5px] font-bold text-foreground">How to practise here</h2>
             <ol className="blog-ol">
               <li>Start with the questions. They show you what you don&apos;t know yet.</li>
               <li>Read the lesson behind each wrong answer.</li>

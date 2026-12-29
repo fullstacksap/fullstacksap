@@ -18,7 +18,7 @@ export const metadata: Metadata = pageMetadata({
 export default function GlossaryPage() {
   const titles = Object.fromEntries(TRACKS.flatMap((t) => getPublishedLessons(t.slug).map((l) => [`${t.slug}/${l.slug}`, l.frontmatter.title])));
   return (
-    <main className="pt-24">
+    <main className="pt-20">
       <JsonLd
         data={[
           breadcrumbs([
@@ -33,8 +33,10 @@ export default function GlossaryPage() {
           },
         ]}
       />
-      <Section h1
+      <Section
+        h1
         id="glossary"
+        wears="reference"
         eyebrow={
           <>
             <Link href="/reference" className="text-brand hover:underline">
@@ -56,11 +58,11 @@ export default function GlossaryPage() {
             text: `${t.term} ${t.aka ?? ""} ${t.is} ${t.example}`,
             node: (
               <div className="grid gap-x-8 gap-y-1 py-4 md:grid-cols-[14rem_minmax(0,1fr)]">
-                <h4 className="font-mono text-[15.5px] font-bold">
+                <h4 className="font-heading tracking-[-0.015em] text-[17px] font-bold">
                   <a href={`#${termSlug(t.term)}`} className="hover:text-brand">
                     {t.term}
                   </a>
-                  {t.aka && <span className="mt-0.5 block text-[12.5px] font-normal text-dim">{t.aka}</span>}
+                  {t.aka && <span className="mt-0.5 block text-[14px] font-normal text-dim">{t.aka}</span>}
                 </h4>
                 <div className="max-w-2xl text-[15.5px] leading-relaxed">
                   <p>

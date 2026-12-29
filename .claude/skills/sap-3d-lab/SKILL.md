@@ -44,7 +44,7 @@ Install it with `npx skills add wheresryan22/anatomy` and read its `SKILL.md` an
 | --- | --- | --- |
 | At most one engraved label | Piece numbers and system names are engraved | They match the list beside the drawing |
 | Idle tour loops | Runs once on screen, then on "Send request" or a change | Nothing loops on this site (`fullstacksap-design`) |
-| One lit accent, no colour | Blue request, `--live` passed, `--destructive` stopped | Status is the subject |
+| One lit accent, no colour | White paper on a blue ground, a coral request, green passed, red stopped | Status is the subject, and the machine belongs to the town |
 
 ## When not to use 3D
 
@@ -59,7 +59,7 @@ For a message with three fields, or a comparison, use a table or a `SystemFlow`.
 | `lib/anatomy/` | Vendored drawing kit (`iso-kit.mjs`, `lathe.mjs`, licence). Don't edit. |
 | `app/components/labs/<lab>Track.mjs` | Geometry. Runs at build time; exports finished SVG and a few numbers. |
 | `app/components/labs/<Lab>Track.tsx` | Client part: moves parts, reports state. No geometry code. |
-| `app/components/labs/anatomy.css` | Kit classes mapped to site tokens, both themes. |
+| `app/components/labs/anatomy.css` | Kit classes and their paper colours, the same by day and by night. |
 | `app/components/labs/<lab>Lab.ts` | Pieces, symptoms and checks. |
 
 Import the geometry only from the server page and pass the result as a prop, so the kit
@@ -73,4 +73,5 @@ never ships to the browser.
 - [ ] Dark and light, 1440px and 390px, no sideways scroll, no console errors
 - [ ] Everything the drawing does is also possible from the list with a keyboard
 - [ ] `prefers-reduced-motion`: shows the end state, nothing moves
+- [ ] A picture for its tile: `python3 scripts/sprites/labs.py http://localhost:3000`
 - [ ] The page stays under about 150 KB compressed

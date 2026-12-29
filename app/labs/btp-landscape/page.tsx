@@ -13,14 +13,15 @@ export const metadata: Metadata = pageMetadata({
   path: "/labs/btp-landscape",
 });
 
-const mono = "font-mono uppercase tracking-[0.14em]";
 
 export default function BtpLandscapeLabPage() {
   return (
-    <main className="pt-24">
-      <Section h1
+    <main className="pt-20">
+      <Section
+        h1
         id="lab"
-        eyebrow="Lab 01 · after SAP Basics · runs in your browser"
+        wears="labs"
+        eyebrow="Goes with SAP Basics"
         title="Break a BTP landscape."
         intro={
           <>
@@ -30,8 +31,8 @@ export default function BtpLandscapeLabPage() {
           </>
         }
         action={
-          <Link href="/labs" className={`text-[11px] text-brand hover:underline ${mono}`}>
-            ← All labs
+          <Link href="/labs">
+            All labs
           </Link>
         }
       >

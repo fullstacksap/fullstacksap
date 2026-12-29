@@ -14,7 +14,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default function TcodesPage() {
   return (
-    <main className="pt-24">
+    <main className="pt-20">
       <JsonLd
         data={[
           breadcrumbs([
@@ -24,8 +24,10 @@ export default function TcodesPage() {
           { "@type": "ItemList", name: "SAP transaction codes", itemListElement: TCODES.map((t, i) => ({ "@type": "ListItem", position: i + 1, name: `${t.code}: ${t.name}`, url: absoluteUrl(`/reference/tcodes/${tcodeSlug(t.code)}`) })) },
         ]}
       />
-      <Section h1
+      <Section
+        h1
         id="tcodes"
+        wears="reference"
         eyebrow={
           <>
             <Link href="/reference" className="text-brand hover:underline">
@@ -46,7 +48,7 @@ export default function TcodesPage() {
             text: `${t.code} ${t.name} ${t.what} ${t.when} ${t.now}`,
             node: (
               <Link href={`/reference/tcodes/${tcodeSlug(t.code)}`} className="group grid gap-x-6 gap-y-0.5 py-3 hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:grid-cols-[13rem_14rem_minmax(0,1fr)]">
-                <span className="font-mono text-[15px] font-bold break-all text-brand">{t.code}</span>
+                <span className="font-heading tracking-[-0.015em] text-[16.5px] font-bold break-all text-brand">{t.code}</span>
                 <span className="text-[15px] group-hover:text-brand">{t.name}</span>
                 <span className="text-[14.5px] text-muted-foreground">{t.what}</span>
               </Link>

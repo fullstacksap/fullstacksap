@@ -22,7 +22,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default function OpenSourcePage() {
   return (
-    <main className="pt-24">
+    <main className="pt-20">
       <JsonLd
         data={{
           "@type": "ItemList",
@@ -30,9 +30,10 @@ export default function OpenSourcePage() {
           itemListElement: PROJECTS.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.name, url: p.url })),
         }}
       />
-      <Section h1
+      <Section
+        h1
         id="open-source"
-        eyebrow={`Open source · ${PROJECTS.length} projects`}
+        eyebrow={`${PROJECTS.length} open-source projects`}
         title="Somebody has built that already."
         intro="Tools by SAP and by the community that make SAP work faster or possible at home. We looked at every repository: it exists, it has a licence, and somebody still works on it."
       >
@@ -45,19 +46,19 @@ export default function OpenSourcePage() {
             group: p.group,
             text: `${p.name} ${p.what} ${p.use} ${p.by} ${p.try ?? ""}`,
             node: (
-              <article className="flex h-full flex-col rounded-xl border border-border bg-card p-5">
-                <h4 className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 font-mono text-[16px] font-bold">
+              <article className="flex h-full flex-col rounded-[22px] border border-border bg-card p-6">
+                <h4 className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 font-heading tracking-[-0.015em] text-[21px] font-bold">
                   <a href={p.url} target="_blank" rel="noopener noreferrer" className="hover:text-brand">
                     {p.name}
                   </a>
-                  <span className="text-[12px] font-normal text-dim">by {p.by}</span>
+                  <span className="text-[13.5px] font-normal text-dim">by {p.by}</span>
                 </h4>
                 <div className="practice-text">
                   <Md>{p.what}</Md>
                   <Md>{`**When:** ${p.use}`}</Md>
                 </div>
-                {p.try && <pre className="mt-3 overflow-x-auto rounded-lg border border-border bg-background px-3 py-2 font-mono text-[12.5px] text-prose">{p.try}</pre>}
-                <p className="mt-auto pt-4 font-mono text-[12px] text-dim">
+                {p.try && <pre className="mt-3 overflow-x-auto rounded-lg border border-border bg-background px-3 py-2 font-mono text-[13.5px] text-prose">{p.try}</pre>}
+                <p className="mt-auto pt-4 text-[14px] text-dim">
                   {p.licence} · last change {readable(p.changed, true)}
                 </p>
               </article>
@@ -65,13 +66,13 @@ export default function OpenSourcePage() {
           }))}
         />
         <div className="mt-6 max-w-2xl border-t border-border pt-8 text-[15.5px] leading-relaxed text-muted-foreground">
-          <h2 className="mb-2 font-mono text-[18px] font-bold text-foreground">Before you use one at work</h2>
+          <h2 className="mb-2 font-heading tracking-[-0.015em] text-[19.5px] font-bold text-foreground">Before you use one at work</h2>
           <ol className="blog-ol">
             <li>Read the licence. MIT and Apache 2.0 are fine for most companies. Ask when it&apos;s something else.</li>
             <li>Look at the open issues and the last release. One person&apos;s hobby is a risk you should know about.</li>
             <li>Pin the version, and update on purpose.</li>
           </ol>
-          <h2 className="mt-8 mb-2 font-mono text-[18px] font-bold text-foreground">Give something back</h2>
+          <h2 className="mt-8 mb-2 font-heading tracking-[-0.015em] text-[19.5px] font-bold text-foreground">Give something back</h2>
           <p>
             A good bug report is a contribution. So is a sentence in the documentation. Start with a project you use every week. This site takes
             contributions too: read{" "}
