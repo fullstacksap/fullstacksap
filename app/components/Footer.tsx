@@ -9,14 +9,28 @@ const COLUMNS = [
     title: "Learn",
     links: [
       { label: "Guides", href: "/guides" },
-      { label: "SAP Basics", href: "/guides/sap-basics" },
-      { label: "Blog", href: "/blog" },
+      { label: "Practice", href: "/practice" },
+      { label: "ABAP playground", href: "/practice/playground" },
+      { label: "Certifications", href: "/certifications" },
       { label: "Labs", href: "/labs" },
+      { label: "Your progress", href: "/progress" },
+    ],
+  },
+  {
+    title: "Look up",
+    links: [
+      { label: "Transaction codes", href: "/reference/tcodes" },
+      { label: "Glossary", href: "/reference/glossary" },
+      { label: "ABAP cheat sheet", href: "/reference/abap-cheat-sheet" },
+      { label: "IDoc status codes", href: "/reference/idoc-status" },
+      { label: "Is the trial back?", href: "/now" },
+      { label: "Open-source tools", href: "/open-source" },
     ],
   },
   {
     title: "Project",
     links: [
+      { label: "Blog", href: "/blog" },
       { label: "Source on GitHub", href: REPO.home },
       { label: "Contribute", href: REPO.contributing },
       { label: "Report an issue", href: REPO.newIssue },
@@ -31,7 +45,7 @@ const linkClass = "text-[14px] text-muted-foreground transition-colors hover:tex
 export default function Footer() {
   return (
     <footer className="relative mt-24 overflow-hidden border-t border-border">
-      <div className="mx-auto grid max-w-300 gap-10 px-5 pt-14 pb-10 md:grid-cols-[2fr_1fr_1fr] md:px-8">
+      <div className="mx-auto grid max-w-300 gap-10 px-5 pt-14 pb-10 sm:grid-cols-2 md:grid-cols-[1.6fr_1fr_1fr_1fr] md:px-8">
         <div>
           <p className="mb-2 flex items-center gap-2 font-mono text-[14px] font-extrabold tracking-tight">
             <BrandMark />
