@@ -1,0 +1,180 @@
+---
+title: "What you may not paste"
+summary: "Sort what's on your screen into three groups, and clean a dump before it leaves your laptop."
+path: ai-at-work
+status: live
+level: 1
+duration: 20
+prerequisites: []
+tools: [local-node]
+appliesTo: [public-cloud, private-cloud, on-premise, btp]
+lastVerified: 2026-12-29
+---
+
+## Goal
+
+Decide in a few seconds if a text may go to an AI service, and clean the ones that almost may.
+
+## Prerequisites
+
+Node.js for the script. The rest is common sense, written down.
+
+## The idea
+
+### A postcard
+
+Send nothing to an AI service that you wouldn't write on a postcard to its provider. Perhaps nobody reads it. Perhaps the contract says it's deleted after 30 days. It still left the house, and it wasn't yours to send.
+
+### Three groups
+
+| Group | Examples | What you do |
+| --- | --- | --- |
+| **Free** | Syntax questions, SAP's public documentation, code you wrote for practice | Paste it |
+| **Company** | Z code, table structures, concepts, error messages, names of systems | Only into the tool your company has approved, and cleaned if possible |
+| **Never** | Personal data, passwords and keys, customer lists, prices, salaries, contracts, anything from a client who hasn't agreed | Don't |
+
+The group is about the **text**, and not about the tool. An approved tool doesn't make a salary list harmless.
+
+### Three questions before Enter
+
+1. **Whose is it?** Mine, my company's, a client's, or a person's?
+2. **Is this tool approved for that?** Not "does everyone use it".
+3. **Does the question need it?** You want to know why `1.250,00` isn't a number. For that, nobody needs the customer's name.
+
+The third question solves most cases. **Make a small example that shows the same problem.** It's also how you find the bug yourself, half of the time.
+
+## Hands-on
+
+### 1. Look at a real situation
+
+**Where:** `dump.txt` in an empty folder
+**Free?** Yes, local.
+
+```text
+Runtime error: CONVT_NO_NUMBER in ZCL_HC_INVOICE
+System: HCP on erp-prod.corp.homecrew.example (10.20.4.17)
+User  : NADIA01   Client 100
+Unable to interpret "1.250,00" as a number.
+Customer 0000100234 Puan Aisyah, aisyah@homecrew.example
+Transport HCDK900123, RFC to https://api.seri-indah.example/orders?key=1
+Destination password: S3cret!
+```
+
+You want to ask: "why does this dump?" Count what shouldn't leave the house. We count seven things.
+
+<details>
+<summary>Our list</summary>
+
+The host name, the IP address, the user, the customer number with a name, the email address, the client's name in the URL, and a password. The transport number is harmless alone, and together with the rest it helps an attacker.
+</details>
+
+### 2. A small washing machine
+
+`clean.js`:
+
+```js
+import { readFileSync } from 'node:fs'
+
+// Put your own names here. This file stays on your laptop.
+const NAMES = ['HomeCrew', 'Seri Indah', 'Puan Aisyah']
+
+const RULES = [
+  [/[\w.+-]+@[\w-]+\.[\w.]+/g, '<email>'],
+  [/\b\d{1,3}(?:\.\d{1,3}){3}\b/g, '<ip>'],
+  [/https?:\/\/[^\s"')]+/g, '<url>'],
+  [/\b[\w-]+\.(?:corp|local|intern|internal)\b(?:\.[\w-]+)*/gi, '<host>'],
+  [/\b[A-Z0-9]{3}K9\d{5}\b/g, '<transport>'],
+  [/(?:User|Benutzer)(\s*[:=]?\s+)\S+/g, 'User$1<user>'],
+  [/(password|secret|token|apikey)(\s*[:=]\s*)\S+/gi, '$1$2<secret>'],
+  [/\b\d{8,}\b/g, '<number>'],
+]
+
+let text = readFileSync(0, 'utf8')
+for (const [pattern, label] of RULES) text = text.replace(pattern, label)
+// Names last: they'd break the email and host patterns.
+for (const name of NAMES) text = text.replaceAll(new RegExp(name.replace(/ /g, '\\s+'), 'gi'), '<name>')
+process.stdout.write(text)
+```
+
+### 3. Wash it
+
+```bash
+npm init -y
+npm pkg set type=module
+node clean.js < dump.txt
+```
+
+**Expected:**
+
+```text
+Runtime error: CONVT_NO_NUMBER in ZCL_HC_INVOICE
+System: HCP on <host> (<ip>)
+User  : <user>   Client 100
+Unable to interpret "1.250,00" as a number.
+Customer <number> <name>, <email>
+Transport <transport>, RFC to <url>
+Destination password: <secret>
+```
+
+Everything that helps to find the error is still there: the exception, the class, the value `1.250,00`. The rest wasn't needed.
+
+### 4. Break it
+
+Move the line with the names up, before the other rules, and run it again.
+
+```text
+Customer <number> <name>, aisyah@<name>.example
+```
+
+The name rule cut the email address into pieces, and the email rule doesn't recognise it any more. The order matters, and that's how masking fails in practice: quietly. So **read the result before you send it.** The script is a help, and you're the check.
+
+### 5. Better than cleaning
+
+Now write the question without the dump:
+
+```text
+In ABAP I convert the text "1.250,00" (German format) to a packed number and get CONVT_NO_NUMBER.
+The text comes from an XML file. What's the safe way to convert it?
+```
+
+Shorter, free of secrets, and you'll get a better answer.
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| Your company's AI guideline | Which tool for which data | Before the first prompt. Ask, if there's none |
+| `clean.js` | Remove the usual suspects | Logs, dumps, payloads |
+| <Tcode title="ABAP Runtime Errors">ST22</Tcode> | The dump. The section with the variables is full of personal data | Copy the error and the line, not the page |
+| <Tcode title="Failed Authorization Check">SU53</Tcode> | Shows names of users and roles | Take the object and the field only |
+
+## Common mistakes
+
+- **Screenshots.** They show the user, the system, the client and five other windows.
+- **"I deleted the chat."** You deleted it from your list.
+- **Payloads from production.** A real order has a real customer in it. Take one from the test system.
+- **Company code in a private account.** It may be the same model. It isn't the same contract.
+
+## Check yourself
+
+<details>
+<summary>1. A client's mapping doesn't work. Your company has an approved AI tool. May you paste the client's XML?</summary>
+
+Not yet. The tool is approved for your company's data. The XML belongs to the client, so the contract with the client decides. Build a small example with invented values, and you don't have to ask.
+</details>
+
+<details>
+<summary>2. Why does the script put the names at the end?</summary>
+
+Because names also appear inside email addresses, hosts and URLs. If they're replaced first, the other patterns don't match any more, and half an address stays in the text.
+</details>
+
+<details>
+<summary>3. What's still wrong with a text that has no names in it, but says "our only customer with 40,000 employees in Penang"?</summary>
+
+Everybody in the industry knows who that is. Personal and confidential data can hide in a description, and no pattern finds it.
+</details>
+
+## Next lesson
+
+[Agents and SAP's API policy](/guides/ai-at-work/api-policy) — So far a person pressed Enter. Now the agent presses it.
