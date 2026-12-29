@@ -49,6 +49,8 @@ app/                     routes (App Router)
   now/                   trial status, offers, events, changes (reads content/now/now.json)
   open-source/           directory of tools (content/open-source.json)
   reference/             tcodes, glossary, ABAP cheat sheet, IDoc status
+  progress/              what the visitor has done, from their own browser
+  search-index.json/  llms.txt/   built from lib/search.ts and the content files
   labs/  about/  team/  support/  sign-in/   (team is not in the nav; sign-in is boilerplate)
   components/            site components (Nav, Footer, Section, TrackGrid, …)
   components/home/       landing-only pieces
@@ -99,6 +101,8 @@ TechEd 2026 virtually; that is the only event attendance a post may mention.
   `bun run build` must pass (CI runs the same five).
   If Turbopack fails on `next/font/google`, delete `.next` and rebuild.
 - Check changed pages at 1440px and 390px wide. No horizontal scroll.
+- The site's address is `https://www.fullstacksap.com` (with www). It comes from `SITE_URL`; the other one redirects.
+- Every page has exactly one `h1`: the first `Section` gets the `h1` prop.
 - Every page exports metadata through `pageMetadata()` in `lib/seo.ts` (title,
   description, canonical, Open Graph, X card). A route with its own
   `opengraph-image.tsx` passes `ownImage: true`. Lessons and paths also render
