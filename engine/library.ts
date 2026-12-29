@@ -164,6 +164,11 @@ ENDCLASS.
 `,
   ],
   [
+    "string_table.ttyp.xml",
+    `<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_TTYP" serializer_version="v1.0.0"><asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0"><asx:values><DD40V><TYPENAME>STRING_TABLE</TYPENAME><DDLANGUAGE>E</DDLANGUAGE><DATATYPE>STRG</DATATYPE><ACCESSMODE>T</ACCESSMODE><KEYDEF>D</KEYDEF><KEYKIND>N</KEYKIND><DDTEXT>Table of strings</DDTEXT></DD40V></asx:values></asx:abap></abapGit>`,
+  ],
+  [
     "abap.type.abap",
     `TYPE-POOL abap.
 TYPES abap_bool TYPE c LENGTH 1.

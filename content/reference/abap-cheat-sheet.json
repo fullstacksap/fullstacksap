@@ -1,0 +1,158 @@
+[
+  {
+    "group": "Tables",
+    "title": "Read one row",
+    "old": "DATA ls_job TYPE ty_job.\nREAD TABLE lt_jobs INTO ls_job WITH KEY id = 2.\nIF sy-subrc = 0.\n  WRITE / ls_job-trade.\nENDIF.",
+    "new": "DATA(job) = VALUE #( jobs[ id = 2 ] OPTIONAL ).\nWRITE / job-trade.",
+    "note": "Without `OPTIONAL`, a missing row raises `cx_sy_itab_line_not_found`. `DEFAULT` gives you a value of your own."
+  },
+  {
+    "group": "Tables",
+    "title": "Is the row there?",
+    "old": "READ TABLE lt_jobs TRANSPORTING NO FIELDS WITH KEY trade = 'AIRCON'.\nIF sy-subrc = 0.\n  WRITE / 'yes'.\nENDIF.",
+    "new": "IF line_exists( jobs[ trade = 'AIRCON' ] ).\n  WRITE / 'yes'.\nENDIF.",
+    "note": "Don't check with `line_exists` and then read the same row. That's two searches. Read once and look at the result."
+  },
+  {
+    "group": "Tables",
+    "title": "Fill a table",
+    "old": "ls_job-id = 5.\nls_job-trade = 'CLEANING'.\nAPPEND ls_job TO lt_jobs.\nCLEAR ls_job.",
+    "new": "jobs = VALUE #( BASE jobs ( id = 5 trade = 'CLEANING' hours = 2 ) ).\nWRITE / lines( jobs ).",
+    "note": "Without `BASE`, the table is emptied first. Everybody loses a table that way once."
+  },
+  {
+    "group": "Tables",
+    "title": "Change rows in a loop",
+    "old": "LOOP AT lt_jobs INTO ls_job.\n  ls_job-hours = ls_job-hours + 1.\n  MODIFY lt_jobs FROM ls_job.\nENDLOOP.",
+    "new": "LOOP AT jobs ASSIGNING FIELD-SYMBOL(<job>).\n  <job>-hours = <job>-hours + 1.\nENDLOOP.\nWRITE / jobs[ 1 ]-hours.",
+    "note": "`<job>` is the row itself and not a copy. No `MODIFY` to forget."
+  },
+  {
+    "group": "Tables",
+    "title": "Take a few columns",
+    "old": "LOOP AT lt_jobs INTO ls_job.\n  APPEND ls_job-trade TO lt_trades.\nENDLOOP.",
+    "new": "DATA(trades) = VALUE string_table( FOR j IN jobs ( |{ j-trade }| ) ).\nWRITE / concat_lines_of( table = trades sep = `, ` ).",
+    "note": "`FOR … IN … WHERE ( … )` filters at the same time. The brackets around the condition are needed."
+  },
+  {
+    "group": "Tables",
+    "title": "Add up a column",
+    "old": "CLEAR lv_sum.\nLOOP AT lt_jobs INTO ls_job.\n  lv_sum = lv_sum + ls_job-hours.\nENDLOOP.",
+    "new": "DATA(sum) = REDUCE i( INIT s = 0 FOR j IN jobs NEXT s = s + j-hours ).\nWRITE / sum.",
+    "note": "If the rows come from the database, let `SELECT SUM( hours )` do it."
+  },
+  {
+    "group": "Tables",
+    "title": "Group rows",
+    "old": "SORT lt_jobs BY trade.\nLOOP AT lt_jobs INTO ls_job.\n  AT NEW trade.\n    WRITE / ls_job-trade.\n  ENDAT.\nENDLOOP.",
+    "new": "LOOP AT jobs INTO DATA(row) GROUP BY row-trade INTO DATA(trade).\n  WRITE / trade.\nENDLOOP.",
+    "note": "`AT NEW` needs the right sorting and the right order of columns, and it says nothing when one of them is wrong."
+  },
+  {
+    "group": "Tables",
+    "title": "Copy between two structures",
+    "old": "MOVE-CORRESPONDING ls_job TO ls_invoice.\nls_invoice-amount = ls_job-hours * 90.",
+    "new": "TYPES: BEGIN OF ty_invoice,\n         id    TYPE i,\n         trade TYPE string,\n         total TYPE i,\n       END OF ty_invoice.\nDATA(first) = jobs[ 1 ].\nDATA(invoice) = CORRESPONDING ty_invoice( first ).\ninvoice-total = first-hours * 90.\nWRITE / |{ invoice-trade } { invoice-total }|.",
+    "note": "Fields with other names: `CORRESPONDING #( first MAPPING total = hours )`."
+  },
+  {
+    "group": "Strings",
+    "title": "Build a text",
+    "old": "CONCATENATE 'Job' lv_id 'takes' lv_hours 'hours' INTO lv_text SEPARATED BY space.",
+    "new": "DATA(text) = |Job { jobs[ 1 ]-id } takes { jobs[ 1 ]-hours } hours|.\nWRITE / text.",
+    "note": "Inside the braces you can format: `{ day DATE = ISO }`, `{ number ALPHA = OUT }`, `{ price DECIMALS = 2 }`."
+  },
+  {
+    "group": "Strings",
+    "title": "Leading zeros",
+    "old": "CALL FUNCTION 'CONVERSION_EXIT_ALPHA_INPUT'\n  EXPORTING\n    input  = lv_customer\n  IMPORTING\n    output = lv_customer.",
+    "new": "DATA customer TYPE c LENGTH 10.\ncustomer = |{ '4711' ALPHA = IN WIDTH = 10 }|.\nWRITE / customer.",
+    "note": "The database has `0000004711`, the user types `4711`. Half of all \"not found\" errors come from here."
+  },
+  {
+    "group": "Strings",
+    "title": "Split and join",
+    "old": "SPLIT lv_line AT ';' INTO lv_a lv_b lv_c.",
+    "new": "SPLIT `7001;AIRCON;3` AT `;` INTO TABLE DATA(parts).\nWRITE / parts[ 2 ].\nWRITE / concat_lines_of( table = parts sep = ` / ` ).",
+    "note": "Split into a table when you don't control the number of parts. With variables, the rest ends up in the last one."
+  },
+  {
+    "group": "Strings",
+    "title": "Part of a text",
+    "old": "lv_year = lv_date(4).",
+    "new": "WRITE / substring( val = `20270105` off = 0 len = 4 ).\nWRITE / substring_after( val = `order-7001` sub = `-` ).",
+    "note": "Both notations stop with an error when the text is too short. Check the length first when the text comes from outside."
+  },
+  {
+    "group": "Conditions",
+    "title": "A value that depends on something",
+    "old": "IF lv_hours > 4.\n  lv_size = 'large'.\nELSE.\n  lv_size = 'small'.\nENDIF.",
+    "new": "DATA(size) = COND string( WHEN jobs[ 1 ]-hours > 4 THEN `large` ELSE `small` ).\nWRITE / size.",
+    "note": "`COND` asks questions. `SWITCH` compares one variable with fixed values."
+  },
+  {
+    "group": "Conditions",
+    "title": "One variable, many values",
+    "old": "CASE lv_status.\n  WHEN 'NEW'.\n    lv_text = 'Waiting'.\n  WHEN 'DONE'.\n    lv_text = 'Finished'.\nENDCASE.",
+    "new": "DATA(status) = `DONE`.\nDATA(label) = SWITCH string( status WHEN `NEW` THEN `Waiting` WHEN `DONE` THEN `Finished` ELSE `?` ).\nWRITE / label.",
+    "note": "Always give an `ELSE`. Without one, an unknown status becomes an empty text."
+  },
+  {
+    "group": "Conditions",
+    "title": "True or false as a value",
+    "old": "IF lines( lt_jobs ) > 0.\n  lv_found = 'X'.\nELSE.\n  CLEAR lv_found.\nENDIF.",
+    "new": "DATA(found) = xsdbool( jobs IS NOT INITIAL ).\nIF found = abap_true.\n  WRITE / 'found'.\nENDIF.",
+    "note": "`xsdbool` returns the type `abap_bool`. The older `boolc` returns a string, and comparing that goes wrong."
+  },
+  {
+    "group": "Objects",
+    "title": "Create an object",
+    "old": "DATA lo_calc TYPE REF TO lcl_calc.\nCREATE OBJECT lo_calc EXPORTING iv_rate = 90.",
+    "new": "DATA(calculator) = NEW lcl_calc( 90 ).\nWRITE / calculator->price( 3 ).",
+    "note": "With one parameter you may leave out its name. With two, write both names.",
+    "setup": "CLASS lcl_calc DEFINITION.\n  PUBLIC SECTION.\n    METHODS constructor IMPORTING rate TYPE i.\n    METHODS price IMPORTING hours TYPE i RETURNING VALUE(result) TYPE i.\n  PRIVATE SECTION.\n    DATA rate TYPE i.\nENDCLASS.\nCLASS lcl_calc IMPLEMENTATION.\n  METHOD constructor.\n    me->rate = rate.\n  ENDMETHOD.\n  METHOD price.\n    result = hours * rate.\n  ENDMETHOD.\nENDCLASS."
+  },
+  {
+    "group": "Objects",
+    "title": "Call a method",
+    "old": "CALL METHOD lo_calc->get_price\n  EXPORTING\n    iv_hours = 3\n  RECEIVING\n    rv_price = lv_price.",
+    "new": "DATA(price) = lcl_calc=>price( hours = 3 rate = 90 ).\nWRITE / price.",
+    "note": "One `RETURNING` parameter, and the call can stand inside any expression.",
+    "setup": "CLASS lcl_calc DEFINITION.\n  PUBLIC SECTION.\n    CLASS-METHODS price IMPORTING hours TYPE i rate TYPE i RETURNING VALUE(result) TYPE i.\nENDCLASS.\nCLASS lcl_calc IMPLEMENTATION.\n  METHOD price.\n    result = hours * rate.\n  ENDMETHOD.\nENDCLASS."
+  },
+  {
+    "group": "Objects",
+    "title": "Handle an error",
+    "old": "CATCH SYSTEM-EXCEPTIONS arithmetic_errors = 1.\n  lv_x = 1 / lv_zero.\nENDCATCH.\nIF sy-subrc = 1.\n  WRITE / 'Error'.\nENDIF.",
+    "new": "DATA(zero) = 0.\nTRY.\n    DATA(x) = 1 / zero.\n  CATCH cx_sy_zerodivide INTO DATA(error).\n    WRITE / error->get_text( ).\nENDTRY.",
+    "note": "Catch the class you expect. `CATCH cx_root` also swallows the errors you should have seen."
+  },
+  {
+    "group": "Database",
+    "title": "Read rows",
+    "old": "SELECT * FROM zhc_job INTO TABLE lt_jobs WHERE status = lv_status.",
+    "new": "SELECT job_id, trade, hours\n  FROM zhc_job\n  WHERE status = 'NEW'\n  ORDER BY job_id\n  INTO TABLE @DATA(new_jobs).\nWRITE / lines( new_jobs ).",
+    "note": "Commas, `@` before your own variables, `INTO` at the end. Name the columns you need. `SELECT *` reads all of them."
+  },
+  {
+    "group": "Database",
+    "title": "Join",
+    "old": "SELECT * FROM zhc_job INTO TABLE lt_jobs.\nLOOP AT lt_jobs INTO ls_job.\n  SELECT SINGLE name FROM zhc_tech INTO lv_name WHERE tech_id = ls_job-tech_id.\nENDLOOP.",
+    "new": "SELECT j~job_id, t~name\n  FROM zhc_job AS j\n  INNER JOIN zhc_tech AS t ON t~tech_id = j~tech_id\n  ORDER BY j~job_id\n  INTO TABLE @DATA(with_names).\nWRITE / with_names[ 1 ]-name.",
+    "note": "The old version asks the database once for each job. With 10,000 jobs, that's the reason for the slow report. An inner join drops jobs without a technician, a left outer join keeps them."
+  },
+  {
+    "group": "Database",
+    "title": "Count and add up",
+    "old": "SELECT * FROM zhc_job INTO TABLE lt_jobs.\nDESCRIBE TABLE lt_jobs LINES lv_count.",
+    "new": "TYPES: BEGIN OF ty_total,\n         trade TYPE zhc_job-trade,\n         count TYPE i,\n         hours TYPE i,\n       END OF ty_total.\nDATA totals TYPE STANDARD TABLE OF ty_total WITH EMPTY KEY.\nSELECT trade, COUNT( * ) AS count, SUM( hours ) AS hours\n  FROM zhc_job\n  GROUP BY trade\n  ORDER BY trade\n  INTO TABLE @totals.\nLOOP AT totals INTO DATA(total).\n  WRITE / |{ total-trade }: { total-count } jobs, { total-hours } h|.\nENDLOOP.",
+    "note": "The database adds up a million rows faster than it can send them to you."
+  },
+  {
+    "group": "Database",
+    "title": "Does a row exist?",
+    "old": "SELECT COUNT(*) FROM zhc_job WHERE status = 'NEW'.\nIF sy-dbcnt > 0.\n  WRITE / 'yes'.\nENDIF.",
+    "new": "SELECT SINGLE @abap_true FROM zhc_job WHERE status = 'NEW' INTO @DATA(exists).\nIF exists = abap_true.\n  WRITE / 'yes'.\nENDIF.",
+    "note": "The database stops at the first match. It doesn't count the rest for you."
+  }
+]

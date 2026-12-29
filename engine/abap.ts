@@ -158,7 +158,9 @@ export async function run(source: string, tests: TestCase[], options: EngineOpti
     const lines = String((e as Error).message).split("\n");
     result.error = lines.some((l) => l.includes(DRIVER))
       ? `The tests can't call your code. Keep the class name, the method name and its parameters as they were.\n${lines[0].replace(/, zfss_driver.*$/, "")}`
-      : lines.slice(0, 3).join("\n");
+      : lines.some((l) => l.includes("SELECT_todo"))
+        ? "The browser version can't work out the type of a calculated column, such as COUNT( * ). Declare the table with TYPES first, then select into it. A real system accepts the inline version."
+        : lines.slice(0, 3).join("\n");
     return finish();
   }
 
