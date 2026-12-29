@@ -1,0 +1,200 @@
+---
+title: "What AI is good at, and what it makes up"
+summary: "Four kinds of SAP work, how far you can trust a model with each, and an old report you modernise with a check at the end."
+path: ai-at-work
+status: live
+level: 1
+duration: 20
+prerequisites: [abap-basics/totals-and-groups]
+tools: [local-abap]
+appliesTo: [public-cloud, private-cloud, on-premise, btp]
+lastVerified: 2026-12-29
+---
+
+## Goal
+
+Know which SAP tasks you can give to an AI assistant, and turn an old report into modern ABAP without having to trust the answer.
+
+## Prerequisites
+
+You've written a little ABAP, or you've done [Read, change and count](/guides/abap-basics/totals-and-groups). Any AI chat will do. You don't need a paid one.
+
+## The idea
+
+### A very well-read colleague who never says "I don't know"
+
+Imagine a new colleague who has read every SAP book and every forum. He types faster than anyone. He has never seen **your** system. And when he doesn't know something, he doesn't tell you. He says what would sound right.
+
+That's a language model. It continues a text with what is likely. For `SELECT` it has seen a million examples, so the likely answer is the right one. For the function module that your company wrote in 2011, it has seen nothing. It answers anyway, in the same calm voice.
+
+### Four kinds of work
+
+| Work | Trust | Why |
+| --- | --- | --- |
+| **Explain** code you have in front of you | High | Everything it needs is in the text |
+| **Convert** from one form to another: old ABAP to new, a structure to a CDS view | High, if you can test it | Input and output can be compared |
+| **Write** something new that's common: a unit test, an XSLT, a regular expression | Medium | Read it, run it |
+| **Recall** a fact: a table, a tcode, a released class, a note number | **Low** | This is where it invents |
+
+So don't ask "which SAP class does X?" and believe the name. Ask, then look it up in ADT. If the name isn't there, it never was.
+
+### Checking must be cheaper than writing
+
+AI saves time when you can check the answer faster than you could write it. A unit test checks in a second. A program with a known output checks in ten. A 200-line concept about your authorization design takes an hour to check, and you'd have written it in two. That's the whole calculation.
+
+## Hands-on
+
+### 1. Look at the old report
+
+**Where:** the [ABAP playground](/practice/playground)
+**Free?** Yes, in your browser.
+
+A report from 2009. It adds up the hours of each technician. Paste it into the playground and press Run.
+
+```abap
+REPORT zhours_old.
+TYPES: BEGIN OF ty_total,
+         tech_id TYPE zhc_job-tech_id,
+         hours   TYPE i,
+       END OF ty_total.
+DATA: lt_jobs   TYPE STANDARD TABLE OF zhc_job,
+      ls_job    TYPE zhc_job,
+      lt_totals TYPE STANDARD TABLE OF ty_total,
+      ls_total  TYPE ty_total,
+      lv_name   TYPE zhc_tech-name.
+
+SELECT * FROM zhc_job INTO TABLE lt_jobs WHERE tech_id <> ''.
+LOOP AT lt_jobs INTO ls_job.
+  READ TABLE lt_totals INTO ls_total WITH KEY tech_id = ls_job-tech_id.
+  IF sy-subrc = 0.
+    ls_total-hours = ls_total-hours + ls_job-hours.
+    MODIFY lt_totals FROM ls_total INDEX sy-tabix.
+  ELSE.
+    ls_total-tech_id = ls_job-tech_id.
+    ls_total-hours = ls_job-hours.
+    APPEND ls_total TO lt_totals.
+  ENDIF.
+ENDLOOP.
+SORT lt_totals BY hours DESCENDING.
+LOOP AT lt_totals INTO ls_total.
+  SELECT SINGLE name FROM zhc_tech INTO lv_name WHERE tech_id = ls_total-tech_id.
+  WRITE: / lv_name, ls_total-hours.
+ENDLOOP.
+```
+
+**Expected:**
+
+```text
+Faizal                                  6
+Mei Ling                                6
+Kumar                                   5
+```
+
+Keep this output. It's your test.
+
+### 2. Ask for an explanation first
+
+Give the report to your assistant and ask: *"What does this report do? List every place where it reads from the database, and how often each of them runs."*
+
+A good answer finds two reads: one at the start, and one **for each technician** in the last loop. If it misses the second one, ask again and quote the loop. You now know how carefully it reads.
+
+### 3. Ask for the new version
+
+Say what you want, and say how you'll check it:
+
+```text
+Rewrite this report in modern ABAP (7.50 or later).
+- One SELECT with a join and GROUP BY. No SELECT in a loop.
+- Inline declarations where they help.
+- The same rows in the same order. When hours are equal, sort by name.
+- Print each row as: name, one space, hours.
+- Don't use any class or function module that isn't in the old version.
+```
+
+The last line matters. It closes the door to invented names.
+
+### 4. Run the answer
+
+Paste it into the playground.
+
+**Expected:**
+
+```text
+Faizal 6
+Mei Ling 6
+Kumar 5
+```
+
+Compare with step 1: three people, the same hours, the same order. If the numbers differ, don't fix it by hand. Give the wrong output back and let it find the reason.
+
+<details>
+<summary>Our version</summary>
+
+```abap
+REPORT zhours_new.
+TYPES: BEGIN OF ty_total,
+         name  TYPE zhc_tech-name,
+         hours TYPE i,
+       END OF ty_total.
+DATA totals TYPE STANDARD TABLE OF ty_total WITH EMPTY KEY.
+
+SELECT t~name, SUM( j~hours ) AS hours
+  FROM zhc_job AS j
+  INNER JOIN zhc_tech AS t ON t~tech_id = j~tech_id
+  GROUP BY t~name
+  ORDER BY hours DESCENDING, t~name
+  INTO TABLE @totals.
+
+LOOP AT totals INTO DATA(total).
+  WRITE / |{ total-name } { total-hours }|.
+ENDLOOP.
+```
+
+If your assistant used an inline declaration for the result of `SUM`, the playground complains and a real system doesn't. That's a limit of the playground, and not a mistake in the code.
+</details>
+
+### 5. Now let it invent something
+
+Ask: *"Which released ABAP class sorts an internal table by a column whose name I only know at runtime? Give me the class, the method and an example."*
+
+You need no class for that. `SORT itab BY (name)` does it. Some assistants tell you so. Others give you a class with a very believable name. Look it up in ADT before you smile.
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| Joule for Developers, ABAP AI capabilities | SAP's assistant inside ADT | When your company has booked it |
+| Any coding assistant in your editor | Explain, convert, write tests | On code you're allowed to share |
+| <Tcode title="Class Builder">SE24</Tcode> or Ctrl+Shift+A in ADT | Does this class exist? | After every name you didn't know |
+| [ABAP playground](/practice/playground) | Run a snippet without a system | To check a conversion |
+
+## Common mistakes
+
+- **"It compiles, so it's right."** A wrong `WHERE` compiles. Compare results, not colours.
+- **Asking for facts without a source.** Table names, notes and release dates are the things it invents most.
+- **One huge request.** "Rewrite these 3,000 lines" gives you 3,000 lines you can't check. Go method by method.
+- **Fixing the answer by hand.** Then you maintain two versions: the one in the chat and yours. Send the error back.
+
+## Check yourself
+
+<details>
+<summary>1. Why is "explain this code" safer than "which table holds the partner profiles"?</summary>
+
+Because everything the first question needs is in the text you gave. The second one needs a fact from memory, and that's where a model fills gaps with likely words.
+</details>
+
+<details>
+<summary>2. An assistant gives you a report with `CALL FUNCTION 'Z_GET_WORKING_HOURS'`. What do you do?</summary>
+
+Search for it. `Z` means it belongs to a customer, and the assistant has never seen your system. It probably comes from somebody's blog, or from nowhere.
+</details>
+
+<details>
+<summary>3. Your colleague says AI makes him twice as fast, and he never runs the code before he sends it to you. Who is twice as fast?</summary>
+
+Nobody. The checking moved to you, and you know the task less well than he does.
+</details>
+
+## Next lesson
+
+[Tell it how your team works](/guides/ai-at-work/give-it-context) — The answers get better when the assistant knows your rules.
