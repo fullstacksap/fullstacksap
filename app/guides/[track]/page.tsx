@@ -72,7 +72,7 @@ export default async function TrackPage({ params }: { params: Promise<{ track: s
           ]),
         ]}
       />
-      <Section
+      <Section h1
         id="track"
         eyebrow={t.area}
         title={t.title}

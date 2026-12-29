@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { pickOfTheDay } from "@/lib/activity";
+import { pickOfTheDay } from "@/lib/day";
 import { useMounted } from "@/lib/store";
 import { usePractice } from "@/lib/practice-store";
 import type { ChallengeMeta } from "@/lib/practice";

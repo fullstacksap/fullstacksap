@@ -25,7 +25,7 @@ export default function CheatSheetPage() {
           { name: "ABAP cheat sheet", path: "/reference/abap-cheat-sheet" },
         ])}
       />
-      <Section
+      <Section h1
         id="cheat-sheet"
         eyebrow={
           <>

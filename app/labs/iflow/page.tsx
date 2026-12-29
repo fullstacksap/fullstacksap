@@ -19,7 +19,7 @@ const link = "text-brand underline-offset-4 hover:underline";
 export default function IflowLabPage() {
   return (
     <main className="pt-24">
-      <Section
+      <Section h1
         id="lab"
         eyebrow="Lab 02 · goes with Integration Suite · runs in your browser"
         title="Break an iFlow."

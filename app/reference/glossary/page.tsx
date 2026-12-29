@@ -33,7 +33,7 @@ export default function GlossaryPage() {
           },
         ]}
       />
-      <Section
+      <Section h1
         id="glossary"
         eyebrow={
           <>

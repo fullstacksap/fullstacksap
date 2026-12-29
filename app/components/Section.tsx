@@ -5,6 +5,7 @@ export default function Section({
   id,
   eyebrow,
   title,
+  h1 = false,
   intro,
   action,
   children,
@@ -13,11 +14,14 @@ export default function Section({
   id: string;
   eyebrow?: ReactNode;
   title?: string;
+  /** The page's own heading. Exactly one section on each page sets it. */
+  h1?: boolean;
   intro?: ReactNode;
   action?: ReactNode;
   children?: ReactNode;
   className?: string;
 }) {
+  const Heading = h1 ? "h1" : "h2";
   return (
     <section id={id} aria-labelledby={title ? `${id}-title` : undefined} className={`px-5 md:px-8 ${className}`}>
       <div className="mx-auto w-full max-w-300 border-t border-border pt-14 pb-6">
@@ -26,9 +30,9 @@ export default function Section({
             <div className="max-w-2xl">
               {eyebrow && <p className="label mb-4 text-dim">{eyebrow}</p>}
               {title && (
-                <h2 id={`${id}-title`} className="text-[clamp(26px,3.2vw,40px)] leading-[1.1] font-bold">
+                <Heading id={`${id}-title`} className="text-[clamp(26px,3.2vw,40px)] leading-[1.1] font-bold">
                   {title}
-                </h2>
+                </Heading>
               )}
               {intro && <div className="mt-4 text-[16px] leading-relaxed text-muted-foreground">{intro}</div>}
             </div>

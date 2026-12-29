@@ -24,7 +24,7 @@ export default function TcodesPage() {
           { "@type": "ItemList", name: "SAP transaction codes", itemListElement: TCODES.map((t, i) => ({ "@type": "ListItem", position: i + 1, name: `${t.code}: ${t.name}`, url: absoluteUrl(`/reference/tcodes/${tcodeSlug(t.code)}`) })) },
         ]}
       />
-      <Section
+      <Section h1
         id="tcodes"
         eyebrow={
           <>

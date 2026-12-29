@@ -22,7 +22,7 @@ const describe = (c: NonNullable<ReturnType<typeof getCertification>>) =>
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const c = getCertification((await params).slug);
   if (!c) return {};
-  return pageMetadata({ title: `${c.code} practice: ${c.title}`, description: describe(c), path: `/certifications/${c.slug}` });
+  return pageMetadata({ title: `${c.code} practice: ${c.title}`, description: describe(c), path: `/certifications/${c.slug}`, ownImage: true });
 }
 
 export default async function CertificationPage({ params }: Params) {
@@ -50,7 +50,7 @@ export default async function CertificationPage({ params }: Params) {
           { "@type": "LearningResource", name: `${c.code} practice: ${c.title}`, description: describe(c), url: absoluteUrl(`/certifications/${slug}`), learningResourceType: "Practice exam", isAccessibleForFree: true, provider: ORGANIZATION },
         ]}
       />
-      <Section
+      <Section h1
         id="exam"
         eyebrow={
           <>

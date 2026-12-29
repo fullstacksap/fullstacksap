@@ -23,7 +23,7 @@ export default function IdocStatusPage() {
           { name: "IDoc status codes", path: "/reference/idoc-status" },
         ])}
       />
-      <Section
+      <Section h1
         id="idoc-status"
         eyebrow={
           <>

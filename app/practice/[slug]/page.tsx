@@ -24,7 +24,7 @@ const summary = (md: string) => {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const c = getChallenge((await params).slug);
   if (!c) return {};
-  return pageMetadata({ title: `${c.title}: ${ENGINES[c.engine]} exercise`, description: summary(c.problem), path: `/practice/${c.slug}` });
+  return pageMetadata({ title: `${c.title}: ${ENGINES[c.engine]} exercise`, description: summary(c.problem), path: `/practice/${c.slug}`, ownImage: true });
 }
 
 const FILES = { abap: "zcl_solution.clas.abap", odata: "GET /odata/v4/homecrew/", xpath: "XPath" };

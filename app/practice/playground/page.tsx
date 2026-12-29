@@ -29,7 +29,7 @@ export default function PlaygroundPage() {
           },
         ]}
       />
-      <Section
+      <Section h1
         id="playground"
         eyebrow="Practice · Playground"
         title="An empty ABAP editor."

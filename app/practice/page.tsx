@@ -14,6 +14,7 @@ export const metadata: Metadata = pageMetadata({
   title: "ABAP exercises that run in your browser",
   description: "Free SAP coding challenges in ABAP, OData and XPath. Write the code, press Run, and real tests tell you if it works. No SAP system, no sign-up.",
   path: "/practice",
+  ownImage: true,
 });
 
 export default function PracticePage() {
@@ -27,7 +28,7 @@ export default function PracticePage() {
           itemListElement: challenges.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.title, url: absoluteUrl(`/practice/${c.slug}`) })),
         }}
       />
-      <Section
+      <Section h1
         id="practice"
         eyebrow={`Practice · ${challenges.length} challenges`}
         title="Write ABAP. Run it here."

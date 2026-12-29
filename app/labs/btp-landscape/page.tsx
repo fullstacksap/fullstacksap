@@ -18,7 +18,7 @@ const mono = "font-mono uppercase tracking-[0.14em]";
 export default function BtpLandscapeLabPage() {
   return (
     <main className="pt-24">
-      <Section
+      <Section h1
         id="lab"
         eyebrow="Lab 01 · after SAP Basics · runs in your browser"
         title="Break a BTP landscape."

@@ -12,6 +12,7 @@ export const metadata: Metadata = pageMetadata({
   title: "Is the SAP trial back? Free systems, offers and events",
   description: "Which free SAP systems work today, what's free right now, the next SAP events, and what has changed for developers. Checked against SAP's own pages.",
   path: "/now",
+  ownImage: true,
 });
 
 const STATE = {
@@ -73,7 +74,7 @@ export default async function NowPage() {
           ...(e.cost === "free" ? { isAccessibleForFree: true } : {}),
         }))}
       />
-      <Section
+      <Section h1
         id="systems"
         eyebrow={`Right now · read on ${readable(NOW.checked)}`}
         title={trialOff ? "The SAP trial is still offline." : "Free SAP systems, today."}
