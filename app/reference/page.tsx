@@ -10,6 +10,7 @@ export const metadata: Metadata = pageMetadata({
   title: "SAP reference: tcodes, glossary, ABAP syntax, IDoc status",
   description: "The things you look up again and again in an SAP project, in plain English: transaction codes, terms, old and new ABAP, and IDoc status codes.",
   path: "/reference",
+  ownImage: true,
 });
 
 const pick = <T,>(list: T[], test: (x: T) => boolean) => list.filter(test);
@@ -43,7 +44,7 @@ export default function ReferencePage() {
   ];
   return (
     <main className="pt-24">
-      <Section id="reference" eyebrow="Reference" title="Look it up." intro="You don't have to learn these. You have to find them quickly, and that's what this part is for.">
+      <Section h1 id="reference" eyebrow="Reference" title="Look it up." intro="You don't have to learn these. You have to find them quickly, and that's what this part is for.">
         <ul className="grid gap-4 md:grid-cols-2">
           {cards.map((c) => (
             <li key={c.href}>

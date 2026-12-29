@@ -19,7 +19,7 @@ export default function BlogPage() {
 
   return (
     <main className="pt-24">
-      <Section
+      <Section h1
         id="blog"
         eyebrow={`Blog · ${posts.length} posts · RSS`}
         title="Where SAP is heading."

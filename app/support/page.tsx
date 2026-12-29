@@ -43,7 +43,7 @@ const card = "flex h-full flex-col rounded-xl border border-border bg-card p-6";
 export default function SupportPage() {
   return (
     <main className="pt-24">
-      <Section
+      <Section h1
         id="support"
         eyebrow="Support us"
         title="Help keep SAP learning free."

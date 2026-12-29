@@ -16,7 +16,7 @@ export default function GuidesPage() {
   const planned = TRACKS.reduce((n, t) => n + getLessons(t.slug).length, 0);
   return (
     <main className="pt-24">
-      <Section
+      <Section h1
         id="guides"
         eyebrow={`Curriculum · ${TRACKS.length} tracks · ${planned} lessons planned`}
         title="Learn SAP in order."

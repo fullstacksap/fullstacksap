@@ -17,6 +17,7 @@ export const metadata: Metadata = pageMetadata({
   title: `Open-source tools for SAP developers: ${PROJECTS.length} worth using`,
   description: "abapGit, abaplint, CAP plugins, UI5 tools, MCP servers, Terraform for BTP and more: what each one is for, its licence, and a command to try it.",
   path: "/open-source",
+  ownImage: true,
 });
 
 export default function OpenSourcePage() {
@@ -29,7 +30,7 @@ export default function OpenSourcePage() {
           itemListElement: PROJECTS.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.name, url: p.url })),
         }}
       />
-      <Section
+      <Section h1
         id="open-source"
         eyebrow={`Open source · ${PROJECTS.length} projects`}
         title="Somebody has built that already."

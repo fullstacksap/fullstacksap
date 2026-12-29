@@ -31,7 +31,7 @@ const LABS = [
 export default function LabsPage() {
   return (
     <main className="pt-24">
-      <Section
+      <Section h1
         id="labs"
         eyebrow="Labs"
         title="Break it on purpose."

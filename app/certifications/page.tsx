@@ -9,6 +9,7 @@ export const metadata: Metadata = pageMetadata({
   title: "SAP certification practice, for the new exam format",
   description: "SAP exams are practical now: tasks in a system, or a talk with an AI avatar. Practise both for free, with mock tasks, scenarios and original questions.",
   path: "/certifications",
+  ownImage: true,
 });
 
 const link = "text-foreground underline decoration-foreground/30 underline-offset-4";
@@ -20,7 +21,7 @@ export default function CertificationsPage() {
   return (
     <main className="pt-24">
       <JsonLd data={{ "@type": "ItemList", name: "SAP certification practice", itemListElement: certs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: `${c.code} ${c.title}`, url: absoluteUrl(`/certifications/${c.slug}`) })) }} />
-      <Section
+      <Section h1
         id="certifications"
         eyebrow={`Certifications · ${certs.length} exams · ${tasks} tasks · ${questions} questions`}
         title="The exam has changed. So has the practice."

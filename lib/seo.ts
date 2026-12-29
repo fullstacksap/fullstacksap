@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { REPO_URL, SITE_NAME, SITE_URL } from "./site";
 
 export const SITE_DESCRIPTION =
-  "Free, open-source SAP guides that start at what SAP is and build up to ABAP, CAP, integration and BTP, one lesson at a time.";
+  "Learn SAP for free: step-by-step guides, ABAP you can run in the browser, certification practice, tcodes and a glossary. Open source, no sign-up.";
 
 type PageMeta = {
   title: string;
