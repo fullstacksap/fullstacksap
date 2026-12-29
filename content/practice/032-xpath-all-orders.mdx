@@ -1,0 +1,35 @@
+---
+title: "One message for each order"
+engine: xpath
+difficulty: easy
+topics: ["paths"]
+lesson: integration-suite/iflow-anatomy
+---
+
+A splitter in an iFlow needs the path to each single order. Select all `Order` elements.
+
+```xml orders
+<Orders>
+  <Order id="7001"><Trade>AIRCON</Trade><Hours>3</Hours></Order>
+  <Order id="7002"><Trade>PLUMBING</Trade><Hours>1</Hours></Order>
+  <Order id="7003"><Trade>AIRCON</Trade><Hours>8</Hours></Order>
+</Orders>
+```
+
+```xml one
+<Orders>
+  <Order id="7010"><Trade>CLEANING</Trade><Hours>2</Hours></Order>
+</Orders>
+```
+
+```xpath solution
+/Orders/Order
+```
+
+## Hints
+
+- Start at the root with `/` and go down step by step.
+
+## Why it matters
+
+`//Order` finds them too, wherever they are. It searches the whole document, though, and with a 50 MB file you'll notice. Write the full path when you know it.

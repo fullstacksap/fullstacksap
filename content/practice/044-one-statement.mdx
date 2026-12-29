@@ -1,0 +1,70 @@
+---
+title: "Say it in one statement"
+engine: abap
+difficulty: medium
+topics: ["VALUE", "FOR", "REDUCE"]
+lesson: abap-basics/internal-tables
+---
+
+Older code needs a loop, a work area and three variables for this. Try to write the body in **one statement**: add up `hours * rate` for all jobs that are billable.
+
+```abap starter
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    TYPES: BEGIN OF ty_job,
+             hours    TYPE i,
+             rate     TYPE i,
+             billable TYPE abap_bool,
+           END OF ty_job,
+           ty_jobs TYPE STANDARD TABLE OF ty_job WITH EMPTY KEY.
+    CLASS-METHODS total
+      IMPORTING jobs          TYPE ty_jobs
+      RETURNING VALUE(result) TYPE i.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD total.
+    " result = REDUCE #( INIT … FOR … NEXT … ).
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```abap solution
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    TYPES: BEGIN OF ty_job,
+             hours    TYPE i,
+             rate     TYPE i,
+             billable TYPE abap_bool,
+           END OF ty_job,
+           ty_jobs TYPE STANDARD TABLE OF ty_job WITH EMPTY KEY.
+    CLASS-METHODS total
+      IMPORTING jobs          TYPE ty_jobs
+      RETURNING VALUE(result) TYPE i.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD total.
+    result = REDUCE i( INIT sum = 0
+                       FOR job IN jobs WHERE ( billable = abap_true )
+                       NEXT sum = sum + job-hours * job-rate ).
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```json tests
+[
+  {"name": "Mixed", "code": "WRITE |{ zcl_solution=>total( VALUE #( ( hours = 2 rate = 90 billable = abap_true ) ( hours = 5 rate = 90 billable = abap_false ) ( hours = 1 rate = 120 billable = abap_true ) ) ) }|.", "expect": "300"},
+  {"name": "Nothing billable", "code": "WRITE |{ zcl_solution=>total( VALUE #( ( hours = 5 rate = 90 billable = abap_false ) ) ) }|.", "expect": "0"},
+  {"name": "Empty", "code": "WRITE |{ zcl_solution=>total( VALUE #( ) ) }|.", "expect": "0"}
+]
+```
+
+## Hints
+
+- `REDUCE i( INIT sum = 0 FOR job IN jobs NEXT sum = sum + … )`
+- The condition goes after `IN jobs`: `WHERE ( billable = abap_true )`, with the brackets.
+
+## Why it matters
+
+Short isn't the goal. `REDUCE` says "I turn a table into one value" in its first word, and a reader knows what to expect. If the line needs a comment, write the loop.

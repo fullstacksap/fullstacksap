@@ -1,0 +1,40 @@
+---
+title: "Where should it go?"
+engine: xpath
+difficulty: medium
+topics: ["true or false"]
+lesson: integration-suite/iflow-anatomy
+condition: true
+---
+
+A router needs a condition, so the answer must be **true or false**: is at least one order in this file urgent?
+
+```xml urgent
+<Orders>
+  <Order id="7001"><Urgent>false</Urgent></Order>
+  <Order id="7002"><Urgent>true</Urgent></Order>
+</Orders>
+```
+
+```xml calm
+<Orders>
+  <Order id="7050"><Urgent>false</Urgent></Order>
+</Orders>
+```
+
+```xml nothing
+<Orders/>
+```
+
+```xpath solution
+/Orders/Order/Urgent = 'true'
+```
+
+## Hints
+
+- Compare the list with a value. XPath says true if **any** of them matches.
+- `Urgent` holds text, so compare it with `'true'` in quotes.
+
+## Why it matters
+
+`=` on a list means "is there one?". And `!=` means "is there one that's different?", which isn't the opposite. If you want "none is urgent", write `not(… = 'true')`.

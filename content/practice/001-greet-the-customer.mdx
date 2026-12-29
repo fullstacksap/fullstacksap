@@ -1,0 +1,64 @@
+---
+title: "Greet the customer"
+engine: abap
+difficulty: easy
+topics: ["string templates"]
+lesson: abap-basics/variables-and-types
+---
+
+HomeCrew's booking mail starts with a greeting. Build it from the customer's name.
+
+`Aisyah` becomes `Hello Aisyah, your booking is confirmed.`
+
+If the name is empty, write `Hello, your booking is confirmed.`
+
+```abap starter
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS greet
+      IMPORTING name          TYPE string
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD greet.
+    result = name.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```abap solution
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS greet
+      IMPORTING name          TYPE string
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD greet.
+    IF name IS INITIAL.
+      result = `Hello, your booking is confirmed.`.
+    ELSE.
+      result = |Hello { name }, your booking is confirmed.|.
+    ENDIF.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```json tests
+[
+  {"name": "A name", "code": "WRITE zcl_solution=>greet( `Aisyah` ).", "expect": "Hello Aisyah, your booking is confirmed."},
+  {"name": "Two words", "code": "WRITE zcl_solution=>greet( `Mei Ling` ).", "expect": "Hello Mei Ling, your booking is confirmed."},
+  {"name": "No name", "code": "WRITE zcl_solution=>greet( `` ).", "expect": "Hello, your booking is confirmed."}
+]
+```
+
+## Hints
+
+- A string template sits between two pipes: `|Hello { name }|`.
+- `IS INITIAL` is true for an empty string.
+
+## Why it matters
+
+String templates replaced `CONCATENATE` in new code. Watch the spaces: everything between the pipes counts, but the spaces inside `{ }` don't.

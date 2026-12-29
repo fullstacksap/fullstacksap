@@ -27,6 +27,8 @@ jobs:
         run: bun run typecheck
       - name: Lint
         run: bun run lint
+      - name: Run every practice solution
+        run: bun run test:practice
       - name: Build
         run: bun run build
         env:

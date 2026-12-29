@@ -1,0 +1,70 @@
+---
+title: "Is the job overdue?"
+engine: abap
+difficulty: easy
+topics: ["dates"]
+lesson: abap-basics/if-case-and-loops
+---
+
+A job has a due date. Compare it with today and return:
+
+- `on time` when it's due today or later
+- `1 day late` or `5 days late` when it's in the past
+
+```abap starter
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS check
+      IMPORTING due           TYPE d
+                today         TYPE d
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD check.
+    " your code
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```abap solution
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS check
+      IMPORTING due           TYPE d
+                today         TYPE d
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD check.
+    DATA days TYPE i.
+    days = today - due.
+    IF days <= 0.
+      result = `on time`.
+    ELSEIF days = 1.
+      result = `1 day late`.
+    ELSE.
+      result = |{ days } days late|.
+    ENDIF.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```json tests
+[
+  {"name": "Due today", "code": "WRITE zcl_solution=>check( due = '20270105' today = '20270105' ).", "expect": "on time"},
+  {"name": "Tomorrow", "code": "WRITE zcl_solution=>check( due = '20270106' today = '20270105' ).", "expect": "on time"},
+  {"name": "Yesterday", "code": "WRITE zcl_solution=>check( due = '20270104' today = '20270105' ).", "expect": "1 day late"},
+  {"name": "Over the new year", "code": "WRITE zcl_solution=>check( due = '20261229' today = '20270103' ).", "expect": "5 days late"}
+]
+```
+
+## Hints
+
+- Two fields of type `D` can be subtracted. The result is the number of days.
+- Put the result into an integer first: `DATA days TYPE i.`
+
+## Why it matters
+
+ABAP counts across months, years and leap days for you, but only when both fields have type `D`. As text, `20270103 - 20261229` is 8,874.

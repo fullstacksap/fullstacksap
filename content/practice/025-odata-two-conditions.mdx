@@ -1,0 +1,22 @@
+---
+title: "Open work in Kuala Lumpur"
+engine: odata
+difficulty: medium
+topics: ["and", "or", "brackets"]
+lesson: fiori/odata-binding
+---
+
+Find the jobs of the branch `HCKL` that are `NEW` **or** `ASSIGNED`. Return only `jobID` and `status`.
+
+```odata solution
+Jobs?$filter=plant eq 'HCKL' and (status eq 'NEW' or status eq 'ASSIGNED')&$select=jobID,status
+```
+
+## Hints
+
+- `and` binds stronger than `or`, like × and + in school. What does that do without brackets?
+- `status in ('NEW','ASSIGNED')` works too.
+
+## Why it matters
+
+Leave out the brackets and you get every `ASSIGNED` job of every branch. The list looks plausible, and that's why it survives the test.

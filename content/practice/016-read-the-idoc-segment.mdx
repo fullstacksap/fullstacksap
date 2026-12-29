@@ -1,0 +1,70 @@
+---
+title: "Cut up an IDoc segment"
+engine: abap
+difficulty: medium
+topics: ["strings", "offset and length"]
+lesson: pi-po/idocs
+---
+
+IDoc data travels as text with fixed positions. This segment has:
+
+| Position | Length | Field |
+| --- | --- | --- |
+| 1 | 6 | Item number, with leading zeros |
+| 7 | 18 | Material, filled with spaces |
+| 25 | 8 | Quantity, with leading zeros |
+
+Return `10: 4 x PIPE-15MM`: item and quantity without zeros, material without spaces.
+
+```abap starter
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS read_item
+      IMPORTING segment       TYPE string
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD read_item.
+    " substring( val = segment off = 0 len = 6 )
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```abap solution
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS read_item
+      IMPORTING segment       TYPE string
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD read_item.
+    DATA item TYPE i.
+    DATA quantity TYPE i.
+    item = substring( val = segment off = 0 len = 6 ).
+    DATA(material) = condense( substring( val = segment off = 6 len = 18 ) ).
+    quantity = substring( val = segment off = 24 len = 8 ).
+    result = |{ item }: { quantity } x { material }|.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```json tests
+[
+  {"name": "A pipe", "code": "WRITE zcl_solution=>read_item( `000010PIPE-15MM         00000004` ).", "expect": "10: 4 x PIPE-15MM"},
+  {"name": "A long name", "code": "WRITE zcl_solution=>read_item( `000120COMPRESSOR-R32-1HP00000001` ).", "expect": "120: 1 x COMPRESSOR-R32-1HP"},
+  {"name": "Hundreds", "code": "WRITE zcl_solution=>read_item( `000020VALVE             00000250` ).", "expect": "20: 250 x VALVE"}
+]
+```
+
+## Hints
+
+- Positions in the table count from 1. The offset in ABAP counts from 0.
+- `DATA item TYPE i.` and an assignment turn `000010` into 10.
+- `condense( )` removes the spaces around the material.
+
+## Why it matters
+
+In an ABAP system the segment has a structure (`E1EDP01`, for example), and you assign the text to it with one statement. But when an IDoc is broken by one missing space, you'll count characters just like this.

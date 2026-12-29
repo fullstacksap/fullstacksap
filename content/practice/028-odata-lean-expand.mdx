@@ -1,0 +1,22 @@
+---
+title: "Expand without the ballast"
+engine: odata
+difficulty: medium
+topics: ["nested $select"]
+lesson: fiori/object-page
+---
+
+Show all jobs that are `ASSIGNED`, with `jobID`, `trade` and the **name** of the technician. Nothing else.
+
+```odata solution
+Jobs?$filter=status eq 'ASSIGNED'&$select=jobID,trade&$expand=technician($select=name)
+```
+
+## Hints
+
+- Options for an expanded entity go inside its brackets.
+- `$expand=technician($select=…)`
+
+## Why it matters
+
+`$expand` without a nested `$select` brings every field of the technician along, private phone number included. What you don't fetch, you can't leak.

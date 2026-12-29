@@ -101,6 +101,8 @@ bun run build
 
 ```
 content/guides/<path>/NN-<lesson>.mdx   the lessons (NN = order in the path)
+content/practice/NNN-<slug>.mdx         challenges that run in the browser
+engine/                                 runs ABAP, OData queries and XPath (see below)
 lib/tracks.ts                           the list of learning paths
 app/                                    Next.js routes and site components
 components/ui/                          shadcn/ui primitives
@@ -109,6 +111,13 @@ components/ui/                          shadcn/ui primitives
 
 Stack: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4,
 shadcn/ui, MDX, Bun.
+
+## How the practice arena works
+
+`/practice` runs real ABAP in the browser. [abaplint](https://github.com/abaplint/abaplint) checks the syntax, its
+[transpiler](https://github.com/abaplint/transpiler) turns the code into JavaScript, and ABAP SQL runs against SQLite.
+All of it happens in a web worker, so nothing a visitor writes leaves their computer. `scripts/build-engine.ts`
+bundles it into `public/engine/` before `dev` and `build`.
 
 ## Contributing
 

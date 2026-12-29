@@ -1,0 +1,82 @@
+---
+title: "How many screws?"
+engine: abap
+difficulty: hard
+topics: ["recursion", "bill of material"]
+lesson: abap-basics/classes
+---
+
+An air-con unit needs 2 fans, and a fan needs 4 screws. The unit itself needs 6 screws more. So one unit takes 2 × 4 + 6 = **14 screws**.
+
+The table lists parent, component and quantity. Return how many of one part go into one piece of the product, over all levels.
+
+```abap starter
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    TYPES: BEGIN OF ty_line,
+             parent    TYPE string,
+             component TYPE string,
+             quantity  TYPE i,
+           END OF ty_line,
+           ty_bom TYPE STANDARD TABLE OF ty_line WITH EMPTY KEY.
+    CLASS-METHODS needed
+      IMPORTING bom           TYPE ty_bom
+                product       TYPE string
+                part          TYPE string
+      RETURNING VALUE(result) TYPE i.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD needed.
+    " your code
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```abap solution
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    TYPES: BEGIN OF ty_line,
+             parent    TYPE string,
+             component TYPE string,
+             quantity  TYPE i,
+           END OF ty_line,
+           ty_bom TYPE STANDARD TABLE OF ty_line WITH EMPTY KEY.
+    CLASS-METHODS needed
+      IMPORTING bom           TYPE ty_bom
+                product       TYPE string
+                part          TYPE string
+      RETURNING VALUE(result) TYPE i.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD needed.
+    LOOP AT bom INTO DATA(line) WHERE parent = product.
+      IF line-component = part.
+        result = result + line-quantity.
+      ELSE.
+        DATA(below) = needed( bom = bom product = line-component part = part ).
+        result = result + line-quantity * below.
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```json tests
+[
+  {"name": "Two levels", "code": "WRITE |{ zcl_solution=>needed( bom = VALUE #( ( parent = `UNIT` component = `FAN` quantity = 2 ) ( parent = `FAN` component = `SCREW` quantity = 4 ) ( parent = `UNIT` component = `SCREW` quantity = 6 ) ) product = `UNIT` part = `SCREW` ) }|.", "expect": "14"},
+  {"name": "Three levels", "code": "WRITE |{ zcl_solution=>needed( bom = VALUE #( ( parent = `SET` component = `UNIT` quantity = 3 ) ( parent = `UNIT` component = `FAN` quantity = 2 ) ( parent = `FAN` component = `BLADE` quantity = 5 ) ) product = `SET` part = `BLADE` ) }|.", "expect": "30"},
+  {"name": "Not used", "code": "WRITE |{ zcl_solution=>needed( bom = VALUE #( ( parent = `UNIT` component = `FAN` quantity = 2 ) ) product = `UNIT` part = `PIPE` ) }|.", "expect": "0"}
+]
+```
+
+## Hints
+
+- For each component of the product: is it the part? Then count it. If not, how many are *inside* it?
+- "How many are inside it" is the same question with another product. The method can call itself.
+- Multiply on the way back: 2 fans with 4 screws are 8.
+
+## Why it matters
+
+This is what planning does every night, for thousands of products. In a real system you'd call SAP's function for it (`CS_BOM_EXPL_MAT_V2` in classic ABAP), because it also knows about dates, scrap and alternatives. And a bill of material that contains itself would run forever, which is why SAP checks for it.

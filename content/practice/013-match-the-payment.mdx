@@ -1,0 +1,86 @@
+---
+title: "Which two invoices were paid?"
+engine: abap
+difficulty: medium
+topics: ["hashed tables", "two sum"]
+lesson: abap-basics/read-and-change
+---
+
+A customer transfers 450 MYR and writes nothing on it. Somewhere in the open invoices there are two that add up to exactly that.
+
+Return their numbers, lower number first, as `2+5`. If there's no pair, return `none`. There's never more than one pair.
+
+The last test has 20,000 invoices, so comparing each one with each other one takes too long.
+
+```abap starter
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    TYPES: BEGIN OF ty_invoice,
+             id     TYPE i,
+             amount TYPE i,
+           END OF ty_invoice,
+           ty_invoices TYPE STANDARD TABLE OF ty_invoice WITH EMPTY KEY.
+    CLASS-METHODS find
+      IMPORTING invoices      TYPE ty_invoices
+                paid          TYPE i
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD find.
+    result = `none`.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```abap solution
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    TYPES: BEGIN OF ty_invoice,
+             id     TYPE i,
+             amount TYPE i,
+           END OF ty_invoice,
+           ty_invoices TYPE STANDARD TABLE OF ty_invoice WITH EMPTY KEY.
+    CLASS-METHODS find
+      IMPORTING invoices      TYPE ty_invoices
+                paid          TYPE i
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD find.
+    DATA seen TYPE HASHED TABLE OF ty_invoice WITH UNIQUE KEY amount.
+
+    LOOP AT invoices INTO DATA(invoice).
+      DATA(missing) = paid - invoice-amount.
+      READ TABLE seen INTO DATA(other) WITH TABLE KEY amount = missing.
+      IF sy-subrc = 0.
+        result = |{ nmin( val1 = other-id val2 = invoice-id ) }+{ nmax( val1 = other-id val2 = invoice-id ) }|.
+        RETURN.
+      ENDIF.
+      INSERT invoice INTO TABLE seen.
+    ENDLOOP.
+    result = `none`.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```json tests
+[
+  {"name": "A pair", "code": "WRITE zcl_solution=>find( invoices = VALUE #( ( id = 1 amount = 90 ) ( id = 2 amount = 180 ) ( id = 5 amount = 270 ) ( id = 7 amount = 400 ) ) paid = 450 ).", "expect": "2+5"},
+  {"name": "No pair", "code": "WRITE zcl_solution=>find( invoices = VALUE #( ( id = 1 amount = 90 ) ( id = 2 amount = 180 ) ) paid = 500 ).", "expect": "none"},
+  {"name": "Not the same one twice", "code": "WRITE zcl_solution=>find( invoices = VALUE #( ( id = 1 amount = 225 ) ( id = 2 amount = 100 ) ) paid = 450 ).", "expect": "none"},
+  {"name": "Two of the same amount", "code": "WRITE zcl_solution=>find( invoices = VALUE #( ( id = 9 amount = 225 ) ( id = 4 amount = 225 ) ) paid = 450 ).", "expect": "4+9"},
+  {"name": "20,000 invoices", "code": "DATA big TYPE zcl_solution=>ty_invoices. DO 20000 TIMES. APPEND VALUE #( id = sy-index amount = sy-index * 2 ) TO big. ENDDO. APPEND VALUE #( id = 20001 amount = 3 ) TO big. WRITE zcl_solution=>find( invoices = big paid = 39999 ).", "timeLimit": 3000, "expect": "19998+20001"}
+]
+```
+
+## Hints
+
+- For each invoice, you know exactly which amount is missing. Have you seen it already?
+- A `HASHED TABLE … WITH UNIQUE KEY amount` answers "have I seen this amount?" without searching.
+- Look first, then insert. Otherwise an invoice can pair with itself.
+
+## Why it matters
+
+Two nested loops over 20,000 rows are 200 million comparisons. One loop with a hashed table is 20,000. In a real system this is the difference between a report that takes a second and one that Basis stops at noon.

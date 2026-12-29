@@ -12,6 +12,7 @@
 
   /* site-specific */
   --color-brand: var(--brand-text);
+  --color-warn: var(--warn);
   --color-dim: var(--dim);
   --color-prose: var(--prose);
   --color-hover: var(--hover);
@@ -111,6 +112,11 @@
   --live: #047857;
   --live-border: rgba(4, 120, 87, 0.35);
   --code-bg: rgba(0, 0, 0, 0.05);
+  --warn: #b45309;         /* medium difficulty, gotchas */
+  --code-keyword: #0058c2; /* editor syntax */
+  --code-string: #047857;
+  --code-number: #b45309;
+  --code-type: #6d28d9;
 }
 
 .dark {
@@ -155,6 +161,11 @@
   --live: #34d399;
   --live-border: rgba(52, 211, 153, 0.4);
   --code-bg: rgba(255, 255, 255, 0.08);
+  --warn: #fbbf24;
+  --code-keyword: #6cb0ff;
+  --code-string: #6ee7b7;
+  --code-number: #fbbf24;
+  --code-type: #c4b5fd;
 }
 
 @layer base {
@@ -573,4 +584,25 @@
       animation-range: entry 0% cover 40%;
     }
   }
+}
+
+/* Text beside the code editor: lesson typography, one size smaller. */
+.practice-text {
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: var(--prose);
+}
+.practice-text .blog-p,
+.practice-text .blog-ul,
+.practice-text .blog-ol {
+  font-size: inherit;
+  line-height: inherit;
+  margin-bottom: 0.9rem;
+}
+.practice-text > :last-child .blog-p:last-child,
+.practice-text li .blog-p:last-child {
+  margin-bottom: 0;
+}
+.practice-text .blog-code-block {
+  font-size: 12.5px;
 }

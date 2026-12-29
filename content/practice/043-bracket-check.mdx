@@ -1,0 +1,84 @@
+---
+title: "Is the JSON complete?"
+engine: abap
+difficulty: medium
+topics: ["strings", "stacks"]
+lesson: abap-basics/internal-tables
+---
+
+A partner sends JSON, and sometimes the end is missing. Check the brackets: every `{` needs its `}` and every `[` its `]`, in the right order. Return `X` when it's fine.
+
+Ignore everything that isn't one of these four characters.
+
+```abap starter
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS complete
+      IMPORTING json          TYPE string
+      RETURNING VALUE(result) TYPE abap_bool.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD complete.
+    " your code
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```abap solution
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS complete
+      IMPORTING json          TYPE string
+      RETURNING VALUE(result) TYPE abap_bool.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD complete.
+    DATA open TYPE STANDARD TABLE OF string WITH EMPTY KEY.
+    DATA expected TYPE string.
+
+    DO strlen( json ) TIMES.
+      DATA(pos) = sy-index - 1.
+      DATA(char) = substring( val = json off = pos len = 1 ).
+      CASE char.
+        WHEN `{`.
+          APPEND `}` TO open.
+        WHEN `[`.
+          APPEND `]` TO open.
+        WHEN `}` OR `]`.
+          DATA(last) = lines( open ).
+          IF last = 0.
+            RETURN.
+          ENDIF.
+          READ TABLE open INDEX last INTO expected.
+          IF expected <> char.
+            RETURN.
+          ENDIF.
+          DELETE open INDEX last.
+      ENDCASE.
+    ENDDO.
+    result = xsdbool( lines( open ) = 0 ).
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```json tests
+[
+  {"name": "Complete", "code": "WRITE |[{ zcl_solution=>complete( `{\"jobs\":[{\"id\":1},{\"id\":2}]}` ) }]|.", "expect": "[X]"},
+  {"name": "Cut off", "code": "WRITE |[{ zcl_solution=>complete( `{\"jobs\":[{\"id\":1}` ) }]|.", "expect": "[]"},
+  {"name": "Wrong order", "code": "WRITE |[{ zcl_solution=>complete( `{\"jobs\":[1,2}]` ) }]|.", "expect": "[]"},
+  {"name": "Too many", "code": "WRITE |[{ zcl_solution=>complete( `{\"id\":1}}` ) }]|.", "expect": "[]"},
+  {"name": "No brackets", "code": "WRITE |[{ zcl_solution=>complete( `42` ) }]|.", "expect": "[X]"}
+]
+```
+
+## Hints
+
+- Remember what you still expect. For `{` put a `}` on the pile, for `[` a `]`.
+- A closing bracket must match the *last* thing on the pile.
+- In ABAP, a standard table is a pile: `APPEND` to add, `DELETE … INDEX lines( … )` to take away.
+
+## Why it matters
+
+A bracket inside a text, such as `{"note":"use }"}`, breaks this check. That's why nobody should parse JSON by hand: use `/ui2/cl_json` or `cl_sxml_string_reader` in a real system. Knowing how a parser thinks still helps you read its errors.

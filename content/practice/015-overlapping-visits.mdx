@@ -1,0 +1,78 @@
+---
+title: "Two visits at the same time"
+engine: abap
+difficulty: medium
+topics: ["sorting", "intervals"]
+lesson: abap-basics/internal-tables
+---
+
+A technician has a list of visits with a start and an end hour, in any order. Return `X` when two of them overlap, otherwise a space.
+
+A visit from 9 to 11 and one from 11 to 12 don't overlap.
+
+```abap starter
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    TYPES: BEGIN OF ty_visit,
+             from_hour TYPE i,
+             to_hour   TYPE i,
+           END OF ty_visit,
+           ty_visits TYPE STANDARD TABLE OF ty_visit WITH EMPTY KEY.
+    CLASS-METHODS clash
+      IMPORTING visits        TYPE ty_visits
+      RETURNING VALUE(result) TYPE abap_bool.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD clash.
+    " your code
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```abap solution
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    TYPES: BEGIN OF ty_visit,
+             from_hour TYPE i,
+             to_hour   TYPE i,
+           END OF ty_visit,
+           ty_visits TYPE STANDARD TABLE OF ty_visit WITH EMPTY KEY.
+    CLASS-METHODS clash
+      IMPORTING visits        TYPE ty_visits
+      RETURNING VALUE(result) TYPE abap_bool.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD clash.
+    DATA busy_until TYPE i VALUE -1.
+    DATA(sorted) = visits.
+    SORT sorted BY from_hour to_hour.
+    LOOP AT sorted INTO DATA(visit).
+      IF visit-from_hour < busy_until.
+        result = abap_true.
+        RETURN.
+      ENDIF.
+      busy_until = nmax( val1 = busy_until val2 = visit-to_hour ).
+    ENDLOOP.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```json tests
+[
+  {"name": "Back to back", "code": "WRITE |[{ zcl_solution=>clash( VALUE #( ( from_hour = 11 to_hour = 12 ) ( from_hour = 9 to_hour = 11 ) ) ) }]|.", "expect": "[]"},
+  {"name": "Overlap", "code": "WRITE |[{ zcl_solution=>clash( VALUE #( ( from_hour = 9 to_hour = 11 ) ( from_hour = 14 to_hour = 15 ) ( from_hour = 10 to_hour = 12 ) ) ) }]|.", "expect": "[X]"},
+  {"name": "One inside the other", "code": "WRITE |[{ zcl_solution=>clash( VALUE #( ( from_hour = 8 to_hour = 17 ) ( from_hour = 12 to_hour = 13 ) ) ) }]|.", "expect": "[X]"},
+  {"name": "A free day", "code": "WRITE |[{ zcl_solution=>clash( VALUE #( ) ) }]|.", "expect": "[]"}
+]
+```
+
+## Hints
+
+- Once the visits are sorted by start, you only have to compare each one with what came before.
+- Remember until when the technician is busy.
+
+## Why it matters
+
+The same problem hides behind overlapping prices, contracts and shifts. Sort first, and a hard question becomes one loop.

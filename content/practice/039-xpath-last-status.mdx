@@ -1,0 +1,37 @@
+---
+title: "The latest status"
+engine: xpath
+difficulty: hard
+topics: ["position", "sorting"]
+lesson: integration-suite/xslt-mapping
+---
+
+A tracking message holds all status changes of a job, in **no particular order**. Return the text of the newest one.
+
+```xml history
+<Job>
+  <Status at="2027-01-05T09:00:00">ASSIGNED</Status>
+  <Status at="2027-01-06T16:30:00">DONE</Status>
+  <Status at="2027-01-04T11:20:00">NEW</Status>
+</Job>
+```
+
+```xml short
+<Job>
+  <Status at="2027-01-08T08:00:00">NEW</Status>
+</Job>
+```
+
+```xpath solution
+/Job/Status[@at = max(/Job/Status/@at/string())]/string()
+```
+
+## Hints
+
+- `/Job/Status[last()]` gives you the last one *in the file*. That's `NEW`, and it's wrong.
+- `max( )` over the times gives the newest time. Then find the status with that time.
+- Times like `2027-01-06T16:30:00` sort correctly as text.
+
+## Why it matters
+
+The date format `2027-01-06` was made for this. `06.01.2027` sorts by the day of the month, and every report built on it is wrong eleven months a year.

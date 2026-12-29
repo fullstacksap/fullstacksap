@@ -1,0 +1,64 @@
+---
+title: "Which branches had work?"
+engine: abap
+difficulty: easy
+topics: ["internal tables", "SORT"]
+lesson: abap-basics/totals-and-groups
+---
+
+You get one branch code for each job, in any order and with repeats. Return each branch once, sorted, joined with a comma: `HCJB,HCKL,HCPG`.
+
+```abap starter
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    TYPES ty_plants TYPE STANDARD TABLE OF string WITH EMPTY KEY.
+    CLASS-METHODS branches
+      IMPORTING plants        TYPE ty_plants
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD branches.
+    " your code
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```abap solution
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    TYPES ty_plants TYPE STANDARD TABLE OF string WITH EMPTY KEY.
+    CLASS-METHODS branches
+      IMPORTING plants        TYPE ty_plants
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD branches.
+    DATA(sorted) = plants.
+    SORT sorted BY table_line.
+    DELETE ADJACENT DUPLICATES FROM sorted COMPARING table_line.
+    result = concat_lines_of( table = sorted sep = `,` ).
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```json tests
+[
+  {"name": "Repeats", "code": "WRITE zcl_solution=>branches( VALUE #( ( `HCPG` ) ( `HCKL` ) ( `HCPG` ) ( `HCJB` ) ( `HCKL` ) ) ).", "expect": "HCJB,HCKL,HCPG"},
+  {"name": "One branch", "code": "WRITE zcl_solution=>branches( VALUE #( ( `HCSG` ) ( `HCSG` ) ) ).", "expect": "HCSG"},
+  {"name": "Nothing", "code": "WRITE |[{ zcl_solution=>branches( VALUE #( ) ) }]|.", "expect": "[]"}
+]
+```
+
+## Hints
+
+- `DELETE ADJACENT DUPLICATES` only removes rows that stand next to each other. What do you have to do first?
+- In a table of simple values, a row is called `table_line`. Say what to compare: `COMPARING table_line`.
+- `concat_lines_of( table = … sep = … )` joins the rows.
+
+## Why it matters
+
+Forgetting the `SORT` before `DELETE ADJACENT DUPLICATES` is one of the most common ABAP bugs there is. It works in the test, because the test data happened to be sorted.
+
+The second trap is quieter. Without `COMPARING`, the statement compares the table's key. This table has an *empty* key, so nothing is ever a duplicate, and nothing is deleted.

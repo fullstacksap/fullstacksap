@@ -1,0 +1,74 @@
+---
+title: "Jobs with the technician's name"
+engine: abap
+difficulty: medium
+topics: ["ABAP SQL", "joins"]
+lesson: abap-cloud/cds-views
+---
+
+List all jobs of the branch `HCKL` with the technician's name, sorted by job number: `000002 Kumar`. If nobody is assigned, write `000003 nobody`.
+
+Join the lines with a comma. No job may be missing.
+
+```abap starter
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS list
+      IMPORTING plant         TYPE zhc_job-plant
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD list.
+    " your code
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```abap solution
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS list
+      IMPORTING plant         TYPE zhc_job-plant
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD list.
+    DATA lines TYPE STANDARD TABLE OF string WITH EMPTY KEY.
+
+    SELECT job~job_id, tech~name
+      FROM zhc_job AS job
+      LEFT OUTER JOIN zhc_tech AS tech ON tech~tech_id = job~tech_id
+      WHERE job~plant = @plant
+      ORDER BY job~job_id
+      INTO TABLE @DATA(jobs).
+
+    LOOP AT jobs INTO DATA(job).
+      IF job-name IS INITIAL.
+        job-name = 'nobody'.
+      ENDIF.
+      APPEND |{ job-job_id } { job-name }| TO lines.
+    ENDLOOP.
+    result = concat_lines_of( table = lines sep = `,` ).
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```json tests
+[
+  {"name": "Kuala Lumpur", "code": "WRITE zcl_solution=>list( 'HCKL' ).", "expect": "000002 Kumar,000003 nobody,000005 Mei Ling"},
+  {"name": "Johor Bahru", "code": "WRITE zcl_solution=>list( 'HCJB' ).", "expect": "000006 nobody"},
+  {"name": "Unknown branch", "code": "WRITE |[{ zcl_solution=>list( 'XXXX' ) }]|.", "expect": "[]"}
+]
+```
+
+## Hints
+
+- An `INNER JOIN` drops the jobs without a technician. Which join keeps them?
+- With two tables, write `job~plant`: the alias, a tilde, the field.
+- A variable in the `WHERE` needs an `@`.
+
+## Why it matters
+
+The missing row is the worst kind of bug: no error, no warning, and the job that nobody is assigned to is exactly the one that nobody sees.

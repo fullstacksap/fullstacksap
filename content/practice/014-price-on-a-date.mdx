@@ -1,0 +1,77 @@
+---
+title: "The price on a date"
+engine: abap
+difficulty: medium
+topics: ["sorted tables", "dates"]
+lesson: abap-basics/internal-tables
+---
+
+Prices change. The table holds a price and the first day it's valid from, in any order. Return the price that's valid on a given day: the row with the latest start that isn't after that day.
+
+If the day is before the first price, return -1.
+
+```abap starter
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    TYPES: BEGIN OF ty_price,
+             valid_from TYPE d,
+             price      TYPE i,
+           END OF ty_price,
+           ty_prices TYPE STANDARD TABLE OF ty_price WITH EMPTY KEY.
+    CLASS-METHODS price_on
+      IMPORTING prices        TYPE ty_prices
+                day           TYPE d
+      RETURNING VALUE(result) TYPE i.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD price_on.
+    result = -1.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```abap solution
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    TYPES: BEGIN OF ty_price,
+             valid_from TYPE d,
+             price      TYPE i,
+           END OF ty_price,
+           ty_prices TYPE STANDARD TABLE OF ty_price WITH EMPTY KEY.
+    CLASS-METHODS price_on
+      IMPORTING prices        TYPE ty_prices
+                day           TYPE d
+      RETURNING VALUE(result) TYPE i.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD price_on.
+    result = -1.
+    DATA(sorted) = prices.
+    SORT sorted BY valid_from DESCENDING.
+    LOOP AT sorted INTO DATA(row) WHERE valid_from <= day.
+      result = row-price.
+      RETURN.
+    ENDLOOP.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```json tests
+[
+  {"name": "Between two prices", "code": "WRITE |{ zcl_solution=>price_on( prices = VALUE #( ( valid_from = '20260101' price = 80 ) ( valid_from = '20270101' price = 90 ) ) day = '20260615' ) }|.", "expect": "80"},
+  {"name": "On the first day", "code": "WRITE |{ zcl_solution=>price_on( prices = VALUE #( ( valid_from = '20260101' price = 80 ) ( valid_from = '20270101' price = 90 ) ) day = '20270101' ) }|.", "expect": "90"},
+  {"name": "Not sorted", "code": "WRITE |{ zcl_solution=>price_on( prices = VALUE #( ( valid_from = '20270101' price = 90 ) ( valid_from = '20250101' price = 75 ) ( valid_from = '20260101' price = 80 ) ) day = '20280101' ) }|.", "expect": "90"},
+  {"name": "Too early", "code": "WRITE |{ zcl_solution=>price_on( prices = VALUE #( ( valid_from = '20260101' price = 80 ) ) day = '20251231' ) }|.", "expect": "-1"}
+]
+```
+
+## Hints
+
+- Sort by `valid_from`, newest first. The first row that isn't after the day is your answer.
+- Is a price valid on its first day? Read the task again.
+
+## Why it matters
+
+Condition records in SAP work like this, with a `valid from` and a `valid to`. "The price is wrong since the first of the month" is nearly always a `<` where a `<=` should be.

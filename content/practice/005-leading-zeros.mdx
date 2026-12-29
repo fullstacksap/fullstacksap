@@ -1,0 +1,64 @@
+---
+title: "The missing zeros"
+engine: abap
+difficulty: easy
+topics: ["string templates", "ALPHA"]
+lesson: abap-basics/variables-and-types
+---
+
+SAP stores the customer number `4711` as `0000004711`: ten characters, filled with zeros on the left. That's why a search in your own code finds nothing, although the number is on the screen.
+
+Turn any customer number into the stored form. Numbers that already have ten characters stay as they are. Numbers with letters are not filled: `C1003` stays `C1003`.
+
+```abap starter
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS stored
+      IMPORTING number        TYPE string
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD stored.
+    result = number.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```abap solution
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS stored
+      IMPORTING number        TYPE string
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD stored.
+    result = number.
+    IF number CO '0123456789'.
+      WHILE strlen( result ) < 10.
+        result = |0{ result }|.
+      ENDWHILE.
+    ENDIF.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```json tests
+[
+  {"name": "Short number", "code": "WRITE zcl_solution=>stored( `4711` ).", "expect": "0000004711"},
+  {"name": "Already ten", "code": "WRITE zcl_solution=>stored( `0000004711` ).", "expect": "0000004711"},
+  {"name": "Letters", "code": "WRITE zcl_solution=>stored( `C1003` ).", "expect": "C1003"},
+  {"name": "One digit", "code": "WRITE zcl_solution=>stored( `7` ).", "expect": "0000000007"}
+]
+```
+
+## Hints
+
+- `CO` means "contains only": `number CO '0123456789'`.
+- Add zeros in a loop until the length is 10. `strlen( )` gives the length.
+
+## Why it matters
+
+In a real system you'd write `|{ number ALPHA = IN }|` with a field of type `C LENGTH 10`, or let the domain do it. The conversion is called **ALPHA**. When a `SELECT` finds nothing for a number that you can see in the app, check this first.

@@ -1,0 +1,34 @@
+---
+title: "The order numbers"
+engine: xpath
+difficulty: easy
+topics: ["attributes"]
+lesson: integration-suite/iflow-anatomy
+---
+
+For the log you need the numbers of all orders. They're in the attribute `id`.
+
+```xml orders
+<Orders>
+  <Order id="7001"><Trade>AIRCON</Trade></Order>
+  <Order id="7002"><Trade>PLUMBING</Trade></Order>
+</Orders>
+```
+
+```xml more
+<Orders>
+  <Order id="7020"/><Order id="7021"/><Order id="7022"/>
+</Orders>
+```
+
+```xpath solution
+/Orders/Order/@id
+```
+
+## Hints
+
+- An attribute starts with `@`.
+
+## Why it matters
+
+In a Content Modifier, this is how you put the order number into the header `SAP_ApplicationID`, so that you can search for it later.

@@ -1,0 +1,22 @@
+---
+title: "One job with everything"
+engine: odata
+difficulty: medium
+topics: ["keys", "$expand"]
+lesson: fiori/object-page
+---
+
+A details page needs job `000001`, together with its technician and its spare parts. One request.
+
+```odata solution
+Jobs('000001')?$expand=technician,parts
+```
+
+## Hints
+
+- One entry is addressed with its key in brackets: `Jobs('…')`.
+- `$expand` follows navigations. This entity has two: `technician` and `parts`.
+
+## Why it matters
+
+The other way is three requests, one after the other, on a phone, in a lift. `$expand` is what turns that into one.

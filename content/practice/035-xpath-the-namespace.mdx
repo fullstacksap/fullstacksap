@@ -1,0 +1,39 @@
+---
+title: "The empty result"
+engine: xpath
+difficulty: medium
+topics: ["namespaces"]
+lesson: integration-suite/xslt-mapping
+namespaces:
+  m: "urn:seri-indah:orders"
+---
+
+The mall's file has a namespace. `/Orders/Order` finds nothing, without an error. The prefix `m` is already declared for `urn:seri-indah:orders`.
+
+Select all orders.
+
+```xml orders
+<Orders xmlns="urn:seri-indah:orders">
+  <Order id="7001"/>
+  <Order id="7002"/>
+</Orders>
+```
+
+```xml prefixed
+<x:Orders xmlns:x="urn:seri-indah:orders">
+  <x:Order id="7040"/>
+</x:Orders>
+```
+
+```xpath solution
+/m:Orders/m:Order
+```
+
+## Hints
+
+- Every step needs the prefix, not only the first one.
+- Your prefix doesn't have to match the one in the file. What counts is the namespace behind it.
+
+## Why it matters
+
+This is the most common reason for an iFlow that's green and delivers nothing. `*:Order` ignores the namespace and works too. It also hides the day the partner switches to version 2.

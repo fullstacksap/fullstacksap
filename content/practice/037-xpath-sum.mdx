@@ -1,0 +1,32 @@
+---
+title: "The total of an order"
+engine: xpath
+difficulty: medium
+topics: ["functions"]
+lesson: integration-suite/xslt-mapping
+---
+
+Return the number of parts over all lines of the order: the sum of `Quantity`.
+
+```xml order
+<Order>
+  <Line><Part>PIPE</Part><Quantity>4</Quantity></Line>
+  <Line><Part>VALVE</Part><Quantity>1</Quantity></Line>
+</Order>
+```
+
+```xml empty
+<Order/>
+```
+
+```xpath solution
+sum(/Order/Line/Quantity)
+```
+
+## Hints
+
+- XPath has functions: `sum( )`, `count( )`, `concat( )`, `max( )`.
+
+## Why it matters
+
+Look at the second file: the sum of nothing is 0, and no error. If zero parts is a mistake for you, you have to check it yourself.

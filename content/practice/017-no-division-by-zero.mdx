@@ -1,0 +1,68 @@
+---
+title: "The average that crashed"
+engine: abap
+difficulty: medium
+topics: ["exceptions"]
+lesson: abap-basics/exceptions
+---
+
+Return the average hours for each job, as a whole number: `4 h`. The report crashes on Sundays, because then there are no jobs.
+
+Catch the exception for a division by zero and return `no jobs`. Don't check for zero with an `IF`: practise the exception.
+
+```abap starter
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS average
+      IMPORTING hours         TYPE i
+                jobs          TYPE i
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD average.
+    DATA value TYPE i.
+    value = hours / jobs.
+    result = |{ value } h|.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```abap solution
+CLASS zcl_solution DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    CLASS-METHODS average
+      IMPORTING hours         TYPE i
+                jobs          TYPE i
+      RETURNING VALUE(result) TYPE string.
+ENDCLASS.
+
+CLASS zcl_solution IMPLEMENTATION.
+  METHOD average.
+    DATA value TYPE i.
+    TRY.
+        value = hours / jobs.
+        result = |{ value } h|.
+      CATCH cx_sy_zerodivide.
+        result = `no jobs`.
+    ENDTRY.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```json tests
+[
+  {"name": "A normal day", "code": "WRITE zcl_solution=>average( hours = 12 jobs = 3 ).", "expect": "4 h"},
+  {"name": "Rounded", "code": "WRITE zcl_solution=>average( hours = 11 jobs = 3 ).", "expect": "4 h"},
+  {"name": "Sunday", "code": "WRITE zcl_solution=>average( hours = 5 jobs = 0 ).", "expect": "no jobs"}
+]
+```
+
+## Hints
+
+- The exception is called `cx_sy_zerodivide`.
+- `TRY. … CATCH cx_sy_zerodivide. … ENDTRY.`
+
+## Why it matters
+
+One surprise: in ABAP, `0 / 0` doesn't raise this exception. The result is 0. So a day with no hours *and* no jobs would show `0 h`. For a rule you can check in advance, an `IF` is the better tool, and exceptions are for what you can't foresee.
