@@ -45,6 +45,7 @@ app/                     routes (App Router)
   guides/                curriculum index, /guides/[path], /guides/[path]/[lesson]
   practice/              challenges (/practice/[slug]) and the ABAP playground
   certifications/        exam practice, one page for each exam
+  reference/             tcodes, glossary, ABAP cheat sheet, IDoc status
   labs/  about/  team/  support/  sign-in/   (team is not in the nav; sign-in is boilerplate)
   components/            site components (Nav, Footer, Section, TrackGrid, …)
   components/home/       landing-only pieces
@@ -57,6 +58,7 @@ lib/                     content loaders and config
   guides.ts  blog.ts  tracks.ts  site.ts  mdx-components.tsx
 content/
   guides/<path>/NN-<lesson>.mdx   lessons; NN sets the order
+  reference/*.json                 the data behind /reference
   certifications/<code>.mdx        exam facts, tasks and questions
   practice/NNN-<slug>.mdx          challenges; `bun run test:practice` runs every solution
   blog/<slug>.mdx                  Ariff's posts (/blog, RSS at /blog/rss.xml)
