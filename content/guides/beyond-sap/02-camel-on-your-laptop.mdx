@@ -1,0 +1,219 @@
+---
+title: "An iFlow without SAP: Apache Camel on your laptop"
+summary: "Build a splitter, a router and an exception subprocess with the engine inside Cloud Integration. No trial needed."
+path: beyond-sap
+status: live
+level: 2
+duration: 40
+prerequisites: [beyond-sap/choose-integration-tool, beyond-sap/choose-integration-tool, integration-suite/iflow-anatomy]
+tools: [local-java]
+appliesTo: [btp]
+lastVerified: 2026-12-29
+---
+
+## Goal
+
+Run a real integration route on your own computer, with the same steps as an iFlow, and watch one order fail without stopping the others.
+
+## Prerequisites
+
+[Lesson 01: Which integration tool for which job?](/guides/beyond-sap/choose-integration-tool). [Lesson 01](/guides/beyond-sap/choose-integration-tool). It also helps to know [what's in an iFlow](/guides/integration-suite/iflow-anatomy). You need Java 17 or newer.
+
+## The idea
+
+### Look under the hood
+
+SAP Cloud Integration is a car with a good body, a dashboard and a service contract. The engine is **Apache Camel**, an open-source project. When you deploy an iFlow, it runs as a Camel **route**.
+
+So you can take the engine alone, put it on a table and start it. No tenant, no login, no trial. You learn what happens between the start and the end arrow, and you'll recognise it when you're back in the car.
+
+| In the iFlow editor | In Camel |
+| --- | --- |
+| Sender adapter | `<from uri="…"/>` |
+| Receiver adapter | `<to uri="…"/>` |
+| Content Modifier, exchange property | `<setProperty>` |
+| General splitter | `<split>` |
+| Router with a default route | `<choice>`, `<when>`, `<otherwise>` |
+| Exception subprocess | `<onException>` |
+| `${property.orderId}` | `${exchangeProperty.orderId}` |
+
+Header and property are the same idea. The language in `${…}` is the same too. It's called **Simple**. New versions of Camel write `exchangeProperty`, where Cloud Integration writes `property`.
+
+### What the car adds
+
+Camel alone has no web editor, no secure store for passwords, no monitoring page, no Cloud Connector, and nobody to call. That's what a company pays for. After this lesson you know what's engine and what's car.
+
+## Hands-on
+
+### 1. Get Camel
+
+**Where:** a new folder `camel-orders`
+**Free?** Yes, local. Apache Camel is open source (Apache 2.0).
+
+Camel has a launcher in one file, about 100 MB. Check your Java first.
+
+```bash
+java -version
+mkdir camel-orders && cd camel-orders
+curl -O https://repo1.maven.org/maven2/org/apache/camel/camel-launcher/4.24.0/camel-launcher-4.24.0.jar
+```
+
+### 2. The order file
+
+`orders.xml`, from the mall Seri Indah. One of the three orders is broken.
+
+```xml
+<Orders>
+  <Order id="7001"><Trade>AIRCON</Trade><Hours>3</Hours></Order>
+  <Order id="7002"><Trade>PLUMBING</Trade><Hours>1</Hours></Order>
+  <Order id="7003"><Trade></Trade><Hours>8</Hours></Order>
+</Orders>
+```
+
+### 3. The route
+
+`orders.camel.xml`. Read it from top to bottom like an iFlow from left to right.
+
+```xml
+<camel>
+  <route id="seri-indah-orders">
+    <from uri="file:in?include=.*[.]xml"/>
+
+    <onException>
+      <exception>java.lang.IllegalArgumentException</exception>
+      <handled><constant>true</constant></handled>
+      <log message="FAILED order ${exchangeProperty.orderId}: ${exception.message}"/>
+      <to uri="file:out/failed?fileName=${exchangeProperty.orderId}.xml"/>
+    </onException>
+
+    <log message="Picked up ${header.CamelFileName}"/>
+    <split>
+      <xpath>/Orders/Order</xpath>
+      <setProperty name="orderId">
+        <xpath resultType="java.lang.String">string(/Order/@id)</xpath>
+      </setProperty>
+      <choice>
+        <when>
+          <xpath>not(/Order/Trade/text())</xpath>
+          <throwException exceptionType="java.lang.IllegalArgumentException" message="no trade"/>
+        </when>
+        <when>
+          <xpath>/Order/Trade = 'AIRCON'</xpath>
+          <to uri="file:out/aircon?fileName=${exchangeProperty.orderId}.xml"/>
+        </when>
+        <otherwise>
+          <to uri="file:out/other?fileName=${exchangeProperty.orderId}.xml"/>
+        </otherwise>
+      </choice>
+      <log message="Order ${exchangeProperty.orderId} done"/>
+    </split>
+  </route>
+</camel>
+```
+
+- `file:in` is the sender adapter. It watches a folder, like the SFTP adapter watches a server.
+- The **splitter** makes one message for each order. From there on, the root of the message is `Order`, not `Orders`.
+- The first `when` finds an order without a trade and throws an exception.
+- `handled` means: this message is done, tell nobody outside. In an iFlow, that's an exception subprocess with a normal end.
+
+### 4. Start it
+
+```bash
+java -jar camel-launcher-4.24.0.jar run orders.camel.xml
+```
+
+The first start loads a few parts from the internet. When you see `Started seri-indah-orders (file://in)`, it's waiting.
+
+In a second terminal, in the same folder:
+
+```bash
+cp orders.xml in/
+```
+
+**Expected in the first terminal** (without the time and thread at the start of each line):
+
+```text
+Picked up orders.xml
+Order 7001 done
+Order 7002 done
+FAILED order 7003: no trade
+```
+
+And in the folder:
+
+```text
+out/aircon/7001.xml
+out/other/7002.xml
+out/failed/7003.xml
+```
+
+Two orders arrived, one is parked, and nothing stopped. That's what a good iFlow does.
+
+### 5. Repair the order and send it again
+
+Copy `orders.xml` to `second.xml`, write `CLEANING` into the empty `Trade`, and copy it into `in`.
+
+```text
+Picked up second.xml
+Order 7001 done
+Order 7002 done
+Order 7003 done
+```
+
+Look closely. **7001 and 7002 were processed a second time.** Here, a file is overwritten and nobody notices. In S/4HANA, that would be two more sales orders. This is why "just send it again" is a dangerous sentence, and why receivers have to be [idempotent](/reference/glossary#idempotent).
+
+### 6. Break it on purpose
+
+Change one thing, save, and copy the file again. Camel reloads the route when you save it.
+
+1. Write `/Order/Order` in the splitter. What does the log say? What's in `out`?
+2. Give the root element `xmlns="urn:seri-indah:orders"`. What happens now?
+3. Remove the whole `onException` block. What happens to 7003, and what to the file?
+
+<details>
+<summary>What to look for</summary>
+
+1. "Picked up", and then nothing. No error, no output. That's the green message that did nothing.
+2. The same. `/Orders/Order` doesn't find elements in a namespace.
+3. An error with a long stack trace, and the file isn't moved to the `.camel` folder. Camel tries it again and again. In an iFlow you'd see a failed message.
+</details>
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| `java -jar camel-launcher-….jar run` | Start a route from a file | Practice, prototypes |
+| [camel.apache.org](https://camel.apache.org) | A page for each component, with all options | Also for iFlows: what does this adapter do underneath? |
+| `in/.camel` | Files that were processed | To send one again |
+| Integration Suite, Monitor | What you don't have here | You'll like it more after this lesson |
+
+## Common mistakes
+
+- **"Then we don't need Integration Suite."** Count what you'd have to build: certificates, monitoring, alerts, the Cloud Connector, somebody on call.
+- **Copying a Camel example into an iFlow script.** SAP uses its own version of Camel, and not every component is there.
+- **Forgetting that after the splitter the document is smaller.** `/Orders/Order/@id` finds nothing inside. `/Order/@id` does.
+- **Testing only with a good file.** Always keep a broken order in the test file.
+
+## Check yourself
+
+<details>
+<summary>1. What's the difference between Camel and Cloud Integration, in one sentence?</summary>
+
+Camel is the engine that moves and changes messages, and Cloud Integration is that engine with an editor, security, monitoring and support around it.
+</details>
+
+<details>
+<summary>2. Why did orders 7001 and 7002 run twice, and who can prevent it?</summary>
+
+The whole file was sent again. Either the route remembers the order numbers it has seen, or the receiver checks if the order exists. In real life, do both.
+</details>
+
+<details>
+<summary>3. The log says "Picked up" and nothing after it. What are the first two things you check?</summary>
+
+The path in the splitter, and the namespace of the file. In both cases the splitter finds nothing, and nothing isn't an error.
+</details>
+
+## Next lesson
+
+[Events on your laptop: one job, many listeners](/guides/beyond-sap/events-on-your-laptop) — The route passes a message on. With events, you don't even know who gets it.
