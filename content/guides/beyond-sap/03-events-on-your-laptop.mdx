@@ -1,0 +1,192 @@
+---
+title: "Events on your laptop: one job, many listeners"
+summary: "Publish \"job completed\" once and let billing miss it, come back, and still get it. The idea behind SAP Event Mesh."
+path: beyond-sap
+status: live
+level: 2
+duration: 25
+prerequisites: [beyond-sap/camel-on-your-laptop]
+tools: [local-node]
+appliesTo: [btp]
+lastVerified: 2026-12-29
+---
+
+## Goal
+
+Run a small message broker, send events, and see what happens to a listener that was switched off.
+
+## Prerequisites
+
+[Lesson 02: An iFlow without SAP](/guides/beyond-sap/camel-on-your-laptop). Node.js. No SAP system.
+
+## The idea
+
+### The notice board
+
+When a job is done, the technician could call billing, then the customer, then the office with the wall display. Three calls. Next year a fourth system wants to know, and somebody has to change the technician's work.
+
+Or he writes on the notice board: **"Job 000042 completed."** Whoever is interested reads it. He doesn't know who that is, and he doesn't have to.
+
+The board is the **broker**. The headline is the **topic**, for example `homecrew/job/completed`. Writing is **publishing**, and telling the broker "I'm interested in this" is **subscribing**.
+
+On SAP's side, **Event Mesh** and **advanced event mesh** are such brokers, and S/4HANA publishes events when a sales order changes. They speak several protocols. One of them is **MQTT**, and you can run an MQTT broker on your laptop with twenty lines.
+
+### Away for lunch
+
+What if billing is switched off when the event comes? There are two kinds of listeners:
+
+- One that hears only what's said while it's in the room. Good for a wall display.
+- One with a **mailbox**. The broker keeps its messages until it's back. Good for billing.
+
+In MQTT you ask for the mailbox with a fixed name and `clean: false`. In Event Mesh it's called a **queue** with a subscription. Choosing the wrong one is the classic mistake, and it works fine in every test, because in a test everybody is in the room.
+
+## Hands-on
+
+### 1. The broker
+
+**Where:** a new folder `events`
+**Free?** Yes, local. Both packages are open source (MIT).
+
+```bash
+mkdir events && cd events
+npm init -y
+npm pkg set type=module
+npm install aedes mqtt
+```
+
+`broker.js`:
+
+```js
+import { createServer } from 'node:net'
+import { Aedes } from 'aedes'
+
+const broker = await Aedes.createBroker()
+createServer(broker.handle).listen(1883, () => console.log('broker listens on 1883'))
+```
+
+### 2. Somebody who listens
+
+`listen.js` gets a name and a topic:
+
+```js
+import mqtt from 'mqtt'
+
+const [name, topic] = process.argv.slice(2)
+const client = mqtt.connect('mqtt://localhost:1883', { clientId: name, clean: false })
+const seen = new Set()
+
+client.on('connect', () => client.subscribe(topic, { qos: 1 }))
+client.on('message', (from, body) => {
+  const { id, job } = JSON.parse(body)
+  if (seen.has(id)) return console.log(name, 'already has', id)
+  seen.add(id)
+  console.log(name, 'got', from, 'for job', job)
+})
+```
+
+`seen` remembers which events it has had. `qos: 1` means "at least once", so the same event may come twice.
+
+### 3. Somebody who publishes
+
+`dispatch.js` tells the story of one job:
+
+```js
+import mqtt from 'mqtt'
+
+const client = mqtt.connect('mqtt://localhost:1883')
+client.on('connect', async () => {
+  for (const event of ['created', 'assigned', 'completed']) {
+    const message = { id: crypto.randomUUID(), job: '000042', at: new Date().toISOString() }
+    await client.publishAsync(`homecrew/job/${event}`, JSON.stringify(message), { qos: 1 })
+    console.log('sent', event)
+  }
+  await client.endAsync()
+})
+```
+
+### 4. Everybody in the room
+
+Four terminals, one command in each, in this order:
+
+```bash
+node broker.js
+node listen.js billing homecrew/job/completed
+node listen.js wall homecrew/job/+
+node dispatch.js
+```
+
+**Expected at billing:**
+
+```text
+billing got homecrew/job/completed for job 000042
+```
+
+**Expected at the wall:**
+
+```text
+wall got homecrew/job/created for job 000042
+wall got homecrew/job/assigned for job 000042
+wall got homecrew/job/completed for job 000042
+```
+
+`+` stands for any one word. The wall wants everything about jobs, and billing wants only the end. `dispatch.js` knows neither of them.
+
+### 5. Billing goes to lunch
+
+Stop billing with Ctrl+C. Run `node dispatch.js` again. Then start billing again:
+
+```bash
+node listen.js billing homecrew/job/completed
+```
+
+**Expected, at once:**
+
+```text
+billing got homecrew/job/completed for job 000042
+```
+
+The event waited. Now change `clean: false` to `clean: true` in `listen.js` and do the same again. This time billing hears nothing, and no program reports an error. That's an invoice nobody writes.
+
+### 6. What's in the event?
+
+Ours says which job, and not what it cost. Billing has to ask for the rest. That's called a **notification event**. The other kind carries all the data. Think about both for a minute: what if the price changes between the event and the question?
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| Event Mesh, or advanced event mesh | SAP's brokers in the cloud | Events between SAP and other systems |
+| Business events in RAP | `raise entity event` when something happens | Your own objects should tell the world |
+| CAP messaging | `srv.emit` and `srv.on` with a broker behind it | The same code on the laptop and in the cloud |
+| Topics with a clear pattern | `company/object/what-happened` | Decide this before the first event |
+
+## Common mistakes
+
+- **A listener without a mailbox for important things.** It works until the first restart.
+- **Assuming that each event comes once.** "At least once" is the usual promise. Remember the ID.
+- **Assuming that they come in order.** Usually, and not always. Look at the time in the event, not at the time it arrived.
+- **An event that's an order in disguise.** `sendInvoiceNow` isn't an event. An event says what **has happened**, and the listener decides what to do.
+
+## Check yourself
+
+<details>
+<summary>1. Why doesn't the technician's app need a change when a fourth system wants to know?</summary>
+
+It writes to the topic and doesn't know who reads. The fourth system subscribes on its own.
+</details>
+
+<details>
+<summary>2. What did `clean: false` do for billing?</summary>
+
+It told the broker to keep a mailbox under the name `billing`. Events that came while it was off were kept and delivered later.
+</details>
+
+<details>
+<summary>3. Billing gets the same event twice. Whose fault is it, and who handles it?</summary>
+
+Nobody's. "At least once" allows it, for example after a lost confirmation. The listener handles it by remembering the ID, as `seen` does.
+</details>
+
+## Next lesson
+
+[SAP data in Python, without surprises](/guides/beyond-sap/sap-data-in-python) — Last stop: getting SAP data to the people who love spreadsheets.
