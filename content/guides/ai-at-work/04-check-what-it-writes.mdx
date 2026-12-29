@@ -1,0 +1,187 @@
+---
+title: "Let a machine check the machine"
+summary: "Catch invented classes, slow loops and broken logic in AI-written ABAP before a person has to."
+path: ai-at-work
+status: live
+level: 2
+duration: 30
+prerequisites: [ai-at-work/mcp-servers]
+tools: [local-abap, local-node]
+appliesTo: [public-cloud, private-cloud, on-premise, btp]
+lastVerified: 2026-12-29
+---
+
+## Goal
+
+Set up a check that finds invented SAP classes and slow statements in seconds, without an SAP system.
+
+## Prerequisites
+
+[Lesson 03: Give it eyes](/guides/ai-at-work/mcp-servers). Node.js and git.
+
+## The idea
+
+### Three nets
+
+AI writes a class in ten seconds. You need ten minutes to read it properly. If you skip that, you're the one who signs for it. So put nets in front of you, the cheapest first:
+
+1. **Does it exist?** A syntax check against the objects that really exist. Finds invented names.
+2. **Is it good style?** Static checks. Find a `SELECT` in a loop, unused variables, statements the cloud doesn't allow.
+3. **Is it right?** Unit tests. Find a wrong `WHERE`, a missing case, a rounding error.
+
+And then a person reads what's left: is this what the business asked for? That's the part no machine does.
+
+### The order of tests
+
+If the same assistant writes the code and the tests in one go, the tests check what the code does, and not what it should do. A wrong idea gets a green light. So **write the test cases yourself**, at least the names and the expected values. Three lines are enough. Then let it write the rest.
+
+## Hands-on
+
+### 1. A class from an assistant
+
+**Where:** a new folder `ai-check`, file `src/zcl_hc_hours.clas.abap`
+**Free?** Yes, local.
+
+This is a typical answer to "give me the hours of each technician, sorted by name". It reads well.
+
+```abap
+CLASS zcl_hc_hours DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    TYPES: BEGIN OF ty_total,
+             name  TYPE string,
+             hours TYPE i,
+           END OF ty_total,
+           ty_totals TYPE STANDARD TABLE OF ty_total WITH EMPTY KEY.
+    METHODS get_totals
+      RETURNING VALUE(result) TYPE ty_totals.
+ENDCLASS.
+
+CLASS zcl_hc_hours IMPLEMENTATION.
+  METHOD get_totals.
+    DATA lv_unused TYPE i.
+    SELECT * FROM zhc_tech INTO TABLE @DATA(technicians).
+    LOOP AT technicians INTO DATA(technician).
+      SELECT SUM( hours ) FROM zhc_job
+        WHERE tech_id = @technician-tech_id
+        INTO @DATA(hours).
+      APPEND VALUE #( name = technician-name hours = hours ) TO result.
+    ENDLOOP.
+    CALL METHOD cl_abap_table_utilities=>sort_by_name CHANGING ct_table = result.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+Before you go on: find the two problems. One makes it slow. The other makes it impossible.
+
+### 2. Describe the tables
+
+abaplint knows nothing about your tables, so give it their definitions. In real life, abapGit exports these files for you. Here you can take ours: [zhc_job.tabl.xml and zhc_tech.tabl.xml](/downloads/ai-check-tables.zip). Unpack them into `src`.
+
+### 3. Set up the check
+
+`abaplint.json`:
+
+```json
+{
+  "global": {
+    "files": "/src/**/*.*"
+  },
+  "syntax": {
+    "version": "Cloud",
+    "errorNamespace": "."
+  },
+  "rules": {
+    "parser_error": true,
+    "check_syntax": true,
+    "unused_variables": true,
+    "db_operation_in_loop": true,
+    "select_performance": true,
+    "obsolete_statement": true,
+    "sql_escape_host_variables": true
+  },
+  "dependencies": [
+    {
+      "url": "https://github.com/abapedia/steampunk-2305-api",
+      "folder": "/deps",
+      "files": "/src/**/*.*"
+    }
+  ]
+}
+```
+
+Two settings do the work:
+
+- **`dependencies`** loads a list of the classes, interfaces and views that SAP has released for ABAP Cloud. It's a public repository. This list belongs to the 2305 release, so newer objects are missing in it.
+- **`errorNamespace: "."`** means: every unknown name is an error, also when it looks like SAP's.
+
+### 4. Run it
+
+```bash
+npx @abaplint/cli
+```
+
+**Expected:**
+
+```text
+src/zcl_hc_hours.clas.abap[17, 7]  - Database operation in loop (db_operation_in_loop) [E]
+src/zcl_hc_hours.clas.abap[22, 17] - Class cl_abap_table_utilities not found (check_syntax) [E]
+abaplint: 2 issue(s) found, 3 file(s) analyzed
+```
+
+Three seconds, two findings, both real. `cl_abap_table_utilities` doesn't exist. It sounds as if it should.
+
+### 5. Send the findings back
+
+Copy the two lines to your assistant: *"The check found this. Fix both. Sort with a statement, not with a class."* Then run the check again. Do this in a loop and you see the point: **the tool gives facts, and the assistant is good at working with facts.** Many assistants can run the command themselves, if your `AGENTS.md` tells them to.
+
+### 6. Now the test cases
+
+The check is green. Is the class right? Write what you expect **before** you look at the code again:
+
+| Case | Expected |
+| --- | --- |
+| Faizal has two jobs, 2 and 4 hours | Faizal 6 |
+| Hafiz has no job at all | ? |
+| A job without a technician | ? |
+
+The question marks are the interesting part. Should Hafiz appear with 0, or not at all? No assistant can know that. Ask Nadia. Then ask your assistant to write the unit tests for **your** table.
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| `npx @abaplint/cli` | Check ABAP files without a system | Before a commit, and in the pipeline |
+| ATC in ADT | The same idea inside the system, with SAP's own checks | Before every transport |
+| The API state in ADT's properties view | Is this object released? | For every SAP object that's new to you |
+| `/practice` | Small tasks with ready tests | To see how good your assistant really is |
+
+## Common mistakes
+
+- **Tests from the same prompt as the code.** They agree with each other, and both can be wrong.
+- **Switching off the rule that complains.** Assistants like to do that when you say "make the check green". Look at changes in `abaplint.json` first.
+- **Checking only the happy case.** No job, one job, a job without a technician. Bugs live at the edges.
+- **"The AI wrote it" in the pull request.** Your name is on the commit. It's your code.
+
+## Check yourself
+
+<details>
+<summary>1. Why does `errorNamespace` need to be `"."` to catch the invented class?</summary>
+
+With the usual setting, only unknown names in your own namespace are errors. `cl_abap_table_utilities` looks like SAP's, so the check would shrug and go on.
+</details>
+
+<details>
+<summary>2. The check is green and the test is green. The report still shows the wrong hours in production. Where was the hole?</summary>
+
+In the question nobody asked: the expected values. The tests proved that the code does what somebody assumed.
+</details>
+
+<details>
+<summary>3. Your assistant changed `"db_operation_in_loop": true` to `false` and says that all checks pass now. What do you do?</summary>
+
+Take the change back, and tell it to fix the loop. Protect the file with a review rule, so that nobody can do this quietly.
+</details>
+
+## Next lesson
+
+[What you may not paste](/guides/ai-at-work/what-not-to-paste) — The code is safe to run. Is it safe to send what you pasted?
