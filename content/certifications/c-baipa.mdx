@@ -1,0 +1,173 @@
+---
+code: C_BAIPA
+title: Solution Architect - SAP Business AI Platform
+type: scenario
+pass: 60
+hours: 2
+topics: ["Business architecture", "Application architecture", "Cloud security architecture", "Integration strategy and governance"]
+url: https://learning.sap.com/certifications/sap-certified-solution-architect-sap-business-ai-platform
+paths: [sap-basics, integration-suite, btp-admin, business-ai]
+order: 5
+---
+
+There's no list of answers to tick. An AI avatar plays a customer, tells you about a problem and asks for your solution. You talk, it asks back. If you don't want the avatar, you can record a video, and SAP experts score it. What counts: that you understood the problem, that your design solves it, and that you can say why you didn't take the other way.
+
+Say your answers **out loud**. Reading a design in your head always sounds good.
+
+## Scenarios
+
+### The shop that waits for the ERP | 15
+
+*You're talking to Mr Lim, head of IT at HomeCrew:* "Our booking website asks S/4HANA for prices and free technicians on every click. When the ERP is slow or in maintenance, customers can't book. My boss wants the website to work, always. What do you suggest?"
+
+- Asks back first: how many bookings, how old may a price be, how long is the maintenance window
+- Separates what must be live (the free slot at the moment of booking) from what may be a copy (prices, services)
+- Keeps a copy of prices and services outside the ERP, updated by events or a job, and says how old it may get
+- Takes bookings into a queue, so that they survive an ERP that's down, and confirms them later
+- Names what can go wrong: a slot that's sold twice, and how the customer is told
+- Compares with a simpler option, such as a cache in front, and says why it's enough or not
+- Mentions monitoring: who notices that the queue is growing
+
+### 180 changes in the core | 15
+
+*You're talking to Puan Rahimah, CFO:* "We have 180 modifications in our old ERP. The consultants say we should go to the cloud with a clean core. I hear that as: throw away everything we built. Convince me, or tell me I'm right."
+
+- Translates clean core into her words: upgrades without a project each time
+- Doesn't promise that everything can go. Sorts the 180: not used any more, covered by standard today, really needed
+- For what's needed, names the levels: key user extension, on-stack with ABAP Cloud, side by side on the platform
+- Says how to choose between on-stack and side by side, with an example such as "same transaction as the invoice"
+- Uses facts: which of the 180 ran in the last year
+- Puts a price and a risk next to it, not only technology
+- Proposes a first small step with a date
+
+### Give the technicians an AI | 15
+
+*You're talking to Kumar, head of field service:* "I want an AI that tells my technicians how to repair any air-con unit. We have 4,000 manuals as PDF. My nephew built something in a weekend and it looks great. How long do you need?"
+
+- Asks what happens when the answer is wrong. Gas and electricity are dangerous
+- Explains grounding in simple words: the model answers from the manuals, and shows the page
+- Plans who may see which manual, and what happens with old versions
+- Doesn't promise a free-text answer for everything. Suggests a small start, such as one brand
+- Says how quality is measured: a list of real questions with correct answers, tested again after each change
+- Keeps a person in the loop for safety-critical steps
+- Talks about cost for each question, and about who maintains the thing after the go-live
+
+### Seven systems, no plan | 15
+
+*You're talking to Ms Goh, integration lead:* "We have 60 interfaces between seven systems. Every project builds its own, in its own way. Nobody knows what breaks when we switch one off. Where would you start?"
+
+- Starts with a list: what talks to what, who owns it, what does it cost when it fails
+- Sorts by style: process, data, events, user interface. Names a default tool for each
+- Doesn't want to rebuild all 60. Sets rules for new ones and migrates when something changes anyway
+- Puts APIs behind a catalogue and a proxy, so that a system can be replaced
+- Defines a standard for errors, monitoring and naming
+- Says who decides: a small group, with a short way to an exception
+- Names one interface to start with, and why
+
+### The auditor is here | 15
+
+*You're talking to Mr Fernandez, security officer:* "Your new platform sits in the internet. Tell me who can get in, how, and how I would find out if something goes wrong. In five minutes."
+
+- One identity provider for everybody, with a second factor. No local users
+- Rights through groups and role collections. Leaving the company ends the access
+- The connection to on-premise starts from the inside and shows only named paths
+- The user's identity goes through to the ERP, so the change log shows people
+- Secrets are in the platform's credential store, not in code. They have an expiry date
+- Audit logs go to his own monitoring system
+- Development, test and production are separate, and changes go live only through a pipeline
+- Names one thing that isn't solved yet. That's more believable than none
+
+## Questions
+
+### [Design] A customer asks for "real-time integration". What's your first question?
+- [x] What happens if the data is five minutes old?
+- [ ] Which protocol do you prefer?
+- [ ] How many systems do you have?
+- [ ] Do you already have an API gateway and a team that runs it?
+> Often the honest answer is "nothing". Then a simple job does it, for a tenth of the price. Real time is worth it where the answer is "we sell a thing twice".
+= integration-suite/why-integration
+
+### [Design] An extension must check a sales order in the same transaction, before it's saved. Where does it belong?
+- [x] On the stack, with ABAP Cloud and a released extension point
+- [ ] Side by side in CAP, called over HTTP
+- [ ] In the Fiori app
+- [ ] In an iFlow that calls the check and then saves the order in the system
+> A network call in the middle of a save is slow, and nobody can roll it back cleanly. Side by side is right when the process can live without the answer for a moment.
+= cap/side-by-side
+
+### [Design] What's the best argument for side-by-side extension?
+- [x] It has its own release cycle, and the core can be upgraded without it
+- [ ] It's always cheaper to run
+- [ ] It needs no testing, because the core doesn't change with it
+- [ ] It has direct access to all tables
+> An honest architect also says the price: another runtime, a network in between, and data that's a little behind.
+= cap/side-by-side
+
+### [Design] When do you choose events over APIs?
+- [x] When several systems should react to something, and the sender shouldn't have to know them
+- [ ] When you need an answer at once and the user is waiting in front of the screen
+- [ ] When the data is very large
+- [ ] When the receiver has no login and can't call an API of the sender
+> With events, a new receiver doesn't change the sender. The price is that nobody sees the whole process any more without good monitoring.
+= integration-suite/why-integration
+
+### [Design] What goes into a decision record?
+- [x] The situation, the options, the choice, and what you give up with it
+- [ ] The final diagram
+- [ ] The minutes of the meeting with the names of the people
+- [ ] The names of the vendors
+> In two years, somebody asks "why on earth did they do it like this?". That somebody may be you.
+
+### [Security] A customer's data must stay in the EU. What do you check?
+- [x] The region of the subaccount, of each service and of the AI models, and who has support access
+- [ ] Only the address of the company
+- [ ] Only the region of the database, because that's where the data is stored at rest
+- [ ] The language of the user interface
+> The database is in Frankfurt, and the model that reads the documents is somewhere else. That's the gap people miss.
+= btp-admin/account-model
+
+### [Security] What does "zero trust" mean in a design review, in one sentence?
+- [x] Every call is checked, also when it comes from the own network
+- [ ] No partner gets access
+- [ ] There's no single sign-on, so each app asks for its own password again
+- [ ] Passwords change every week
+> It means that a stolen laptop inside the office isn't a master key.
+= btp-admin/roles-and-users
+
+### [AI] A model must answer questions about the company's own contracts. What do you suggest first?
+- [x] Grounding: find the right passages and give them to the model with the question
+- [ ] Train a model of your own
+- [ ] Put the text of all contracts into every prompt, so nothing is missing
+- [ ] A larger model
+> A trained model doesn't forget the old contract when it changes. With grounding, you change the document and the next answer is right.
+= business-ai/grounding
+
+### [AI] A process always has the same five steps, and one of them reads a PDF. What do you build?
+- [x] A workflow, with a model for the one step
+- [ ] An agent that reads the PDF and decides about the rest
+- [ ] A chatbot
+- [ ] A team of agents
+> An agent is worth it when the steps aren't known before. Otherwise you pay for freedom you don't want, and you test much longer.
+= business-ai/landscape
+
+### [AI] How do you know that a new model version is better than the old one?
+- [x] Both answer the same list of real questions, and the results are compared
+- [ ] The vendor says so
+- [ ] Somebody who knows the topic tries it for an hour and says how it feels
+- [ ] It has more parameters
+> Without the list, you find out from users, one complaint at a time.
+= business-ai/evaluation
+
+### [Business] The customer wants everything at once. What's a good answer?
+- [x] A first slice that goes live in weeks, with a real process from end to end
+- [ ] All interfaces first, and the apps after that
+- [ ] A detailed plan for three years, signed by everybody, and then the start
+- [ ] Yes
+> A slice shows the problems early, when they're cheap. All interfaces first shows them in year two.
+
+### [Business] How do you compare two solutions for a CFO?
+- [x] Cost over five years, risk, and what the company can do afterwards that it can't do now
+- [ ] The number of services on the diagram
+- [ ] The license price for each user, because that's the number on the contract
+- [ ] The technology that's newer
+> The license is rarely the big number. Running it, and changing it, is.

@@ -1,0 +1,207 @@
+---
+code: C_CPI
+title: Integration Developer
+type: system
+pass: 90
+hours: 3
+topics: ["Business data integration (91%)", "Internal data processing pipeline (up to 10%)"]
+url: https://learning.sap.com/certifications/sap-certified-associate-integration-developer
+paths: [integration-suite, pi-po]
+practice: xpath
+order: 3
+---
+
+You build integration flows in a real tenant and they have to work. 90% leaves room for one small mistake. Most of the points are in ordinary things: an adapter with the right address, a credential deployed under the name you typed, a splitter with the right path, a message that ends up where it should. Practise until you do these without looking.
+
+## Tasks
+
+### Orders in, single messages out | 45
+
+A partner sends a file with many orders over HTTPS. Each order must go to its own call of a receiver.
+
+- An HTTPS sender with a role that only your test user has
+- A general splitter with the right XPath, and it works with a namespace
+- A Content Modifier that writes the order number into a property
+- A Request Reply to a public test API, with the credential from the security material
+- A gather that returns one answer for the whole file
+- The order number is searchable in monitoring through `SAP_ApplicationID`
+
+### Something goes wrong | 30
+
+Take the flow from the first task and make it safe.
+
+- An exception subprocess that ends with an error, so the message is red in monitoring
+- One order that fails doesn't stop the other orders
+- The payload of a failed order is kept in a data store or a JMS queue, and you can say why you chose that one
+- A second run of the same file doesn't create the orders twice
+
+### An API in front of it | 30
+
+Partners get an address that never changes, a key and a limit.
+
+- An API provider and an API proxy for the flow
+- A policy that checks an API key, and one that limits the number of calls
+- An API product with your proxy in it, and an application that subscribes to it
+- A call without a key gets 401. The eleventh call in a minute gets 429
+
+## Questions
+
+### [iFlow] What's the difference between a header and a property?
+- [x] A property stays inside the flow. A header can travel to the receiver
+- [ ] A header holds text, a property holds numbers
+- [ ] A property is stored for 30 days, a header only while the message runs
+- [ ] There's none
+> Put a token or a customer's IBAN in a header and the receiver may get it for free. When in doubt, use a property.
+= integration-suite/iflow-anatomy
+
+### [iFlow] What does `${property.orderId}` mean in a Content Modifier?
+- [x] It's Simple, Camel's expression language, and it reads the property
+- [ ] It's Groovy
+- [ ] It's an externalized parameter
+- [ ] It's an XPath variable
+> An externalized parameter looks almost the same with two braces: `{{Host}}`. That one is filled when you configure the flow, not when a message runs.
+= integration-suite/iflow-anatomy
+
+### [iFlow] A splitter with `/Orders/Order` returns nothing, and the file looks right. What's the usual reason?
+- [x] The file has a namespace, and the path doesn't
+- [ ] The splitter needs a script before it, which sorts the orders
+- [ ] The file is too small to split
+- [ ] The splitter works only with JSON
+> No error, no output, a green message. Declare the namespace in the flow's runtime configuration and write `/ns:Orders/ns:Order`.
+= integration-suite/xslt-mapping
+
+### [iFlow] You need the answer of a system to go on with the message. Which step?
+- [x] Request Reply
+- [ ] Send
+- [ ] Multicast
+- [ ] Content Enricher with an empty result
+> Send doesn't wait for an answer you can use. A Content Enricher also asks a system, and it merges the answer into the message you have.
+= integration-suite/iflow-anatomy
+
+### [iFlow] Three systems need the same message, and one of them must be served last. What fits?
+- [x] A sequential multicast
+- [ ] A parallel multicast
+- [ ] A router with three branches
+- [ ] A general splitter
+> A router sends the message down one branch. A multicast sends a copy down each. Sequential keeps the order.
+= integration-suite/iflow-anatomy
+
+### [iFlow] Which router branch runs when no condition is true?
+- [x] The default route
+- [ ] The first one
+- [ ] All of them
+- [ ] None, and the message waits
+> Always have a default route, and let it do something you'd notice. An order that falls out of a router quietly is a very long search.
+= integration-suite/iflow-anatomy
+
+### [Mapping] When is XSLT better than the graphical mapping?
+- [x] When the structure changes a lot: grouping, sorting, recursion
+- [ ] For every mapping with more than ten fields, because it's faster
+- [ ] When the source is JSON
+- [ ] When nobody may see the logic
+> For one field to one field, the message mapping is easier to read for the next person. JSON has to be converted to XML first in both cases.
+= integration-suite/xslt-mapping
+
+### [Mapping] Where do you do a small conversion like `20270105` to `2027-01-05`?
+- [x] In the mapping, with a date function
+- [ ] In a Groovy script right after the mapping
+- [ ] In the receiver
+- [ ] In a value mapping
+> A script for one date is a second place to look. A value mapping is for pairs of codes: `01` here is `AIRCON` there.
+= integration-suite/xslt-mapping
+
+### [Script] A Groovy script reads the payload with `message.getBody(String)`. When is that a problem?
+- [x] With large messages, because the whole text goes into memory
+- [ ] Always. It's deprecated
+- [ ] When the message also has headers, because the script can't read both
+- [ ] When the flow is synchronous
+> With 200 MB, use a stream: `message.getBody(java.io.Reader)`. The tenant's memory is shared by all your flows.
+= integration-suite/groovy-script
+
+### [Script] What must a Groovy script in a flow return?
+- [x] The message
+- [ ] `true`
+- [ ] The body as a string
+- [ ] Nothing
+> `return message` at the end of `processData`. Forget it and the next step gets nothing.
+= integration-suite/groovy-script
+
+### [Errors] An exception subprocess ends with a normal End Message. How does the message look in monitoring?
+- [x] Completed
+- [ ] Failed
+- [ ] Retry
+- [ ] Escalated, always
+> You handled the error, so the platform is happy. The business isn't. End with an Error End event when somebody should notice.
+= integration-suite/error-handling
+
+### [Errors] The receiver is down for an hour. How do you make sure no message is lost?
+- [x] Put them into a JMS queue first, and let a second flow deliver them with retries
+- [ ] Set the timeout of the receiver adapter to one hour, so that the flow waits until the system is back
+- [ ] Turn on trace
+- [ ] Ask the sender to send again every minute
+> The sender gets its answer as soon as the message is in the queue. The second flow tries again until the receiver is back.
+= integration-suite/error-handling
+
+### [Errors] The same order arrives twice. What stops the duplicate?
+- [x] An idempotent process call with the order number as message ID
+- [ ] A sequential multicast
+- [ ] A bigger number range in the receiver, so that numbers don't repeat
+- [ ] A filter on the date
+> Retries make duplicates normal. Somebody in the chain has to remember what's done already: this step, or the receiver itself.
+= integration-suite/error-handling
+
+### [Connect] Your flow calls an OData service in the company's own network. What do you need?
+- [x] The Cloud Connector with the system exposed, and the proxy type `On-Premise` in the adapter
+- [ ] A VPN on your laptop, and the receiver's IP address in the adapter of the flow
+- [ ] An open port in the firewall from the internet
+- [ ] A second tenant
+> The connector opens the connection from the inside. Nothing from outside gets a door, and the network team keeps sleeping.
+= btp-admin/destinations-cloud-connector
+
+### [Connect] Where does the password for a receiver belong?
+- [x] In the security material. The adapter only knows its name
+- [ ] In a Content Modifier
+- [ ] In an externalized parameter, so that each tenant can have its own
+- [ ] In the script, encoded with Base64
+> Everybody who can open the flow can read the first, the third and the fourth. Base64 isn't encryption.
+= integration-suite/error-handling
+
+### [Connect] A receiver has a new certificate, and your flow fails with an SSL error. What's missing?
+- [x] The new root or intermediate certificate in the tenant's keystore
+- [ ] A new user in the receiver with a new password
+- [ ] A new version of the flow
+- [ ] The private key of the receiver
+> Your tenant has to trust who signed the certificate. The receiver's private key never leaves the receiver.
+= integration-suite/monitoring
+
+### [Monitor] The message is green, and the receiver has nothing. What do you do first?
+- [x] Run it with log level Trace in a test tenant and look at the payload after each step
+- [ ] Restart the integration flow and check the certificate in the keystore
+- [ ] Send it ten more times
+- [ ] Open a ticket at SAP
+> Green means the flow ended without an error. It doesn't mean it did what you wanted. Trace stores real payloads for a short time, so be careful with personal data.
+= integration-suite/monitoring
+
+### [API] Which policy protects the backend from too many calls in one second?
+- [x] Spike Arrest
+- [ ] Verify API Key
+- [ ] Assign Message
+- [ ] Response Cache
+> Quota counts over a longer time, such as 1,000 calls a day for each customer. Spike Arrest smooths out the rush.
+= integration-suite/api-management
+
+### [API] Why put an API proxy in front of an iFlow at all?
+- [x] Partners get a stable address, a key and limits, and you can change what's behind it
+- [ ] It makes the flow faster, because the proxy answers without calling the flow each time
+- [ ] An iFlow can't be called from outside
+- [ ] It replaces the mapping
+> An iFlow has an address of its own. You'll be glad about the proxy on the day you replace the flow and no partner has to know.
+= integration-suite/api-management
+
+### [Events] When is an event better than a call?
+- [x] When the sender doesn't care who listens, and nobody waits for an answer
+- [ ] When you need the answer at once
+- [ ] When there's exactly one receiver and it must confirm each message
+- [ ] When the message is large
+> "Job completed" is an event. "What does this job cost?" is a question, and it wants an answer.
+= integration-suite/why-integration

@@ -1,0 +1,190 @@
+---
+code: C_ADBTP
+title: SAP Business AI Platform Administrator
+type: system
+pass: 100
+hours: 2
+topics: ["Accounts, users and authorizations", "Connectivity", "Operating and monitoring the platform"]
+url: https://learning.sap.com/certifications/sap-certified-associate-sap-business-ai-platform-administrator
+paths: [btp-admin]
+order: 4
+---
+
+SAP doesn't publish weights for this one. The topics above come from the official learning journey. You get two hours in a real account, and everything has to be right. The good news: an administrator's tasks can be checked by yourself, one after the other, before you say you're done.
+
+## Tasks
+
+### A subaccount for a new team | 30
+
+HomeCrew's billing team needs a place to develop.
+
+- A directory for the team, and a subaccount in it with a name that follows a rule you can explain
+- An entitlement for one service, moved to the subaccount with a quota
+- Cloud Foundry enabled, with one space for development
+- A service instance and a service key, created in the cockpit and then once more with the `btp` or `cf` CLI
+- Two members, each with only the role they need
+
+### Let the right people in | 30
+
+HomeCrew's staff already log in with one account everywhere else. Let them use it here too.
+
+- Your own Identity Authentication tenant connected as trusted identity provider
+- A role collection with two roles, mapped to a user group and not to single people
+- Login with the default SAP ID service hidden on the login page for business users
+- A person who leaves the group loses the access at the next login
+
+### Connect the on-premise system | 30
+
+The billing team needs two services of the old ERP. Its server isn't reachable from the internet, and it stays like that.
+
+- A Cloud Connector connected to the subaccount
+- One system exposed under a virtual host name that doesn't give away the real one
+- Only the paths that the app needs, not `/`
+- A destination that uses it, and "Check connection" gives an answer
+- You can say which log you'd open if it doesn't
+
+## Questions
+
+### [Accounts] What's a subaccount good for?
+- [x] It separates environments or teams, with their own users, services and region
+- [ ] It's a folder for apps, without any users or services of its own
+- [ ] It's a user group
+- [ ] It's needed for each app
+> The usual cut is development, test and production. One subaccount has one region, so data that must stay in a region gets its own.
+= btp-admin/account-model
+
+### [Accounts] What's a directory in the global account?
+- [x] A way to group subaccounts, and it can hold entitlements for them
+- [ ] A list of all users of the global account and their role collections
+- [ ] A file store
+- [ ] Another word for space
+> Use it for departments or projects. It also makes the bill easier to read.
+= btp-admin/account-model
+
+### [Accounts] A developer can't find a service in the subaccount's marketplace. Why?
+- [x] The entitlement hasn't been assigned to this subaccount
+- [ ] The service is down
+- [ ] The developer doesn't have the space developer role yet
+- [ ] The space is full
+> No entitlement, no service. Check this before you look at roles.
+= btp-admin/entitlements
+
+### [Accounts] What's the difference between an entitlement and a quota?
+- [x] The entitlement says what you may use, and the quota how much of it
+- [ ] The quota is for production only
+- [ ] The entitlement is for users, and the quota is for applications
+- [ ] They're the same
+> Entitled for a HANA database with a quota of one, the second database is refused, and the message is easy to misread as a rights problem.
+= btp-admin/entitlements
+
+### [Accounts] Which tool do you choose to create twenty subaccounts that must all look the same?
+- [x] Terraform, or a script with the btp CLI
+- [ ] The cockpit, twenty times, with a checklist
+- [ ] A service instance
+- [ ] The Cloud Connector
+> With Terraform the description is a file. You can review it, and you can see what somebody changed by hand.
+= btp-admin/account-model
+
+### [Users] What's the difference between a platform user and a business user?
+- [x] Platform users work on the account, business users work in the apps
+- [ ] Business users pay
+- [ ] Platform users are technical users, with no person behind them
+- [ ] Only business users have a password
+> A developer is often both. The two get their rights in different places, and that explains many "but I'm an administrator" tickets.
+= btp-admin/roles-and-users
+
+### [Users] In which order does it hang together?
+- [x] An app brings role templates, roles are made from them, and a role collection goes to users
+- [ ] A user has scopes, scopes have role collections, and role collections have apps
+- [ ] A role collection brings an app
+- [ ] A role template goes to a user directly
+> The scopes sit in the role template. Nobody assigns a scope to a person.
+= btp-admin/roles-and-users
+
+### [Users] Why map role collections to groups?
+- [x] Joining and leaving is then handled in one place, the identity provider
+- [ ] It's faster at login
+- [ ] Single users can't have role collections in a productive subaccount
+- [ ] Groups are cheaper
+> With single assignments, people who changed the department three years ago can still approve invoices.
+= btp-admin/roles-and-users
+
+### [Users] A user got the role collection five minutes ago and still sees 403. What's the first thing to try?
+- [x] Log out and in again. The rights are in the token
+- [ ] Restart the app
+- [ ] Create the user again
+- [ ] Add the user to the space in Cloud Foundry as well
+> The token was issued before the change. A new login gets a new one.
+= btp-admin/roles-and-users
+
+### [Users] Who should be a global account administrator?
+- [x] At least two named people, and no more than you need
+- [ ] The whole team, for speed
+- [ ] One shared user
+- [ ] Only the partner who set it up, because they know the account best
+> One person can be ill or can leave. Ten people can delete a subaccount by accident. A shared user tells you nothing in the audit log.
+= btp-admin/roles-and-users
+
+### [Connect] What does the Cloud Connector do?
+- [x] It opens a secure tunnel from the company's network to the subaccount
+- [ ] It copies on-premise data to the cloud, so that apps can read it
+- [ ] It opens a port for BTP in the firewall
+- [ ] It converts RFC to OData
+> The connection always starts from the inside. That's the sentence that convinces the network team.
+= btp-admin/destinations-cloud-connector
+
+### [Connect] Why give an exposed system a virtual host name?
+- [x] The cloud side never sees the real name
+- [ ] It's faster
+- [ ] The real one is too long
+- [ ] It's needed for HTTPS, because of the certificate
+> It also lets you move the real system without touching a destination.
+= btp-admin/destinations-cloud-connector
+
+### [Connect] What's the use of a destination?
+- [x] Address and login of a system live outside the app, and the administrator can change them
+- [ ] It makes a backup of the address and login of each app, so that nothing gets lost
+- [ ] It checks the user's role
+- [ ] It's the log of outgoing calls
+> The same app then runs in test and production. Only the destination differs.
+= btp-admin/destinations-cloud-connector
+
+### [Connect] The S/4HANA system must know which person is calling, not only that BTP is calling. What do you need?
+- [x] Principal propagation
+- [ ] Basic authentication with a technical user
+- [ ] An API key
+- [ ] A second Cloud Connector
+> With a technical user, everything in the change log was done by `RFC_BTP`. The auditor won't like it.
+= btp-admin/destinations-cloud-connector
+
+### [Operate] A subaccount in a trial or in production was deleted by mistake. What helps afterwards?
+- [x] The audit log says who did it. Getting it back depends on your own backups and scripts
+- [ ] The recycle bin of the cockpit. It keeps a deleted subaccount for 30 days, with everything in it
+- [ ] The Cloud Connector's log
+- [ ] Nothing says who it was
+> This is why the description of an account belongs in a file, and why few people should have the right to delete.
+= btp-admin/account-model
+
+### [Operate] Costs went up last month. Where do you look?
+- [x] In the global account's usage and cost analysis, for each subaccount and service
+- [ ] In `cf logs`
+- [ ] In the Identity Authentication tenant, which counts the logins of each user
+- [ ] In the destination service
+> The classic finds: a HANA database that nobody needs at night, and a test tenant from a project that ended.
+= btp-admin/entitlements
+
+### [Operate] How do you get a message at three in the morning when an app is down?
+- [x] SAP Alert Notification or SAP Cloud ALM, connected to your on-call tool
+- [ ] The app sends an email to the team when it crashes, from its error handler
+- [ ] You open the cockpit every hour
+- [ ] BTP calls you
+> An app that has crashed doesn't send emails.
+= btp-admin/account-model
+
+### [Operate] How does a change get from the development to the production subaccount?
+- [x] With a transport: SAP Cloud Transport Management, or a pipeline that deploys the same archive
+- [ ] The developer deploys to production from the laptop
+- [ ] By copying the development subaccount to production at night, when nobody works with it
+- [ ] With an RFC
+> The archive that was tested is the archive that goes live. Build it once.
+= sap-basics/transports

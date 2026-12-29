@@ -125,6 +125,17 @@ One file for each challenge: `content/practice/NNN-<slug>.mdx`. Copy a neighbour
 Run it: `bun run test:practice <slug>`. The solution must pass and the starter must fail. CI checks all of them.
 Never copy a challenge from another site, a book or a course.
 
+## Add a certification question
+
+Questions, tasks and scenarios live in `content/certifications/<code>.mdx`. Copy the format of the ones that are there.
+
+- **Write it yourself.** Never use a question from a real exam, from memory, or from a site that sells them. We remove those.
+- One right answer and three wrong ones that a tired person could believe. Make them about the same length.
+- The explanation says why, in one to three sentences, and helps the person who got it wrong.
+- Exam facts (code, pass score, time, topics) come from SAP's own page. Put the link in `url`.
+
+Check it: `bun run test:content`.
+
 ## Change the site
 
 You need **Node.js 20.9+** and **Bun 1.x**.
