@@ -54,6 +54,13 @@ learner asks: HomeCrew runs SAP because of its scale and its contracts.
 - **Products:** `AC-15-INV` 1.5 HP inverter split unit, `WH-30` water heater, `PIPE-PVC-20` 20 mm PVC pipe, `CHEM-5L` cleaning solution 5 L
 - **Services:** `SVC-AC-CLEAN` air-con chemical clean, `SVC-AC-INSTALL`, `SVC-PLUMB-CALLOUT` emergency plumbing call-out, `SVC-CLEAN-OFFICE` office cleaning per visit
 
+## HomeCrew Clean (for GROW only)
+
+HomeCrew bought a small office cleaning company, **HomeCrew Clean** (company code `HC03`, MYR). It had no SAP and
+nothing old to keep, so it runs its own **S/4HANA Cloud Public Edition** (GROW). Use it in the `grow` path, and
+wherever a lesson needs a Public Edition system. It delivers cleaning supplies to malls (its custom field is the
+**loading bay slot**, `YY1_LoadingBay_SDH`), and office cleaning is booked through HomeCrew's booking app.
+
 ## The processes and what S/4HANA does with them
 
 | Process | Business story | SAP standard |

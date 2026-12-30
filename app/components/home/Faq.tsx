@@ -8,6 +8,10 @@ const QUESTIONS: { q: string; a: ReactNode }[] = [
     a: "Not to start. ABAP runs on this page. SAP Basics needs no install, and CAP and Fiori run on your own laptop. SAP took its BTP and ABAP trials offline in November 2026 and says they return in 2027, with new accounts: old ones aren't restored. Lessons that need a real SAP system say so.",
   },
   {
+    q: "Is it for on-premise, RISE or GROW?",
+    a: "All three. Most skills carry over: ABAP, CDS, CAP, Fiori and integration. What changes is how much of the system you may touch. Every path says where it fits, and the GROW path covers what's different in the public cloud.",
+  },
+  {
     q: "Why learn PI/PO if it's being replaced?",
     a: "Because 2027 ends mainstream maintenance, not PI/PO itself. Systems keep running, extended maintenance goes to 2030, and every migration to Integration Suite starts with someone reading the old interfaces.",
   },

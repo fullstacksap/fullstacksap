@@ -55,9 +55,9 @@ fullstackSAP is one path through it:
 | 05 | [Integration Suite](https://www.fullstacksap.com/guides/integration-suite) | iFlows, XSLT and Groovy, error handling, monitoring, API Management |
 | 06 | [SAP Business AI](https://www.fullstacksap.com/guides/business-ai) | Joule and the generative AI hub, and a CAP app that calls a model safely |
 | 07 | [AI for SAP developers](https://www.fullstacksap.com/guides/ai-at-work) | Assistants, MCP servers, checking what they write, what you may not paste, SAP's API policy |
-| — | Electives | [PI/PO](https://www.fullstacksap.com/guides/pi-po) for existing landscapes, [BTP administration](https://www.fullstacksap.com/guides/btp-admin), [Beyond SAP](https://www.fullstacksap.com/guides/beyond-sap): Apache Camel, events and Python |
+| — | Electives | [GROW](https://www.fullstacksap.com/guides/grow): what's different in S/4HANA Public Edition, [PI/PO](https://www.fullstacksap.com/guides/pi-po) for existing landscapes, [BTP administration](https://www.fullstacksap.com/guides/btp-admin), [Beyond SAP](https://www.fullstacksap.com/guides/beyond-sap): Apache Camel, events and Python |
 
-All eleven paths are open. A few lessons need a real SAP system and wait as `upcoming` until SAP's trials are back.
+All twelve paths are open. A few lessons need a real SAP system and wait as `upcoming` until SAP's trials are back.
 The site shows which ones. The code for the lessons is in [homecrew](https://github.com/fullstacksap/homecrew).
 
 ## More than lessons

@@ -8,23 +8,16 @@ import rehypeSlug from "rehype-slug";
 import { TRACKS, getTrack } from "@/lib/tracks";
 import { getPublishedLessons } from "@/lib/guides";
 import { mdxComponents } from "@/lib/mdx-components";
-import type { Deployment } from "@/lib/guides";
 import { formatDate } from "@/lib/blog";
 import { headings } from "@/lib/headings";
 import { PageHead } from "../../../components/Section";
 import TrackIcon from "../../../components/TrackIcon";
 import { trackTone } from "@/lib/tones";
+import { DEPLOYMENT_NAME } from "@/lib/editions";
 import Toc from "../../../components/Toc";
 import JsonLd from "../../../components/JsonLd";
 import MarkDone from "../../../components/progress/MarkDone";
 import { ORGANIZATION, absoluteUrl, breadcrumbs, pageMetadata } from "@/lib/seo";
-
-const DEPLOYMENT_LABEL: Record<Deployment, string> = {
-  "public-cloud": "Public Cloud",
-  "private-cloud": "Private Cloud",
-  "on-premise": "On-premise",
-  btp: "BTP",
-};
 
 export const dynamicParams = false;
 
@@ -70,7 +63,7 @@ export default async function LessonPage({
   const next = getPublishedLessons(track).find((x) => x.order > l.order);
   const facts = [
     `${l.readingTime} min`,
-    fm.appliesTo?.length ? fm.appliesTo.map((d) => DEPLOYMENT_LABEL[d]).join(", ") : null,
+    fm.appliesTo?.length ? fm.appliesTo.map((d) => DEPLOYMENT_NAME[d]).join(", ") : null,
     fm.lastVerified ? `checked on ${formatDate(fm.lastVerified)}` : null,
   ]
     .filter(Boolean)

@@ -1,0 +1,206 @@
+---
+title: "Connect GROW to BTP: who may call what"
+summary: "User, system, scenario, arrangement. Four words between a 403 and a service order, tried out against a stand-in."
+path: grow
+status: live
+level: 2
+duration: 25
+prerequisites: [grow/abap-in-grow, cap/side-by-side]
+tools: [local-node]
+appliesTo: [public-cloud, btp]
+lastVerified: 2026-12-30
+---
+
+## Goal
+
+Set up the way into GROW for an app on BTP, and tell from the error which of the four parts is missing.
+
+## Prerequisites
+
+[Lesson 03](/guides/grow/abap-in-grow) and [why an app runs next to S/4HANA](/guides/cap/side-by-side). Node.js.
+
+## The idea
+
+HomeCrew's booking app runs on SAP BTP. Now its customers can book office cleaning too, and each confirmed booking should become a **service order** in HomeCrew Clean's GROW system.
+
+In an old system, somebody creates a technical user, gives it a wide role, and the app calls whatever it likes. GROW doesn't work that way. Every service is closed until an administrator opens it, for one caller.
+
+Think of the reception in an office tower. A visitor needs four things:
+
+| Reception | In GROW | Here |
+| --- | --- | --- |
+| A badge with a photo | **Communication user** | `BOOKING_APP` and its password |
+| The company the visitor comes from | **Communication system** | The booking app on BTP |
+| A list of rooms for a type of visitor | **Communication scenario** | `SAP_COM_0350`, service orders |
+| The signed permission: this visitor, this list | **Communication arrangement** | The booking app may work with service orders |
+
+SAP writes the scenarios. Each has a number, and it opens a fixed set of services. You create the other three, in this order: user, system, arrangement. All of it happens in Fiori apps in the *Communication Management* group.
+
+### The shortcut for BTP
+
+For an app on BTP there's an app called **Maintain Extensions on SAP BTP**. BTP gives you a token, you paste it in, and the user, the system and the arrangement are created for you. Use it when you can. Learn the four parts anyway, because you'll need them the day something returns 403.
+
+### Three systems on both sides
+
+GROW has a development, a test and a production system. Give BTP the same: one subaccount for each, connected one to one. A test app that writes into the production ERP is a mistake people make once.
+
+## Hands-on
+
+No free GROW system lets you create an arrangement. So you build the reception yourself, in 30 lines, and see each error once.
+
+### 1. Build the reception
+
+**Where:** a new folder `grow-btp`, file `s4.mjs`
+**Free?** Yes, local (`local-node`). No SAP account needed.
+
+```js
+// A stand-in for the door of S/4HANA. It reads arrangements.json on every call.
+import { readFileSync } from "node:fs"
+import { createServer } from "node:http"
+
+// Which scenario opens which service. SAP decides this, not you.
+const SCENARIOS = { SAP_COM_0350: "API_SERVICE_ORDER_SRV", SAP_COM_0008: "API_BUSINESS_PARTNER" }
+let next = 8000000001
+
+createServer(async (request, response) => {
+  const { users, arrangements } = JSON.parse(readFileSync("arrangements.json", "utf8"))
+  const reply = (status, body) => response.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(body))
+
+  // 1. Who is calling?
+  const [, login = ""] = (request.headers.authorization ?? "").split(" ")
+  const [user, password] = Buffer.from(login, "base64").toString().split(":")
+  if (!user || users[user] !== password) return reply(401, { error: "Unknown user or wrong password" })
+
+  // 2. Does an arrangement open this service for this user?
+  const service = request.url.split("/")[5]
+  const open = arrangements.some((a) => a.user === user && SCENARIOS[a.scenario] === service)
+  if (!open) return reply(403, { error: `${user} may not use ${service}` })
+
+  // 3. Only now does the order matter.
+  let body = ""
+  for await (const part of request) body += part
+  reply(201, { ServiceOrder: String(next++), ...JSON.parse(body) })
+}).listen(4005, () => console.log("S/4HANA stand-in on http://localhost:4005"))
+```
+
+**Where:** `arrangements.json`
+
+```json
+{
+  "users": { "BOOKING_APP": "secret" },
+  "arrangements": []
+}
+```
+
+### 2. Write the caller
+
+**Where:** `book.mjs`
+
+```js
+// The booking app on BTP hands a confirmed booking to S/4HANA.
+const URL = "http://localhost:4005/sap/opu/odata/sap/API_SERVICE_ORDER_SRV/A_ServiceOrder"
+const login = `BOOKING_APP:${process.argv[2] ?? "secret"}`
+
+const answer = await fetch(URL, {
+  method: "POST",
+  headers: { authorization: `Basic ${Buffer.from(login).toString("base64")}`, "content-type": "application/json" },
+  body: JSON.stringify({ ServiceOrderDescription: "Office cleaning, level 12", SoldToParty: "1000042" }),
+})
+console.log(answer.status, await answer.json())
+```
+
+### 3. Collect the errors
+
+Start `node s4.mjs` in one terminal. In a second one:
+
+```bash
+node book.mjs wrong
+```
+
+**Expected:** `401 { error: 'Unknown user or wrong password' }`
+
+```bash
+node book.mjs
+```
+
+**Expected:** `403 { error: 'BOOKING_APP may not use API_SERVICE_ORDER_SRV' }`
+
+The password is right, and you still can't get in. The badge is real, but nobody signed the permission.
+
+### 4. Sign the wrong one, then the right one
+
+Put this into `arrangements.json`, as the value of `"arrangements"`:
+
+```json
+[{ "scenario": "SAP_COM_0008", "user": "BOOKING_APP" }]
+```
+
+Run `node book.mjs` again. **Expected:** still `403`. There's an arrangement now, but `SAP_COM_0008` is for business partners. Change it to `SAP_COM_0350`:
+
+**Expected:**
+
+```text
+201 {
+  ServiceOrder: '8000000001',
+  ServiceOrderDescription: 'Office cleaning, level 12',
+  SoldToParty: '1000042'
+}
+```
+
+So, in the order you should look:
+
+- **401:** the user or the password.
+- **403:** no arrangement, or one with the wrong scenario.
+- **400:** you're in. Now read the message, it's about the order.
+
+<Callout type="gotcha">
+The real service wants two more things. A write needs an `x-csrf-token`, which you fetch first with a read. And it checks the data: order type, customer, dates. On BTP the SAP Cloud SDK and CAP fetch the token for you.
+</Callout>
+
+### When the scenario isn't in the list
+
+You open *Communication Arrangements*, press *New*, search for `SAP_COM_0350`, and it isn't there. You didn't do anything wrong. The scenario belongs to a business process, a **scope item**, and that process isn't switched on in this system. Somebody has to activate it in SAP Central Business Configuration first. [SAP describes it here](https://userapps.support.sap.com/sap/support/knowledge/en/3831949).
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| Maintain Communication Users | The badge | One for each calling app, never shared |
+| Communication Systems | The caller, with its user | Once for each app and each stage |
+| Communication Arrangements | The permission | Once for each scenario |
+| Display Communication Scenarios | Which services a scenario opens | "Is this the right number?" |
+| Maintain Extensions on SAP BTP | All three at once, with a token from BTP | The normal way for apps on BTP |
+| [SAP Business Accelerator Hub](https://api.sap.com/) | The scenario number of each API | Before you ask for an arrangement |
+
+## Common mistakes
+
+- **One user for all apps.** When one password leaks, you have to change it everywhere at once. And nobody can tell which app created the wrong order.
+- **Reading a 403 as a bug in your code.** Your code did reach the system. Ask the administrator for the arrangement, and give them the scenario number.
+- **Asking in the last week.** Arrangements are created by hand in every system. Write the scenario numbers into the design, and ask for test and production on the same day.
+
+## Check yourself
+
+<details>
+<summary>1. What's the difference between a communication scenario and a communication arrangement?</summary>
+
+The scenario is SAP's definition: this number opens these services. The arrangement is your decision: this caller may use that scenario, in this system.
+
+</details>
+
+<details>
+<summary>2. The app works in test. In production, every call returns 401. What do you look at?</summary>
+
+The communication user in production. It's a different system with its own users, so it has another password, or nobody has created it yet.
+
+</details>
+
+<details>
+<summary>3. Somebody deletes the arrangement for the booking app on a Friday evening. What breaks, and what do customers see?</summary>
+
+Every new service order fails with 403. What customers see depends on the app. If it saves the booking first and sends it to S/4HANA afterwards, they see nothing, and the orders arrive when the arrangement is back. If it does both at once, booking is down for the weekend.
+
+</details>
+
+## Next lesson
+
+That's the end of the GROW path. Build the app that makes these calls in the [CAP path](/guides/cap/booking-process), or connect systems that aren't your own with the [Integration Suite](/guides/integration-suite/why-integration).

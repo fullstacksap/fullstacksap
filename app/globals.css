@@ -343,6 +343,12 @@
     .lit:hover::before { opacity: 1; }
     a.lit:hover { translate: 0 -2px; }
   }
+  /* A path that doesn't fit the chosen edition steps back. */
+  [data-fits] { transition: opacity var(--dur-base), translate var(--dur-base) var(--ease-out), box-shadow var(--dur-base); }
+  [data-edition="on-premise"] [data-fits]:not([data-fits~="on-premise"], :hover, :focus-visible),
+  [data-edition="private-cloud"] [data-fits]:not([data-fits~="private-cloud"], :hover, :focus-visible),
+  [data-edition="public-cloud"] [data-fits]:not([data-fits~="public-cloud"], :hover, :focus-visible) { opacity: 0.38; }
+
   /* Small things in an area's colour. */
   .chip {
     display: inline-flex;
@@ -765,6 +771,11 @@
   .system-map[data-at] .system-link[data-mine] { opacity: 1; }
   .system-map[data-at] .system-link[data-mine] .system-line { stroke: var(--tone); }
   .system-link { transition: opacity var(--dur-base); }
+  /* What an edition doesn't have leaves the map. */
+  .system-zone { transition: opacity var(--dur-slow); }
+  .system-map .system-node[data-gone] { opacity: 0; visibility: hidden; scale: 0.94; transition: opacity var(--dur-base), scale var(--dur-base), visibility 0s var(--dur-base); }
+  .system-map .system-link[data-gone],
+  .system-zone[data-gone] { opacity: 0; }
   .system-node:focus-visible { box-shadow: 0 0 0 2px var(--ring); }
 
 

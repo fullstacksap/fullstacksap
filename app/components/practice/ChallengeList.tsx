@@ -8,6 +8,7 @@ import { useMounted } from "@/lib/store";
 import { usePractice } from "@/lib/practice-store";
 import type { ChallengeMeta } from "@/lib/practice";
 import type { Tone } from "@/lib/tones";
+import Choice from "../Choice";
 import Glide from "../Glide";
 import Spotlight from "../Spotlight";
 import { EngineTag, Level } from "./bits";
@@ -37,24 +38,6 @@ const SETS: { id: string; title: string; text: string; tone: Tone; icon: LucideI
 /** The order to take them in. */
 const ORDER = ["start", "tables", "sql", "odata", "xpath", "hard"].map((id) => SETS.find((s) => s.id === id)!);
 const setOf = (c: ChallengeMeta) => SETS.find((s) => s.has(c))!.id;
-
-function Choice<T extends string>({ label, options, value, onChange }: { label: string; options: readonly (readonly [T, string])[]; value: T; onChange: (v: T) => void }) {
-  return (
-    <div role="group" aria-label={label} className="flex rounded-[10px] bg-hover p-0.5">
-      {options.map(([id, text]) => (
-        <button
-          key={id}
-          type="button"
-          aria-pressed={value === id}
-          onClick={() => onChange(id)}
-          className="h-8 rounded-[8px] px-2.5 text-[13.5px] text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-[0_0_0_1px_var(--border),0_1px_2px_var(--shade)] sm:px-3 pointer-coarse:h-10"
-        >
-          {text}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 const COLS = "grid-cols-[1.25rem_minmax(0,1fr)_auto] md:grid-cols-[1.25rem_1.75rem_minmax(0,1.1fr)_minmax(0,1fr)_5rem_5.5rem]";
 
