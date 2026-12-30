@@ -160,6 +160,9 @@ bun install
 bun dev
 ```
 
+The site needs no settings. Sign-in is off unless you fill in `.env.local`; `.env.example` says what goes in.
+You only need it when you work on sign-in itself.
+
 Read [`fullstacksap-design`](.claude/skills/fullstacksap-design/SKILL.md) before
 touching UI. The short version:
 

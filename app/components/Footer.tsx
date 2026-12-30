@@ -91,7 +91,11 @@ export default function Footer() {
           ·{" "}
           <a href={`${REPO.home}/blob/main/content/LICENSE`} className="hover:text-foreground">
             Lessons CC BY 4.0
-          </a>
+          </a>{" "}
+          ·{" "}
+          <Link href="/privacy" className="hover:text-foreground">
+            Privacy
+          </Link>
         </p>
         <p className="label text-dim">Not affiliated with SAP SE</p>
       </div>

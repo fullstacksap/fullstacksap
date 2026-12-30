@@ -171,4 +171,4 @@ Check one with `curl localhost:3000/<route>/opengraph-image -o og.png`.
 
 Lesson progress lives in the browser (`lib/progress.ts`, localStorage key `fss-progress-v1`). `MarkDone` ends every
 lesson, `TrackProgress` is in the header of a path, `LessonNumber` turns into a check, `PathTicks` counts on the lists.
-Done is the colour of the path. When sign-in ships, the browser store is merged into the account.
+Done is the colour of the path. Sign-in is optional (`lib/sign-in.ts` says when it's on). `lib/account.ts` keeps the stores in step with the account in the background; components only ever read the stores. A new store that should travel goes into `STORES` and `clean()` in `lib/merge.ts`, and into `/privacy`.

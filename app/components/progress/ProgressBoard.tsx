@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
+import { useAccount } from "@/lib/account";
 import { useProgress } from "@/lib/progress";
 import { useCerts } from "@/lib/cert-store";
 import { usePractice } from "@/lib/practice-store";
@@ -24,11 +25,12 @@ function Bar({ value, of }: { value: number; of: number }) {
   );
 }
 
-export default function ProgressBoard({ paths, challenges, certs }: { paths: PathInfo[]; challenges: number; certs: CertInfo[] }) {
+export default function ProgressBoard({ paths, challenges, certs, signIn }: { paths: PathInfo[]; challenges: number; certs: CertInfo[]; signIn: boolean }) {
   const mounted = useMounted();
   const lessons = useProgress();
   const solved = Object.keys(usePractice().solved).length;
   const cert = useCerts();
+  const account = useAccount();
   const file = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState("");
 
@@ -118,7 +120,23 @@ export default function ProgressBoard({ paths, challenges, certs }: { paths: Pat
 
       <h2 className="mb-2 text-[17px] font-medium">Keep it</h2>
       <p className="mb-4 max-w-2xl text-[14px] leading-relaxed text-muted-foreground">
-        All of this is stored in this browser and nowhere else. If you clear your browser data, it&apos;s gone. Save a file from time to time, or to move to another computer.
+        {account.state === "in" ? (
+          <>All of this is also in your account, {account.name}. Sign in on another computer, and it&apos;s there. The file is for you to keep.</>
+        ) : (
+          <>
+            All of this is stored in this browser and nowhere else. If you clear your browser data, it&apos;s gone. Save a file from time to time, or to move to another computer.
+            {signIn && (
+              <>
+                {" "}
+                Or{" "}
+                <Link href="/sign-in" className="text-foreground underline underline-offset-4">
+                  sign in
+                </Link>
+                , and it comes along by itself.
+              </>
+            )}
+          </>
+        )}
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" onClick={save} className={quietButton}>

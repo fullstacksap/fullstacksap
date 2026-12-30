@@ -2,12 +2,15 @@
 
 import { useSyncExternalStore } from "react";
 
+/** Fired in this tab when the value under `key` changes. Other tabs get the browser's own "storage" event. */
+export const changed = (key: string) => `store:${key}`;
+
 /**
  * A small value kept in this browser (localStorage), shared between components
  * and tabs. Reading never fails: blocked or broken storage gives the empty value.
  */
 export function createStore<T extends object>(key: string, empty: T) {
-  const event = `store:${key}`;
+  const event = changed(key);
   let lastRaw: string | null = null;
   let lastValue = empty;
 

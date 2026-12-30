@@ -47,7 +47,7 @@ export default function Quiz({ cert, questions, pass, titles }: { cert: string; 
       <p className="mb-5 text-[14px] text-muted-foreground">
         {mounted && right + wrong.length > 0
           ? `Last time you got ${right} right and ${wrong.length} wrong.${state.best[cert] ? ` Best timed round: ${state.best[cert]}%.` : ""}`
-          : "With an explanation for each answer. Your results stay in this browser."}
+          : "With an explanation for each answer. Your results are kept with your progress."}
       </p>
       <div className="flex flex-wrap gap-3">
         <button type="button" onClick={() => start("learn")} className={primaryButton}>

@@ -50,12 +50,14 @@ app/                     routes (App Router)
   open-source/           directory of tools (content/open-source.json)
   reference/             tcodes, glossary, ABAP cheat sheet, IDoc status
   progress/              what the visitor has done, from their own browser
+  sign-in/  privacy/     optional account that carries progress to other devices, and what it stores
+  api/                   sign-in (Better Auth) and /api/progress; answers 404 or 401 while sign-in is off
   search-index.json/  llms.txt/   built from lib/search.ts and the content files
-  labs/  about/  team/  support/  sign-in/   (team is not in the nav; sign-in is boilerplate)
+  labs/  about/  team/  support/   (team is not in the nav)
   components/            site components (Nav, Footer, Section, Panel, Spotlight, Glide, PathCards, FlapBoard, …)
   components/home/       landing-only pieces
 engine/                  ABAP, OData and XPath for /practice; bundled to public/engine (not in git)
-scripts/                 build-engine.ts, test-practice.ts, pictures/ (photographs the lab machines)
+scripts/                 build-engine.ts, migrate.ts (tables for sign-in), test-practice.ts, test-merge.ts, pictures/ (photographs the lab machines)
 components/ui/           shadcn primitives
 components/magicui/      Magic UI components
 components/reactbits/    the dots behind the hero (React Bits)
