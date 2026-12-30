@@ -170,14 +170,14 @@ export default function CodeWindow({ steps, label }: { steps: MorphStep[]; label
                   <li
                     key={f}
                     title={f}
-                    className={`flex h-full shrink-0 items-center gap-1.5 border-r border-border px-3 font-mono text-[12px] ${
+                    className={`flex h-full items-center gap-1.5 border-r border-border px-3 font-mono text-[12px] ${
                       active
-                        ? "relative bg-hover text-foreground before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-signal"
-                        : "hidden text-muted-foreground sm:flex"
+                        ? "relative shrink-0 bg-hover text-foreground before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-signal"
+                        : "hidden min-w-0 text-muted-foreground sm:flex"
                     }`}
                   >
                     <FileBadge file={f} />
-                    {basename(f)}
+                    <span className="truncate">{basename(f)}</span>
                   </li>
                 );
               })}
@@ -186,7 +186,7 @@ export default function CodeWindow({ steps, label }: { steps: MorphStep[]; label
         </div>
 
         {/* Code */}
-        <div className="code-morph relative h-[clamp(184px,25svh,250px)] overflow-auto px-4 py-3 font-mono text-[12px] leading-[1.65] [font-variant-ligatures:none]">
+        <div className="code-morph relative h-[clamp(208px,25svh,250px)] overflow-auto px-4 py-3 font-mono text-[12px] leading-[1.65] [font-variant-ligatures:none]">
           {compiled ? (
             <ShikiMagicMovePrecompiled steps={compiled} step={index} options={morph} />
           ) : (

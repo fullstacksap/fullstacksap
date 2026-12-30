@@ -31,8 +31,8 @@ export const DY = 22;
 /** How far the front face sinks into the block when pressed (0..1 of depth). */
 export const PRESS = 0.55;
 
-const W = (WORD.length * 3 + (WORD.length - 1) * GAP) * CELL;
-const H = 5 * CELL;
+export const W = (WORD.length * 3 + (WORD.length - 1) * GAP) * CELL;
+export const H = 5 * CELL;
 export const VIEW_X = 0;
 export const VIEW_Y = -DY;
 export const VIEW_W = W + DX;

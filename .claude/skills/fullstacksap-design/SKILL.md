@@ -107,8 +107,10 @@ Reuse these. Build a new one only when none fits, and add it here.
 
 ## The hero
 
-"SAP" is a switch. Off, it's a line drawing with a blue hatch. Press it and it becomes solid, the map comes on from
-S/4HANA outwards, and small packets travel along the lines. No line joins the letters and the map: Ariff removed it.
+"SAP" is a switch, and it's Ariff's original mark from October 2026. Don't redesign it. Off, it's a blueprint with a
+hatch and two dashed guides. Press it: it sinks in, lights up like a lamp, throws a ring of sparks and clicks
+(`public/sounds/`, one sound for on and one for off). The map comes on from S/4HANA outwards.
+No line joins the letters and the map: Ariff removed it.
 
 - `system-map.ts` holds the systems, what travels between them, and two layouts (wide and narrow). Lines run at right
   angles with 9px corners. A dashed line is a migration.
