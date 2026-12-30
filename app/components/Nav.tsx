@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import SearchDialog from "./SearchDialog";
 import ThemeToggle from "./ThemeToggle";
 import { BrandMark, BrandName } from "./Brand";
+import { useAccount } from "@/lib/account";
 
 const MAIN = [
   { label: "Guides", href: "/guides", text: "Lessons, step by step" },
@@ -84,8 +85,9 @@ function MobileMenu({ pathname }: { pathname: string }) {
   );
 }
 
-export default function Nav() {
+export default function Nav({ signIn }: { signIn: boolean }) {
   const pathname = usePathname();
+  const account = useAccount();
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -140,6 +142,11 @@ export default function Nav() {
           >
             My progress
           </Link>
+          {signIn && (
+            <Link href="/sign-in" className={cn("hidden h-8 items-center rounded-[8px] px-2.5 text-[13.5px] text-muted-foreground transition-colors hover:bg-hover hover:text-foreground lg:inline-flex", focus)}>
+              {account.state === "in" ? "Account" : "Sign in"}
+            </Link>
+          )}
           <MobileMenu pathname={pathname} />
         </div>
       </nav>

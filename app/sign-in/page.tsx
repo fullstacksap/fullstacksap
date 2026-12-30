@@ -1,45 +1,18 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { FaGithub, FaGoogle } from "react-icons/fa6";
+import AccountCard from "../components/account/AccountCard";
+import { providersOn, signInOn } from "@/lib/sign-in";
 
 export const metadata: Metadata = {
   title: "Sign in",
-  description: "Accounts are coming to fullstackSAP.",
+  description: "Take your progress along to your other computers.",
   robots: { index: false },
 };
 
-const provider =
-  "flex h-11 w-full items-center justify-center gap-2.5 rounded-full border border-border text-[14px] text-muted-foreground opacity-60";
-
-/**
- * Boilerplate. No auth is wired up: the buttons are disabled and nothing is
- * collected. Swap in a real provider (e.g. Auth.js with GitHub/Google) later.
- */
 export default function SignInPage() {
   return (
-    <main className="grid min-h-[80svh] place-items-center px-5 pt-24">
-      <div className="w-full max-w-sm rounded-[12px] bg-surface p-8">
-        <p className="label mb-3 text-dim">Coming soon</p>
-        <h1 className="mb-3 text-[18px] leading-tight font-medium">Sign in</h1>
-        <p className="mb-7 text-[14px] leading-relaxed text-muted-foreground">
-          Accounts will save your lesson progress across devices. Until then, every lesson is open without one.
-        </p>
-        <div className="space-y-2.5">
-          <button type="button" disabled className={provider}>
-            <FaGithub aria-hidden className="size-4" />
-            Continue with GitHub
-          </button>
-          <button type="button" disabled className={provider}>
-            <FaGoogle aria-hidden className="size-4" />
-            Continue with Google
-          </button>
-        </div>
-        <Link
-          href="/guides/sap-basics"
-          className="mt-7 flex h-11 items-center justify-center rounded-full bg-foreground text-[14px] text-background hover:opacity-85"
-        >
-          Get started without an account
-        </Link>
+    <main className="grid min-h-[80svh] place-items-center px-5 pt-24 pb-16">
+      <div className="panel w-full max-w-sm p-8">
+        <AccountCard on={signInOn} providers={providersOn} />
       </div>
     </main>
   );
