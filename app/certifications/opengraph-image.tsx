@@ -5,5 +5,5 @@ export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
 export default function Image() {
-  return ogImage({ wears: "certifications", eyebrow: "Certifications", title: "Practice for SAP's new exams", description: "Tasks in a system, or a talk with an AI avatar. Practise both." });
+  return ogImage({ eyebrow: "Certifications", title: "Practice for SAP's new exams", description: "Tasks in a system, or a talk with an AI avatar. Practise both." });
 }

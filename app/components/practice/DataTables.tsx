@@ -6,7 +6,7 @@ const cell = "border-b border-border px-3 py-1.5 whitespace-nowrap";
 function Grid({ name, text, head, rows }: { name: string; text?: string; head: { name: string; note?: string; key?: boolean }[]; rows: unknown[][] }) {
   return (
     <section className="mb-7">
-      <h3 className="mb-2 font-mono text-[14px] font-bold">
+      <h3 className="mb-2 font-mono text-[14px] font-medium">
         {name} {text && <span className="font-normal text-dim">{text}</span>}
       </h3>
       <div className="overflow-x-auto rounded-lg border border-border" tabIndex={0} role="region" aria-label={`Table ${name}`}>
@@ -14,7 +14,7 @@ function Grid({ name, text, head, rows }: { name: string; text?: string; head: {
           <thead>
             <tr className="bg-hover">
               {head.map((h) => (
-                <th key={h.name} scope="col" title={h.note} className={`${cell} font-bold`}>
+                <th key={h.name} scope="col" title={h.note} className={`${cell} font-medium`}>
                   {h.name}
                   {h.key && <span className="ml-1 font-normal text-brand">key</span>}
                 </th>

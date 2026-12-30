@@ -42,22 +42,22 @@ const SECTIONS = [
   { id: "contributors", title: "Contributors" },
 ];
 
-const h2 = "mb-3 text-[clamp(30px,3.6vw,46px)] leading-[1.03] font-extrabold";
-const intro = "mb-10 max-w-3xl text-[17px] leading-[1.7] text-muted-foreground";
-const link = "font-medium text-foreground underline underline-offset-4 hover:text-brand";
+const h2 = "mb-2 text-[15px]";
+const intro = "mb-8 max-w-xl text-[15px] leading-relaxed text-pretty text-muted-foreground";
+const link = "text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground";
 
 function MemberCard({ m }: { m: Member }) {
   return (
-    <div className="flex h-full flex-col items-center rounded-xl border border-border bg-card px-6 py-8 text-center shadow-sm">
+    <div className="flex h-full flex-col items-center rounded-[16px] bg-surface px-6 py-8 text-center">
       <Image
         src={m.photo}
         alt={m.name}
         width={112}
         height={112}
-        className="size-24 rounded-full object-cover"
+        className="size-20 rounded-full object-cover"
       />
-      <p className="mt-5 font-heading text-[22px] font-bold tracking-[-0.015em]">{m.name}</p>
-      <p className="mt-1 text-[15px] text-muted-foreground">
+      <p className="mt-5 text-[15px] font-medium">{m.name}</p>
+      <p className="mt-1 text-[14px] text-muted-foreground">
         {m.role} · Joined {m.joined} · {m.location}
       </p>
       <ul className="mt-auto flex gap-4 pt-6">
@@ -81,21 +81,21 @@ function MemberCard({ m }: { m: Member }) {
 
 export default function TeamPage() {
   return (
-    <main className="px-5 pt-28 md:px-8 md:pt-36">
-      <div className="mx-auto max-w-6xl">
+    <main className="pt-28 md:pt-36">
+      <div className="shell">
         {/* ── Header ── */}
-        <header className="text-center">
-          <h1 className="text-[clamp(42px,6.4vw,84px)] leading-[0.95] font-extrabold">Meet the team</h1>
-          <p className="mx-auto mt-5 max-w-2xl text-[18px] leading-[1.7] text-muted-foreground">
+        <header>
+          <h1 className="text-[clamp(29px,3.2vw,40px)] leading-[1.12]">Meet the team</h1>
+          <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-muted-foreground">
             fullstackSAP is run by people who want SAP to be easier to learn. Right now that&apos;s a team of one,
             and there&apos;s room for more.
           </p>
-          <nav aria-label="Team sections" className="mt-8 flex justify-center gap-8">
+          <nav aria-label="Team sections" className="mt-7 flex gap-6">
             {SECTIONS.map((s) => (
               <a
                 key={s.id}
                 href={`#${s.id}`}
-                className="text-[17px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+                className="text-[14px] text-dim transition-colors hover:text-foreground"
               >
                 {s.title}
               </a>
@@ -115,9 +115,9 @@ export default function TeamPage() {
               <MemberCard key={m.name} m={m} />
             ))}
 
-            <article className="rounded-xl border border-border bg-card p-8 shadow-sm md:p-10">
-              <p className="label mb-4 text-brand">About Ariff</p>
-              <div className="space-y-4 text-[16.5px] leading-[1.75] text-muted-foreground">
+            <article className="rounded-[16px] bg-surface p-6 md:p-8">
+              <p className="label mb-4 text-dim">About Ariff</p>
+              <div className="space-y-4 text-[15px] leading-relaxed text-muted-foreground">
                 <p>
                   I studied mathematics at UTM and spent a lot of university in maths competitions. After that I
                   wanted to build things: hackathons, two startups, and a small web studio making sites for clients.
@@ -133,7 +133,7 @@ export default function TeamPage() {
                   work and tutoring.
                 </p>
               </div>
-              <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
+              <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[14px]">
                 <a href={CONTACT.cal} target="_blank" rel="noopener noreferrer" className={link}>
                   Book a call
                 </a>
@@ -162,11 +162,11 @@ export default function TeamPage() {
               rel="noopener noreferrer"
               className="flex min-h-64 flex-col items-center justify-center rounded-xl border border-dashed border-border px-6 py-8 text-center transition-colors hover:border-brand/50"
             >
-              <span className="grid size-24 place-items-center rounded-full border border-dashed border-border font-sans text-[32px] text-dim">
+              <span className="grid size-24 place-items-center rounded-full border border-dashed border-border font-sans text-[22px] text-dim">
                 +
               </span>
-              <p className="mt-5 font-heading text-[21px] font-bold tracking-[-0.015em]">This could be you</p>
-              <p className="mt-1 text-[15px] text-muted-foreground">Start by contributing a lesson fix</p>
+              <p className="mt-5 text-[15px] font-medium">This could be you</p>
+              <p className="mt-1 text-[14px] text-muted-foreground">Start by contributing a lesson fix</p>
             </a>
           </div>
         </section>
@@ -184,9 +184,9 @@ export default function TeamPage() {
         </section>
 
         {/* ── Join ── */}
-        <section className="mt-16 rounded-xl border border-border bg-card p-8 text-center shadow-sm md:p-12">
+        <section className="mt-16 rounded-xl bg-surface p-8 text-center md:p-12">
           <h2 className={h2}>Want to join the team?</h2>
-          <p className="mx-auto max-w-xl text-[17px] leading-[1.7] text-muted-foreground">
+          <p className="mx-auto max-w-xl text-[15.5px] leading-[1.7] text-muted-foreground">
             Every maintainer starts as a contributor. Pick an issue, open a pull request, and say hello.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
@@ -194,13 +194,13 @@ export default function TeamPage() {
               href={REPO.contributing}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-11 items-center rounded-lg bg-primary px-5 text-[15px] font-medium text-primary-foreground hover:opacity-90"
+              className="inline-flex h-11 items-center rounded-lg bg-primary px-5 text-[14px] font-medium text-primary-foreground hover:opacity-90"
             >
               Contribute
             </a>
             <Link
               href="/about"
-              className="inline-flex h-11 items-center rounded-lg border border-border px-5 text-[15px] font-medium hover:border-foreground/40"
+              className="inline-flex h-11 items-center rounded-lg border border-border px-5 text-[14px] font-medium hover:border-foreground/40"
             >
               About the project
             </Link>

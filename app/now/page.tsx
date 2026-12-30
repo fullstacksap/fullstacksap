@@ -22,7 +22,7 @@ const STATE = {
 } as const;
 
 const Out = ({ href, children }: { href: string; children: string }) => (
-  <a href={href} target="_blank" rel="noopener noreferrer" className="text-brand hover:underline">
+  <a href={href} target="_blank" rel="noopener noreferrer" className="text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground">
     {children}
   </a>
 );
@@ -30,20 +30,20 @@ const Out = ({ href, children }: { href: string; children: string }) => (
 function SystemRow({ s, note }: { s: System; note?: string }) {
   const state = STATE[s.state];
   return (
-    <li className="grid gap-x-6 gap-y-1 py-5 md:grid-cols-[10rem_minmax(0,2fr)_minmax(0,1fr)]">
-      <span className={`flex items-center gap-2.5 text-[16px] font-semibold ${state.text}`}>
-        <span aria-hidden className={`size-3 rounded-full ${state.dot}`} />
+    <li className="grid gap-x-6 gap-y-1 py-5 md:grid-cols-[8rem_minmax(0,1fr)_12rem]">
+      <span className={`flex items-center gap-2.5 self-start text-[14px] leading-[22px] ${state.text}`}>
+        <span aria-hidden className={`size-1.5 rounded-full ${state.dot}`} />
         {state.label}
       </span>
       <div className="min-w-0">
-        <h3 className="font-heading tracking-[-0.015em] text-[17px] font-bold">{s.name}</h3>
-        <p className="mt-0.5 text-[15px] leading-relaxed text-muted-foreground">
+        <h3 className="text-[15px]">{s.name}</h3>
+        <p className="mt-1 max-w-2xl text-[14.5px] leading-relaxed text-pretty text-muted-foreground">
           {s.text} {note}
         </p>
       </div>
-      <p className="text-[14.5px]">
+      <p className="text-[14px] md:text-right">
         {s.instead && s.link && (
-          <Link href={s.link} className="text-brand hover:underline">
+          <Link href={s.link} className="text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground">
             {s.instead}
           </Link>
         )}
@@ -60,7 +60,7 @@ export default async function NowPage() {
   const trialOff = NOW.systems.some((s) => s.live === "btp" && s.state === "off");
 
   return (
-    <main className="pt-20">
+    <main>
       <JsonLd
         data={events.map((e) => ({
           "@type": "Event",
@@ -77,7 +77,6 @@ export default async function NowPage() {
       <Section
         h1
         id="systems"
-        wears="now"
         eyebrow={`Read on ${readable(NOW.checked)}`}
         title={trialOff ? "The SAP trial is still offline." : "Free SAP systems, today."}
         intro={
@@ -86,7 +85,7 @@ export default async function NowPage() {
             : "What you can use without paying, and what you need for it."
         }
       >
-        <ul className="overflow-hidden rounded-[26px] border border-border bg-card px-5 md:px-7 [&>li]:border-b [&>li]:border-border [&>li:last-child]:border-0">
+        <ul className="border-t border-border [&>li]:border-b [&>li]:border-border">
           {NOW.systems.map((s) => (
             <SystemRow
               key={s.name}
@@ -103,16 +102,16 @@ export default async function NowPage() {
       </Section>
 
       <Section id="free" title="Free right now.">
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="grid gap-5 md:grid-cols-2">
           {offers.map((o) => (
-            <li key={o.title} className="flex flex-col rounded-[22px] border border-border bg-card p-6">
+            <li key={o.title} className="flex flex-col rounded-[14px] bg-surface p-6">
               <p className="label mb-2 text-dim">{o.until ? `Until ${readable(o.until)}` : "No end date"}</p>
-              <h3 className="mb-2 font-heading tracking-[-0.015em] text-[21px] leading-[1.15] font-bold">{o.title}</h3>
-              <p className="mb-4 text-[15px] leading-relaxed text-muted-foreground">{o.text}</p>
-              <p className="mt-auto flex gap-5 text-[14.5px]">
+              <h3 className="mb-2 text-[15px]">{o.title}</h3>
+              <p className="mb-4 text-[14.5px] leading-relaxed text-pretty text-muted-foreground">{o.text}</p>
+              <p className="mt-auto flex gap-5 text-[14px]">
                 <Out href={o.source}>To SAP&apos;s page</Out>
                 {o.link && (
-                  <Link href={o.link} className="text-brand hover:underline">
+                  <Link href={o.link} className="text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground">
                     Practise first
                   </Link>
                 )}
@@ -135,22 +134,22 @@ export default async function NowPage() {
           </>
         }
       >
-        <ul className="grid gap-3">
+        <ul className="border-t border-border">
           {events.map((e) => (
-            <li key={e.title + e.start} className="grid items-center gap-x-6 gap-y-2 rounded-[22px] border border-border bg-card p-4 md:grid-cols-[8.5rem_minmax(0,1fr)_7rem] md:pr-6">
-              <p className="tone-coral rounded-[14px] bg-tone px-3 py-2.5 text-center font-heading text-[19px] leading-tight font-extrabold tracking-[-0.02em] text-on-tone max-md:justify-self-start">
+            <li key={e.title + e.start} className="grid gap-x-6 gap-y-1 border-b border-border py-5 md:grid-cols-[8rem_minmax(0,1fr)_7rem]">
+              <p className="font-mono text-[13px] leading-[1.7] text-dim tabular-nums">
                 {readable(e.start, true)}
                 {e.end && ` to ${Number(e.end.slice(8))}`}
               </p>
               <div className="min-w-0">
-                <h3 className="font-heading tracking-[-0.015em] text-[20px] leading-snug font-bold">
+                <h3 className="text-[15px]">
                   <Out href={e.source}>{e.title}</Out>
                 </h3>
-                <p className="mt-0.5 text-[15px] text-muted-foreground">
+                <p className="mt-1 max-w-2xl text-[14.5px] leading-relaxed text-pretty text-muted-foreground">
                   {e.place}. {e.text}
                 </p>
               </div>
-              <p className={`text-[14px] ${e.cost === "free" ? "text-live" : "text-muted-foreground"}`}>{e.cost === "see page" ? "price: see page" : e.cost}</p>
+              <p className={`text-[14px] md:text-right ${e.cost === "free" ? "text-live" : "text-muted-foreground"}`}>{e.cost === "see page" ? "price: see page" : e.cost}</p>
             </li>
           ))}
         </ul>
@@ -169,29 +168,28 @@ export default async function NowPage() {
           </>
         }
       >
-        <ol className="grid gap-4 md:grid-cols-2">
+        <ol className="border-t border-border">
           {NOW.changes.map((c) => (
-            <li key={c.title} className="rounded-[22px] border border-border bg-card p-6">
-              <p className="label text-dim">
-                {readable(c.date)}, {c.area}
-              </p>
-              <h3 className="mt-1 font-heading tracking-[-0.015em] text-[20px] leading-snug font-bold">{c.title}</h3>
-              <p className="mt-1 max-w-2xl text-[15.5px] leading-relaxed text-muted-foreground">
+            <li key={c.title} className="grid gap-x-6 gap-y-1 border-b border-border py-5 md:grid-cols-[8rem_minmax(0,1fr)_7rem]">
+              <p className="font-mono text-[13px] leading-[1.7] text-dim tabular-nums">{readable(c.date, true)}</p>
+              <div className="max-w-2xl text-[15px] leading-relaxed text-pretty text-muted-foreground">
+                <h3 className="inline text-foreground">{c.title}</h3>{" "}
                 {c.text}{" "}
                 {c.link && (
                   <>
-                    <Link href={c.link} className="text-brand hover:underline">
+                    <Link href={c.link} className="text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground">
                       What it means
                     </Link>
                     {" · "}
                   </>
                 )}
                 <Out href={c.source}>Source</Out>
-              </p>
+              </div>
+              <p className="text-[13px] text-dim max-md:row-start-1 max-md:justify-self-end md:text-right">{c.area}</p>
             </li>
           ))}
         </ol>
-        <p className="mt-10 border-t border-border pt-6 text-[14.5px] text-dim">
+        <p className="mt-10 text-[13px] text-dim">
           Something missing or wrong? This page is one file.{" "}
           <Out href={`${REPO.home}/edit/main/content/now/now.json`}>Change it on GitHub</Out>
         </p>

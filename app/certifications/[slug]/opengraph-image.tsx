@@ -9,5 +9,5 @@ export const generateStaticParams = () => getCertifications().map(({ slug }) => 
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const c = getCertification((await params).slug);
-  return ogImage({ wears: "certifications", eyebrow: `${c?.code ?? "SAP"}, free practice`, title: c?.title ?? "Certification practice", description: "For the new exam format: tasks, scenarios and original questions." });
+  return ogImage({ eyebrow: `${c?.code ?? "SAP"}, free practice`, title: c?.title ?? "Certification practice", description: "For the new exam format: tasks, scenarios and original questions." });
 }

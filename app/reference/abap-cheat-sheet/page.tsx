@@ -24,7 +24,7 @@ async function Code({ text }: { text: string }) {
 export default function CheatSheetPage() {
   const groups = [...new Set(SNIPPETS.map((s) => s.group))];
   return (
-    <main className="pt-20">
+    <main>
       <JsonLd
         data={breadcrumbs([
           { name: "Reference", path: "/reference" },
@@ -34,12 +34,9 @@ export default function CheatSheetPage() {
       <Section
         h1
         id="cheat-sheet"
-        wears="reference"
         eyebrow={
           <>
-            <Link href="/reference" className="text-brand hover:underline">
-              Reference
-            </Link>{" "}
+            <Link href="/reference" className="transition-colors hover:text-foreground">Reference</Link>{" "}
             · ABAP cheat sheet
           </>
         }
@@ -55,12 +52,12 @@ export default function CheatSheetPage() {
         </nav>
         {groups.map((g) => (
           <section key={g} id={g.toLowerCase()} className="mb-14 scroll-mt-24">
-            <h3 className="mb-5 font-heading tracking-[-0.015em] text-[30px] font-extrabold">{g}</h3>
+            <h3 className="mb-5 text-[21px] font-medium">{g}</h3>
             <div className="space-y-6">
               {SNIPPETS.filter((s) => s.group === g).map((s) => (
-                <article key={s.title} className="overflow-hidden rounded-[22px] border border-border bg-card">
+                <article key={s.title} className="overflow-hidden rounded-[14px] bg-surface">
                   <header className="flex items-center justify-between gap-3 border-b border-border py-3 pr-3 pl-5">
-                    <h4 className="font-heading tracking-[-0.015em] text-[20px] font-bold">{s.title}</h4>
+                    <h4 className="text-[16.5px] font-medium">{s.title}</h4>
                     {/* A plain link: the playground reads the program from the address when it opens. */}
                     <a href={playgroundLink(runnable(s))} className={quietButton}>
                       Run it
@@ -68,15 +65,15 @@ export default function CheatSheetPage() {
                   </header>
                   <div className="grid md:grid-cols-2">
                     <div className="min-w-0 border-border max-md:border-b md:border-r">
-                      <p className="px-5 pt-3 text-[15px] font-semibold text-dim">Old</p>
+                      <p className="px-5 pt-3 text-[14px] font-medium text-dim">Old</p>
                       <Code text={s.old} />
                     </div>
                     <div className="min-w-0">
-                      <p className="px-5 pt-3 text-[15px] font-semibold text-live">New</p>
+                      <p className="px-5 pt-3 text-[14px] font-medium text-live">New</p>
                       <Code text={s.new} />
                     </div>
                   </div>
-                  <p className="border-t border-border px-5 py-3.5 text-[15.5px] leading-relaxed text-muted-foreground">
+                  <p className="border-t border-border px-5 py-3.5 text-[14.5px] leading-relaxed text-muted-foreground">
                     <Inline>{s.note}</Inline>
                   </p>
                 </article>

@@ -2,6 +2,7 @@
 
 import { Check } from "lucide-react";
 import { recordActivity } from "@/lib/activity";
+import { primaryButton, quietButton } from "../practice/bits";
 import { lessonKey, setLessonDone, useProgress } from "@/lib/progress";
 
 /** "Mark as done" toggle at the end of a lesson. Saved in this browser. */
@@ -18,12 +19,12 @@ export default function MarkDone({ track, lesson }: { track: string; lesson: str
           setLessonDone(key, !done);
           if (!done) recordActivity();
         }}
-        className={`key h-12 px-5 text-[16px] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${done ? "[--key-side:#13875c] [--key:#45d9a4] [--on-key:#0d1637]" : ""}`}
+        className={done ? quietButton : primaryButton}
       >
-        <Check aria-hidden className="size-5" />
+        <Check aria-hidden className={`size-4 ${done ? "text-signal" : ""}`} />
         {done ? "Done" : "Mark as done"}
       </button>
-      <span className="text-[15px] text-dim">
+      <span className="text-[13px] text-dim">
         {done ? "Click again to undo. " : ""}Progress is saved in this browser.
       </span>
     </div>

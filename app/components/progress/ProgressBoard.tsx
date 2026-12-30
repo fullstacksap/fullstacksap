@@ -57,7 +57,7 @@ export default function ProgressBoard({ paths, challenges, certs }: { paths: Pat
   return (
     <div className={cn(!mounted && "invisible")}>
       <div className="mb-10 grid gap-4 md:grid-cols-2">
-        <div className="rounded-xl border border-border bg-card p-5">
+        <div className="rounded-xl bg-surface p-5">
           <ActivityGrid />
         </div>
         <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border">
@@ -65,26 +65,26 @@ export default function ProgressBoard({ paths, challenges, certs }: { paths: Pat
             ["Lessons", done, total],
             ["Challenges", solved, challenges],
           ].map(([k, a, b]) => (
-            <div key={k} className="bg-card p-5">
+            <div key={k} className="bg-surface p-5">
               <dt className="label mb-2 text-dim">{k}</dt>
-              <dd className="font-heading tracking-[-0.015em] text-[30px] leading-none font-extrabold">
+              <dd className="text-[21px] leading-none font-medium">
                 {a}
-                <span className="text-[16px] font-normal text-dim"> of {b}</span>
+                <span className="text-[15px] font-normal text-dim"> of {b}</span>
               </dd>
             </div>
           ))}
         </dl>
       </div>
 
-      <h2 className="mb-4 font-heading tracking-[-0.015em] text-[21.5px] font-bold">Paths</h2>
+      <h2 className="mb-4 text-[17px] font-medium">Paths</h2>
       <ul className="mb-12 grid gap-x-10 gap-y-5 md:grid-cols-2">
         {paths.map((p) => {
           const n = p.lessons.filter((l) => lessons[`${p.slug}/${l.slug}`]).length;
           const next = p.lessons.find((l) => !lessons[`${p.slug}/${l.slug}`]);
           return (
             <li key={p.slug}>
-              <p className="mb-2 flex items-baseline justify-between gap-4 text-[15px]">
-                <Link href={next ? `/guides/${p.slug}/${next.slug}` : `/guides/${p.slug}`} className="truncate font-medium hover:text-brand">
+              <p className="mb-2 flex items-baseline justify-between gap-4 text-[14px]">
+                <Link href={next ? `/guides/${p.slug}/${next.slug}` : `/guides/${p.slug}`} className="truncate font-medium underline-offset-4 hover:underline">
                   {p.title}
                 </Link>
                 <span className="shrink-0 text-[14px] text-dim">
@@ -97,7 +97,7 @@ export default function ProgressBoard({ paths, challenges, certs }: { paths: Pat
         })}
       </ul>
 
-      <h2 className="mb-4 font-heading tracking-[-0.015em] text-[21.5px] font-bold">Certifications</h2>
+      <h2 className="mb-4 text-[17px] font-medium">Certifications</h2>
       <ul className="mb-12 divide-y divide-border border-y border-border">
         {certs.map((c) => {
           const right = Object.entries(cert.answers).filter(([k, v]) => v && k.startsWith(`${c.slug}/`)).length;
@@ -115,8 +115,8 @@ export default function ProgressBoard({ paths, challenges, certs }: { paths: Pat
         })}
       </ul>
 
-      <h2 className="mb-2 font-heading tracking-[-0.015em] text-[21.5px] font-bold">Keep it</h2>
-      <p className="mb-4 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
+      <h2 className="mb-2 text-[17px] font-medium">Keep it</h2>
+      <p className="mb-4 max-w-2xl text-[14px] leading-relaxed text-muted-foreground">
         All of this is stored in this browser and nowhere else. If you clear your browser data, it&apos;s gone. Save a file from time to time, or to move to another computer.
       </p>
       <div className="flex flex-wrap items-center gap-3">

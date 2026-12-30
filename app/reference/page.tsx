@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import Section from "../components/Section";
+import FlapBoard from "../components/FlapBoard";
+import { boardRows } from "../components/home/Bench";
 import Inline from "../components/Inline";
 import { IDOC_STATUS, SNIPPETS, TCODES, TERMS } from "@/lib/reference";
 import { pageMetadata } from "@/lib/seo";
@@ -42,27 +45,33 @@ export default function ReferencePage() {
     },
   ];
   return (
-    <main className="pt-20">
+    <main>
       <Section h1 id="reference" title="Look it up." intro="You don't have to learn these. You have to find them quickly, and that's what this part is for.">
-        <ul className="grid gap-4 md:grid-cols-2">
-          {cards.map((c, i) => (
+        <div className="surface mb-20 p-5 md:p-10">
+          <div className="mx-auto max-w-3xl">
+            <FlapBoard rows={boardRows()} />
+          </div>
+        </div>
+        <ul className="grid gap-x-20 gap-y-16 md:grid-cols-2">
+          {cards.map((c) => (
             <li key={c.href}>
-              <Link href={c.href} className={`tile tone-${["blue", "sun", "mint", "coral"][i]} h-full focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none`}>
-                <div className="p-6 md:p-7">
-                  <h2 className="text-[clamp(28px,3vw,38px)] leading-none font-extrabold">{c.title}</h2>
-                  <p className="mt-2 text-[16px] font-medium">{c.count}</p>
-                </div>
-                <ul className="mx-3 mt-auto mb-3 rounded-[18px] bg-[#fff8ea] p-2 text-[#0d1637]">
-                  {c.rows.slice(0, 5).map(([k, v]) => (
-                    <li key={k + v} className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-3 px-3 py-2 text-[15px] not-last:border-b not-last:border-[#0d1637]/10">
-                      <span className="font-semibold">{k}</span>
-                      <span className="truncate opacity-80 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-inherit">
-                        <Inline>{v}</Inline>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+              <Link href={c.href} className="group flex items-baseline justify-between gap-4 rounded-sm border-b border-border pb-3 text-[15px] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                <h2>{c.title}</h2>
+                <span className="flex items-center gap-2 text-[13px] text-dim transition-colors group-hover:text-foreground">
+                  {c.count}
+                  <ArrowRight aria-hidden className="size-3.5 transition-transform duration-(--dur-fast) group-hover:translate-x-0.5" />
+                </span>
               </Link>
+              <dl className="mt-3 space-y-2">
+                {c.rows.slice(0, 5).map(([k, v]) => (
+                  <div key={k + v} className="grid grid-cols-[7rem_minmax(0,1fr)] gap-4 text-[14px]">
+                    <dt className="truncate">{k}</dt>
+                    <dd className="truncate text-muted-foreground [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-inherit">
+                      <Inline>{v}</Inline>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </li>
           ))}
         </ul>

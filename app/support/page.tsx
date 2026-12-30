@@ -38,11 +38,11 @@ const WAYS = [
   },
 ];
 
-const card = "flex h-full flex-col rounded-xl border border-border bg-card p-6";
+const card = "flex h-full flex-col rounded-xl bg-surface p-6";
 
 export default function SupportPage() {
   return (
-    <main className="pt-20">
+    <main>
       <Section
         h1
         id="support"
@@ -54,11 +54,11 @@ export default function SupportPage() {
           {WAYS.map(({ icon: Icon, title, text, href, cta }) => (
             <li key={title}>
               <div className={card}>
-                <Icon aria-hidden className="mb-4 size-5 text-brand" />
-                <p className="mb-2 font-heading tracking-[-0.015em] text-[17.5px] font-bold">{title}</p>
-                <p className="mb-6 text-[15px] leading-relaxed text-muted-foreground">{text}</p>
+                <Icon aria-hidden className="mb-4 size-5 text-dim" />
+                <p className="mb-2 text-[16px] font-medium">{title}</p>
+                <p className="mb-6 text-[14px] leading-relaxed text-muted-foreground">{text}</p>
                 {href.startsWith("/") ? (
-                  <Link href={href} className="mt-auto text-[14px] text-brand hover:underline">
+                  <Link href={href} className="mt-auto text-[14px] text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground">
                     {cta} →
                   </Link>
                 ) : (
@@ -66,7 +66,7 @@ export default function SupportPage() {
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-auto text-[14px] text-brand hover:underline"
+                    className="mt-auto text-[14px] text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground"
                   >
                     {cta} ↗
                   </a>
@@ -77,9 +77,9 @@ export default function SupportPage() {
           <li>
             <Upcoming>
               <div className={card}>
-                <HandHeart aria-hidden className="mb-4 size-5 text-brand" />
-                <p className="mb-2 font-heading tracking-[-0.015em] text-[17.5px] font-bold">Sponsor</p>
-                <p className="text-[15px] leading-relaxed text-muted-foreground">
+                <HandHeart aria-hidden className="mb-4 size-5 text-dim" />
+                <p className="mb-2 text-[16px] font-medium">Sponsor</p>
+                <p className="text-[14px] leading-relaxed text-muted-foreground">
                   Financial support to cover hosting and keep lessons free. Not set up yet.
                 </p>
               </div>

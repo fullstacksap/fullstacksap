@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Heading } from "@/lib/headings";
 import { cn } from "@/lib/utils";
 
@@ -22,21 +22,28 @@ export default function Toc({ items }: { items: Heading[] }) {
     return () => window.removeEventListener("scroll", update);
   }, [items]);
 
+  // The mark on the rail slides to the part you're reading.
+  const list = useRef<HTMLOListElement>(null);
+  const mark = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const [link, m] = [list.current?.querySelector<HTMLElement>("[aria-current]"), mark.current];
+    if (!link || !m) return;
+    m.style.transform = `translateY(${link.offsetTop + 4}px)`;
+    m.style.height = `${link.offsetHeight - 8}px`;
+  }, [at]);
+
   return (
     <>
       <span aria-hidden className="read-bar" />
       <nav aria-label="On this page" className="sticky top-24 max-h-[calc(100svh-7rem)] self-start overflow-y-auto max-lg:hidden">
-        <p className="mb-3 text-[15px] font-semibold">On this page</p>
-        <ol className="space-y-0.5">
+        <ol ref={list} className="relative">
+          <span ref={mark} aria-hidden className="absolute top-0 left-0 w-[2px] rounded-full bg-foreground transition-[transform,height] duration-(--dur-base) ease-(--ease-out)" />
           {items.map((h) => (
             <li key={h.id}>
               <a
                 href={`#${h.id}`}
                 aria-current={at === h.id ? "location" : undefined}
-                className={cn(
-                  "block rounded-lg px-3 py-1.5 text-[14.5px] leading-snug text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                  at === h.id && "bg-accent font-medium text-foreground"
-                )}
+                className={cn("block rounded-sm py-1.5 pl-4 text-[13px] leading-snug text-dim transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none", at === h.id && "text-foreground")}
               >
                 {h.text}
               </a>

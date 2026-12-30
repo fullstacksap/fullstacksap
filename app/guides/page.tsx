@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Section from "../components/Section";
-import TrackGrid from "../components/TrackGrid";
+import PathList from "../components/PathList";
 import { TRACKS } from "@/lib/tracks";
-import { getPublishedLessons } from "@/lib/guides";
+import { getPublishedLessons, isTrackOpen } from "@/lib/guides";
 
 export const metadata: Metadata = pageMetadata({
   title: "Guides",
@@ -15,7 +15,7 @@ export const metadata: Metadata = pageMetadata({
 export default function GuidesPage() {
   const live = TRACKS.reduce((n, t) => n + getPublishedLessons(t.slug).length, 0);
   return (
-    <main className="pt-20">
+    <main>
       <Section
         h1
         id="guides"
@@ -23,7 +23,7 @@ export default function GuidesPage() {
         title="Learn SAP in order."
         intro="Start with SAP Basics, even if you already code. Every later path assumes you know how a company runs on SAP."
       >
-        <TrackGrid />
+        <PathList paths={TRACKS.filter((t) => isTrackOpen(t.slug)).map((t, i) => ({ track: t, n: i + 1, text: t.description }))} />
       </Section>
     </main>
   );

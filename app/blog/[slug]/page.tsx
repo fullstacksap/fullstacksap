@@ -41,7 +41,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   const older = all[i + 1];
 
   return (
-    <article className="mx-auto w-full max-w-300 px-4 pt-20 pb-10 md:px-8 xl:px-0">
+    <article className="shell">
       <JsonLd
         data={[
           {
@@ -63,19 +63,15 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
       />
       <PageHead
         id="post"
-        wears="blog"
         eyebrow={
           <>
-            <Link href="/blog">Blog</Link>, <time dateTime={fm.date}>{formatDate(fm.date)}</time>
+            <Link href="/blog">Blog</Link>, <time dateTime={fm.date}>{formatDate(fm.date)}</time> · {p.readingTime} min · <Link href={POST_AUTHOR.path}>{POST_AUTHOR.name}</Link>
           </>
         }
         title={fm.title}
         intro={
           <>
             {fm.description}
-            <span className="mt-3 block text-[15px] font-semibold">
-              {p.readingTime} min, by <Link href={POST_AUTHOR.path}>{POST_AUTHOR.name}</Link>
-            </span>
           </>
         }
       />
@@ -92,9 +88,9 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           <nav aria-label="More posts" className="mt-14 grid gap-4 sm:grid-cols-2">
             {[older, newer].map((x, i) =>
               x ? (
-                <Link key={x.slug} href={`/blog/${x.slug}`} className="block rounded-[22px] border border-border bg-card p-5 transition-colors hover:border-brand focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
-                  <span className="text-[15px] text-dim">{i ? "Next post" : "Post before"}</span>
-                  <span className="mt-1 block font-heading text-[20px] leading-[1.15] font-bold tracking-[-0.015em]">{x.frontmatter.title}</span>
+                <Link key={x.slug} href={`/blog/${x.slug}`} className="block rounded-[12px] bg-surface p-5 transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                  <span className="text-[14px] text-dim">{i ? "Next post" : "Post before"}</span>
+                  <span className="mt-1 block text-[16.5px] leading-[1.15] font-medium tracking-[-0.015em]">{x.frontmatter.title}</span>
                 </Link>
               ) : (
                 <span key={i} className="max-sm:hidden" />

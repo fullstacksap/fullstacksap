@@ -37,18 +37,18 @@ function MobileMenu({ pathname }: { pathname: string }) {
   const [open, setOpen] = useState(false);
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger aria-label="Menu" className={cn("inline-flex size-9 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground lg:hidden", focus)}>
+      <Dialog.Trigger aria-label="Menu" className={cn("inline-flex size-9 items-center justify-center rounded-[9px] text-muted-foreground hover:text-foreground lg:hidden", focus)}>
         <Menu aria-hidden className="size-4" />
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Popup className="fixed inset-0 z-200 overflow-y-auto bg-background px-5 pb-10 outline-none md:px-8">
           <Dialog.Title className="sr-only">Menu</Dialog.Title>
-          <div className="flex h-16 items-center justify-between">
-            <span className="flex items-center gap-2 font-heading tracking-[-0.015em] text-[15.5px] font-extrabold">
+          <div className="flex h-14 items-center justify-between">
+            <span className="flex items-center gap-2 text-[14.5px] font-semibold tracking-[-0.02em]">
               <BrandMark />
               <BrandName />
             </span>
-            <Dialog.Close aria-label="Close" className={cn("inline-flex size-9 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground", focus)}>
+            <Dialog.Close aria-label="Close" className={cn("inline-flex size-9 items-center justify-center rounded-[9px] text-muted-foreground hover:text-foreground", focus)}>
               <X aria-hidden className="size-4" />
             </Dialog.Close>
           </div>
@@ -62,7 +62,7 @@ function MobileMenu({ pathname }: { pathname: string }) {
                     aria-current={isIn(pathname, l.href) ? "page" : undefined}
                     className={cn("flex items-baseline justify-between gap-4 py-3.5", focus)}
                   >
-                    <span className={cn("font-heading tracking-[-0.015em] text-[21.5px] font-bold", isIn(pathname, l.href) && "text-brand")}>{l.label}</span>
+                    <span className={cn("text-[19px] font-medium tracking-[-0.02em]", isIn(pathname, l.href) && "text-brand")}>{l.label}</span>
                     <span className="text-right text-[14px] text-muted-foreground">{l.text}</span>
                   </Link>
                 </li>
@@ -96,9 +96,9 @@ export default function Nav() {
   }, []);
 
   return (
-    <header className={cn("fixed inset-x-0 top-0 z-100 border-b border-transparent transition-colors duration-300", scrolled && "border-border bg-background/80 backdrop-blur-md")}>
-      <nav aria-label="Main" className="mx-auto flex h-16 max-w-316 items-center gap-3 px-4 sm:gap-5 md:px-8">
-        <Link href="/" aria-label="fullstackSAP home" className={cn("flex h-10 shrink-0 items-center gap-2 rounded-md font-heading text-[15.5px] font-extrabold tracking-tight", focus)}>
+    <header className={cn("fixed inset-x-0 top-0 z-100 border-b border-transparent transition-colors duration-200", scrolled && "border-border bg-background/85 backdrop-blur-md")}>
+      <nav aria-label="Main" className="shell flex h-14 items-center gap-3 sm:gap-6">
+        <Link href="/" aria-label="fullstackSAP home" className={cn("flex h-10 shrink-0 items-center gap-2 rounded-md text-[14.5px] font-semibold tracking-[-0.02em]", focus)}>
           <BrandMark />
           <BrandName />
         </Link>
@@ -112,14 +112,14 @@ export default function Nav() {
                   <Link
                     href={l.href}
                     aria-current={active ? "page" : undefined}
-                    className={cn("relative block rounded-md px-2.5 py-1.5 text-[14px] text-muted-foreground transition-colors duration-(--dur-fast) hover:text-foreground xl:px-3", focus, active && "text-foreground")}
+                    className={cn("relative block rounded-md px-2.5 py-1 text-[13.5px] text-muted-foreground transition-colors duration-(--dur-fast) hover:text-foreground", focus, active && "text-foreground")}
                   >
                     {/* One pill shared by all links: it slides to the page you open. */}
                     {active && (
                       <motion.span
                         layoutId="nav-active"
                         aria-hidden
-                        className="absolute inset-0 rounded-md border border-border bg-hover"
+                        className="absolute inset-0 rounded-[8px] bg-hover"
                         transition={{ type: "tween", duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                       />
                     )}
@@ -131,12 +131,12 @@ export default function Nav() {
           </ul>
         </MotionConfig>
 
-        <div className="ml-auto flex shrink-0 items-center gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-1">
           <SearchDialog />
           <ThemeToggle />
           <Link
             href="/progress"
-            className={cn("hidden h-9 items-center rounded-full bg-foreground px-4 text-[14px] text-background transition-opacity hover:opacity-85 lg:inline-flex", focus)}
+            className={cn("hidden h-8 items-center rounded-[8px] px-2.5 text-[13.5px] text-muted-foreground transition-colors hover:bg-hover hover:text-foreground lg:inline-flex", focus)}
           >
             My progress
           </Link>

@@ -18,7 +18,7 @@ export const metadata: Metadata = pageMetadata({
 export default function GlossaryPage() {
   const titles = Object.fromEntries(TRACKS.flatMap((t) => getPublishedLessons(t.slug).map((l) => [`${t.slug}/${l.slug}`, l.frontmatter.title])));
   return (
-    <main className="pt-20">
+    <main>
       <JsonLd
         data={[
           breadcrumbs([
@@ -36,12 +36,9 @@ export default function GlossaryPage() {
       <Section
         h1
         id="glossary"
-        wears="reference"
         eyebrow={
           <>
-            <Link href="/reference" className="text-brand hover:underline">
-              Reference
-            </Link>{" "}
+            <Link href="/reference" className="transition-colors hover:text-foreground">Reference</Link>{" "}
             · {TERMS.length} words
           </>
         }
@@ -58,20 +55,20 @@ export default function GlossaryPage() {
             text: `${t.term} ${t.aka ?? ""} ${t.is} ${t.example}`,
             node: (
               <div className="grid gap-x-8 gap-y-1 py-4 md:grid-cols-[14rem_minmax(0,1fr)]">
-                <h4 className="font-heading tracking-[-0.015em] text-[17px] font-bold">
-                  <a href={`#${termSlug(t.term)}`} className="hover:text-brand">
+                <h4 className="text-[15.5px] font-medium">
+                  <a href={`#${termSlug(t.term)}`} className="underline-offset-4 hover:underline">
                     {t.term}
                   </a>
                   {t.aka && <span className="mt-0.5 block text-[14px] font-normal text-dim">{t.aka}</span>}
                 </h4>
-                <div className="max-w-2xl text-[15.5px] leading-relaxed">
+                <div className="max-w-2xl text-[14.5px] leading-relaxed">
                   <p>
                     <Inline>{t.is}</Inline>
                   </p>
                   <p className="text-muted-foreground">
                     <Inline>{t.example}</Inline>{" "}
                     {t.lesson && titles[t.lesson] && (
-                      <Link href={`/guides/${t.lesson}`} className="text-[14px] whitespace-nowrap text-brand hover:underline">
+                      <Link href={`/guides/${t.lesson}`} className="text-[14px] whitespace-nowrap text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground">
                         Lesson →
                       </Link>
                     )}

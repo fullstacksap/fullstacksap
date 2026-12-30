@@ -159,15 +159,15 @@ export default function BtpTrack({ track, closed, hidden, onGate }: Props) {
   return (
     <figure className="anatomy">
       <div ref={root} className="lab-stage">
-        <div className="flex items-center justify-between gap-3 px-4 pt-4 text-[14px] font-medium">
-          <span ref={readout} className="min-w-0 truncate rounded-lg bg-background/70 px-2.5 py-1">
+        <div className="flex items-center justify-between gap-3 px-4 pt-4 text-[13px] md:px-5">
+          <span ref={readout} className="min-w-0 truncate text-muted-foreground">
             ready
           </span>
           <button
             type="button"
             disabled={hidden}
             onClick={() => setSent((n) => n + 1)}
-            className="key key-sun h-10 shrink-0 px-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-45"
+            className="btn-quiet h-8 px-3 text-[13px] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <Play aria-hidden className="size-3.5" /> Send request
           </button>
@@ -184,7 +184,7 @@ export default function BtpTrack({ track, closed, hidden, onGate }: Props) {
           dangerouslySetInnerHTML={art}
         />
       </div>
-      <figcaption className="mt-3 max-w-3xl text-[13.5px] leading-relaxed text-muted-foreground">
+      <figcaption className="mt-4 max-w-2xl text-[14px] leading-relaxed text-muted-foreground">
         The ball is one request. The brick wall is the company firewall, and the tube through it is the Cloud
         Connector&apos;s tunnel. Gates 01 and 02 are checked when you deploy, 03 to 07 every time a user opens the app.
       </figcaption>

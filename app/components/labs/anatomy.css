@@ -1,18 +1,20 @@
 /* Isometric lab figures (anatomy kit). Kit classes, mapped to this site's tokens. */
 .anatomy {
-  /* White paper on blue ground, by day and by night. */
-  --an-paper: #f3f6ff;
-  --an-0: #a9b8e6;
-  --an-1: #c3cff2;
-  --an-2: #d9e2fa;
-  --an-3: #eaf0ff;
-  --an-top: #ffffff;
-  --an-hi: #0d1637;
-  --an-mid: #56659d;
-  --an-lo: #7f8dc0;
-  --an-faint: #aab6de;
-  --an-halo: rgba(8, 20, 70, 0.3);
+  /* White plastic, by day and by night. The only colours are the message and its status. */
+  --an-paper: #f1f1f2;
+  --an-0: #b4b4ba;
+  --an-1: #c9c9ce;
+  --an-2: #dcdce0;
+  --an-3: #ececee;
+  --an-top: #fafafa;
+  --an-hi: #1c1c1f;
+  --an-mid: #6a6a72;
+  --an-lo: #92929a;
+  --an-faint: #bcbcc3;
+  --an-halo: rgba(0, 0, 0, 0.16);
+  --an-ours: #0070f2;
 }
+.dark .anatomy { --an-halo: rgba(0, 0, 0, 0.5); }
 .anatomy svg path,
 .anatomy svg circle { vector-effect: non-scaling-stroke; }
 .anatomy .iso-fill { fill: var(--an-paper); }
@@ -31,7 +33,7 @@
 .anatomy .iso-face-text[data-tone="hi"] { fill: var(--an-hi); }
 
 /* Lab 01: the ball track */
-.anatomy .track-ball { fill: #ff7a5a; stroke: #b8401f; stroke-width: 1px; }
+.anatomy .track-ball { fill: var(--an-ours); stroke: #0050b0; stroke-width: 1px; }
 .anatomy .track-shine { fill: #ffffff; opacity: 0.55; }
 .anatomy .track-void { fill: var(--an-0); }
 .anatomy .track-lamp { fill: var(--an-0); stroke: var(--an-mid); stroke-width: 0.7px; transition: fill 150ms; }
@@ -44,13 +46,13 @@
 
 /* Lab 02: the parcel line */
 .anatomy { --an-wait: #ffb300; }
-.anatomy .line-ours .iso-fill { fill: #ff7a5a; }
-.anatomy .line-ours .iso-shade { fill: #ff7a5a; }
+.anatomy .line-ours .iso-fill { fill: var(--an-ours); }
+.anatomy .line-ours .iso-shade { fill: var(--an-ours); }
 .anatomy .line-ours .iso-shade[data-shade="0"],
-.anatomy .line-ours .iso-shade[data-shade="1"] { filter: brightness(0.8); }
-.anatomy .line-ours .iso-top { fill: #ff9d84; }
-.anatomy .line-raw .iso-edge { stroke: #0062d6; }
-.anatomy .line-hollow { fill: none; stroke: #0062d6; stroke-width: 1px; stroke-dasharray: 3 3; }
+.anatomy .line-ours .iso-shade[data-shade="1"] { filter: brightness(0.78); }
+.anatomy .line-ours .iso-top { fill: #4c9dff; }
+.anatomy .line-raw .iso-edge { stroke: #0070f2; }
+.anatomy .line-hollow { fill: none; stroke: #0070f2; stroke-width: 1px; stroke-dasharray: 3 3; }
 .anatomy .line-label { fill: var(--an-top); stroke: var(--an-mid); stroke-width: 0.5px; }
 .anatomy .line-tape { fill: var(--an-top); }
 .anatomy .line-signal .iso-shade,
