@@ -33,6 +33,26 @@ You join HomeCrew's SAP team, and the IT head says "we're on S/4HANA". That isn'
 
 SAP also uses newer names: **SAP Cloud ERP** for Public Edition and **SAP Cloud ERP Private** for Private Edition. The product is still officially called S/4HANA, so you'll see both.
 
+### Which tool works where
+
+People often think on-premise means old and cloud means new. It doesn't. On-premise and RISE have the same tools, and you'll meet both generations in one system. GROW is the one that's different.
+
+| Tool | On-premise | RISE | GROW |
+| --- | --- | --- | --- |
+| **SAP GUI** | Yes | Yes | No. A few classic screens open in the browser |
+| **Fiori** | Yes | Yes | Yes |
+| **Classic ABAP** | Yes | Yes | No |
+| **RAP and key user tools** | S/4HANA only, not ECC | Yes | Yes |
+| **PI/PO** | Yes | Yes | No. Use Integration Suite |
+| **CPI, CAP and AI on BTP** | Yes, through the Cloud Connector | Yes, usually through the Cloud Connector | Yes, through released APIs |
+| **Joule** | Only for companies that are moving to the cloud | Yes, from certain releases | Yes |
+
+So why does everybody talk about RISE as if it were a new product? Because the work around the system changes. SAP runs the servers, the database and the upgrades, and the company stops doing that. Your ABAP stays ABAP.
+
+<Callout type="tip">
+How to say it to a manager: "RISE is our SAP, run by somebody else. GROW is SAP's SAP, and we're one of the users."
+</Callout>
+
 ### Why it matters for code
 
 **Public Edition** is upgraded by SAP on SAP's schedule for every customer at once. SAP can only do that if nobody has touched the inside. So you extend it only with **ABAP Cloud** (released APIs, RAP, CDS), key user tools, and side-by-side apps on SAP BTP. No modifications, no direct table writes, no classic reports. The [GROW path](/guides/grow/what-changes) shows how you work with that.

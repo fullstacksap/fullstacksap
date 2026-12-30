@@ -8,21 +8,21 @@ import { useEdition } from "@/lib/edition-store";
 import { EDITIONS, type Edition } from "@/lib/editions";
 import { cn } from "@/lib/utils";
 import Choice from "../Choice";
-import { MAPS, NARROW, SLOTS, WIDE, route, type Layout, type Slot, type Tool } from "./system-map";
+import { MAPS, NARROW, TOOLS, TOOL_IDS, WIDE, route, type Layout, type Tool, type ToolId } from "./system-map";
 
 const OPTIONS = EDITIONS.map((e) => [e.id, e.name] as const);
 /** What a first-time visitor sees (chosen by Ariff). */
 const DEFAULT: Edition = "private-cloud";
 
 /**
- * What a company's SAP looks like: on-premise, with RISE, with GROW. Choose another one and the map turns
- * into it. A job keeps its box, the box moves, and the tool in it changes. Switched on with the SAP
+ * What works in each edition, and who runs it. Choose another one and the map turns into it: with RISE the
+ * frame of what SAP runs grows over the ERP, with GROW the older tools leave. Switched on with the SAP
  * letters, the signal starts at the ERP and each system lights up when it arrives.
  */
 export default function SystemMap({ on }: { on: boolean }) {
   const [chosen, setEdition] = useEdition();
   const edition = chosen ?? DEFAULT;
-  const [at, setAt] = useState<Slot | null>(null);
+  const [at, setAt] = useState<ToolId | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const [seen, setSeen] = useState(false);
 
@@ -33,15 +33,15 @@ export default function SystemMap({ on }: { on: boolean }) {
     return () => io.disconnect();
   }, []);
 
-  const tool = at && MAPS[edition].slots[at]?.tool;
+  const tool = at && { ...TOOLS[at], ...TOOLS[at].in?.[edition] };
   return (
     <div ref={box} className="system-map" data-on={on || undefined} data-at={at ?? undefined} data-paused={!seen || undefined} onPointerLeave={() => setAt(null)}>
       <Choice label="Which S/4HANA" options={OPTIONS} value={edition} onChange={(v) => (setAt(null), setEdition(v))} />
       <p aria-live="polite" className="mt-3 mb-6 min-h-[5.7rem] max-w-[38rem] text-[15px] leading-normal text-pretty text-muted-foreground sm:min-h-12">
         <span key={edition} className="system-in">
           {EDITIONS.find((e) => e.id === edition)!.text}{" "}
-          <NextLink href="/guides/sap-basics/deployments" className="whitespace-nowrap text-brand underline-offset-4 hover:underline">
-            Compare all three
+          <NextLink href="/guides/sap-basics/deployments#which-tool-works-where" className="whitespace-nowrap text-brand underline-offset-4 hover:underline">
+            Which tool works where
           </NextLink>
         </span>
       </p>
@@ -60,6 +60,7 @@ export default function SystemMap({ on }: { on: boolean }) {
         ) : (
           "Press the letters to switch it on."
         )}
+        {!tool && edition !== "public-cloud" && " A dashed box is the older tool for a job."}
       </p>
     </div>
   );
@@ -74,70 +75,81 @@ function ToolIcon({ icon }: { icon: Tool["icon"] }) {
   return <Icon aria-hidden className={cn("size-[68%]", color)} />;
 }
 
-type DrawingProps = { layout: Layout; edition: Edition; at: Slot | null; onAt: (s: Slot | null) => void; className?: string };
+/** Tools whose line has its word on another tool's line. */
+const SHARED: Partial<Record<ToolId, ToolId>> = { gui: "fiori", abap: "rap", keyuser: "rap" };
+
+type DrawingProps = { layout: Layout; edition: Edition; at: ToolId | null; onAt: (t: ToolId | null) => void; className?: string };
 
 function Drawing({ layout, edition, at, onAt, className }: DrawingProps) {
   const [w, h] = layout.size;
-  const { home, slots } = MAPS[edition];
-  const { btp, erpZone, at: places, lines } = layout.places[edition];
+  const { sap, tools } = layout.editions[edition];
   const place = ([x, y]: [number, number]): CSSProperties => ({ left: `${(x / w) * 100}%`, top: `${(y / h) * 100}%` });
-  const fill = ([x, y, zw, zh]: [number, number, number, number]): CSSProperties => ({ ...place([x, y]), width: `${(zw / w) * 100}%`, height: `${(zh / h) * 100}%` });
-  const drawn = SLOTS.flatMap((slot) => (lines[slot] && slots[slot] ? [{ slot, line: lines[slot], ...slots[slot] }] : []));
-  const mine = (slot: Slot) => at === slot || at === "erp" || undefined;
+  const fill = ([x, y, bw, bh]: [number, number, number, number]): CSSProperties => ({ ...place([x, y]), width: `${(bw / w) * 100}%`, height: `${(bh / h) * 100}%` });
+  const lines = TOOL_IDS.flatMap((id) => (tools[id]?.line ? [{ id, tone: TOOLS[id].tone, line: tools[id].line }] : []));
+  const mine = (id: ToolId) => at === id || at === "erp" || undefined;
 
   return (
     <div className={cn("relative w-full", className)} style={{ aspectRatio: `${w} / ${h}` }}>
-      <div className="system-zone" style={fill(btp ?? layout.places[DEFAULT].btp!)} data-gone={!btp || undefined}>
-        <span className="absolute top-2 left-3">SAP BTP</span>
+      <div className="system-sap" style={fill(sap)}>
+        <span className="absolute top-1 right-3">Run by SAP</span>
       </div>
-      <div className="system-zone" style={fill(erpZone)}>
-        <span key={home} className="system-in absolute bottom-2 left-3">
-          {home}
+      <div className="system-zone" style={fill(layout.btp)}>
+        <span className="absolute top-1.5 left-3">SAP BTP</span>
+      </div>
+      <div className="system-zone" style={fill(layout.erp)}>
+        <span key={edition} className="system-in absolute bottom-2 left-3">
+          {MAPS[edition].erp}
         </span>
       </div>
 
       {/* A new edition draws its lines again, when the boxes have arrived. */}
       <svg key={edition} viewBox={`0 0 ${w} ${h}`} aria-hidden className="absolute inset-0 size-full overflow-visible">
-        {drawn.map(({ slot, tool, line }, i) => (
-          <g key={slot} data-tone={tool.tone} data-mine={mine(slot)} className="system-link" style={{ "--i": i, "--d": `${90 + i * 60}ms`, "--slow": `${3.2 + ((i * 7) % 5) * 0.55}s`, "--wait": `${1.4 + ((i * 5) % 7) * 0.45}s` } as CSSProperties}>
+        {lines.map(({ id, tone, line }, i) => (
+          <g key={id} data-tone={tone} data-mine={mine(id)} className="system-link" style={{ "--i": i, "--d": `${90 + i * 60}ms`, "--slow": `${3.2 + ((i * 7) % 5) * 0.55}s`, "--wait": `${1.4 + ((i * 5) % 7) * 0.45}s` } as CSSProperties}>
             {["system-line", "system-lit", "system-packet"].map((c) => (
-              <path key={c} d={route(line.points)} pathLength={100} className={c} vectorEffect="non-scaling-stroke" />
+              <path key={c} d={route(line)} pathLength={100} className={c} vectorEffect="non-scaling-stroke" />
             ))}
           </g>
         ))}
       </svg>
-      {drawn.map(({ slot, job, line }, i) => (
-        <span key={edition + slot} aria-hidden data-mine={mine(slot)} className="system-label" style={{ ...place(line.label), "--i": i } as CSSProperties}>
-          {job}
-        </span>
-      ))}
+      {TOOL_IDS.map(
+        (id, i) =>
+          tools[id]?.label && (
+            <span key={edition + id} aria-hidden data-mine={mine(id) || (at && SHARED[at] === id) || undefined} className="system-label" style={{ ...place(tools[id].label), "--i": i } as CSSProperties}>
+              {TOOLS[id].job}
+            </span>
+          ),
+      )}
+      <span key={MAPS[edition].gate} aria-hidden data-mine={(at && ["erp", "cpi", "cap", "ai"].includes(at)) || undefined} data-gate className="system-label" style={{ ...place(layout.gate), "--i": 0 } as CSSProperties}>
+        {MAPS[edition].gate}
+      </span>
 
-      {SLOTS.map((slot, i) => {
-        // An empty slot keeps the last look of the default map while it fades.
-        const tool = (slots[slot] ?? MAPS[DEFAULT].slots[slot])!.tool;
+      {TOOL_IDS.map((id, i) => {
+        const tool = { ...TOOLS[id], ...TOOLS[id].in?.[edition] } as Tool & { sub?: string };
+        // A tool that isn't there fades where it stood.
+        const spot = tools[id] ?? layout.editions[DEFAULT].tools[id]!;
         return (
           <NextLink
-            key={slot}
+            key={id}
             href={tool.href}
             aria-label={`${tool.name}. ${tool.text}`}
-            onPointerEnter={(e) => e.pointerType === "mouse" && onAt(slot)}
-            onFocus={() => onAt(slot)}
+            onPointerEnter={(e) => e.pointerType === "mouse" && onAt(id)}
+            onFocus={() => onAt(id)}
             onBlur={() => onAt(null)}
-            data-near={mine(slot) || slot === "erp" || undefined}
-            data-main={slot === "erp" || undefined}
+            data-near={mine(id) || id === "erp" || undefined}
+            data-main={id === "erp" || undefined}
+            data-old={tool.old}
             data-tone={tool.tone}
-            data-gone={!slots[slot] || undefined}
+            data-gone={!tools[id] || undefined}
             className="system-node"
-            style={{ ...place(places[slot]), "--d": slot === "erp" ? "30ms" : `${260 + i * 60}ms` } as CSSProperties}
+            style={{ ...place(spot.at), "--d": id === "erp" ? "30ms" : `${260 + i * 50}ms` } as CSSProperties}
           >
-            <span key={tool.name} className="system-tool">
-              <span className="system-icon">
-                <ToolIcon icon={tool.icon} />
-              </span>
-              <span className="leading-tight">
-                {tool.name}
-                {tool.sub && <span className="block text-[12px] font-normal text-muted-foreground">{tool.sub}</span>}
-              </span>
+            <span className="system-icon">
+              <ToolIcon icon={tool.icon} />
+            </span>
+            <span className="leading-tight">
+              {tool.name}
+              {tool.sub && <span className="system-in block text-[12px] font-normal text-muted-foreground">{tool.sub}</span>}
             </span>
           </NextLink>
         );

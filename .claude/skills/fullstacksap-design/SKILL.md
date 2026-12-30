@@ -114,13 +114,15 @@ hatch and two dashed guides. Press it: it sinks in, lights up like a lamp, throw
 (`public/sounds/`, one sound for on and one for off). The map comes on from S/4HANA outwards.
 No line joins the letters and the map: Ariff removed it.
 
+- The two pills, "Get started" and "Star on GitHub", are Ariff's originals. They're the only round buttons on the site: keep them.
 - `HeroHeadline` draws the outline of "Connecting the dots in" in blue, letter by letter, then fills it. CSS only. Ariff wants it: keep it.
 - `RotatingPaths` ends the intro with what you learn, on a blue block. CSS moves the letters: a script did it before, and it kept the processor busy. The list is Ariff's, in SAP's own terms.
-- `system-map.ts` is three small maps: On-premise, RISE (the default) and GROW. A **slot is a job** (screens, messages,
-  your code) and each edition puts its own tool into it: SAP GUI or Fiori, PI/PO or CPI. The word on a line is the job.
-- Choose another edition and one map turns into the other: boxes move, the tool inside changes, the lines draw again,
-  and the words come last. PI/PO leaves the company's servers and arrives as CPI on BTP. That's the whole story, so keep it.
-- Show only what an edition needs. At most seven boxes. The sentence under the switch says what it is, in plain words.
+- `system-map.ts` holds what works in each edition: On-premise, RISE (the default) and GROW. **A tool that works
+  somewhere must be on that map.** The first version showed only the typical tools, and Ariff rightly read it as
+  "RISE can't use SAP GUI". On-premise and RISE have the same tools, GROW has only the newer ones.
+- A dashed box is the older tool for a job (SAP GUI, classic ABAP, PI/PO). The word on a line is the job.
+- The blue frame is what SAP runs. On-premise it's only BTP. With RISE and GROW it grows over the ERP. That's the difference the map is about.
+- Between the ERP and BTP stands the door: the Cloud Connector, or released APIs in GROW.
 - A line has the colour of the system it leads to. Point at a system, or tab to it: the rest steps back, and one sentence below says what it does.
 - `CodeWindow` types HomeCrew's booking app, from `cf login` to a RAP validation (`sap-flow-steps.ts`). Every command must be real.
 - `HeroDots` is React Bits' Dot Grid. It stops drawing when nothing moves and when it's off the screen.
