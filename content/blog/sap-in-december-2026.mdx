@@ -1,0 +1,52 @@
+---
+title: "SAP in December 2026: what to do while the trial is away"
+description: "The BTP trial won't bring old accounts back, two security notes got a 10.0, and free AI features ended. What I'd do with January."
+date: 2027-01-01
+tags: [monthly, trials, security, ai, learning]
+series: SAP this month
+---
+
+December had one question in every SAP forum: is the trial back? It isn't.
+
+## What happened
+
+- **The trial stays offline, and old accounts are gone.** SAP explained that it's checking its trial environments against stricter standards. Existing accounts and their content **won't be restored**. New trials should come "as soon as possible in 2027", without a date. If you had a project in there, the code in your Git repository is what's left.
+- **8 December, patch day:** 32 new security notes, and two of them have the highest score there is, 10.0. One is in Commerce Cloud (note 3847861), the other in the API gateway of the Kyma runtime (note 3850693). Both can be reached without a login.
+- **31 December, the free AI features ended.** SAP's promotion for generative AI in SAP Build ran until the end of the year. For ABAP, it had already ended in September. From now on, SAP counts AI units.
+- **HANA Cloud, December release:** import and export for RDF files in the knowledge graph, and read-access logging now covers standard cached views.
+- **CAP:** 10.2.3 for Node.js came out on 17 December, together with 9.9.5 for everyone who's still on the older line.
+
+## The trial, seen from a classroom
+
+Christian Drumm teaches SAP development at FH Aachen, a German university. On 14 December he wrote that he can't
+teach RAP any more without the trial, which takes about three weeks out of his semester. His conclusion: maybe it's time
+to stop teaching SAP at all.
+
+I think that's the real cost. A company can wait for a trial. A student has one semester, and picks another
+technology for the next ten years.
+
+## What I'd do with January
+
+1. **Write ABAP without a system.** Open-source tools translate it to JavaScript. We've built a [practice arena](/practice) on top of them: real ABAP, real tests, in the browser.
+2. **Practise integration with the engine alone.** Cloud Integration runs on Apache Camel, and Camel runs on your laptop. [This lesson](/guides/beyond-sap/camel-on-your-laptop) builds an iFlow without a tenant.
+3. **Look at the new exams.** Most SAP certifications are practical now: tasks in a system, or a talk with an AI avatar. Learning answers by heart is over. [Here's how to prepare](/certifications).
+4. **Stop refreshing the trial page.** [Ours](/now) looks at it every hour and also lists free offers and events.
+5. **If you run Kyma or Commerce Cloud, read the two notes first.** Everything else on this list can wait a day.
+
+## For your team
+
+Check who's still using the AI features that were free in December. Either somebody orders them, or people find out in
+the middle of a sprint. And if you use agents on SAP systems, read SAP's API policy once more. It has been in force since
+April, and not every "agent" on a slide is allowed.
+
+**PI/PO clock:** 12 months until mainstream maintenance ends on 31 December 2027. If your migration hasn't started, this is the year with no spare months in it.
+
+## Sources
+
+- [Update on SAP Trial Environments](https://community.sap.com/t5/technology-blog-posts-by-sap/update-on-sap-trial-environments/ba-p/14539603), SAP Community, Dec 2026
+- [I think it is time to stop teaching SAP technology!](https://www.drumm.sh/blog/2026/12/14/stop-teaching-sap/), Christian Drumm, 14 Dec 2026
+- [SAP Security Notes: December 2026 Patch Day](https://onapsis.com/blog/sap-security-patch-day-december-2026/), Onapsis, Dec 2026
+- [SAP Joule for Developers: End of the Promotional Period](https://community.sap.com/t5/technology-blog-posts-by-sap/sap-joule-for-developers-end-of-the-promotional-period-and-the-path-forward/ba-p/14490003), SAP Community
+- [What's New in SAP HANA Cloud, December 2026](https://community.sap.com/t5/technology-blog-posts-by-sap/what-s-new-in-sap-hana-cloud-december-2026/ba-p/14547252), SAP Community, Dec 2026
+- [@sap/cds versions](https://www.npmjs.com/package/@sap/cds?activeTab=versions), npm
+- [SAP Certification practical exams: FAQ](https://learning.sap.com/helpcenter/certification-support/certification-practical-exam), SAP Learning
