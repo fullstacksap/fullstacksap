@@ -2,134 +2,149 @@ import type { Edition } from "@/lib/editions";
 import type { Tone } from "@/lib/tones";
 
 /**
- * The map on the landing page. A company needs the same few jobs done in every edition: an ERP, screens,
- * messages to other systems, a place for its own code. What changes is the tool that does the job.
- * So a slot is a job, it keeps its place on the page, and each edition puts its own tool into it.
+ * The map on the landing page: what works in each edition, and who runs it.
+ * On-premise and RISE have the same tools. In RISE, SAP runs the ERP too. In GROW the older tools are gone.
+ * A tool that works somewhere must be on that edition's map: leaving it out says it can't be used.
  */
 
-export type Slot = "erp" | "screens" | "messages" | "code" | "newcode" | "apps" | "ai";
-export const SLOTS: Slot[] = ["erp", "screens", "messages", "code", "newcode", "apps", "ai"];
+export type ToolId = "erp" | "gui" | "fiori" | "abap" | "rap" | "keyuser" | "pipo" | "cpi" | "cap" | "ai";
 
-export type Tool = { name: string; sub?: string; text: string; href: string; tone: Tone; icon: string };
+export type Tool = {
+  name: string;
+  text: string;
+  href: string;
+  tone: Tone;
+  icon: string;
+  /** The word on its line: the job it does. Tools with the same job share a line, and one of them has the word. */
+  job?: string;
+  /** The older tool for a job. Dashed on the map, and gone in GROW. */
+  old?: boolean;
+  /** What's different in one edition. */
+  in?: Partial<Record<Edition, { sub?: string; text?: string }>>;
+};
 
-const TOOLS = {
-  ecc: { name: "ECC", sub: "or S/4HANA", text: "The ERP. Orders, stock and invoices live here.", href: "/guides/sap-basics", tone: "blue", icon: "/icon/ecc.png" },
-  s4: { name: "S/4HANA", text: "The ERP. Orders, stock and invoices live here.", href: "/guides/sap-basics", tone: "blue", icon: "/icon/s4hana.png" },
-  gui: { name: "SAP GUI", text: "The classic screens, opened with transaction codes.", href: "/guides/sap-basics/getting-around", tone: "rose", icon: "monitor" },
-  fiori: { name: "Fiori", text: "The screens people work in, in the browser.", href: "/guides/fiori", tone: "rose", icon: "/icon/fiori.png" },
-  pipo: { name: "PI/PO", text: "SAP's integration server from before CPI. It runs next to the ERP.", href: "/guides/pi-po", tone: "cyan", icon: "/icon/pipo.png" },
-  cpi: { name: "CPI", text: "Carries messages between SAP and everything else, from the cloud.", href: "/guides/integration-suite", tone: "cyan", icon: "/icon/cpi.png" },
-  abap: { name: "Classic ABAP", text: "Reports, user exits and BAPIs: the code most companies still run.", href: "/guides/abap-basics", tone: "violet", icon: "/icon/abap.png" },
-  keyuser: { name: "Key user tools", text: "A field or a small rule, added in the browser.", href: "/guides/grow/key-user-tools", tone: "violet", icon: "sliders" },
-  rap: { name: "RAP", text: "How new ABAP apps are built: data model, rules, service.", href: "/guides/abap-cloud", tone: "violet", icon: "/icon/rap.png" },
-  cap: { name: "CAP", text: "Your own app on BTP, next to the ERP instead of inside it.", href: "/guides/cap", tone: "teal", icon: "/icon/cap.png" },
-  ai: { name: "Business AI", text: "Joule, and AI services your own apps can call.", href: "/guides/business-ai", tone: "amber", icon: "sparkles" },
-} satisfies Record<string, Tool>;
-
-/** `home`: whose computers the ERP runs on. `job`: the word on the line. */
-type EditionMap = { home: string; slots: Partial<Record<Slot, { tool: Tool; job: string }>> };
-
-export const MAPS: Record<Edition, EditionMap> = {
-  "on-premise": {
-    home: "The company's own servers",
-    slots: {
-      erp: { tool: TOOLS.ecc, job: "" },
-      screens: { tool: TOOLS.gui, job: "screens" },
-      messages: { tool: TOOLS.pipo, job: "messages" },
-      code: { tool: TOOLS.abap, job: "your code" },
-    },
+export const TOOLS: Record<ToolId, Tool> = {
+  erp: { name: "S/4HANA", text: "The ERP. Orders, stock and invoices live here.", href: "/guides/sap-basics", tone: "blue", icon: "/icon/s4hana.png", in: { "on-premise": { sub: "or ECC" } } },
+  gui: { name: "SAP GUI", text: "The classic screens, opened with transaction codes.", href: "/guides/sap-basics/getting-around", tone: "rose", icon: "monitor", old: true },
+  fiori: { name: "Fiori", text: "The newer screens, in the browser.", href: "/guides/fiori", tone: "rose", icon: "/icon/fiori.png", job: "screens" },
+  abap: { name: "Classic ABAP", text: "Reports, user exits and BAPIs: the code most companies still run.", href: "/guides/abap-basics", tone: "violet", icon: "/icon/abap.png", old: true },
+  rap: {
+    name: "RAP",
+    text: "How new ABAP apps are built: data model, rules, service.",
+    href: "/guides/abap-cloud",
+    tone: "violet",
+    icon: "/icon/rap.png",
+    job: "your code",
+    in: { "on-premise": { text: "How new ABAP apps are built. It needs S/4HANA, ECC doesn't have it." } },
   },
-  "private-cloud": {
-    home: "Run by SAP, for one company",
-    slots: {
-      erp: { tool: TOOLS.s4, job: "" },
-      screens: { tool: TOOLS.fiori, job: "screens" },
-      code: { tool: TOOLS.abap, job: "old code" },
-      newcode: { tool: TOOLS.rap, job: "new code" },
-      messages: { tool: TOOLS.cpi, job: "messages" },
-      apps: { tool: TOOLS.cap, job: "own apps" },
-      ai: { tool: TOOLS.ai, job: "AI" },
-    },
+  keyuser: {
+    name: "Key user tools",
+    text: "A field or a small rule, added in the browser.",
+    href: "/guides/grow/key-user-tools",
+    tone: "violet",
+    icon: "sliders",
+    in: { "on-premise": { text: "A field or a small rule, added in the browser. It needs S/4HANA, ECC doesn't have it." } },
   },
-  "public-cloud": {
-    home: "Run by SAP, shared by many companies",
-    slots: {
-      erp: { tool: TOOLS.s4, job: "" },
-      screens: { tool: TOOLS.fiori, job: "screens" },
-      code: { tool: TOOLS.keyuser, job: "small changes" },
-      newcode: { tool: TOOLS.rap, job: "your code" },
-      messages: { tool: TOOLS.cpi, job: "messages" },
-      apps: { tool: TOOLS.cap, job: "own apps" },
-      ai: { tool: TOOLS.ai, job: "AI" },
-    },
+  pipo: { name: "PI/PO", text: "The older integration server, next to the ERP. Many interfaces still run on it.", href: "/guides/pi-po", tone: "cyan", icon: "/icon/pipo.png", job: "messages", old: true },
+  cpi: { name: "CPI", text: "The newer integration service. It does PI/PO's job from the cloud.", href: "/guides/integration-suite", tone: "cyan", icon: "/icon/cpi.png", job: "messages" },
+  cap: { name: "CAP", text: "Your own app, next to the ERP instead of inside it.", href: "/guides/cap", tone: "teal", icon: "/icon/cap.png", job: "own apps" },
+  ai: {
+    name: "Business AI",
+    text: "Joule, and AI services your own apps can call.",
+    href: "/guides/business-ai",
+    tone: "amber",
+    icon: "sparkles",
+    job: "AI",
+    in: { "on-premise": { text: "Your own apps can call AI on BTP. Joule comes on-premise only for companies that are moving to the cloud." } },
   },
+};
+export const TOOL_IDS = Object.keys(TOOLS) as ToolId[];
+
+/** `erp`: the words in the ERP's box. `gate`: how the ERP and BTP reach each other. */
+export const MAPS: Record<Edition, { erp: string; gate: string }> = {
+  "on-premise": { erp: "The company's own servers, run by the company", gate: "Cloud Connector" },
+  "private-cloud": { erp: "The ERP, for this company alone", gate: "Cloud Connector" },
+  "public-cloud": { erp: "The ERP, shared by many companies", gate: "released APIs" },
 };
 
 type XY = [number, number];
 type Box = [x: number, y: number, w: number, h: number];
-/** Every slot has a place, also when it's empty: it fades where it would stand. Without `btp`, that box is gone. */
-type Places = { erpZone: Box; btp?: Box; at: Record<Slot, XY>; lines: Partial<Record<Slot, { points: XY[]; label: XY }>> };
-export type Layout = { size: XY; places: Record<Edition, Places> };
+type Place = { at: XY; line?: XY[]; label?: XY };
+/** `sap`: the frame around everything SAP runs. A tool without a place isn't there. */
+type Places = { sap: Box; tools: Partial<Record<ToolId, Place>> };
+export type Layout = { size: XY; btp: Box; erp: Box; gate: XY; editions: Record<Edition, Places> };
 
-const wideCloud: Places = {
-  btp: [140, 0, 500, 96],
-  erpZone: [0, 166, 640, 244],
-  at: { erp: [380, 226], screens: [100, 226], code: [290, 346], newcode: [470, 346], messages: [220, 54], apps: [380, 54], ai: [544, 54] },
-  lines: {
-    screens: { points: [[380, 226], [100, 226]], label: [218, 226] },
-    code: { points: [[370, 226], [370, 286], [290, 286], [290, 346]], label: [290, 308] },
-    newcode: { points: [[390, 226], [390, 286], [470, 286], [470, 346]], label: [470, 308] },
-    messages: { points: [[362, 226], [362, 132], [220, 132], [220, 54]], label: [286, 132] },
-    apps: { points: [[380, 226], [380, 54]], label: [380, 114] },
-    ai: { points: [[398, 226], [398, 132], [544, 132], [544, 54]], label: [474, 132] },
-  },
+const wideTop: Places["tools"] = {
+  cpi: { at: [190, 74], line: [[306, 262], [306, 142], [190, 142], [190, 74]], label: [248, 142] },
+  cap: { at: [320, 74], line: [[320, 262], [320, 74]], label: [320, 142] },
+  ai: { at: [470, 74], line: [[334, 262], [334, 142], [470, 142], [470, 74]], label: [402, 142] },
+};
+const wideFull: Places["tools"] = {
+  ...wideTop,
+  erp: { at: [320, 262] },
+  gui: { at: [92, 236], line: [[320, 262], [162, 262], [162, 236], [92, 236]] },
+  fiori: { at: [92, 288], line: [[320, 262], [162, 262], [162, 288], [92, 288]], label: [208, 262] },
+  pipo: { at: [552, 262], line: [[320, 262], [552, 262]], label: [452, 262] },
+  abap: { at: [128, 384], line: [[320, 262], [320, 334], [128, 334], [128, 384]] },
+  rap: { at: [320, 384], line: [[320, 262], [320, 384]], label: [320, 311] },
+  keyuser: { at: [512, 384], line: [[320, 262], [320, 334], [512, 334], [512, 384]] },
 };
 
 export const WIDE: Layout = {
-  size: [640, 414],
-  places: {
-    "on-premise": {
-      erpZone: [0, 52, 640, 306],
-      at: { ...wideCloud.at, erp: [320, 158], screens: [110, 158], messages: [534, 158], code: [320, 288] },
-      lines: {
-        screens: { points: [[320, 158], [110, 158]], label: [206, 158] },
-        messages: { points: [[320, 158], [534, 158]], label: [442, 158] },
-        code: { points: [[320, 158], [320, 288]], label: [320, 226] },
+  size: [640, 460],
+  btp: [10, 26, 620, 86],
+  erp: [10, 200, 620, 250],
+  gate: [320, 172],
+  editions: {
+    "on-premise": { sap: [0, 0, 640, 122], tools: wideFull },
+    "private-cloud": { sap: [0, 0, 640, 460], tools: wideFull },
+    "public-cloud": {
+      sap: [0, 0, 640, 460],
+      tools: {
+        ...wideTop,
+        erp: wideFull.erp,
+        fiori: { at: [92, 262], line: [[320, 262], [92, 262]], label: [186, 262] },
+        rap: { at: [214, 384], line: [[320, 262], [320, 334], [214, 334], [214, 384]], label: [320, 311] },
+        keyuser: { at: [426, 384], line: [[320, 262], [320, 334], [426, 334], [426, 384]] },
       },
     },
-    "private-cloud": wideCloud,
-    "public-cloud": wideCloud,
   },
 };
 
-const narrowCloud: Places = {
-  btp: [0, 0, 350, 84],
-  erpZone: [0, 150, 350, 252],
-  at: { erp: [160, 204], screens: [42, 344], code: [160, 344], newcode: [302, 344], messages: [46, 52], apps: [160, 52], ai: [284, 52] },
-  lines: {
-    screens: { points: [[146, 204], [146, 266], [42, 266], [42, 344]], label: [42, 296] },
-    code: { points: [[160, 204], [160, 344]], label: [160, 296] },
-    newcode: { points: [[174, 204], [174, 266], [302, 266], [302, 344]], label: [302, 296] },
-    messages: { points: [[146, 204], [146, 126], [46, 126], [46, 52]], label: [92, 126] },
-    apps: { points: [[160, 204], [160, 52]], label: [160, 104] },
-    ai: { points: [[174, 204], [174, 126], [284, 126], [284, 52]], label: [232, 126] },
-  },
+const narrowTop: Places["tools"] = {
+  cpi: { at: [46, 64], line: [[161, 214], [161, 124], [46, 124], [46, 64]], label: [96, 124] },
+  cap: { at: [175, 64], line: [[175, 214], [175, 64]], label: [175, 124] },
+  ai: { at: [280, 64], line: [[189, 214], [189, 124], [280, 124], [280, 64]], label: [240, 124] },
+};
+const narrowFull: Places["tools"] = {
+  ...narrowTop,
+  erp: { at: [175, 214] },
+  gui: { at: [58, 304], line: [[148, 214], [148, 268], [58, 268], [58, 304]] },
+  fiori: { at: [150, 304], line: [[148, 214], [148, 304]], label: [104, 268] },
+  pipo: { at: [298, 304], line: [[175, 214], [298, 214], [298, 304]], label: [298, 264] },
+  abap: { at: [71, 408], line: [[218, 214], [218, 364], [71, 364], [71, 408]] },
+  rap: { at: [174, 408], line: [[218, 214], [218, 364], [174, 364], [174, 408]], label: [218, 338] },
+  keyuser: { at: [277, 408], line: [[218, 214], [218, 364], [277, 364], [277, 408]] },
 };
 
 export const NARROW: Layout = {
-  size: [350, 406],
-  places: {
-    "on-premise": {
-      erpZone: [0, 40, 350, 330],
-      at: { ...narrowCloud.at, erp: [175, 196], screens: [80, 82], messages: [270, 82], code: [175, 312] },
-      lines: {
-        screens: { points: [[163, 196], [163, 146], [80, 146], [80, 82]], label: [80, 122] },
-        messages: { points: [[187, 196], [187, 146], [270, 146], [270, 82]], label: [270, 122] },
-        code: { points: [[175, 196], [175, 312]], label: [175, 256] },
+  size: [350, 462],
+  btp: [5, 24, 340, 70],
+  erp: [5, 178, 340, 278],
+  gate: [175, 152],
+  editions: {
+    "on-premise": { sap: [0, 0, 350, 100], tools: narrowFull },
+    "private-cloud": { sap: [0, 0, 350, 462], tools: narrowFull },
+    "public-cloud": {
+      sap: [0, 0, 350, 462],
+      tools: {
+        ...narrowTop,
+        erp: narrowFull.erp,
+        fiori: { at: [80, 304], line: [[148, 214], [148, 268], [80, 268], [80, 304]], label: [114, 268] },
+        rap: { at: [110, 408], line: [[218, 214], [218, 364], [110, 364], [110, 408]], label: [218, 316] },
+        keyuser: { at: [252, 408], line: [[218, 214], [218, 364], [252, 364], [252, 408]] },
       },
     },
-    "private-cloud": narrowCloud,
-    "public-cloud": narrowCloud,
   },
 };
 

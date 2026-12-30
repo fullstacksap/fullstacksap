@@ -724,7 +724,6 @@
     transition: left var(--move), top var(--move), color var(--dur-base), box-shadow var(--dur-base), opacity var(--dur-base), scale var(--dur-fast) var(--ease-out);
   }
   .system-node:active { scale: 0.97; }
-  .system-tool { display: flex; align-items: center; gap: inherit; }
   .system-icon {
     display: grid;
     place-items: center;
@@ -787,7 +786,22 @@
     transition: left var(--move), top var(--move), width var(--move), height var(--move), opacity var(--dur-slow), translate var(--move);
   }
   .system-map .system-node[data-gone] { opacity: 0; visibility: hidden; scale: 0.94; transition: left var(--move), top var(--move), opacity var(--dur-base), scale var(--dur-base), visibility 0s var(--dur-base); }
-  .system-zone[data-gone] { opacity: 0; translate: 0 -14px; }
+  /* Everything SAP runs. With RISE and GROW it grows over the ERP. */
+  .system-sap {
+    position: absolute;
+    border: 1px solid color-mix(in oklab, var(--blue) 34%, transparent);
+    border-radius: 18px;
+    background: color-mix(in oklab, var(--blue) 5%, var(--background));
+    color: var(--blue);
+    font-size: 12px;
+    transition: height var(--move);
+  }
+  /* The older tool for a job. */
+  .system-node[data-old] { outline: 1px dashed color-mix(in oklab, var(--foreground) 34%, transparent); box-shadow: 0 2px 6px var(--shade); color: var(--muted-foreground); }
+  .system-map[data-on] .system-node[data-old] { outline-color: var(--tone); box-shadow: 0 0 18px -6px color-mix(in oklab, var(--tone) 60%, transparent); }
+  .system-node[data-old]:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--ring); }
+  /* The door between the ERP and BTP. */
+  .system-label[data-gate] { padding: 0.1rem 0.6rem; border-radius: 7px; color: var(--foreground); box-shadow: 0 0 0 1px var(--input); }
   .system-node:focus-visible { box-shadow: 0 0 0 2px var(--ring); }
 
 
@@ -795,11 +809,9 @@
     /* A new map: boxes move, tools change, lines are drawn, and then the words appear. */
     @keyframes system-line { from { stroke-dasharray: 100 100; stroke-dashoffset: 100; } to { stroke-dasharray: 100 100; stroke-dashoffset: 0; } }
     @keyframes system-in { from { opacity: 0; } }
-    @keyframes system-tool { from { opacity: 0; translate: 0 10px; } }
     .system-line { animation: system-line 460ms calc(420ms + var(--i) * 50ms) var(--ease-out) backwards; }
     .system-label { animation: system-in 260ms calc(760ms + var(--i) * 50ms) backwards; }
     .system-in { animation: system-in 420ms 120ms backwards; }
-    .system-tool { animation: system-tool 380ms 160ms var(--ease-out) backwards; }
     @keyframes system-draw {
       0% { opacity: 1; stroke-dashoffset: 100; }
       55% { opacity: 1; stroke-dashoffset: 0; }

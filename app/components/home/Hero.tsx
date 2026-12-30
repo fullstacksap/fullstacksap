@@ -3,7 +3,8 @@
 import { useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { useReducedMotion } from "motion/react";
-import { primaryButton, quietButton } from "../practice/bits";
+import { FaGithub } from "react-icons/fa6";
+import { REPO_URL } from "@/lib/site";
 import CodeWindow from "./CodeWindow";
 import HeroDots from "./HeroDots";
 import HeroHeadline from "./HeroHeadline";
@@ -12,6 +13,9 @@ import { SapMark } from "./SapMark";
 import SystemMap from "./SystemMap";
 import { SAP_FLOW } from "./sap-flow-steps";
 import { useSapSound } from "./useSapSound";
+
+const pill =
+  "inline-flex h-12 items-center justify-center rounded-full px-6 font-mono text-[14px] transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
 /** First-load entrance step (see .enter in globals.css). */
 const step = (i: number) => ({ "--i": i }) as CSSProperties;
@@ -48,13 +52,19 @@ export default function Hero() {
             A free, open-source path into SAP, one lesson at a time. Start at what SAP actually is, then learn{" "}
             <RotatingPaths />
           </p>
-          <div style={step(3)} className="enter mt-5 flex gap-2.5">
-            <Link href="/guides/sap-basics" className={primaryButton}>
-              Start from zero
+          <div style={step(3)} className="enter mt-6 flex flex-wrap gap-3">
+            <Link href="/guides/sap-basics" className={`${pill} bg-foreground text-background hover:opacity-85`}>
+              Get started
             </Link>
-            <Link href="/practice" className={quietButton}>
-              Write some ABAP
-            </Link>
+            <a
+              href={REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${pill} gap-2 border border-border bg-background text-foreground hover:border-foreground/40`}
+            >
+              <FaGithub aria-hidden className="size-4" />
+              Star on GitHub
+            </a>
           </div>
           <div style={step(4)} className="enter mt-7">
             <CodeWindow steps={SAP_FLOW} label="From cf login to a RAP service" />
