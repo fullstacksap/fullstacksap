@@ -1,0 +1,213 @@
+---
+title: "ABAP Cloud inside GROW: one system, two tenants"
+summary: "Where your code lives, why your query comes back empty, and a scanner that finds what the upgrade would break."
+path: grow
+status: live
+level: 2
+duration: 30
+prerequisites: [grow/key-user-tools, abap-cloud/abap-cloud]
+tools: [local-node, local-abap]
+appliesTo: [public-cloud]
+lastVerified: 2026-12-30
+---
+
+## Goal
+
+Explain where a developer works in GROW and how code gets to production, and check a class for objects that GROW doesn't allow.
+
+## Prerequisites
+
+[Lesson 02](/guides/grow/key-user-tools), the `grow-check` folder from [Lesson 01](/guides/grow/what-changes), and [What ABAP Cloud is](/guides/abap-cloud/abap-cloud).
+
+## The idea
+
+HomeCrew Clean wants a list: every sales order from the last 30 days, with its cleaning team. The team is your own data, so you need your own table, some logic and an app. A field and a rule can't do that.
+
+SAP calls this **developer extensibility**: ABAP Cloud, written in Eclipse with ADT, inside the S/4HANA system itself. Everything from the [ABAP Cloud path](/guides/abap-cloud/abap-cloud) works here: CDS views, RAP, services. Three things are different, and all three cost people their first day.
+
+### 1. The development system has two rooms
+
+| Tenant | Usual number | Who works here |
+| --- | --- | --- |
+| **Development tenant** | `080` | You, with ADT |
+| **Customizing tenant** | `100` | Consultants and key users |
+
+They're two clients of one system. Your code exists once, so both see it. Business data belongs to one client, so each sees its own.
+
+That gives you the most common question of the first week: "My query is right, but it returns nothing." The sales orders were created in `100`. You're running in `080`, where nobody has ever sold anything. Run it in `100`, or create test data where you are.
+
+### 2. Your code travels in a software component
+
+A **software component** is the box your packages live in. There's one that's always there, `ZLOCAL`, and it's a trap: what's in it stays in the development system. Nothing in it can be transported. It's for trying things out.
+
+For real work, use a software component with a transport route. You release the transport in ADT, in the *Transport Organizer*. From then on it's the same road as for the key users: *Import Collection* in the test system, then forward to production.
+
+### 3. The calendar isn't yours
+
+SAP upgrades in this order:
+
+1. The **test system**, in February and August
+2. **Development and production**, three weeks later
+
+In those three weeks your test system is newer than your production system. That's the point: you find out there, with your own extensions, whether something changed. Put the three weeks into your calendar as test time, not as holiday.
+
+## Hands-on
+
+In the ABAP Cloud path you used `abaplint`. It knows the language. It doesn't know which of SAP's objects are released, and in GROW that's the half that stops you. You'll add the other half.
+
+### 1. Write a class that looks fine
+
+**Where:** `grow-check/src/zcl_hc_recent_orders.clas.abap` (new folder `src`)
+**Free?** Yes, local (`local-node`, `local-abap`). No SAP account needed.
+
+```abap
+CLASS zcl_hc_recent_orders DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    TYPES: BEGIN OF ty_order,
+             order    TYPE c LENGTH 10,
+             customer TYPE c LENGTH 10,
+           END OF ty_order,
+           ty_orders TYPE STANDARD TABLE OF ty_order WITH EMPTY KEY.
+    METHODS get
+      IMPORTING since         TYPE d
+      RETURNING VALUE(result) TYPE ty_orders.
+ENDCLASS.
+
+CLASS zcl_hc_recent_orders IMPLEMENTATION.
+  METHOD get.
+    SELECT vbeln, kunnr
+      FROM vbak
+      WHERE erdat >= @since
+      INTO TABLE @result.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+### 2. Ask the language checker
+
+**Where:** `grow-check/abaplint.json`
+
+```json
+{
+  "global": { "files": "/src/**/*.*" },
+  "syntax": { "version": "Cloud", "errorNamespace": "^(Z|Y)" },
+  "rules": { "parser_error": true, "cloud_types": true, "strict_sql": true, "obsolete_statement": true }
+}
+```
+
+```bash
+npm init -y
+npm install --save-dev @abaplint/cli
+npx abaplint
+```
+
+**Expected:** `abaplint: 0 issue(s) found, 1 file(s) analyzed`
+
+Clean, modern ABAP. And GROW won't take it, because it reads `VBAK`.
+
+### 3. Write the scanner
+
+**Where:** `grow-check/scan.mjs`
+
+```js
+// node scan.mjs   looks up every SAP name that the ABAP in src/ uses
+import { readdirSync, readFileSync } from "node:fs"
+import { look } from "./released.mjs"
+
+// Where ABAP names an object: a table or view, a function module, a class.
+const USES = [/\b(?:FROM|JOIN)\s+(\w+)/gi, /CALL FUNCTION\s+'(\w+)'/gi, /\b(\w+)=>/gi, /\bNEW\s+(\w+)\(/gi]
+let wrong = 0
+
+for (const file of readdirSync("src").filter((f) => f.endsWith(".abap"))) {
+  readFileSync(`src/${file}`, "utf8").split("\n").forEach((line, i) => {
+    if (line.startsWith("*")) return
+    const code = line.split('"')[0]
+    for (const [, name] of USES.flatMap((use) => [...code.matchAll(use)])) {
+      if (/^[zy]/i.test(name)) continue // your own objects
+      const { ok, says } = look(name)
+      if (!ok) wrong++
+      console.log(`${ok ? "ok" : "NO"}  ${file}:${i + 1}  ${name.toUpperCase()}: ${says}`)
+    }
+  })
+}
+console.log(wrong ? `${wrong} to fix` : "Everything you use is released")
+process.exit(wrong ? 1 : 0)
+```
+
+```bash
+node scan.mjs
+```
+
+**Expected:**
+
+```text
+NO  zcl_hc_recent_orders.clas.abap:16  VBAK: no, use I_SALESDOCUMENT
+1 to fix
+```
+
+### 4. Fix it
+
+`I_SalesDocument` holds every sales document: orders, quotations, returns. You want orders only, and there's a view for exactly that. Replace the `SELECT`:
+
+```abap
+SELECT SalesOrder, SoldToParty
+  FROM I_SalesOrder
+  WHERE CreationDate >= @since
+  INTO TABLE @result.
+```
+
+**Expected:**
+
+```text
+ok  zcl_hc_recent_orders.clas.abap:16  I_SALESORDER: released
+Everything you use is released
+```
+
+SAP's replacement is a hint, not an order. Read the name, then ask whether it means what you mean.
+
+### 5. What this doesn't prove
+
+The scanner reads text. It misses names that are built while the program runs, and it doesn't check fields. In a real system the syntax check does the full job, and <Tcode title="ABAP Test Cockpit">ATC</Tcode> goes through a whole package. Yours is good for the day *before*: point it at the old `Z` programs a company wants to bring, and count.
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| ADT (Eclipse), connected to `080` | Writing code, releasing transports | Every day |
+| Import Collection | Bringing transports into test and production | An administrator, after each release |
+| [SAP's tutorial on missing fields](https://developers.sap.com/tutorials/abap-env-ddls-extend.html) | What to do when a released view lacks a field you need | It happens: `I_SalesOrder` has about half the fields of `VBAK` |
+| [SAP's lesson on the two tenants](https://learning.sap.com/courses/administrating-sap-s-4hana-cloud-public-edition/introducing-staged-development_c2bf9889-98e6-4f51-ab39-95dceac4a615) | Development and customizing tenant, in SAP's words | When somebody asks why they need two users |
+
+## Common mistakes
+
+- **Starting in `ZLOCAL` "for now".** Three weeks later the code is good and can't leave. Moving it to another software component means creating the objects again.
+- **Testing only in `080`.** There's little business data in it, so everything is fast and nothing goes wrong. Test in the customizing tenant and in the test system.
+- **Forgetting authorizations.** Released views check them. If your colleague sees 200 orders and you see none, compare your roles before you search your code.
+- **Planning a go-live in the upgrade weeks.** Transports stop for a few days around an upgrade.
+
+## Check yourself
+
+<details>
+<summary>1. A key user added the field <code>YY1_LoadingBay_SDH</code> in tenant 100. Can you use it in your class in tenant 080?</summary>
+
+Yes, once it's published. A field is a development object, and those exist once for the whole system. What you won't see in 080 are the *values* people typed in 100.
+
+</details>
+
+<details>
+<summary>2. abaplint says 0 issues and the scanner says "NO". Which one is right?</summary>
+
+Both. abaplint checks the language, and the language is fine. The scanner checks what the code touches, and that isn't allowed in GROW.
+
+</details>
+
+<details>
+<summary>3. SAP upgrades your test system on Saturday. On Monday your app shows an error there, and production works. What breaks if you do nothing?</summary>
+
+Production, in three weeks. It gets the same upgrade then. You have until that weekend to find out whether your code or SAP's release is the cause, and to open an incident if it's SAP's.
+
+</details>
+
+## Next lesson
+
+[Connect GROW to BTP](/guides/grow/connect-to-btp). For the apps that shouldn't live inside the ERP at all.

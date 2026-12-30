@@ -34,8 +34,8 @@ the old one once, because readers will still find the old name in docs and forum
 | Use | Notes |
 | --- | --- |
 | **SAP BTP** | At Sapphire 2026 SAP unified BTP, Business Data Cloud and Business AI under **SAP Business AI Platform**. BTP still exists inside it, and the trial, cockpit and docs still say BTP. Write "SAP BTP (now part of SAP Business AI Platform)" on first mention. TODO(verify) wording again before each path launch. |
-| **SAP S/4HANA Cloud Public Edition** | Sold through GROW with SAP. TODO(verify) whether SAP's newer "SAP Cloud ERP" naming should replace it on first mention. |
-| **SAP S/4HANA Cloud Private Edition** | Sold through RISE with SAP. Some SAP documents now say "SAP Cloud ERP Private". TODO(verify) before using it. |
+| **SAP S/4HANA Cloud Public Edition** | Sold through GROW with SAP, which sap.com now also writes as "SAP GROW". SAP also calls the product **SAP Cloud ERP**, but S/4HANA stays the official product name (learning.sap.com, checked 30 Dec 2026). Say "GROW" for short after the first mention. |
+| **SAP S/4HANA Cloud Private Edition** | Sold through RISE with SAP. SAP also calls it **SAP Cloud ERP Private**. Say "RISE" for short after the first mention. |
 | **SAP S/4HANA (on-premise)** | Customer-run. |
 | **SAP ECC** | Previous generation. Don't call it "legacy" as an insult; many companies still run it. |
 | **SAP Integration Suite** | The product. **Cloud Integration (CPI)** is one capability in it. |

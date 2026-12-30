@@ -61,6 +61,13 @@ export const TRACKS: Track[] = [
     description: "Work faster with AI assistants and MCP servers, check what they write, and know what you may not paste.",
   },
   {
+    slug: "grow",
+    area: "Elective",
+    title: "GROW (Public Edition)",
+    description: "S/4HANA in the public cloud: what you can't do there, key user tools, ABAP Cloud, and the way to BTP.",
+    elective: true,
+  },
+  {
     slug: "beyond-sap",
     area: "Elective",
     title: "Beyond SAP",

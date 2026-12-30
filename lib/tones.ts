@@ -17,6 +17,7 @@ const TRACK: Record<string, Tone> = {
   "business-ai": "amber",
   "ai-at-work": "amber",
   "beyond-sap": "teal",
+  grow: "blue",
   "pi-po": "cyan",
   "btp-admin": "blue",
 };

@@ -67,4 +67,17 @@ export function getLessons(track: string): Lesson[] {
 
 export const getPublishedLessons = (track: string) => getLessons(track).filter((l) => l.live);
 
+/**
+ * The editions of S/4HANA a path fits: those that at least half of its lessons name in `appliesTo`.
+ * A path about BTP fits all of them, because it stands beside the ERP.
+ */
+export function getTrackEditions(track: string) {
+  const lessons = getPublishedLessons(track);
+  const half = (d: Deployment) => lessons.filter((l) => l.frontmatter.appliesTo?.includes(d)).length * 2 >= lessons.length;
+  const all = ["on-premise", "private-cloud", "public-cloud"] as const;
+  const fits = all.filter(half);
+  const beside = fits.length === 0 && half("btp");
+  return { fits: beside ? [...all] : fits, beside };
+}
+
 export const isTrackOpen = (track: string) => getPublishedLessons(track).length > 0;

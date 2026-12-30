@@ -6,6 +6,8 @@ import { useReducedMotion } from "motion/react";
 import { primaryButton, quietButton } from "../practice/bits";
 import CodeWindow from "./CodeWindow";
 import HeroDots from "./HeroDots";
+import HeroHeadline from "./HeroHeadline";
+import RotatingPaths from "./RotatingPaths";
 import { SapMark } from "./SapMark";
 import SystemMap from "./SystemMap";
 import { SAP_FLOW } from "./sap-flow-steps";
@@ -15,7 +17,7 @@ import { useSapSound } from "./useSapSound";
 const step = (i: number) => ({ "--i": i }) as CSSProperties;
 
 /** "SAP" is a switch. Press the letters and the map comes on, starting at S/4HANA. */
-export default function Hero({ lessons }: { lessons: number }) {
+export default function Hero() {
   const [on, setOn] = useState(false);
   const reduceMotion = useReducedMotion();
   const playOn = useSapSound("/sounds/sap-on.mp3");
@@ -30,10 +32,8 @@ export default function Hero({ lessons }: { lessons: number }) {
     <section className="relative overflow-hidden">
       <HeroDots />
       <div className="shell relative grid grid-cols-[minmax(0,1fr)] items-center gap-x-10 gap-y-14 pt-24 lg:min-h-[min(100svh,900px)] lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:pt-20 lg:pb-6 xl:gap-x-16 xl:grid-cols-[minmax(0,31rem)_minmax(0,1fr)]">
-        <div>
-          <h1 style={step(0)} className="enter text-[clamp(32px,3.4vw,44px)] leading-[1.08]">
-            Connecting the dots in <span className="sr-only">SAP</span>
-          </h1>
+        <div className="@container">
+          <HeroHeadline />
           <button
             type="button"
             aria-pressed={on}
@@ -44,8 +44,9 @@ export default function Hero({ lessons }: { lessons: number }) {
           >
             <SapMark lit={on} />
           </button>
-          <p style={step(2)} className="enter mt-6 max-w-[29rem] text-[16px] leading-relaxed text-pretty text-muted-foreground">
-            A free, open-source path into SAP. {lessons} lessons, from what SAP is to code that runs in your browser.
+          <p style={step(2)} className="enter mt-6 max-w-[31rem] text-[16.5px] leading-relaxed text-pretty text-muted-foreground">
+            A free, open-source path into SAP, one lesson at a time. Start at what SAP actually is, then learn{" "}
+            <RotatingPaths />
           </p>
           <div style={step(3)} className="enter mt-5 flex gap-2.5">
             <Link href="/guides/sap-basics" className={primaryButton}>

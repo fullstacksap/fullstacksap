@@ -1,0 +1,207 @@
+---
+title: "Key user tools: a field and a rule in the browser"
+summary: "Add a field to the sales order, stop the order when it's empty, and bring both to production. Without a developer system."
+path: grow
+status: live
+level: 2
+duration: 25
+prerequisites: [grow/what-changes, abap-basics/unit-tests]
+tools: [local-abap]
+appliesTo: [public-cloud, private-cloud, on-premise]
+lastVerified: 2026-12-30
+---
+
+## Goal
+
+Decide which key user tool fits a request, and write and test the small ABAP rule behind one.
+
+## Prerequisites
+
+[Lesson 01](/guides/grow/what-changes). For the hands-on, the `homecrew-abap` folder from [ABAP Basics](/guides/abap-basics/first-program) and [Unit tests](/guides/abap-basics/unit-tests).
+
+## The idea
+
+HomeCrew Clean delivers cleaning supplies to Seri Indah Mall. The mall has one loading bay, and you need a slot. Nobody writes the slot into the sales order, because there's no field for it. Every week a van turns around.
+
+You need two things: **a field**, and **a rule** that says "no slot, no order". Neither needs a developer.
+
+A **key user** is somebody from the business who knows the process and may change the system a little. SAP gives them apps for it, in the same launchpad where they work:
+
+| App | What it makes | Example |
+| --- | --- | --- |
+| **Custom Fields** | A field on a standard object | Loading bay slot on the sales order |
+| **Custom Logic** | A rule at a point SAP has released | Refuse the order without a slot |
+| **Adapt UI**, inside an app | A changed screen: move, hide, add fields | Put the slot next to the delivery date |
+| **Custom Business Objects** | A small table of your own, with a screen | A list of loading bays and their hours |
+
+SAP does the hard part. When you publish a field, it goes into the database, the screens, the reports and the APIs that you ticked. Publishing runs in the background and can take up to 30 minutes, so don't press it twice.
+
+### A rule is ABAP, in a small box
+
+*Custom Logic* shows you the released **BAdIs** (Business Add-Ins). A BAdI is a doorbell: at this moment, SAP calls your code if you have some. For sales orders there's one called *Check of Sales Documents Before Saving*, `SD_SLS_CHECK_BEFORE_SAVE`. You get the order, you look at it, and you may answer with a message.
+
+The editor is in the browser. The language is ABAP with a very high fence: you see what SAP hands you, and little else. That's enough for a check.
+
+### From one system to the next
+
+Key users work in the **customizing tenant** of the development system. Then the change travels:
+
+1. **Export Software Collection:** put the field and the rule in one collection. Press *Check*, and it tells you what's missing.
+2. **Import Collection** in the test system. Try it with a real order.
+3. Forward it to production and import it there.
+
+A few days before each upgrade SAP closes this road. Don't plan a go-live for that weekend.
+
+## Hands-on
+
+<Callout type="gotcha">
+No free system has the key user tools. SAP's free Public Edition trial is a shared system for looking around, so it doesn't let you add fields. You build the part that can go wrong, the rule, on your laptop.
+</Callout>
+
+### 1. Write the rule
+
+**Where:** `homecrew-abap/src/zcl_hc_loading_bay.clas.abap`
+**Free?** Yes, local (`local-abap`). No SAP account needed.
+
+Channel `10` means contracts with companies. Channel `20` means home customers.
+
+```abap
+CLASS zcl_hc_loading_bay DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    TYPES: BEGIN OF ty_message,
+             type TYPE c LENGTH 1,
+             text TYPE string,
+           END OF ty_message.
+    METHODS check
+      IMPORTING channel       TYPE string
+                loading_bay   TYPE string
+      RETURNING VALUE(result) TYPE ty_message.
+ENDCLASS.
+
+CLASS zcl_hc_loading_bay IMPLEMENTATION.
+  METHOD check.
+    IF loading_bay IS INITIAL.
+      result-type = 'W'.
+      result-text = 'Enter the loading bay slot'.
+    ENDIF.
+  ENDMETHOD.
+ENDCLASS.
+```
+
+### 2. Write down what the business said
+
+**Where:** `homecrew-abap/src/zcl_hc_loading_bay.clas.testclasses.abap`
+
+```abap
+CLASS ltcl_loading_bay DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
+  PRIVATE SECTION.
+    DATA cut TYPE REF TO zcl_hc_loading_bay.
+    METHODS setup.
+    METHODS mall_with_slot FOR TESTING.
+    METHODS mall_without_slot FOR TESTING.
+    METHODS home_customer FOR TESTING.
+ENDCLASS.
+
+CLASS ltcl_loading_bay IMPLEMENTATION.
+  METHOD setup.
+    cut = NEW #( ).
+  ENDMETHOD.
+
+  METHOD mall_with_slot.
+    DATA(message) = cut->check( channel = `10` loading_bay = `B2 06:00` ).
+    cl_abap_unit_assert=>assert_initial( message-type ).
+  ENDMETHOD.
+
+  METHOD mall_without_slot.
+    DATA(message) = cut->check( channel = `10` loading_bay = `` ).
+    cl_abap_unit_assert=>assert_equals( act = message-type
+                                        exp = 'E'
+                                        msg = 'Only an error stops the save' ).
+  ENDMETHOD.
+
+  METHOD home_customer.
+    DATA(message) = cut->check( channel = `20` loading_bay = `` ).
+    cl_abap_unit_assert=>assert_initial( act = message-type
+                                         msg = 'A home has no loading bay' ).
+  ENDMETHOD.
+ENDCLASS.
+```
+
+```bash
+npm run abap test
+```
+
+**Expected:** `mall_with_slot` runs through. `mall_without_slot` stops with a long error that contains `Only an error stops the save`.
+
+The rule has two mistakes. It warns where it should stop, and it asks Mr Tan at home for a loading bay.
+
+### 3. Fix both
+
+Replace the first two lines inside `check`:
+
+```abap
+IF channel = `10` AND loading_bay IS INITIAL.
+  result-type = 'E'.
+```
+
+**Expected:** all three run through.
+
+```text
+ZCL_HC_LOADING_BAY: running ltcl_loading_bay->mall_with_slot
+ZCL_HC_LOADING_BAY: running ltcl_loading_bay->mall_without_slot
+ZCL_HC_LOADING_BAY: running ltcl_loading_bay->home_customer
+```
+
+The warning wasn't a made-up mistake. SAP has [an article](https://userapps.support.sap.com/sap/support/knowledge/en/3509178) about exactly this BAdI: when the order is otherwise complete, a warning isn't shown at all. You test, you see nothing, and you search for an hour. If the order must not be saved, send an `E`.
+
+### 4. Where it goes in a real system
+
+The body of your method goes into the implementation in *Custom Logic*. There, the order arrives as a parameter, and *View Documentation* lists what's in it. Your own field has a name SAP builds for you, such as `YY1_LoadingBay_SDH`: `YY1_` for a custom field, `SDH` for the header of a sales document.
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| Custom Fields, Custom Logic | The field and the rule | First choice for a small request |
+| Extensibility Cockpit | Which objects can take fields, and how much room is left | Before you promise a field |
+| Extensibility Inventory | Who changed what, and where it is on its way to production | "Who added this?" |
+| [SAP Fiori apps reference library](https://fioriappslibrary.hana.ondemand.com/) | Whether an app supports extensions, in its documentation | Before you promise anything. Free, no account |
+| [SAP's lesson on key user tools](https://learning.sap.com/courses/implementing-sap-s-4hana-cloud-public-edition/introducing-the-key-user-in-app-extensibility-tools_f1a11109-e182-4c73-abbe-8f9901b1cf0a) | The same apps, with SAP's screenshots | To see what you can't try for free |
+
+## Common mistakes
+
+- **A free text field of 300 characters "to be safe".** Every object has a limited amount of room for custom fields, and long ones eat it. Ask what goes in, and take 30.
+- **An identity card number in a custom field.** SAP says it plainly: custom fields aren't covered by the tools for data protection. Personal data doesn't belong there.
+- **Promising a field before looking.** Not every app takes custom fields. If the app's documentation has no *App Extensibility* section, the answer is no.
+- **A rule that calls half the company.** Key user logic is for a check or a default value. If it needs its own tables and tests, it's work for [Lesson 03](/guides/grow/abap-in-grow).
+
+<Callout type="real-project">
+These tools exist in RISE and on-premise too. Many teams there have never opened them, and write a user exit for a field that takes ten minutes. Try the key user tools first, whichever edition you're on.
+</Callout>
+
+## Check yourself
+
+<details>
+<summary>1. Sales wants a field "Site contact" on the order, visible in the app and in a report. Which tool, and what do you check first?</summary>
+
+*Custom Fields*. First check that the app supports them, and how much room the sales order has left. A name and a phone number are personal data, so store a link to the business partner's contact person instead of the number itself.
+
+</details>
+
+<details>
+<summary>2. You publish a field and it isn't on the screen. What are the two usual reasons?</summary>
+
+Publishing is still running, it can take up to 30 minutes. Or the field exists and nobody has put it on the screen yet: that's a second step, in *Adapt UI*.
+
+</details>
+
+<details>
+<summary>3. You export the rule to the test system, but not the field it reads. What breaks?</summary>
+
+The rule uses a field that the test system doesn't know. The *Check* button in *Export Software Collection* finds that and offers to add the missing item. Keep things that need each other in one collection.
+
+</details>
+
+## Next lesson
+
+[ABAP Cloud inside GROW](/guides/grow/abap-in-grow). What you do when a field and a rule aren't enough.

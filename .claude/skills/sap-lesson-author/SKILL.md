@@ -67,15 +67,16 @@ Organise **by skill path, not by deployment.** About 80% of what a developer
 learns (ABAP, CDS, RAP, CAP, Fiori, Integration Suite) is the same everywhere;
 three parallel categories would triplicate it and leave each copy half-maintained.
 
-Deployment differences are handled three ways:
+Deployment differences are handled four ways:
 
-1. **`appliesTo` on every lesson**, shown as badges under the title:
+1. **`appliesTo` on every lesson**, shown under the title. A path card shows an edition when at least half of the path's lessons name it (`getTrackEditions`), and visitors filter by it on /guides, so set it with care:
    - `public-cloud` — SAP S/4HANA Cloud Public Edition (GROW with SAP): ABAP Cloud only, released APIs, key-user and developer extensibility, no classic modifications.
    - `private-cloud` — SAP S/4HANA Cloud Private Edition (RISE with SAP): ABAP Cloud recommended, classic ABAP still possible and rated by clean core level.
    - `on-premise` — customer-run S/4HANA or ECC: everything is possible; clean core is your own discipline.
    - `btp` — side-by-side on SAP BTP; the same whichever ERP sits behind it.
 2. **A "Where this differs" callout** inside a lesson when a step behaves differently by deployment.
-3. **One SAP Basics lesson** that explains the three deployments and clean core levels A–D once, so later lessons can link to it instead of re-explaining.
+3. **The `grow` path** holds only what exists in Public Edition and nowhere else: what's missing, key user tools, the two tenants, communication arrangements. Anything that also works elsewhere stays in its skill path.
+4. **One SAP Basics lesson** that explains the three deployments and clean core levels A–D once, so later lessons can link to it instead of re-explaining.
 
 ## Learning paths (in order)
 
@@ -90,7 +91,7 @@ Deployment differences are handled three ways:
 | 06 | `business-ai` | SAP Business AI | Landscape, then a CAP app against a local stand-in model (a word list, and the lessons say so). |
 | 07 | `ai-at-work` | AI for SAP developers | Assistants, rules files, MCP servers, checking generated code, data rules, SAP's API policy. |
 
-Electives (outside the main line, may be linked from it): `pi-po` (for readers
+Electives (outside the main line, may be linked from it): `grow` (S/4HANA Public Edition), `pi-po` (for readers
 supporting existing PI/PO landscapes) and `btp-admin` (accounts, entitlements,
 destinations, Cloud Connector), and `beyond-sap` (tool comparison, Apache Camel, events, Python,
 all local). TODO: Ariff to confirm.

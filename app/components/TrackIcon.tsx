@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Blocks, Bot, Sparkles } from "lucide-react";
+import { Blocks, Bot, Cloud, Sparkles } from "lucide-react";
 import { trackTone } from "@/lib/tones";
 
 const IMAGES: Record<string, string> = {
@@ -12,7 +12,7 @@ const IMAGES: Record<string, string> = {
   "pi-po": "pipo",
   "btp-admin": "btp",
 };
-const ICONS = { "business-ai": Sparkles, "ai-at-work": Bot } as const;
+const ICONS = { "business-ai": Sparkles, "ai-at-work": Bot, grow: Cloud } as const;
 
 /** The product's own symbol, on white because that's what it was drawn for. */
 export default function TrackIcon({ slug }: { slug: string }) {

@@ -1,0 +1,164 @@
+---
+title: "What you can't do in GROW, and what to do instead"
+summary: "One system, shared by many companies. Check any table, class or function against SAP's own list before you plan with it."
+path: grow
+status: live
+level: 1
+duration: 20
+prerequisites: [sap-basics/deployments]
+tools: [local-node]
+appliesTo: [public-cloud]
+lastVerified: 2026-12-30
+---
+
+## Goal
+
+Say what a developer can't do in GROW, and find SAP's replacement for an old table or function in ten seconds.
+
+## Prerequisites
+
+[SAP Basics 10: On-premise, RISE and GROW](/guides/sap-basics/deployments), and [Node.js](https://nodejs.org/) 20 or newer.
+
+## The idea
+
+HomeCrew buys a small office cleaning company and calls it **HomeCrew Clean**. It has no SAP, no IT team, and nothing old to keep. So it doesn't join HomeCrew's big system. It gets its own S/4HANA, in the version SAP sells as GROW.
+
+On your first day there you open SAP GUI, and there's no SAP GUI. You look for `SE38` to write a quick report. There's no `SE38` either.
+
+Think of a flat in a big building. You choose the furniture and paint your walls. You don't move the pipes, because forty other families use them. In GROW, the building is **SAP S/4HANA Cloud Public Edition**: one product, run by SAP, used by many companies at once.
+
+Two facts explain all the rules:
+
+- **SAP upgrades everybody, twice a year.** In February and August. You can't skip one. So SAP must know that nothing you built will break.
+- **It's always a new start.** Nobody converts an old ECC system into Public Edition. So there's no old code that SAP has to be polite about.
+
+### What's gone, and what you use
+
+| You were used to | In GROW you use |
+| --- | --- |
+| SAP GUI and transaction codes | The Fiori launchpad, in a browser |
+| A `Z` report with `WRITE` | A Fiori app, or a custom CDS view |
+| Reading `VBAK` or `MARA` | A **released** CDS view, such as `I_SalesOrder` |
+| User exits, changing SAP's code | **Released BAdIs**, the points where SAP lets you in |
+| `SPRO` | SAP Central Business Configuration, a separate tool |
+| RFC and any BAPI | Released APIs, opened one by one |
+
+"Released" is the word that matters. It's a promise: SAP keeps this object working through every upgrade. What isn't released may change tonight, so GROW doesn't let you touch it.
+
+### Three places for your own work
+
+1. **Key user tools.** You add a field or a small rule in the browser. [Lesson 02](/guides/grow/key-user-tools).
+2. **ABAP Cloud, inside the system.** Your own tables, logic and apps. [Lesson 03](/guides/grow/abap-in-grow).
+3. **SAP BTP, next to the system.** Your own app, connected by APIs. [Lesson 04](/guides/grow/connect-to-btp).
+
+Take the first one that can do the job. Each step down costs more to build and to look after.
+
+## Hands-on
+
+SAP publishes the whole list of released objects on GitHub, for free. You'll turn it into a small tool.
+
+### 1. Write the lookup
+
+**Where:** a new folder `grow-check`, file `released.mjs`
+**Free?** Yes, local (`local-node`). No SAP account needed.
+
+```js
+// SAP's own list of what an extension may use in S/4HANA Cloud Public Edition.
+import { existsSync, readFileSync, writeFileSync } from "node:fs"
+
+const LIST = "https://raw.githubusercontent.com/SAP/abap-atc-cr-cv-s4hc/main/src/objectReleaseInfoLatest.json"
+
+if (!existsSync("released.json")) {
+  console.log("Downloading SAP's list, about 10 MB. Only the first time.")
+  const answer = await fetch(LIST)
+  if (!answer.ok) throw new Error(`GitHub answered ${answer.status}`)
+  writeFileSync("released.json", await answer.text())
+}
+const { objectReleaseInfo: objects } = JSON.parse(readFileSync("released.json", "utf8"))
+
+export function look(name) {
+  const found = objects.filter((o) => o.objectKey === name.toUpperCase())
+  const best = found.find((o) => o.state === "released") ?? found[0]
+  if (!best) return { ok: false, says: "not on the list" }
+  if (best.state === "released") return { ok: true, says: "released" }
+  const instead = (best.successors ?? []).map((s) => s.tadirObjName).join(", ")
+  return { ok: false, says: (best.state === "deprecated" ? "deprecated" : "no") + (instead && `, use ${instead}`) }
+}
+```
+
+### 2. Ask it
+
+**Where:** `check.mjs`, in the same folder
+
+```js
+// node check.mjs <name> <name> …
+import { look } from "./released.mjs"
+
+for (const name of process.argv.slice(2)) console.log(name.padEnd(32), look(name).says)
+```
+
+```bash
+node check.mjs MARA VBAK BAPI_SALESORDER_CREATEFROMDAT2 CL_SALV_TABLE I_SalesOrder
+```
+
+**You should see:**
+
+```text
+MARA                             no, use I_PRODUCT, I_PRODUCTPROCUREMENT, I_PRODUCTQM, I_PRODUCTSALES, I_PRODUCTSTORAGE_2
+VBAK                             no, use I_SALESDOCUMENT
+BAPI_SALESORDER_CREATEFROMDAT2   no, use I_SALESORDERTP
+CL_SALV_TABLE                    not on the list
+I_SalesOrder                     released
+```
+
+Three kinds of answer. **Released:** use it. **No, use …:** SAP names the replacement. **Not on the list:** SAP doesn't offer it here, and no replacement is named. `CL_SALV_TABLE` draws a list in SAP GUI, so in GROW there's nothing for it to do. You'd build a Fiori list.
+
+### 3. Try your own
+
+Take five tables or functions you know, or these: `KNA1`, `EKKO`, `LIKP`, `CL_BCS`, `GUI_DOWNLOAD`. Which one has no replacement, and why?
+
+<Callout type="tip">
+SAP updates the list with new releases. Delete `released.json` now and then, and the script downloads it again.
+</Callout>
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| [Cloudification Repository](https://github.com/SAP/abap-atc-cr-cv-s4hc) | SAP's list of released objects, as files | The list behind your script |
+| [The same list as a web page](https://sap.github.io/abap-atc-cr-cv-s4hc/) | Search by name in a browser | A quick look, without a script |
+| [SAP Business Accelerator Hub](https://api.sap.com/) | What a released API or view contains | After the list says yes |
+| SAP Central Business Configuration | Switching business processes on and setting them up | The consultants work here every day |
+
+## Common mistakes
+
+- **Estimating a GROW project from an old one.** "We did this with a user exit in two days." In GROW the first question is whether SAP has a released point for it. Look before you say a number.
+- **Reading "not on the list" as "not checked yet".** It's a no. If a project needs that object, you change the design.
+- **Copying `Z` programs from the old system.** They read SAP's tables on almost every line. Keep the rule they contain and write the rest new.
+
+## Check yourself
+
+<details>
+<summary>1. Why can't you read VBAK in GROW, when the table is there?</summary>
+
+Because SAP hasn't released it. SAP upgrades every customer twice a year and may change the table each time. A released view is a promise, a table isn't.
+
+</details>
+
+<details>
+<summary>2. HomeCrew Clean wants its old Excel macro, which called a BAPI, to work again. The list says "no, use I_SALESORDERTP". What do you tell them?</summary>
+
+The BAPI isn't available, and the business object `I_SalesOrderTP` is the official way to create orders in ABAP. From outside the system, you'd use the released sales order API instead of a macro that logs on.
+
+</details>
+
+<details>
+<summary>3. A program reads an unreleased table in RISE, and it has worked for years. What breaks when the company opens a second system in GROW and copies the program?</summary>
+
+It never gets as far as running. The system refuses the code, because there's no way to use unreleased objects. In RISE it was a risk at every upgrade. In GROW it's a wall.
+
+</details>
+
+## Next lesson
+
+[Key user tools: a field and a rule in the browser](/guides/grow/key-user-tools). The smallest way to change something, and the one to try first.
