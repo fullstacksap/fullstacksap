@@ -121,6 +121,9 @@ No line joins the letters and the map: Ariff removed it.
   somewhere must be on that map.** The first version showed only the typical tools, and Ariff rightly read it as
   "RISE can't use SAP GUI". On-premise and RISE have the same tools, GROW has only the newer ones.
 - A dashed box is the older tool for a job (SAP GUI, classic ABAP, PI/PO). The word on a line is the job.
+- On-premise starts without BTP, because it isn't part of it. "Add SAP BTP" connects it, and the word is **Hybrid**. Hybrid is not a fourth edition.
+- Boxes are centred by the layout (`.system-spot`), never with a transform, and stay solid when they step back. Both kept the map from looking blurred. The wide map is drawn at 640px, one to one.
+- `DRAWN` in `SystemMap.tsx` says which part of a symbol's file has the drawing. The files stay as they are.
 - The key on the BTP box is OAuth: not a tool, but how a caller gets in. It lights every line that needs a token.
 - The blue frame is what SAP runs. On-premise it's only BTP. With RISE and GROW it grows over the ERP. That's the difference the map is about.
 - Between the ERP and BTP stands the door: the Cloud Connector, or released APIs in GROW.

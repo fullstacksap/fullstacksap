@@ -704,15 +704,16 @@
   .system-lit { stroke-width: 2px; }
   .system-packet { stroke-width: 2.5px; stroke-dasharray: 3.5 200; stroke-dashoffset: 4; opacity: 0; }
 
+  /* A point on the map. What's in it is centred by the layout and not by a transform: browsers put laid-out
+     boxes on whole pixels, and transformed ones between two, which looks blurred. */
+  .system-spot { position: absolute; display: grid; place-content: center; width: 0; height: 0; transition: left var(--move), top var(--move); }
+
   .system-node {
-    position: absolute;
-    z-index: 2;
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    height: 34px;
-    padding: 0 0.7rem 0 0.3rem;
-    translate: -50% -50%;
+    height: 36px;
+    padding: 0 0.75rem 0 0.3rem;
     border-radius: 10px;
     background: var(--card);
     box-shadow: 0 0 0 1px var(--input), inset 0 1px 0 var(--sheen), 0 2px 6px var(--shade);
@@ -721,20 +722,26 @@
     font-weight: 500;
     white-space: nowrap;
     outline: none;
-    transition: left var(--move), top var(--move), color var(--dur-base), box-shadow var(--dur-base), opacity var(--dur-base), scale var(--dur-fast) var(--ease-out);
+    transition: color var(--dur-base), box-shadow var(--dur-base), opacity var(--dur-base), scale var(--dur-fast) var(--ease-out);
   }
+  .system-node > * { transition: opacity var(--dur-base); }
   .system-node:active { scale: 0.97; }
   .system-icon {
     display: grid;
     place-items: center;
-    width: 24px;
-    height: 24px;
-    padding: 2px;
+    width: 28px;
+    height: 28px;
+    padding: 1px;
     border-radius: 7px;
     background: #fff;
   }
-  .system-node[data-main] { height: 46px; padding: 0 0.95rem 0 0.4rem; border-radius: 13px; font-size: 15px; }
-  .system-node[data-main] .system-icon { width: 34px; height: 34px; border-radius: 9px; }
+  .system-node[data-main] { height: 54px; padding: 0 1rem 0 0.4rem; border-radius: 13px; font-size: 15px; }
+  .system-node[data-main] .system-icon { width: 44px; height: 44px; border-radius: 9px; }
+  /* Beside the letters on a small laptop, the map has less than its 640px. */
+  @media (max-width: 1279px) {
+    .system-node[data-main] { height: 48px; padding-right: 0.75rem; }
+    .system-node[data-main] .system-icon { width: 38px; height: 38px; }
+  }
   @media (max-width: 639px) {
     .system-node { height: 30px; font-size: 12.5px; gap: 0.4rem; padding-right: 0.55rem; }
     .system-icon { width: 22px; height: 22px; }
@@ -743,9 +750,6 @@
   }
 
   .system-label {
-    position: absolute;
-    z-index: 3;
-    translate: -50% -50%;
     padding: 0 0.4rem;
     border-radius: 5px;
     background: var(--background);
@@ -761,15 +765,18 @@
   /* On */
   .system-map[data-on] .system-node {
     box-shadow: 0 0 0 1.5px var(--tone), inset 0 1px 0 var(--sheen), 0 0 22px -4px color-mix(in oklab, var(--tone) 60%, transparent);
-    transition-delay: 0ms, 0ms, var(--d), var(--d), 0ms, 0ms;
+    transition-delay: var(--d), var(--d), 0ms, 0ms;
   }
   .system-map[data-on] .system-line { stroke: var(--tone); }
 
   /* Pointing at a system */
-  .system-map[data-at] .system-node { opacity: 0.32; transition-delay: 0ms; }
-  .system-map[data-at] .system-node[data-near] { opacity: 1; color: var(--foreground); }
-  .system-map[data-at] .system-label { opacity: 0.3; }
-  .system-map[data-at] .system-label[data-mine] { opacity: 1; color: var(--foreground); }
+  /* The rest steps back, but its boxes stay solid: a line that shines through a box looks like a blur. */
+  .system-map[data-at] .system-node { transition-delay: 0ms; }
+  .system-map[data-at] .system-node:not([data-near]) { box-shadow: 0 0 0 1px var(--border); }
+  .system-map[data-at] .system-node:not([data-near]) > * { opacity: 0.45; }
+  .system-map[data-at] .system-node[data-near] { color: var(--foreground); }
+  .system-map[data-at] .system-label:not([data-mine]) { color: color-mix(in oklab, var(--muted-foreground) 55%, var(--background)); }
+  .system-map[data-at] .system-label[data-mine] { color: var(--foreground); }
   .system-map[data-at] .system-link { opacity: 0.3; }
   .system-map[data-at] .system-link[data-mine] { opacity: 1; }
   .system-map[data-at] .system-link[data-mine] .system-line { stroke: var(--tone); }
@@ -780,12 +787,12 @@
     border: 1px solid var(--border);
     border-radius: 14px;
     background: color-mix(in oklab, var(--surface) 75%, transparent);
-    color: var(--dim);
+    color: var(--muted-foreground);
     font-size: 12px;
     white-space: nowrap;
     transition: left var(--move), top var(--move), width var(--move), height var(--move), opacity var(--dur-slow), translate var(--move);
   }
-  .system-map .system-node[data-gone] { opacity: 0; visibility: hidden; scale: 0.94; transition: left var(--move), top var(--move), opacity var(--dur-base), scale var(--dur-base), visibility 0s var(--dur-base); }
+  .system-map .system-node[data-gone] { opacity: 0; visibility: hidden; scale: 0.94; transition: opacity var(--dur-base), scale var(--dur-base), visibility 0s var(--dur-base); }
   /* Everything SAP runs. With RISE and GROW it grows over the ERP. */
   .system-sap {
     position: absolute;
@@ -794,8 +801,9 @@
     background: color-mix(in oklab, var(--blue) 5%, var(--background));
     color: var(--blue);
     font-size: 12px;
-    transition: height var(--move);
+    transition: height var(--move), opacity var(--dur-base);
   }
+  .system-sap[data-gone] { opacity: 0; }
   /* The key on the BTP box: how a caller gets in. */
   .system-key {
     position: absolute;
@@ -817,11 +825,39 @@
   .system-key:focus-visible { box-shadow: 0 0 0 2px var(--ring); }
 
   /* The older tool for a job. */
-  .system-node[data-old] { outline: 1px dashed color-mix(in oklab, var(--foreground) 34%, transparent); box-shadow: 0 2px 6px var(--shade); color: var(--muted-foreground); }
+  .system-node[data-old] { outline: 1px dashed color-mix(in oklab, var(--foreground) 48%, transparent); box-shadow: 0 2px 6px var(--shade); color: color-mix(in oklab, var(--foreground) 82%, var(--background)); }
   .system-map[data-on] .system-node[data-old] { outline-color: var(--tone); box-shadow: 0 0 18px -6px color-mix(in oklab, var(--tone) 60%, transparent); }
   .system-node[data-old]:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--ring); }
   /* The door between the ERP and BTP. */
   .system-label[data-gate] { padding: 0.1rem 0.6rem; border-radius: 7px; color: var(--foreground); box-shadow: 0 0 0 1px var(--input); }
+  .system-label[data-hybrid] { padding: 0.1rem 0.6rem; border-radius: 7px; background: color-mix(in oklab, var(--blue) 14%, var(--background)); color: var(--blue); font-weight: 500; box-shadow: 0 0 0 1px color-mix(in oklab, var(--blue) 45%, transparent); }
+  .system-map[data-at] .system-label[data-hybrid] { color: var(--blue); }
+
+  /* On-premise has no BTP until you add it. */
+  .system-zone:has(.system-add) { display: flex; align-items: center; gap: 0.9rem; padding-left: 1.1rem; background: none; }
+  @media (max-width: 639px) {
+    .system-zone:has(.system-add) { flex-direction: column; justify-content: center; gap: 0.3rem; padding: 0; }
+  }
+  .system-add,
+  .system-take { position: relative; outline: none; transition: color var(--dur-base), background var(--dur-base); }
+  .system-add { display: inline-flex; align-items: center; gap: 0.35rem; height: 32px; padding: 0 0.75rem 0 0.6rem; border-radius: 9px; background: var(--card); box-shadow: 0 0 0 1px var(--input), inset 0 1px 0 var(--sheen); color: var(--foreground); font-size: 13px; font-weight: 500; }
+  .system-add:hover { background: var(--hover); }
+  .system-name { position: absolute; top: 6px; left: 0.75rem; }
+  .system-take { position: absolute; top: 6px; left: 4.4rem; padding: 0 0.3rem; border-radius: 5px; color: var(--dim); }
+  .system-take:hover { color: var(--foreground); }
+  @media (max-width: 639px) {
+    .system-name,
+    .system-take { top: 2px; }
+    .system-key { top: 0; }
+  }
+  @media (max-width: 379px) {
+    .system-node { font-size: 11.5px; gap: 0.3rem; padding: 0 0.4rem 0 0.25rem; }
+  }
+  .system-add::after,
+  .system-take::after { content: ""; position: absolute; inset: -6px; }
+  .system-add:focus-visible,
+  .system-take:focus-visible { box-shadow: 0 0 0 2px var(--ring); }
+  .system-aside { color: var(--muted-foreground); }
   .system-node:focus-visible { box-shadow: 0 0 0 2px var(--ring); }
 
 
