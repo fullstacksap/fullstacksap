@@ -5,10 +5,11 @@ import { useReducedMotion } from "motion/react";
 import { useMounted } from "@/lib/store";
 
 // What you learn, in SAP's own terms, one per path area (chosen by Ariff).
+// At most 20 letters: the block stands on the same line as "then learn".
 const TERMS = [
   "ABAP/UI5 development",
   "ABAP Cloud with RAP",
-  "side-by-side extension with CAP",
+  "extensions with CAP",
   "integration with CPI",
   "PI/PO interfaces",
   "BTP administration",
