@@ -1,5 +1,6 @@
 import { REPO_URL } from "@/lib/site";
 import type { ReactNode } from "react";
+import { Plus } from "lucide-react";
 
 const QUESTIONS: { q: string; a: ReactNode }[] = [
   {
@@ -35,17 +36,15 @@ const QUESTIONS: { q: string; a: ReactNode }[] = [
 
 export default function Faq() {
   return (
-    <ul className="border-t border-border">
+    <ul className="panel">
       {QUESTIONS.map(({ q, a }) => (
-        <li key={q} className="border-b border-border">
-          <details className="group py-5">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-6 font-heading text-[clamp(19px,2vw,25px)] font-bold tracking-[-0.015em] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+        <li key={q} className="border-b border-border last:border-0">
+          <details className="group">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-6 px-5 py-4.5 text-[15.5px] transition-colors hover:bg-hover font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none [&::-webkit-details-marker]:hidden">
               {q}
-              <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent text-[22px] leading-none text-brand transition-transform duration-200 group-open:rotate-45">
-                +
-              </span>
+              <Plus aria-hidden className="size-4 shrink-0 text-brand transition-transform duration-(--dur-base) ease-(--ease-out) group-open:rotate-45" />
             </summary>
-            <div className="mt-3 max-w-3xl text-[17px] leading-relaxed text-muted-foreground">{a}</div>
+            <div className="max-w-3xl px-5 pb-6 text-[15px] leading-relaxed text-pretty text-muted-foreground">{a}</div>
           </details>
         </li>
       ))}

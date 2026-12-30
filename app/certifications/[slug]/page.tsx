@@ -40,7 +40,7 @@ export default async function CertificationPage({ params }: Params) {
   ];
 
   return (
-    <main className="pt-20">
+    <main>
       <JsonLd
         data={[
           breadcrumbs([
@@ -53,23 +53,20 @@ export default async function CertificationPage({ params }: Params) {
       <Section
         h1
         id="exam"
-        wears="certifications"
         eyebrow={
           <>
-            <Link href="/certifications" className="text-brand hover:underline">
-              Certifications
-            </Link>{" "}
+            <Link href="/certifications" className="transition-colors hover:text-foreground">Certifications</Link>{" "}
             · {c.code}
           </>
         }
         title={c.title}
         intro={c.note}
       >
-        <dl className="mb-8 grid grid-cols-2 overflow-hidden rounded-xl border border-border md:grid-cols-4">
+        <dl className="mb-14 flex flex-wrap gap-x-14 gap-y-5">
           {facts.map(([k, v]) => (
-            <div key={k} className="border-border p-4 not-last:border-r max-md:odd:border-r max-md:[&:nth-child(-n+2)]:border-b">
-              <dt className="label mb-1 text-dim">{k}</dt>
-              <dd className="font-heading tracking-[-0.015em] text-[16px] font-bold">{v}</dd>
+            <div key={k}>
+              <dt className="label text-dim">{k}</dt>
+              <dd className="text-[15px] font-medium">{v}</dd>
             </div>
           ))}
         </dl>
@@ -77,31 +74,31 @@ export default async function CertificationPage({ params }: Params) {
           <div className="practice-text">
             <Md>{c.intro}</Md>
           </div>
-          <div className="text-[15px] leading-relaxed text-muted-foreground">
+          <div className="text-[14px] leading-relaxed text-muted-foreground">
             <h2 className="label mb-2 text-dim">What SAP tests</h2>
             <ul className="blog-ul">
               {c.topics.map((t) => (
                 <li key={t}>{t}</li>
               ))}
             </ul>
-            <h2 className="label mt-5 mb-2 text-dim">Prepare with</h2>
+            <h2 className="label mt-6 mb-2 text-dim">Prepare with</h2>
             <ul className="blog-ul">
               {c.paths.map((p) => (
                 <li key={p}>
-                  <Link href={`/guides/${p}`} className="text-brand hover:underline">
+                  <Link href={`/guides/${p}`} className="text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground">
                     {TRACKS.find((t) => t.slug === p)?.title}
                   </Link>
                 </li>
               ))}
               {challenges > 0 && (
                 <li>
-                  <Link href="/practice" className="text-brand hover:underline">
+                  <Link href="/practice" className="text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground">
                     {challenges} {ENGINES[c.practice as keyof typeof ENGINES]} challenges
                   </Link>
                 </li>
               )}
               <li>
-                <a href={c.url} target="_blank" rel="noopener noreferrer" className="text-brand hover:underline">
+                <a href={c.url} target="_blank" rel="noopener noreferrer" className="text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground">
                   The official exam page
                 </a>
               </li>

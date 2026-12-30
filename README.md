@@ -26,7 +26,7 @@ What SAP is first, then ABAP, CAP, Fiori, integration and BTP, one lesson at a t
   </picture>
 </a>
 
-<a href="https://www.fullstacksap.com"><img src="assets/town-lit.webp" alt="The paper town on the landing page: every building is a part of the site" width="760"></a>
+<a href="https://www.fullstacksap.com"><img src="assets/home.webp" alt="The landing page: the letters SAP, wired to a map of SAP systems" width="760"></a>
 
 </div>
 
@@ -121,8 +121,6 @@ engine/                                 runs ABAP, OData queries and XPath (see 
 lib/tracks.ts                           the list of learning paths
 app/                                    Next.js routes and site components
 components/ui/                          shadcn/ui primitives
-app/components/town/                    the 3D paper town on the landing page
-scripts/sprites/                        draws the paper objects in public/town/
 .claude/skills/                         the style guides (voice, lessons, design, free resources)
 ```
 
@@ -171,10 +169,8 @@ Not covered by either licence:
 
 The About and Team pages follow the layout of [The Odin Project](https://www.theodinproject.com),
 whose community-first approach this project tries to copy. UI pieces come from
-[shadcn/ui](https://ui.shadcn.com) and [Magic UI](https://magicui.design). The paper
-town is drawn with [three.js](https://threejs.org), headlines are set in
-[Bricolage Grotesque](https://github.com/ateliertriay/bricolage). The code window uses
-[shiki-magic-move](https://github.com/shikijs/shiki-magic-move).
+[shadcn/ui](https://ui.shadcn.com) and [Magic UI](https://magicui.design). Titles are set in
+[JetBrains Mono](https://www.jetbrains.com/lp/mono/).
 
 Started by [Ariff Azman](https://www.fullstacksap.com/team), maintained with
 [everyone who contributes](https://github.com/fullstacksap/fullstacksap/graphs/contributors).

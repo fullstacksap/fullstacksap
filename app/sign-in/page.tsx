@@ -18,10 +18,10 @@ const provider =
 export default function SignInPage() {
   return (
     <main className="grid min-h-[80svh] place-items-center px-5 pt-24">
-      <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-8">
-        <p className="label mb-3 text-brand">Coming soon</p>
-        <h1 className="mb-3 text-[26px] leading-tight font-bold">Sign in</h1>
-        <p className="mb-7 text-[15px] leading-relaxed text-muted-foreground">
+      <div className="w-full max-w-sm rounded-[12px] bg-surface p-8">
+        <p className="label mb-3 text-dim">Coming soon</p>
+        <h1 className="mb-3 text-[18px] leading-tight font-medium">Sign in</h1>
+        <p className="mb-7 text-[14px] leading-relaxed text-muted-foreground">
           Accounts will save your lesson progress across devices. Until then, every lesson is open without one.
         </p>
         <div className="space-y-2.5">

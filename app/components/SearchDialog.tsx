@@ -87,17 +87,17 @@ export default function SearchDialog({ className }: { className?: string }) {
       <Dialog.Trigger
         aria-label="Search"
         className={cn(
-          "inline-flex h-9 items-center gap-2 rounded-full border border-border px-3 text-[14px] text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+          "inline-flex h-9 items-center gap-2 rounded-[9px] px-2.5 text-[13.5px] text-muted-foreground transition-colors hover:bg-hover hover:text-foreground lg:h-8 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
           className
         )}
       >
         <Search aria-hidden className="size-4" />
         <span className="hidden xl:inline">Search</span>
-        <kbd className="hidden rounded border border-border px-1 text-[14px] text-dim xl:inline">/</kbd>
+        <kbd className="max-xl:hidden">/</kbd>
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-200 bg-background/80" />
-        <Dialog.Popup initialFocus={input} className="fixed inset-x-4 top-[10vh] z-200 mx-auto flex max-h-[75vh] max-w-2xl flex-col overflow-hidden rounded-xl border border-border bg-card outline-none">
+        <Dialog.Backdrop className="fixed inset-0 z-200 bg-background/70 backdrop-blur-[2px] transition-opacity duration-(--dur-fast) data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
+        <Dialog.Popup initialFocus={input} className="fixed inset-x-4 top-[10vh] z-200 mx-auto flex max-h-[75vh] max-w-2xl flex-col overflow-hidden rounded-[14px] bg-popover shadow-[0_0_0_1px_var(--border),0_24px_60px_-12px_rgb(0_0_0/0.45)] outline-none transition-[opacity,scale] duration-(--dur-fast) ease-(--ease-out) data-[ending-style]:scale-[0.985] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.985] data-[starting-style]:opacity-0">
           <Dialog.Title className="sr-only">Search fullstackSAP</Dialog.Title>
           <div className="flex items-center gap-3 border-b border-border px-4">
             <Search aria-hidden className="size-4 shrink-0 text-dim" />
@@ -119,9 +119,9 @@ export default function SearchDialog({ className }: { className?: string }) {
                 move(active + (e.key === "ArrowDown" ? 1 : -1));
               }}
               placeholder="A tcode, a word, a lesson, an error"
-              className="h-14 min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-dim"
+              className="h-14 min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-dim"
             />
-            <kbd className="rounded border border-border px-1.5 text-[14px] text-dim max-sm:hidden">esc</kbd>
+            <kbd className="max-sm:hidden">esc</kbd>
           </div>
           <ul ref={list} id="search-results" role="listbox" aria-label="Results" className="min-h-0 overflow-y-auto p-2">
             {results.map((r, i) => (
@@ -132,15 +132,15 @@ export default function SearchDialog({ className }: { className?: string }) {
                 aria-selected={i === active}
                 onMouseMove={() => i !== active && setActive(i)}
                 onClick={() => go(r)}
-                className={cn("grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 rounded-lg px-3 py-2.5", i === active && "bg-hover")}
+                className={cn("grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 rounded-[8px] px-3 py-2", i === active && "bg-hover")}
               >
-                <span className="truncate font-heading tracking-[-0.015em] text-[16px] font-bold">{r.t}</span>
+                <span className="truncate text-[14.5px]">{r.t}</span>
                 <span className="label text-[13px] text-dim">{r.k}</span>
-                <span className="col-span-2 truncate text-[13.5px] text-muted-foreground">{r.d}</span>
+                <span className="col-span-2 truncate text-[13px] text-muted-foreground">{r.d}</span>
               </li>
             ))}
           </ul>
-          {query.trim() && items.length > 0 && !results.length && <p className="px-5 pb-6 text-[15px] text-muted-foreground">Nothing found. Try one word, or the English term.</p>}
+          {query.trim() && items.length > 0 && !results.length && <p className="px-5 pb-6 text-[14px] text-muted-foreground">Nothing found. Try one word, or the English term.</p>}
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>

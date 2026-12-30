@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Section from "../../components/Section";
+import { quietButton } from "../../components/practice/bits";
 import BtpLandscapeLab from "../../components/labs/BtpLandscapeLab";
 import { TRACK } from "../../components/labs/btpTrack.mjs";
 import type { Track } from "../../components/labs/BtpTrack";
@@ -16,11 +17,10 @@ export const metadata: Metadata = pageMetadata({
 
 export default function BtpLandscapeLabPage() {
   return (
-    <main className="pt-20">
+    <main>
       <Section
         h1
         id="lab"
-        wears="labs"
         eyebrow="Goes with SAP Basics"
         title="Break a BTP landscape."
         intro={
@@ -31,7 +31,7 @@ export default function BtpLandscapeLabPage() {
           </>
         }
         action={
-          <Link href="/labs">
+          <Link href="/labs" className={quietButton}>
             All labs
           </Link>
         }

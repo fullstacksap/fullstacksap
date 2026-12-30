@@ -16,7 +16,7 @@ const TONE: Record<IdocStatus["kind"], string> = { ok: "text-live", bad: "text-d
 
 export default function IdocStatusPage() {
   return (
-    <main className="pt-20">
+    <main>
       <JsonLd
         data={breadcrumbs([
           { name: "Reference", path: "/reference" },
@@ -26,12 +26,9 @@ export default function IdocStatusPage() {
       <Section
         h1
         id="idoc-status"
-        wears="reference"
         eyebrow={
           <>
-            <Link href="/reference" className="text-brand hover:underline">
-              Reference
-            </Link>{" "}
+            <Link href="/reference" className="transition-colors hover:text-foreground">Reference</Link>{" "}
             · IDoc status codes
           </>
         }
@@ -39,11 +36,11 @@ export default function IdocStatusPage() {
         intro={
           <>
             Below 50, the IDoc is going out. From 50 on, it&apos;s coming in. Look in{" "}
-            <Link href="/reference/tcodes/we02" className="text-brand hover:underline">
+            <Link href="/reference/tcodes/we02" className="text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground">
               WE02
             </Link>
             , and process it again in{" "}
-            <Link href="/reference/tcodes/bd87" className="text-brand hover:underline">
+            <Link href="/reference/tcodes/bd87" className="text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground">
               BD87
             </Link>
             .
@@ -52,13 +49,13 @@ export default function IdocStatusPage() {
       >
         {(["in", "out"] as const).map((direction) => (
           <section key={direction} className="mb-12">
-            <h3 className="mb-3 font-heading tracking-[-0.015em] text-[19.5px] font-bold">{direction === "in" ? "Coming in" : "Going out"}</h3>
+            <h3 className="mb-3 text-[16.5px] font-medium">{direction === "in" ? "Coming in" : "Going out"}</h3>
             <ul className="divide-y divide-border border-y border-border">
               {IDOC_STATUS.filter((s) => s.direction === direction).map((s) => (
                 <li key={s.status} id={`s${s.status}`} className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-4 py-4 scroll-mt-24 md:grid-cols-[5rem_minmax(0,2fr)_minmax(0,3fr)]">
-                  <span className={`font-heading tracking-[-0.015em] text-[23.5px] leading-tight font-extrabold ${TONE[s.kind]}`}>{s.status}</span>
-                  <span className="text-[15.5px] leading-relaxed font-medium">{s.text}</span>
-                  <span className="text-[15px] leading-relaxed text-muted-foreground max-md:col-start-2">
+                  <span className={`text-[23.5px] leading-tight font-medium ${TONE[s.kind]}`}>{s.status}</span>
+                  <span className="text-[14.5px] leading-relaxed font-medium">{s.text}</span>
+                  <span className="text-[14px] leading-relaxed text-muted-foreground max-md:col-start-2">
                     <Inline>{s.todo}</Inline>
                   </span>
                 </li>
@@ -66,9 +63,9 @@ export default function IdocStatusPage() {
             </ul>
           </section>
         ))}
-        <p className="text-[14.5px] text-dim">
+        <p className="text-[14px] text-dim">
           New to IDocs? Start with the lesson{" "}
-          <Link href="/guides/pi-po/idocs" className="text-brand hover:underline">
+          <Link href="/guides/pi-po/idocs" className="text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground">
             about IDocs
           </Link>
           .

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Play } from "lucide-react";
+import { cn } from "@/lib/utils";
 import type { Machine } from "./BreakLab";
 import "./anatomy.css";
 
@@ -36,7 +37,7 @@ const [SENDER, MAPPING, SPLITTER, NUMBER, JSON_STEP, LOGIN, SERVICE] = [0, 1, 2,
 /** The order whose remark has a quotation mark. */
 const TRICKY = 1;
 
-export default function IflowLine({ line, closed, hidden, onGate }: Machine & { line: Line }) {
+export default function IflowLine({ line, closed, hidden, onGate, bare }: Machine & { line: Line; /** Without the text below it, for the landing page. */ bare?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const readout = useRef<HTMLSpanElement>(null);
   const [sent, setSent] = useState(0);
@@ -257,16 +258,16 @@ export default function IflowLine({ line, closed, hidden, onGate }: Machine & { 
 
   return (
     <figure className="anatomy">
-      <div ref={root} className="lab-stage">
-        <div className="flex items-center justify-between gap-3 px-4 pt-4 text-[14px] font-medium">
-          <span ref={readout} className="min-w-0 truncate rounded-lg bg-background/70 px-2.5 py-1">
+      <div ref={root} className={cn(!bare && "lab-stage")}>
+        <div className="flex items-center justify-between gap-3 px-4 pt-4 text-[13px] md:px-5">
+          <span ref={readout} className="min-w-0 truncate text-muted-foreground">
             ready
           </span>
           <button
             type="button"
             disabled={hidden}
             onClick={() => setSent((n) => n + 1)}
-            className="key key-sun h-10 shrink-0 px-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-45"
+            className="btn-quiet h-8 px-3 text-[13px] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <Play aria-hidden className="size-3.5" /> Send the file
           </button>
@@ -283,11 +284,11 @@ export default function IflowLine({ line, closed, hidden, onGate }: Machine & { 
           dangerouslySetInnerHTML={art}
         />
       </div>
-      <figcaption className="mt-3 max-w-3xl text-[13.5px] leading-relaxed text-muted-foreground">
+      {!bare && <figcaption className="mt-4 max-w-2xl text-[14px] leading-relaxed text-muted-foreground">
         The long crate is the mall&apos;s file, and the splitter turns it into three orders. The tower is your
         monitoring: green for Completed, yellow for Retry, red when an order was parked for a person. Watch the tower and
         the shelf at the end. They don&apos;t always agree.
-      </figcaption>
+      </figcaption>}
     </figure>
   );
 }

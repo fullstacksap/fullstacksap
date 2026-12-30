@@ -113,14 +113,14 @@ export default function BreakLab({ pieces, scenario, heading, hint, success, not
             <button
               type="button"
               onClick={newMystery}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 text-[14px] hover:bg-card"
+              className="btn-quiet h-8 px-3 text-[13.5px]"
             >
               <Shuffle aria-hidden className="size-3.5" /> Mystery fault
             </button>
             <button
               type="button"
               onClick={reset}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 text-[14px] hover:bg-card"
+              className="btn-quiet h-8 px-3 text-[13.5px]"
             >
               <RotateCcw aria-hidden className="size-3.5" /> Reset
             </button>
@@ -146,10 +146,10 @@ export default function BreakLab({ pieces, scenario, heading, hint, success, not
                       className="mt-1 size-4 accent-[var(--primary)]"
                     />
                     <span className="min-w-0">
-                      <span className="block font-heading tracking-[-0.015em] text-[14.5px] font-bold">
+                      <span className="block text-[14px] font-medium">
                         {String(i + 1).padStart(2, "0")} {p.name}
                       </span>
-                      <span className="mt-0.5 block text-[13.5px] leading-snug text-muted-foreground">{p.role}</span>
+                      <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground">{p.role}</span>
                     </span>
                   </label>
                 ) : (
@@ -167,7 +167,7 @@ export default function BreakLab({ pieces, scenario, heading, hint, success, not
                           : "border-border bg-card hover:border-foreground/30"
                     }`}
                   >
-                    <span className="block font-heading tracking-[-0.015em] text-[14.5px] font-bold">
+                    <span className="block text-[14px] font-medium">
                       {String(i + 1).padStart(2, "0")} {p.name}
                     </span>
                   </button>
@@ -186,8 +186,8 @@ export default function BreakLab({ pieces, scenario, heading, hint, success, not
         <h3 id="result" className="label mb-3 text-dim">
           What happens
         </h3>
-        <div className="rounded-xl border border-border bg-card p-5">
-          <p className="text-[14.5px] leading-relaxed text-muted-foreground">{scenario}</p>
+        <div className="rounded-xl bg-surface p-5">
+          <p className="text-[14px] leading-relaxed text-muted-foreground">{scenario}</p>
 
           {!broken && (
             <p className="mt-4 flex items-center gap-2 text-[14px] text-live">
@@ -208,10 +208,10 @@ export default function BreakLab({ pieces, scenario, heading, hint, success, not
                   <X aria-hidden className="size-4 shrink-0" />{" "}
                   {broken.outcome ?? `Stops at ${String(brokenIndex + 1).padStart(2, "0")} ${broken.name}`}
                 </p>
-                <p className="mt-2 text-[14.5px] leading-relaxed">
+                <p className="mt-2 text-[14px] leading-relaxed">
                   <Text s={broken.symptom} />
                 </p>
-                <p className="mt-2 text-[13.5px] text-muted-foreground">
+                <p className="mt-2 text-[13px] text-muted-foreground">
                   <span className="text-dim">Where you see it: </span>
                   <Text s={broken.where} />
                 </p>
@@ -232,10 +232,10 @@ export default function BreakLab({ pieces, scenario, heading, hint, success, not
           {broken && mode === "mystery" && !guess && (
             <div className="mt-4">
               <p className="label mb-2 text-dim">The symptom</p>
-              <p className="text-[14.5px] leading-relaxed">
+              <p className="text-[14px] leading-relaxed">
                 <Text s={broken.symptom} />
               </p>
-              <p className="mt-2 text-[13.5px] text-muted-foreground">
+              <p className="mt-2 text-[13px] text-muted-foreground">
                 <span className="text-dim">Where you see it: </span>
                 <Text s={broken.where} />
               </p>

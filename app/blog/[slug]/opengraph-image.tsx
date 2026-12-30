@@ -13,7 +13,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const { slug } = await params;
   const p = getPost(slug);
   return ogImage({
-    wears: "blog",
+   
     eyebrow: `Blog, ${p ? formatDate(p.frontmatter.date) : ""}`,
     title: p?.frontmatter.title ?? "Blog",
     description: p?.frontmatter.description,

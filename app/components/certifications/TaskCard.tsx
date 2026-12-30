@@ -30,9 +30,9 @@ export default function TaskCard({ cert, task, scenario }: { cert: string; task:
   }, [ends]);
 
   return (
-    <article className="rounded-xl border border-border bg-card p-5">
+    <article className="rounded-xl bg-surface p-5">
       <header className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h3 className="font-heading tracking-[-0.015em] text-[18.5px] font-bold">{task.title}</h3>
+        <h3 className="text-[18.5px] font-medium">{task.title}</h3>
         <button
           type="button"
           onClick={() => {
@@ -46,12 +46,12 @@ export default function TaskCard({ cert, task, scenario }: { cert: string; task:
           {ends ? clock(left) : `Start ${task.minutes} min`}
         </button>
       </header>
-      <p className="mb-4 text-[15.5px] leading-relaxed text-prose">
+      <p className="mb-4 text-[14.5px] leading-relaxed text-prose">
         <Inline>{task.brief}</Inline>
       </p>
       {!open && (
         <>
-          <p className="mb-3 text-[14.5px] text-dim">Answer out loud, as if Mr or Ms Avatar were in front of you. Record yourself if you can bear it.</p>
+          <p className="mb-3 text-[14px] text-dim">Answer out loud, as if Mr or Ms Avatar were in front of you. Record yourself if you can bear it.</p>
           <button type="button" onClick={() => setCompare(true)} className={quietButton}>
             I&apos;ve answered. Show the points
           </button>
@@ -63,7 +63,7 @@ export default function TaskCard({ cert, task, scenario }: { cert: string; task:
           <ul className="space-y-1.5">
             {task.points.map((p, i) => (
               <li key={i}>
-                <label className="flex cursor-pointer items-start gap-3 rounded-md py-1 text-[15px] leading-relaxed text-prose">
+                <label className="flex cursor-pointer items-start gap-3 rounded-md py-1 text-[14px] leading-relaxed text-prose">
                   <input type="checkbox" checked={ticked.includes(i)} onChange={() => togglePoint(key, i)} className="mt-1 size-4 shrink-0 accent-primary" />
                   <span className={cn("min-w-0", ticked.includes(i) && "text-dim")}>
                     <Inline>{p}</Inline>

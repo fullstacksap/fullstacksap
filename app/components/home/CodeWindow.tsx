@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "next-themes";
 import { useReducedMotion } from "motion/react";
 import { Check, Copy } from "lucide-react";
@@ -46,7 +46,7 @@ function FileBadge({ file }: { file: string }) {
         ? ["JS", "#e8c547"]
         : ["CDS", "#4c9aff"];
   return (
-    <span aria-hidden className="font-sans text-[10px] font-bold tracking-wide" style={{ color }}>
+    <span aria-hidden className="font-sans text-[9px] font-semibold" style={{ color }}>
       {text}
     </span>
   );
@@ -72,6 +72,8 @@ export default function CodeWindow({ steps, label }: { steps: MorphStep[]; label
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [seen, setSeen] = useState(true);
+  const box = useRef<HTMLElement>(null);
   const { resolvedTheme } = useTheme();
   const reduced = useReducedMotion();
   const step = steps[index];
@@ -101,17 +103,26 @@ export default function CodeWindow({ steps, label }: { steps: MorphStep[]; label
 
   useEffect(() => {
     let alive = true;
-    getHighlighter().then((h) => alive && setHighlighter(h));
+    // The plain text is already there, so the colours can wait until the page has settled.
+    const id = setTimeout(() => getHighlighter().then((h) => alive && setHighlighter(h)), 300);
     return () => {
       alive = false;
+      clearTimeout(id);
     };
   }, []);
 
+  // Only while it's on the screen.
   useEffect(() => {
-    if (paused) return;
+    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting));
+    io.observe(box.current!);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (paused || !seen || reduced) return;
     const id = setTimeout(() => setIndex((i) => (i + 1) % steps.length), ms);
     return () => clearTimeout(id);
-  }, [index, paused, ms, steps.length]);
+  }, [index, paused, seen, reduced, ms, steps.length]);
 
   // Editor tabs: files opened in this run of editor steps, last three, active last.
   const openFiles: string[] = [];
@@ -140,17 +151,17 @@ export default function CodeWindow({ steps, label }: { steps: MorphStep[]; label
   }
 
   return (
-    <figure aria-label={label} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+    <figure ref={box} aria-label={label} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       <div
         onFocus={() => setPaused(true)}
         onBlur={() => setPaused(false)}
-        className="group relative overflow-hidden rounded-[22px] border border-border bg-card"
+        className="panel group"
       >
         {/* Chrome: terminal title or editor tabs */}
-        <div key={step.view} className="cw-fade flex h-9 items-center border-b border-border bg-hover pl-3">
+        <div key={step.view} className="cw-fade flex h-9 items-center border-b border-border pl-3">
           <Dots />
           {step.view === "terminal" ? (
-            <p className="flex-1 pr-14 text-center font-mono text-[12.5px] text-dim">zsh — {step.cwd}</p>
+            <p className="flex-1 pr-14 text-center font-mono text-[12px] text-dim">zsh — {step.cwd}</p>
           ) : (
             <ul className="ml-3 flex h-full min-w-0 flex-1 items-end overflow-hidden">
               {tabs.map((f) => {
@@ -159,14 +170,14 @@ export default function CodeWindow({ steps, label }: { steps: MorphStep[]; label
                   <li
                     key={f}
                     title={f}
-                    className={`flex h-full shrink-0 items-center gap-1.5 border-r border-border px-3 font-mono text-[12.5px] ${
+                    className={`flex h-full items-center gap-1.5 border-r border-border px-3 font-mono text-[12px] ${
                       active
-                        ? "relative -mb-px bg-card text-foreground before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-brand"
-                        : "hidden text-muted-foreground sm:flex"
+                        ? "relative shrink-0 bg-hover text-foreground before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-signal"
+                        : "hidden min-w-0 text-muted-foreground sm:flex"
                     }`}
                   >
                     <FileBadge file={f} />
-                    {basename(f)}
+                    <span className="truncate">{basename(f)}</span>
                   </li>
                 );
               })}
@@ -175,7 +186,7 @@ export default function CodeWindow({ steps, label }: { steps: MorphStep[]; label
         </div>
 
         {/* Code */}
-        <div className="code-morph relative h-[340px] overflow-auto px-4 py-3 font-mono text-[13.5px] leading-[1.65] [font-variant-ligatures:none]">
+        <div className="code-morph relative h-[clamp(208px,25svh,250px)] overflow-auto px-4 py-3 font-mono text-[12px] leading-[1.65] [font-variant-ligatures:none]">
           {compiled ? (
             <ShikiMagicMovePrecompiled steps={compiled} step={index} options={morph} />
           ) : (
@@ -209,13 +220,9 @@ export default function CodeWindow({ steps, label }: { steps: MorphStep[]; label
                 {i < index && <span className="absolute inset-0 bg-foreground/35" />}
                 {i === index && (
                   <span
-                    key={`${index}-${paused}`}
-                    className="absolute inset-0 origin-left bg-brand"
-                    style={
-                      paused || reduced
-                        ? undefined
-                        : { animation: `cm-progress ${ms}ms linear forwards` }
-                    }
+                    key={`${index}-${paused}-${seen}`}
+                    className={`absolute inset-0 origin-left bg-signal ${paused || !seen ? "" : "cw-progress"}`}
+                    style={{ animationDuration: `${ms}ms` }}
                   />
                 )}
               </span>
@@ -224,14 +231,14 @@ export default function CodeWindow({ steps, label }: { steps: MorphStep[]; label
         </div>
       </div>
 
-      <figcaption className="mt-3 flex items-baseline justify-between gap-4 px-1 text-[15px]" aria-live="polite">
+      <figcaption className="mt-2.5 flex items-baseline justify-between gap-4 px-1 text-[13px]" aria-live="polite">
         <span className="text-muted-foreground">
-          <span className="mr-2 font-mono text-[12.5px] text-brand">
+          <span className="mr-2 font-mono text-[12px] text-brand">
             {String(index + 1).padStart(2, "0")}/{String(steps.length).padStart(2, "0")}
           </span>
           {step.title}
         </span>
-        <span className="hidden truncate font-mono text-[12.5px] text-dim sm:block">
+        <span className="hidden truncate font-mono text-[12px] text-dim sm:block">
           {step.view === "editor" ? step.file : "terminal"}
         </span>
       </figcaption>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
@@ -10,9 +11,9 @@ import { mdxComponents } from "@/lib/mdx-components";
 import type { Deployment } from "@/lib/guides";
 import { formatDate } from "@/lib/blog";
 import { headings } from "@/lib/headings";
-import { look } from "@/lib/look";
-import PaperObject from "../../../components/PaperObject";
 import { PageHead } from "../../../components/Section";
+import TrackIcon from "../../../components/TrackIcon";
+import { trackTone } from "@/lib/tones";
 import Toc from "../../../components/Toc";
 import JsonLd from "../../../components/JsonLd";
 import MarkDone from "../../../components/progress/MarkDone";
@@ -76,7 +77,7 @@ export default async function LessonPage({
     .join(" · ");
 
   return (
-    <article className="mx-auto w-full max-w-300 px-4 pt-20 pb-10 md:px-8 xl:px-0">
+    <article data-tone={trackTone(track)} className="shell">
       <JsonLd
         data={[
           {
@@ -103,19 +104,14 @@ export default async function LessonPage({
       />
       <PageHead
         id="lesson"
-        wears={track}
+        icon={<TrackIcon slug={track} />}
         eyebrow={
           <>
-            <Link href={`/guides/${track}`}>{t.title}</Link>, lesson {l.order}
+            <Link href={`/guides/${track}`}>{t.title}</Link>, lesson {l.order} · {facts}
           </>
         }
         title={fm.title}
-        intro={
-          <>
-            {fm.summary}
-            <span className="mt-3 block text-[15px] font-semibold">{facts}</span>
-          </>
-        }
+        intro={fm.summary}
       />
       <div className="lesson-columns">
         <Toc items={headings(l.content)} />
@@ -127,16 +123,16 @@ export default async function LessonPage({
               options={{ mdxOptions: { remarkPlugins: [remarkGfm], rehypePlugins: [rehypeSlug] } }}
             />
           </div>
-          <div className="mt-12 flex flex-wrap items-center justify-between gap-5 rounded-[26px] border border-border bg-card p-5 md:p-6">
+          <div className="mt-14">
             <MarkDone track={track} lesson={lesson} />
           </div>
           {next && (
-            <Link href={`/guides/${track}/${next.slug}`} className={`tile tone-${look(track).tone} mt-4 flex-row items-center focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none`}>
-              <span className="min-w-0 flex-1 p-6">
-                <span className="block text-[15px] font-semibold">Lesson {next.order}</span>
-                <span className="mt-1 block font-heading text-[clamp(22px,3vw,32px)] leading-[1.05] font-extrabold tracking-[-0.02em]">{next.frontmatter.title}</span>
+            <Link href={`/guides/${track}/${next.slug}`} className="panel tint group mt-6 flex items-baseline justify-between gap-6 p-5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+              <span>
+                <span className="label block text-dim">Lesson {next.order}</span>
+                <span className="mt-1 block text-[19px] tracking-[-0.015em]">{next.frontmatter.title}</span>
               </span>
-              <PaperObject name={track} sizes="200px" className="w-32 shrink-0 self-end md:w-44" />
+              <ArrowRight aria-hidden className="size-4 shrink-0 self-center text-dim transition-[translate,color] duration-(--dur-fast) group-hover:translate-x-1 group-hover:text-tone" />
             </Link>
           )}
         </div>

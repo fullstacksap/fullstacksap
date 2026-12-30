@@ -14,7 +14,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default function TcodesPage() {
   return (
-    <main className="pt-20">
+    <main>
       <JsonLd
         data={[
           breadcrumbs([
@@ -27,12 +27,9 @@ export default function TcodesPage() {
       <Section
         h1
         id="tcodes"
-        wears="reference"
         eyebrow={
           <>
-            <Link href="/reference" className="text-brand hover:underline">
-              Reference
-            </Link>{" "}
+            <Link href="/reference" className="transition-colors hover:text-foreground">Reference</Link>{" "}
             · {TCODES.length} transaction codes
           </>
         }
@@ -41,16 +38,16 @@ export default function TcodesPage() {
       >
         <FilterList
           placeholder="SM37, or “job”, or “who locked”"
-          className="divide-y divide-border border-b border-border first-of-type:border-t"
+          className="border-border"
           items={TCODES.map((t) => ({
             key: tcodeSlug(t.code),
             group: t.area,
             text: `${t.code} ${t.name} ${t.what} ${t.when} ${t.now}`,
             node: (
-              <Link href={`/reference/tcodes/${tcodeSlug(t.code)}`} className="group grid gap-x-6 gap-y-0.5 py-3 hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:grid-cols-[13rem_14rem_minmax(0,1fr)]">
-                <span className="font-heading tracking-[-0.015em] text-[16.5px] font-bold break-all text-brand">{t.code}</span>
-                <span className="text-[15px] group-hover:text-brand">{t.name}</span>
-                <span className="text-[14.5px] text-muted-foreground">{t.what}</span>
+              <Link href={`/reference/tcodes/${tcodeSlug(t.code)}`} className="row gap-x-6 gap-y-0.5 px-3 py-2.5 md:grid-cols-[9rem_16rem_minmax(0,1fr)] md:px-4" data-row>
+                <span className="font-mono text-[13.5px] break-all">{t.code}</span>
+                <span className="text-[14.5px]">{t.name}</span>
+                <span className="text-[14.5px] text-pretty text-muted-foreground">{t.what}</span>
               </Link>
             ),
           }))}

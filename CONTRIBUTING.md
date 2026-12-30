@@ -167,7 +167,7 @@ touching UI. The short version:
 - Tailwind + shadcn/ui only. No MUI and no second styling system.
 - Check **dark and light** themes, at **1440px and 390px** wide, with no horizontal scroll.
 - Every page exports metadata through `pageMetadata()` in `lib/seo.ts`.
-- The site is a paper town. Each path and page has one colour and one object: see `lib/look.ts`. Tiles show the real thing, not a description of it.
+- The frame is grey, and each area of SAP has one colour that always means the same (`lib/tones.ts`). Show the working thing, not a picture of it.
 - Motion uses the tokens and patterns in the design skill's Motion section, and everything stops under `prefers-reduced-motion`.
 - The name is **fullstackSAP** (one word, "SAP" in capitals). Logo files are in `public/brand/`.
 

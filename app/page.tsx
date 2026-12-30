@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import Section from "./components/Section";
 import Faq from "./components/home/Faq";
 import Hero from "./components/home/Hero";
-import CaseFile from "./components/home/CaseFile";
-import Dots from "./components/home/Dots";
-import Toolbox from "./components/home/Toolbox";
+import Bench from "./components/home/Bench";
+import CaseList from "./components/home/CaseList";
+import TodayBoard from "./components/home/TodayBoard";
+import { quietButton } from "./components/practice/bits";
 import WhyNow from "./components/home/WhyNow";
 import RunAbap from "./components/home/RunAbap";
-import TodayBoard, { type DaySet } from "./components/home/TodayBoard";
 import JsonLd from "./components/JsonLd";
 import { EXAMPLES } from "./components/practice/examples";
 import { dayNumber, pickOfTheDay } from "@/lib/day";
 import { getCertifications } from "@/lib/certifications";
 import { getChallenges, toMeta } from "@/lib/practice";
-import { playgroundLink, TCODES, tcodeSlug } from "@/lib/reference";
+import { TCODES, playgroundLink, tcodeSlug } from "@/lib/reference";
 import { highlight } from "@/lib/highlight";
 import { getPublishedLessons } from "@/lib/guides";
 import { TRACKS } from "@/lib/tracks";
@@ -30,13 +31,13 @@ export const metadata: Metadata = pageMetadata({
 export const revalidate = 3600;
 
 /** Yesterday, today and tomorrow, because the server's day isn't everybody's day. */
-function daySets(): DaySet[] {
+function threeDays() {
   const challenges = getChallenges().map(toMeta);
   const questions = getCertifications().flatMap((c) => c.questions.map((q) => ({ ...q, cert: c.slug, code: c.code })));
-  const tcodes = TCODES.map((t) => ({ ...t, slug: tcodeSlug(t.code) }));
   return [-1, 0, 1].map((shift) => {
     const day = dayNumber() + shift;
-    return { day, challenge: pickOfTheDay(challenges, 7, day), question: pickOfTheDay(questions, 11, day), tcode: pickOfTheDay(tcodes, 5, day) };
+    const tcode = pickOfTheDay(TCODES, 5, day);
+    return { day, challenge: pickOfTheDay(challenges, 7, day), question: pickOfTheDay(questions, 11, day), tcode: { ...tcode, slug: tcodeSlug(tcode.code) } };
   });
 }
 
@@ -44,6 +45,7 @@ export default async function Home() {
   const snippets = await Promise.all(
     EXAMPLES.filter((x) => ["sql", "group", "class"].includes(x.id)).map(async (x) => ({ ...x, link: playgroundLink(x.code), html: await highlight(x.code, "abap") }))
   );
+  const days = threeDays();
   const lessons = TRACKS.reduce((n, t) => n + getPublishedLessons(t.slug).length, 0);
   return (
     <main>
@@ -63,28 +65,38 @@ export default async function Home() {
       />
       <Hero lessons={lessons} />
 
-      <Section id="run" title="This is ABAP. Press Run." intro="It runs right here, database tables included. You need no SAP system for any of it.">
+      <Section id="today" title="Five minutes a day." intro="One thing to solve, one to answer, one to know. New at midnight.">
+        <TodayBoard days={days} />
+      </Section>
+
+      <Section
+        id="run"
+        title="This is ABAP. Press Run."
+        intro="It runs right here, database tables included. You don't need an SAP system."
+        action={
+          <Link href="/practice" className={quietButton}>
+            All {getChallenges().length} challenges
+          </Link>
+        }
+      >
         <RunAbap snippets={snippets} />
       </Section>
 
       <Section
-        id="case"
-        title="One company, and everything that goes wrong there."
-        intro="HomeCrew is fictional: air-con, plumbing and cleaning across Malaysia and Singapore, big enough to run SAP. Each path fixes one of its problems, so what you learn in one shows up in the next."
+        id="paths"
+        title="Every lesson builds part of HomeCrew."
+        intro="HomeCrew is fictional: air-con, plumbing and cleaning across Malaysia and Singapore, big enough to run SAP. Each path solves one of its problems."
+        action={
+          <Link href="/guides" className={quietButton}>
+            All {TRACKS.length} paths
+          </Link>
+        }
       >
-        <CaseFile />
+        <CaseList />
       </Section>
 
-      <Section id="tools" title="The rest of the town.">
-        <Toolbox />
-      </Section>
-
-      <Section id="today" title="Five minutes a day." intro="One thing to solve, one to answer, one to know. New at midnight.">
-        <TodayBoard days={daySets()} />
-      </Section>
-
-      <Section id="dots" title="Connecting the dots in SAP." intro="S/4HANA sits in the middle. Everything you learn here connects to it in one of three ways.">
-        <Dots />
+      <Section id="bench" title="Everything here works." intro="Break it, look it up, practise it.">
+        <Bench />
       </Section>
 
       <Section id="why-now" title="Four dates behind these paths." intro="What changed, what it means for the work, and the path that covers it.">

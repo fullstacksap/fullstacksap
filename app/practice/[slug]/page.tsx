@@ -71,14 +71,12 @@ export default async function ChallengePage({ params }: Params) {
         header={
           <>
             <p className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-dim">
-              <Link href="/practice" className="text-brand hover:underline">
-                Practice
-              </Link>
+              <Link href="/practice" className="transition-colors hover:text-foreground">Practice</Link>
               <span>#{c.number}</span>
               <Level level={c.difficulty} />
               <EngineTag engine={c.engine} />
             </p>
-            <h1 className="mb-3 text-[24px] leading-tight font-bold">{c.title}</h1>
+            <h1 className="mb-3 text-[18px] leading-tight font-medium">{c.title}</h1>
           </>
         }
         problem={
@@ -95,7 +93,7 @@ export default async function ChallengePage({ params }: Params) {
             {lesson && (
               <p className="mt-6 border-t border-border pt-4 text-[14px] text-dim">
                 New to this? Read{" "}
-                <Link href={`/guides/${track}/${lesson.slug}`} className="text-brand hover:underline">
+                <Link href={`/guides/${track}/${lesson.slug}`} className="text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground">
                   {lesson.frontmatter.title}
                 </Link>{" "}
                 first.
@@ -110,7 +108,7 @@ export default async function ChallengePage({ params }: Params) {
         solution={<Md>{`\`\`\`${c.engine === "abap" ? "abap" : c.engine}\n${c.solution}\n\`\`\``}</Md>}
         why={
           <>
-            <h2 className="mb-2 font-heading tracking-[-0.015em] text-[16.5px] font-bold text-foreground">Why it matters</h2>
+            <h2 className="mb-2 text-[15px] font-medium text-foreground">Why it matters</h2>
             <Md>{c.why}</Md>
           </>
         }

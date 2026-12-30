@@ -5,5 +5,5 @@ export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
 export default function Image() {
-  return ogImage({ wears: "reference", eyebrow: "Reference", title: "Tcodes, words, syntax", description: "The things you look up in every SAP project." });
+  return ogImage({ eyebrow: "Reference", title: "Tcodes, words, syntax", description: "The things you look up in every SAP project." });
 }

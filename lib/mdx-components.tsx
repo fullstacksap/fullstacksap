@@ -4,18 +4,18 @@ import Link from "next/link";
 import CodeBlock from "@/app/components/mdx/CodeBlock";
 
 const CALLOUT = {
-  tip: { label: "Tip", tone: "tone-mint" },
-  gotcha: { label: "Gotcha", tone: "tone-coral" },
-  "real-project": { label: "From a real project", tone: "tone-sun" },
+  tip: { label: "Tip", colour: "text-live" },
+  gotcha: { label: "Gotcha", colour: "text-warn" },
+  "real-project": { label: "From a real project", colour: "text-brand" },
 } as const;
 
 /** `<Callout type="tip|gotcha|real-project">` — one per screen of text at most. */
 export function Callout({ type = "tip", children }: { type?: keyof typeof CALLOUT; children: ReactNode }) {
   const c = CALLOUT[type] ?? CALLOUT.tip;
   return (
-    <aside className={`${c.tone} my-8 rounded-[20px] bg-[color-mix(in_oklab,var(--tone)_18%,var(--card))] px-5 pt-5 pb-5 md:px-6`}>
-      <p className="mb-2 inline-block rounded-lg bg-tone px-2.5 py-1 text-[14px] leading-none font-semibold text-on-tone">{c.label}</p>
-      <div className="callout-body text-[16px] leading-relaxed">{children}</div>
+    <aside className="surface my-8 px-5 py-5 md:px-6">
+      <p className={`mb-1.5 text-[13px] font-medium ${c.colour}`}>{c.label}</p>
+      <div className="callout-body text-[15px] leading-relaxed">{children}</div>
     </aside>
   );
 }
@@ -26,7 +26,7 @@ export function Tcode({ children, title }: { children: ReactNode; title?: string
     <kbd
       title={title}
       aria-label={title ? `transaction ${String(children)}, ${title}` : undefined}
-      className="rounded-md border border-b-2 border-border bg-card px-1.5 py-0.5 font-mono text-[0.85em] font-semibold text-brand"
+      className="rounded-[5px] bg-(--code-bg) px-[0.35em] py-[0.1em] font-mono text-[0.875em] text-foreground"
     >
       {children}
     </kbd>

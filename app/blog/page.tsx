@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Glide from "../components/Glide";
 import Section from "../components/Section";
 import { pageMetadata } from "@/lib/seo";
 import { formatDate, getAllPosts } from "@/lib/blog";
@@ -18,7 +19,7 @@ export default function BlogPage() {
   const years = [...new Set(posts.map((p) => p.frontmatter.date.slice(0, 4)))];
 
   return (
-    <main className="pt-20">
+    <main>
       <Section
         h1
         id="blog"
@@ -36,32 +37,25 @@ export default function BlogPage() {
         }
       >
         {years.map((year) => (
-          <section key={year} aria-labelledby={`y${year}`} className="mb-12">
-            <h2 id={`y${year}`} className="mb-4 text-[30px] font-extrabold">
+          <section key={year} aria-labelledby={`y${year}`} className="mb-14 grid gap-x-6 md:grid-cols-[5rem_minmax(0,1fr)]">
+            <h2 id={`y${year}`} className="py-4 font-mono text-[13px] font-normal text-dim">
               {year}
             </h2>
-            <ul className="grid gap-3">
-              {posts
-                .filter((p) => p.frontmatter.date.startsWith(year))
-                .map((p) => (
-                  <li key={p.slug}>
-                    <Link
-                      href={`/blog/${p.slug}`}
-                      className="group grid gap-1 rounded-[22px] border border-border bg-card p-5 transition-colors hover:border-brand md:grid-cols-[8rem_minmax(0,1fr)] md:gap-6 md:p-6 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                    >
-                      <span className="pt-1 text-[14px] text-dim">{formatDate(p.frontmatter.date)}</span>
-                      <span className="min-w-0">
-                        <span className="block font-heading tracking-[-0.015em] text-[23px] leading-[1.15] font-bold group-hover:text-brand">
-                          {p.frontmatter.title}
-                        </span>
-                        <span className="mt-1.5 block text-[15px] leading-relaxed text-muted-foreground">
-                          {p.frontmatter.description}
-                        </span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-            </ul>
+            <Glide className="panel p-1.5">
+              <ul>
+                {posts
+                  .filter((p) => p.frontmatter.date.startsWith(year))
+                  .map((p) => (
+                    <li key={p.slug} className="border-b border-border last:border-0">
+                      <Link data-row href={`/blog/${p.slug}`} className="row grid-cols-[minmax(0,1fr)_auto] gap-x-8 gap-y-1 px-3 py-4 md:px-4">
+                        <span className="text-[15px] font-medium">{p.frontmatter.title}</span>
+                        <span className="text-[13px] text-dim">{formatDate(p.frontmatter.date).replace(/ \d{4}$/, "")}</span>
+                        <span className="max-w-2xl text-[14.5px] leading-normal text-pretty text-muted-foreground max-md:col-span-2">{p.frontmatter.description}</span>
+                      </Link>
+                    </li>
+                  ))}
+              </ul>
+            </Glide>
           </section>
         ))}
       </Section>

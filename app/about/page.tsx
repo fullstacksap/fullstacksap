@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
-import PaperObject from "../components/PaperObject";
-import { FaGithub } from "react-icons/fa6";
+import Section from "../components/Section";
+import { quietButton } from "../components/practice/bits";
 import { getLessons } from "@/lib/guides";
 import { TRACKS } from "@/lib/tracks";
 import { CONTACT, REPO } from "@/lib/site";
-import { SapMark } from "../components/home/SapMark";
 
 export const metadata: Metadata = pageMetadata({
   title: "About",
@@ -16,179 +15,122 @@ export const metadata: Metadata = pageMetadata({
 });
 
 
-/* Layout follows The Odin Project's About page: intro, four "what to expect"
-   blocks, an overview strip, origin + open source cards, then contact. */
+/* Same parts as The Odin Project's About page: intro, what to expect, overview, origin, open source, contact. */
 
 const EXPECT = [
   {
-    art: "guides",
     title: "A full roadmap into SAP",
     text: "A free, ordered curriculum that starts at what SAP is and builds up to ABAP, CAP, Fiori, integration and SAP Business AI. Wherever you start, you know what to learn next.",
   },
   {
-    art: "practice",
     title: "Learn by doing",
     text: "Hands-on steps run on your own laptop or on SAP's free trials, never on a company system. Every step names the free tool it uses.",
   },
   {
-    art: "cap",
     title: "Built from real projects",
     text: "Examples and gotchas come from real SAP project work, with no client names and no internal code. Each lesson says when it was last checked.",
   },
   {
-    art: "open-source",
     title: "Open source and community driven",
     text: "Every lesson lives on GitHub. Fixing a mistake or writing a lesson helps the next person, and sharpens your own SAP and Git skills.",
   },
 ];
 
-const h2 = "text-[clamp(30px,3.6vw,46px)] leading-[1.03] font-extrabold";
-const card = "rounded-xl border border-border bg-card p-8 shadow-sm md:p-10";
-const prose = "space-y-5 text-[16.5px] leading-[1.75] text-muted-foreground";
-const link = "font-medium text-foreground underline underline-offset-4 hover:text-brand";
-const button =
-  "inline-flex h-11 items-center justify-center gap-2 rounded-lg px-5 text-[15px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+const link = "text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground";
+const prose = "max-w-xl space-y-4 text-[15px] leading-relaxed text-pretty text-muted-foreground";
 
 export default function AboutPage() {
   const planned = TRACKS.reduce((n, t) => n + getLessons(t.slug).length, 0);
   const stats = [
-    { value: String(TRACKS.length), label: "Learning paths" },
-    { value: String(planned), label: "Lessons planned" },
-    { value: "2026", label: "Founded" },
+    { value: String(TRACKS.length), label: "learning paths" },
+    { value: String(planned), label: "lessons planned" },
+    { value: "2026", label: "founded" },
   ];
 
   return (
-    <main className="pt-28 md:pt-36">
-      {/* ── Intro ── */}
-      <section className="px-5 text-center md:px-8">
-        <h1 className="text-[clamp(42px,6.4vw,84px)] leading-[0.95] font-extrabold">About fullstackSAP</h1>
-        <p className="mx-auto mt-6 max-w-3xl text-[18px] leading-[1.75] text-muted-foreground">
-          fullstackSAP is the resource we wish we&apos;d had when we started learning SAP. It&apos;s for people
-          teaching themselves who still want a high-quality path, without an expensive course or access to a company
-          system.
-        </p>
-      </section>
-
-      {/* ── What you can expect ── */}
-      <section className="px-5 pt-24 md:px-8">
-        <h2 className={`${h2} text-center`}>What you can expect at fullstackSAP</h2>
-        <ul className="mx-auto mt-14 grid max-w-5xl gap-x-16 gap-y-16 md:grid-cols-2">
-          {EXPECT.map(({ art, title, text }) => (
-            <li key={title} className="text-center">
-              <PaperObject name={art} sizes="260px" className="mx-auto mb-4 w-56" />
-              <h3 className="mb-3 text-[24px] leading-tight font-bold">{title}</h3>
-              <p className="mx-auto max-w-md text-[16px] leading-[1.7] text-muted-foreground">{text}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* ── Overview ── */}
-      <section className="px-5 pt-24 md:px-8">
-        <h2 className={`${h2} text-center`}>Overview of fullstackSAP</h2>
-        <dl className="mx-auto mt-10 grid max-w-4xl gap-10 text-center sm:grid-cols-3">
+    <main>
+      <Section
+        h1
+        id="about"
+        title="About fullstackSAP"
+        intro="The resource we wish we'd had when we started learning SAP. It's for people teaching themselves who still want a high-quality path, without an expensive course or access to a company system."
+      >
+        <dl className="flex flex-wrap gap-x-16 gap-y-6">
           {stats.map((s) => (
-            <div key={s.label}>
-              <dd className="font-heading text-[clamp(44px,6vw,76px)] leading-none font-extrabold tracking-[-0.035em] text-brand">{s.value}</dd>
-              <dt className="mt-1 text-[16px] text-muted-foreground">{s.label}</dt>
+            <div key={s.label} className="flex flex-col-reverse">
+              <dt className="text-[14px] text-muted-foreground">{s.label}</dt>
+              <dd className="font-mono text-[30px] leading-tight tracking-[-0.045em]">{s.value}</dd>
             </div>
           ))}
         </dl>
-      </section>
+      </Section>
 
-      {/* ── Origin + open source ── */}
-      <section className="mt-24 bg-secondary/60 px-5 py-20 md:px-8">
-        <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-          <div className={card}>
-            <h2 className={`${h2} mb-6`}>Origin of fullstackSAP</h2>
-            <div className={prose}>
-              <p>
-                fullstackSAP is a free, open-source SAP development curriculum you can take entirely online. It
-                exists because the material for learning SAP is spread across product docs, forum threads, paid
-                courses and colleagues who are too busy to explain.
-              </p>
-              <p>
-                <Link href="/team" className={link}>
-                  Ariff Azman
-                </Link>{" "}
-                founded fullstackSAP in 2026. It&apos;s built in the open so it can grow beyond one person, with a
-                hands-on approach and lessons that are checked and dated, so the content stays current.
-              </p>
-            </div>
-          </div>
+      <Section id="expect" title="What you can expect.">
+        <ul className="grid gap-x-20 gap-y-10 md:grid-cols-2">
+          {EXPECT.map(({ title, text }) => (
+            <li key={title} className="border-t border-border pt-5">
+              <h3 className="text-[15px]">{title}</h3>
+              <p className="mt-1.5 max-w-md text-[15px] leading-relaxed text-pretty text-muted-foreground">{text}</p>
+            </li>
+          ))}
+        </ul>
+      </Section>
 
-          <div className={card}>
-            <h2 className={`${h2} mb-6 flex items-center gap-3`}>
-              <FaGithub aria-hidden className="size-8" />
-              Open source
-            </h2>
-            <div className={prose}>
-              <p>
-                This website and every lesson are completely open source. Anyone can fix a bug, correct a tcode, add
-                a free resource, or write a new lesson.
-              </p>
-              <p>
-                fullstackSAP gets better with every contribution. If you want to help, find out{" "}
-                <a href={REPO.contributing} target="_blank" rel="noopener noreferrer" className={link}>
-                  how to contribute
-                </a>
-                .
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Contact ── */}
-      <section className="px-5 py-24 md:px-8">
-        <div className="mx-auto grid max-w-5xl items-center gap-14 md:grid-cols-2">
-          <div aria-hidden className="mx-auto w-full max-w-sm">
-            <SapMark lit />
-          </div>
-          <div className="text-center">
-            <h2 className={h2}>Want to contact us?</h2>
-            <p className="mx-auto mt-4 max-w-md text-[17px] leading-[1.7] text-muted-foreground">
-              Ask questions and share ideas with the community on{" "}
-              <a href={REPO.discussions} target="_blank" rel="noopener noreferrer" className={link}>
-                GitHub
-              </a>
-              , or{" "}
-              <a href={`mailto:${CONTACT.email}`} className={link}>
-                send us an email
-              </a>
-              .
-            </p>
-            <a
-              href={REPO.newIssue}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`${button} mt-8 border border-border bg-card text-foreground hover:border-foreground/40`}
-            >
-              <FaGithub aria-hidden className="size-4" />
-              Open an issue
-            </a>
-          </div>
-        </div>
-
-        <div className="mt-24 text-center">
-          <p className="mx-auto max-w-2xl text-[18px] leading-[1.7] text-muted-foreground">
-            If you want to give back to the community, you can contribute to the lessons or support the project.
+      <Section id="origin" title="Origin.">
+        <div className={prose}>
+          <p>
+            fullstackSAP is a free, open-source SAP development curriculum you can take entirely online. It exists
+            because the material for learning SAP is spread across product docs, forum threads, paid courses and
+            colleagues who are too busy to explain.
           </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-4">
-            <a
-              href={REPO.contributing}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`${button} bg-primary text-primary-foreground hover:opacity-90`}
-            >
-              Contribute
-            </a>
-            <Link href="/support" className={`${button} bg-primary text-primary-foreground hover:opacity-90`}>
-              Support us
-            </Link>
-          </div>
+          <p>
+            <Link href="/team" className={link}>
+              Ariff Azman
+            </Link>{" "}
+            founded fullstackSAP in 2026. It&apos;s built in the open so it can grow beyond one person, with a hands-on
+            approach and lessons that are checked and dated, so the content stays current.
+          </p>
         </div>
-      </section>
+      </Section>
+
+      <Section id="open-source" title="Open source.">
+        <div className={prose}>
+          <p>
+            This website and every lesson are completely open source. Anyone can fix a bug, correct a tcode, add a free
+            resource, or write a new lesson. If you want to help, find out{" "}
+            <a href={REPO.contributing} target="_blank" rel="noopener noreferrer" className={link}>
+              how to contribute
+            </a>
+            .
+          </p>
+        </div>
+      </Section>
+
+      <Section id="contact" title="Contact.">
+        <div className={prose}>
+          <p>
+            Ask questions and share ideas with the community on{" "}
+            <a href={REPO.discussions} target="_blank" rel="noopener noreferrer" className={link}>
+              GitHub
+            </a>
+            , or{" "}
+            <a href={`mailto:${CONTACT.email}`} className={link}>
+              send us an email
+            </a>
+            .
+          </p>
+          <a href={REPO.newIssue} target="_blank" rel="noopener noreferrer" className={quietButton}>
+            Open an issue
+          </a>
+          <p>
+            You can also{" "}
+            <Link href="/support" className={link}>
+              support the project
+            </Link>
+            .
+          </p>
+        </div>
+      </Section>
     </main>
   );
 }

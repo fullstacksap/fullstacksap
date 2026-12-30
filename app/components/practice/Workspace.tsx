@@ -85,7 +85,7 @@ export default function Workspace({ slug, spec, starter, file, header, problem, 
           <div {...panel("hints")}>
             <ol className="space-y-3">
               {hints.slice(0, shown).map((h, i) => (
-                <li key={i} className="rounded-lg border border-border bg-card px-4 py-3">
+                <li key={i} className="rounded-lg bg-surface px-4 py-3">
                   {h}
                 </li>
               ))}
@@ -118,11 +118,11 @@ export default function Workspace({ slug, spec, starter, file, header, problem, 
         </div>
       </div>
 
-      <div className="flex min-h-0 min-w-0 flex-col border-t border-border bg-card lg:border-t-0">
+      <div className="flex min-h-0 min-w-0 flex-col border-t border-border bg-surface lg:border-t-0">
         {mounted ? (
           <Answer key={slug} slug={slug} spec={spec} starter={starter} file={file} solved={solved} why={why} next={next} />
         ) : (
-          <pre className="min-h-[420px] overflow-auto p-4 font-mono text-[13.5px] leading-[1.65] text-prose">{starter}</pre>
+          <pre className="min-h-[420px] overflow-auto p-4 font-mono text-[13px] leading-[1.65] text-prose">{starter}</pre>
         )}
       </div>
     </div>
@@ -231,14 +231,14 @@ function Answer({ slug, spec, starter, file, solved, why, next }: Pick<Props, "s
           </p>
         )}
         {outcome?.error && (
-          <p className="mb-4 flex gap-2 font-mono text-[13.5px] leading-relaxed whitespace-pre-wrap text-destructive">
+          <p className="mb-4 flex gap-2 font-mono text-[13px] leading-relaxed whitespace-pre-wrap text-destructive">
             <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
             <span className="min-w-0 break-words">{outcome.error}</span>
           </p>
         )}
         {outcome && outcome.tests.length > 0 && (
           <>
-            <p className={cn("mb-3 font-heading tracking-[-0.015em] text-[15.5px] font-bold", all ? "text-live" : "text-foreground")}>
+            <p className={cn("mb-3 text-[14.5px] font-medium", all ? "text-live" : "text-foreground")}>
               {all ? `All ${passed} tests pass.` : `${passed} of ${outcome.tests.length} tests pass.`}
             </p>
             <ul className="space-y-2">
@@ -247,7 +247,7 @@ function Answer({ slug, spec, starter, file, solved, why, next }: Pick<Props, "s
                   <p className="flex items-center gap-2 font-mono text-[13px]">
                     {t.ok ? <Check aria-label="passed" className="size-4 text-live" /> : <X aria-label="failed" className="size-4 text-destructive" />}
                     <span className="min-w-0 truncate">{t.name}</span>
-                    <span className="ml-auto shrink-0 text-[13.5px] text-dim">{t.ms < 1 ? "<1" : Math.round(t.ms)} ms</span>
+                    <span className="ml-auto shrink-0 text-[13px] text-dim">{t.ms < 1 ? "<1" : Math.round(t.ms)} ms</span>
                   </p>
                   {!t.ok && (
                     <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 font-mono text-[12.5px]">
@@ -280,7 +280,7 @@ function Answer({ slug, spec, starter, file, solved, why, next }: Pick<Props, "s
         {!isAbap && outcome?.output && (
           <div className="mt-5">
             <p className="label mb-2 text-dim">What your answer returned</p>
-            <pre className="max-h-80 overflow-auto rounded-lg border border-border bg-background p-3 font-mono text-[13.5px] leading-relaxed text-prose">{outcome.output}</pre>
+            <pre className="max-h-80 overflow-auto rounded-lg border border-border bg-background p-3 font-mono text-[13px] leading-relaxed text-prose">{outcome.output}</pre>
           </div>
         )}
       </div>

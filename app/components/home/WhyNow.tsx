@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { cn } from "@/lib/utils";
+import { trackTone } from "@/lib/tones";
 import { isTrackOpen } from "@/lib/guides";
 import { getTrack } from "@/lib/tracks";
 
@@ -44,28 +46,23 @@ const EVENTS: { date: string; what: string; meaning: string; paths: string[]; so
   },
 ];
 
-const TONES = ["tone-lilac", "tone-mint", "tone-coral", "tone-sun"];
-
-/** Four pages torn off a calendar. */
 export default function WhyNow() {
   return (
-    <ol className="grid gap-4 md:grid-cols-2">
+    <ol className="panel grid lg:grid-cols-2">
       {EVENTS.map((e, i) => (
-        <li key={e.what} className={`calendar ${TONES[i]}`}>
-          <p className="calendar-date">{e.date}</p>
-          <div className="flex flex-1 flex-col p-6 md:p-7">
-            <h3 className="text-[23px] leading-[1.15] font-bold">{e.what}</h3>
-            <p className="mt-3 text-[16px] leading-relaxed text-muted-foreground">{e.meaning}</p>
-            <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-6 text-[15px]">
-              {e.paths.filter(isTrackOpen).map((p) => (
-                <Link key={p} href={`/guides/${p}`} className="font-semibold text-brand hover:underline">
-                  {getTrack(p)?.title}
-                </Link>
-              ))}
-              <a href={e.source.href} target="_blank" rel="noopener noreferrer" className="ml-auto text-[14px] text-dim hover:text-foreground">
-                Source: {e.source.label} ↗
-              </a>
-            </div>
+        <li key={e.what} data-tone={trackTone(e.paths[0])} className={cn("flex flex-col border-border p-5 md:p-6", i > 0 && "border-t", i === 1 && "lg:border-t-0", i % 2 === 1 && "lg:border-l")}>
+          <p className="font-mono text-[15px] font-medium tracking-[-0.02em] text-tone tabular-nums">{e.date}</p>
+          <h3 className="mt-3 text-[16px] leading-snug text-pretty">{e.what}</h3>
+          <p className="mt-2 mb-6 text-[15px] leading-relaxed text-pretty text-muted-foreground">{e.meaning}</p>
+          <div className="mt-auto flex flex-wrap items-center gap-2">
+            {e.paths.filter(isTrackOpen).map((p) => (
+              <Link key={p} href={`/guides/${p}`} data-tone={trackTone(p)} className="chip transition-colors hover:bg-tone/22 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:h-9">
+                {getTrack(p)?.title}
+              </Link>
+            ))}
+            <a href={e.source.href} target="_blank" rel="noopener noreferrer" className="ml-auto text-[13px] whitespace-nowrap text-dim transition-colors hover:text-foreground">
+              {e.source.label} ↗
+            </a>
           </div>
         </li>
       ))}

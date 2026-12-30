@@ -42,9 +42,9 @@ export default function Quiz({ cert, questions, pass, titles }: { cert: string; 
   if (run) return <Round key={run.items.map((q) => q.id).join()} cert={cert} run={run} pass={pass} titles={titles} onClose={() => setRun(null)} />;
 
   return (
-    <div className="rounded-xl border border-border bg-card p-5">
-      <p className="mb-1 font-heading tracking-[-0.015em] text-[16.5px] font-bold">{questions.length} questions</p>
-      <p className="mb-5 text-[14.5px] text-muted-foreground">
+    <div className="rounded-xl bg-surface p-5">
+      <p className="mb-1 text-[15px] font-medium">{questions.length} questions</p>
+      <p className="mb-5 text-[14px] text-muted-foreground">
         {mounted && right + wrong.length > 0
           ? `Last time you got ${right} right and ${wrong.length} wrong.${state.best[cert] ? ` Best timed round: ${state.best[cert]}%.` : ""}`
           : "With an explanation for each answer. Your results stay in this browser."}
@@ -104,16 +104,16 @@ function Round({ cert, run, pass, titles, onClose }: { cert: string; run: Run; p
   if (done) {
     const missed = run.items.map((x, i) => ({ q: x, pick: picks[i] })).filter(({ q: x, pick: p }) => p === undefined || !x.options[p].right);
     return (
-      <div className="rounded-xl border border-border bg-card p-5" aria-live="polite">
-        <p className={cn("mb-1 font-heading tracking-[-0.015em] text-[28px] font-bold", percent >= pass ? "text-live" : "text-foreground")}>{percent}%</p>
-        <p className="mb-5 text-[15px] text-muted-foreground">
+      <div className="rounded-xl bg-surface p-5" aria-live="polite">
+        <p className={cn("mb-1 text-[20px] font-medium", percent >= pass ? "text-live" : "text-foreground")}>{percent}%</p>
+        <p className="mb-5 text-[14px] text-muted-foreground">
           {score} of {run.items.length} right{timeUp && !finished ? ", and the time is up" : ""}.{" "}
           {exam && (percent >= pass ? `The real exam wants ${pass}%.` : `The real exam wants ${pass}%, in a different format. Go through these again.`)}
         </p>
         {missed.length > 0 && (
           <ul className="mb-6 space-y-4 border-t border-border pt-5">
             {missed.map(({ q: x, pick: p }) => (
-              <li key={x.id} className="text-[15px] leading-relaxed">
+              <li key={x.id} className="text-[14px] leading-relaxed">
                 <p className="mb-1 font-medium">
                   <Inline>{x.question}</Inline>
                 </p>
@@ -139,7 +139,7 @@ function Round({ cert, run, pass, titles, onClose }: { cert: string; run: Run; p
 
   const last = at === run.items.length - 1;
   return (
-    <div className="rounded-xl border border-border bg-card">
+    <div className="rounded-xl bg-surface">
       <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-3 text-[14px] text-dim">
         <span>
           {at + 1} of {run.items.length} · {q.topic}
@@ -159,7 +159,7 @@ function Round({ cert, run, pass, titles, onClose }: { cert: string; run: Run; p
         <div className="h-full bg-primary transition-[width]" style={{ width: `${((at + (pick !== undefined ? 1 : 0)) / run.items.length) * 100}%` }} />
       </div>
       <div className="p-5">
-        <p className="mb-5 text-[17px] leading-relaxed font-medium">
+        <p className="mb-5 text-[15.5px] leading-relaxed font-medium">
           <Inline>{q.question}</Inline>
         </p>
         <ul className="space-y-2.5">
@@ -173,7 +173,7 @@ function Round({ cert, run, pass, titles, onClose }: { cert: string; run: Run; p
                   aria-pressed={pick === i}
                   disabled={show}
                   className={cn(
-                    "flex w-full items-start gap-3 rounded-lg border border-border px-4 py-3 text-left text-[15px] leading-relaxed transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                    "flex w-full items-start gap-3 rounded-lg border border-border px-4 py-3 text-left text-[14px] leading-relaxed transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                     !show && "hover:border-foreground/30",
                     exam && pick === i && "border-foreground",
                     show && o.right && "border-live-border text-live",
@@ -211,12 +211,12 @@ function Round({ cert, run, pass, titles, onClose }: { cert: string; run: Run; p
 
 function Why({ q, titles, className }: { q: Question; titles: Record<string, string>; className?: string }) {
   return (
-    <p className={cn("text-[14.5px] leading-relaxed text-prose", className)}>
+    <p className={cn("text-[14px] leading-relaxed text-prose", className)}>
       <Inline>{q.why}</Inline>
       {q.lesson && titles[q.lesson] && (
         <>
           {" "}
-          <Link href={`/guides/${q.lesson}`} className="text-brand hover:underline">
+          <Link href={`/guides/${q.lesson}`} className="text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground">
             Lesson: {titles[q.lesson]}
           </Link>
         </>
