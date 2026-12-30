@@ -58,6 +58,9 @@ export const TOOLS: Record<ToolId, Tool> = {
     in: { "on-premise": { text: "Your own apps can call AI on BTP. Joule comes on-premise only for companies that are moving to the cloud." } },
   },
 };
+/** The key on the BTP box. It isn't a tool, it's how a caller gets in. */
+export const OAUTH: Tool = { name: "OAuth", text: "How a caller proves who it is on BTP: with a token that runs out, instead of a password on every call.", href: "/guides/integration-suite/oauth", tone: "blue", icon: "" };
+
 export const TOOL_IDS = Object.keys(TOOLS) as ToolId[];
 
 /** `erp`: the words in the ERP's box. `gate`: how the ERP and BTP reach each other. */

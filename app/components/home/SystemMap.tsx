@@ -3,12 +3,16 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import NextLink from "next/link";
-import { Monitor, SlidersHorizontal, Sparkles } from "lucide-react";
+import { KeyRound, Monitor, SlidersHorizontal, Sparkles } from "lucide-react";
 import { useEdition } from "@/lib/edition-store";
 import { EDITIONS, type Edition } from "@/lib/editions";
 import { cn } from "@/lib/utils";
 import Choice from "../Choice";
-import { MAPS, NARROW, TOOLS, TOOL_IDS, WIDE, route, type Layout, type Tool, type ToolId } from "./system-map";
+import { MAPS, NARROW, OAUTH, TOOLS, TOOL_IDS, WIDE, route, type Layout, type Tool, type ToolId } from "./system-map";
+
+/** What you can point at: a tool, or the key on the BTP box. */
+type Spot = ToolId | "oauth";
+const ON_BTP: ToolId[] = ["cpi", "cap", "ai"];
 
 const OPTIONS = EDITIONS.map((e) => [e.id, e.name] as const);
 /** What a first-time visitor sees (chosen by Ariff). */
@@ -22,7 +26,7 @@ const DEFAULT: Edition = "private-cloud";
 export default function SystemMap({ on }: { on: boolean }) {
   const [chosen, setEdition] = useEdition();
   const edition = chosen ?? DEFAULT;
-  const [at, setAt] = useState<ToolId | null>(null);
+  const [at, setAt] = useState<Spot | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const [seen, setSeen] = useState(false);
 
@@ -33,7 +37,7 @@ export default function SystemMap({ on }: { on: boolean }) {
     return () => io.disconnect();
   }, []);
 
-  const tool = at && { ...TOOLS[at], ...TOOLS[at].in?.[edition] };
+  const tool = at === "oauth" ? OAUTH : at && { ...TOOLS[at], ...TOOLS[at].in?.[edition] };
   return (
     <div ref={box} className="system-map" data-on={on || undefined} data-at={at ?? undefined} data-paused={!seen || undefined} onPointerLeave={() => setAt(null)}>
       <Choice label="Which S/4HANA" options={OPTIONS} value={edition} onChange={(v) => (setAt(null), setEdition(v))} />
@@ -76,9 +80,9 @@ function ToolIcon({ icon }: { icon: Tool["icon"] }) {
 }
 
 /** Tools whose line has its word on another tool's line. */
-const SHARED: Partial<Record<ToolId, ToolId>> = { gui: "fiori", abap: "rap", keyuser: "rap" };
+const SHARED: Partial<Record<Spot, ToolId>> = { gui: "fiori", abap: "rap", keyuser: "rap" };
 
-type DrawingProps = { layout: Layout; edition: Edition; at: ToolId | null; onAt: (t: ToolId | null) => void; className?: string };
+type DrawingProps = { layout: Layout; edition: Edition; at: Spot | null; onAt: (s: Spot | null) => void; className?: string };
 
 function Drawing({ layout, edition, at, onAt, className }: DrawingProps) {
   const [w, h] = layout.size;
@@ -86,7 +90,7 @@ function Drawing({ layout, edition, at, onAt, className }: DrawingProps) {
   const place = ([x, y]: [number, number]): CSSProperties => ({ left: `${(x / w) * 100}%`, top: `${(y / h) * 100}%` });
   const fill = ([x, y, bw, bh]: [number, number, number, number]): CSSProperties => ({ ...place([x, y]), width: `${(bw / w) * 100}%`, height: `${(bh / h) * 100}%` });
   const lines = TOOL_IDS.flatMap((id) => (tools[id]?.line ? [{ id, tone: TOOLS[id].tone, line: tools[id].line }] : []));
-  const mine = (id: ToolId) => at === id || at === "erp" || undefined;
+  const mine = (id: ToolId) => at === id || at === "erp" || (at === "oauth" && ON_BTP.includes(id)) || undefined;
 
   return (
     <div className={cn("relative w-full", className)} style={{ aspectRatio: `${w} / ${h}` }}>
@@ -95,6 +99,10 @@ function Drawing({ layout, edition, at, onAt, className }: DrawingProps) {
       </div>
       <div className="system-zone" style={fill(layout.btp)}>
         <span className="absolute top-1.5 left-3">SAP BTP</span>
+        <NextLink href={OAUTH.href} aria-label={`OAuth. ${OAUTH.text}`} onPointerEnter={(e) => e.pointerType === "mouse" && onAt("oauth")} onFocus={() => onAt("oauth")} onBlur={() => onAt(null)} className="system-key">
+          <KeyRound aria-hidden className="size-3.5" />
+          OAuth
+        </NextLink>
       </div>
       <div className="system-zone" style={fill(layout.erp)}>
         <span key={edition} className="system-in absolute bottom-2 left-3">
@@ -120,7 +128,7 @@ function Drawing({ layout, edition, at, onAt, className }: DrawingProps) {
             </span>
           ),
       )}
-      <span key={MAPS[edition].gate} aria-hidden data-mine={(at && ["erp", "cpi", "cap", "ai"].includes(at)) || undefined} data-gate className="system-label" style={{ ...place(layout.gate), "--i": 0 } as CSSProperties}>
+      <span key={MAPS[edition].gate} aria-hidden data-mine={(at && ["erp", "oauth", ...ON_BTP].includes(at)) || undefined} data-gate className="system-label" style={{ ...place(layout.gate), "--i": 0 } as CSSProperties}>
         {MAPS[edition].gate}
       </span>
 

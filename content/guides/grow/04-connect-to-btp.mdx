@@ -149,7 +149,7 @@ Run `node book.mjs` again. **Expected:** still `403`. There's an arrangement now
 
 So, in the order you should look:
 
-- **401:** the user or the password.
+- **401:** the user or the password. With [OAuth](/guides/integration-suite/oauth), it can also be a token that has run out.
 - **403:** no arrangement, or one with the wrong scenario.
 - **400:** you're in. Now read the message, it's about the order.
 
