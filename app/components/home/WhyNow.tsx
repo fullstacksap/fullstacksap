@@ -44,29 +44,27 @@ const EVENTS: { date: string; what: string; meaning: string; paths: string[]; so
   },
 ];
 
-const TONES = ["tone-lilac", "tone-mint", "tone-coral", "tone-sun"];
-
-/** Four pages torn off a calendar. */
 export default function WhyNow() {
   return (
-    <ol className="grid gap-4 md:grid-cols-2">
-      {EVENTS.map((e, i) => (
-        <li key={e.what} className={`calendar ${TONES[i]}`}>
-          <p className="calendar-date">{e.date}</p>
-          <div className="flex flex-1 flex-col p-6 md:p-7">
-            <h3 className="text-[23px] leading-[1.15] font-bold">{e.what}</h3>
-            <p className="mt-3 text-[16px] leading-relaxed text-muted-foreground">{e.meaning}</p>
-            <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-6 text-[15px]">
-              {e.paths.filter(isTrackOpen).map((p) => (
-                <Link key={p} href={`/guides/${p}`} className="font-semibold text-brand hover:underline">
+    <ol className="border-t border-border">
+      {EVENTS.map((e) => (
+        <li key={e.what} className="grid gap-x-6 gap-y-2 border-b border-border py-6 md:grid-cols-[8rem_minmax(0,1fr)_14rem]">
+          <p className="font-mono text-[13px] leading-[1.7] text-dim tabular-nums">{e.date}</p>
+          <div className="max-w-2xl text-[15px] leading-relaxed text-pretty text-muted-foreground">
+            <h3 className="inline text-foreground">{e.what}</h3> {e.meaning}{" "}
+            <a href={e.source.href} target="_blank" rel="noopener noreferrer" className="whitespace-nowrap text-dim transition-colors hover:text-foreground">
+              {e.source.label} ↗
+            </a>
+          </div>
+          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[14px] md:flex-col md:items-end md:pt-0.5">
+            {e.paths.filter(isTrackOpen).map((p) => (
+              <li key={p}>
+                <Link href={`/guides/${p}`} className="text-foreground underline decoration-foreground/25 underline-offset-4 transition-colors hover:decoration-foreground">
                   {getTrack(p)?.title}
                 </Link>
-              ))}
-              <a href={e.source.href} target="_blank" rel="noopener noreferrer" className="ml-auto text-[14px] text-dim hover:text-foreground">
-                Source: {e.source.label} ↗
-              </a>
-            </div>
-          </div>
+              </li>
+            ))}
+          </ul>
         </li>
       ))}
     </ol>

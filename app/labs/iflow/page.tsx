@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Section from "../../components/Section";
+import { quietButton } from "../../components/practice/bits";
 import IflowLab from "../../components/labs/IflowLab";
 import { LINE } from "../../components/labs/iflowLine.mjs";
 import type { Line } from "../../components/labs/IflowLine";
@@ -13,15 +14,14 @@ export const metadata: Metadata = pageMetadata({
   path: "/labs/iflow",
 });
 
-const link = "text-brand underline-offset-4 hover:underline";
+const link = "text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground";
 
 export default function IflowLabPage() {
   return (
-    <main className="pt-20">
+    <main>
       <Section
         h1
         id="lab"
-        wears="labs"
         eyebrow="Goes with Integration Suite"
         title="Break an iFlow."
         intro={
@@ -32,7 +32,7 @@ export default function IflowLabPage() {
           </>
         }
         action={
-          <Link href="/labs">
+          <Link href="/labs" className={quietButton}>
             All labs
           </Link>
         }

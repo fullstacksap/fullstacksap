@@ -1,9 +1,9 @@
-"""Takes a picture of each lab machine for its tile: public/town/lab-<slug>.webp. Needs the site running: python3 scripts/sprites/labs.py http://localhost:3000"""
+"""Takes a picture of each lab machine for its tile: public/labs/<slug>.webp. Needs the site running: python3 scripts/pictures/labs.py http://localhost:3000"""
 import io, os, sys
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
-OUT = os.path.join(os.path.dirname(__file__), "../../public/town")
+OUT = os.path.join(os.path.dirname(__file__), "../../public/labs")
 CLEAR = "*{background:transparent!important;border-color:transparent!important} header,nav,nextjs-portal{display:none!important} button{visibility:hidden!important}"
 
 with sync_playwright() as p:
@@ -16,7 +16,6 @@ with sync_playwright() as p:
         svg.scroll_into_view_if_needed()
         page.wait_for_timeout(5200)
         image = Image.open(io.BytesIO(svg.screenshot(omit_background=True)))
-        image = image.crop(image.getbbox())
-        image.save(f"{OUT}/lab-{slug}.webp", quality=84, method=6)
-        print(slug, image.size, os.path.getsize(f"{OUT}/lab-{slug}.webp") // 1024, "KB")
+        image.save(f"{OUT}/{slug}.webp", quality=84, method=6)
+        print(slug, image.size, os.path.getsize(f"{OUT}/{slug}.webp") // 1024, "KB")
     browser.close()
