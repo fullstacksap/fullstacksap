@@ -796,6 +796,26 @@
     font-size: 12px;
     transition: height var(--move);
   }
+  /* The key on the BTP box: how a caller gets in. */
+  .system-key {
+    position: absolute;
+    z-index: 2;
+    top: 3px;
+    right: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.05rem 0.45rem;
+    border-radius: 6px;
+    color: var(--muted-foreground);
+    outline: none;
+    transition: color var(--dur-base), background var(--dur-base);
+  }
+  /* Easier to hit with a finger. */
+  .system-key::after { content: ""; position: absolute; inset: -8px -10px; }
+  .system-key:hover { background: var(--hover); color: var(--foreground); }
+  .system-key:focus-visible { box-shadow: 0 0 0 2px var(--ring); }
+
   /* The older tool for a job. */
   .system-node[data-old] { outline: 1px dashed color-mix(in oklab, var(--foreground) 34%, transparent); box-shadow: 0 2px 6px var(--shade); color: var(--muted-foreground); }
   .system-map[data-on] .system-node[data-old] { outline-color: var(--tone); box-shadow: 0 0 18px -6px color-mix(in oklab, var(--tone) 60%, transparent); }

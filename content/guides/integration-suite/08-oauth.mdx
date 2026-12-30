@@ -1,0 +1,228 @@
+---
+title: "OAuth: a token instead of a password"
+summary: "Client ID, secret, token URL, role. Run a token office on your laptop, and see why a 401 and a 403 need different people."
+path: integration-suite
+status: live
+level: 2
+duration: 25
+prerequisites: [integration-suite/api-management]
+tools: [local-node]
+appliesTo: [btp]
+lastVerified: 2026-12-30
+---
+
+## Goal
+
+Explain what happens between "here's my client ID and secret" and "message received", and tell from the error which part failed.
+
+## Prerequisites
+
+[API Management: letting others in](/guides/integration-suite/api-management). Node.js.
+
+## The idea
+
+HomeCrew's booking app sends every new booking to an iFlow. The iFlow has an address on the internet, so anybody can find it. How does it know that the booking app is calling, and not a stranger?
+
+The simple answer is a password, sent along with every call. That's **basic authentication**. It works, and it has a weak spot: the password travels a thousand times a day. Each log file, each proxy, each screenshot is a chance to lose it. And a stolen password works until somebody changes it.
+
+**OAuth** does it like a hotel:
+
+1. At **reception** you show your passport. Once.
+2. You get a **key card**. It opens your room and the gym, and it stops working on Sunday.
+3. At the **door**, nobody asks for your passport. The door checks the card.
+
+If you lose the card, somebody can use the gym until Sunday. Your passport was never at risk.
+
+| Hotel | OAuth | On SAP BTP |
+| --- | --- | --- |
+| Passport | Client ID and client secret | In the **service key**: `clientid`, `clientsecret` |
+| Reception | Token endpoint | In the same key: `tokenurl` |
+| Key card | Access token | A long text that you send as `Authorization: Bearer …` |
+| "Room 412 and the gym" | Scope, or role | `ESBMessaging.send`, to call an iFlow |
+| "Until Sunday" | Expiry | Written in the token |
+
+A **service key** is what BTP hands you for a service. You create it in the BTP cockpit, on the instance of the service, and it contains all three: ID, secret and the address of the token office.
+
+### Two kinds you'll meet
+
+- **Client credentials:** one program talks to another. Nobody is sitting there. This is the one for iFlows, and for this lesson.
+- **Authorization code:** a person logs in, and the app acts for them. You know it from every "Continue with Google" button.
+
+## Hands-on
+
+You'll build the reception and the door, and then get turned away in three different ways.
+
+### 1. The token office and the door
+
+**Where:** a new folder `oauth`, file `server.mjs`
+**Free?** Yes, local (`local-node`). No SAP account needed.
+
+```js
+// Two things in one file: the token office, and the iFlow behind the door.
+import { createHmac, timingSafeEqual } from "node:crypto"
+import { createServer } from "node:http"
+
+const KEY = "only the token office and the door know this"
+const SECONDS = 10 // Real tokens live much longer. Ten seconds, so you can watch one expire.
+const CLIENTS = {
+  "booking-app": { secret: "s3cret", roles: ["ESBMessaging.send"] },
+  "report-tool": { secret: "s3cret", roles: [] },
+}
+
+const pack = (data) => Buffer.from(JSON.stringify(data)).toString("base64url")
+const sign = (text) => createHmac("sha256", KEY).update(text).digest("base64url")
+const same = (a, b) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b))
+
+/** The token office: show your ID and secret, get a token. */
+function giveToken(header) {
+  const [id, secret] = Buffer.from(header.replace("Basic ", ""), "base64").toString().split(":")
+  const client = CLIENTS[id]
+  if (client?.secret !== secret) return [401, { error: "Token office: unknown client or wrong secret" }]
+  const text = `${pack({ alg: "HS256" })}.${pack({ client_id: id, scope: client.roles, exp: Math.floor(Date.now() / 1000) + SECONDS })}`
+  return [200, { access_token: `${text}.${sign(text)}`, expires_in: SECONDS }]
+}
+
+/** The door: it never sees the secret, only the token. */
+function openDoor(header) {
+  const [head, body, signature] = header.replace("Bearer ", "").split(".")
+  if (!signature) return [401, { error: "Door: no token" }]
+  if (!same(signature, sign(`${head}.${body}`))) return [401, { error: "Door: somebody changed this token" }]
+  const token = JSON.parse(Buffer.from(body, "base64url"))
+  if (token.exp < Date.now() / 1000) return [401, { error: "Door: this token has expired" }]
+  if (!token.scope.includes("ESBMessaging.send")) return [403, { error: `Door: I know you, ${token.client_id}, but you have no role for this` }]
+  return [200, { message: `Booking received, ${token.client_id}` }]
+}
+
+createServer((request, response) => {
+  const header = request.headers.authorization ?? ""
+  const [status, answer] = request.url === "/oauth/token" ? giveToken(header) : openDoor(header)
+  response.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(answer))
+}).listen(4006, () => console.log("Token office and iFlow on http://localhost:4006"))
+```
+
+### 2. The caller
+
+**Where:** `call.mjs`
+
+```js
+// node call.mjs [client] [secret] [seconds to wait before using the token]
+const [client = "booking-app", secret = "s3cret", wait = 0] = process.argv.slice(2)
+const post = async (path, authorization) => {
+  const answer = await fetch(`http://localhost:4006${path}`, { method: "POST", headers: { authorization } })
+  return { status: answer.status, ...(await answer.json()) }
+}
+
+// 1. The token office. The secret goes here, and nowhere else.
+const office = await post("/oauth/token", `Basic ${Buffer.from(`${client}:${secret}`).toString("base64")}`)
+if (!office.access_token) {
+  console.log("1. token ", office)
+  process.exit()
+}
+// Anyone can read a token. Nobody can change it.
+console.log("1. token ", JSON.parse(Buffer.from(office.access_token.split(".")[1], "base64url")))
+
+// 2. The door. From now on, only the token.
+await new Promise((done) => setTimeout(done, wait * 1000))
+console.log("2. iFlow ", await post("/http/new-booking", `Bearer ${office.access_token}`))
+```
+
+Start `node server.mjs` in one terminal and run `node call.mjs` in a second one.
+
+**Expected**, with another number behind `exp`:
+
+```text
+1. token  {
+  client_id: 'booking-app',
+  scope: [ 'ESBMessaging.send' ],
+  exp: 1798616035
+}
+2. iFlow  { status: 200, message: 'Booking received, booking-app' }
+```
+
+You've just read a token without any key. It isn't secret what's in it. It's **signed**: if somebody changes one letter, the signature no longer fits. So never write anything into a token that others may not read.
+
+### 3. Get turned away
+
+A wrong secret:
+
+```bash
+node call.mjs booking-app wrong
+```
+
+**Expected:** `1. token  { status: 401, error: 'Token office: unknown client or wrong secret' }`
+
+You never reached the iFlow. Look for this one in the iFlow's log, and you'll find nothing.
+
+A caller without the role:
+
+```bash
+node call.mjs report-tool
+```
+
+**Expected:** step 1 works, with an empty `scope`. Step 2 says `403`, and `I know you, report-tool, but you have no role for this`.
+
+A token that's too old:
+
+```bash
+node call.mjs booking-app s3cret 11
+```
+
+**Expected:** step 1 works. After eleven seconds, step 2 says `401`, and `this token has expired`.
+
+### 4. What it tells you
+
+| You get | From | What's wrong | Who fixes it |
+| --- | --- | --- | --- |
+| 401 | The token URL | ID or secret | You, with the right service key |
+| 401 | The iFlow | Token missing, too old, or for another service | You, in the calling code |
+| 403 | The iFlow | The role isn't in the token | Whoever created the service instance |
+
+So the first question about a 401 is always: **which address answered it?**
+
+<Callout type="gotcha">
+Your stand-in signs with one shared key. SAP BTP signs with a private key and gives the public half to everybody who has to check. That way a door can test a token, but it can't make one.
+</Callout>
+
+## Tcodes and tools
+
+| Where | What it is for | When you'll use it |
+| --- | --- | --- |
+| BTP cockpit → Instances and Subscriptions | Create an instance of *SAP Process Integration Runtime*, and its service key | Once for each calling system |
+| Plan `integration-flow` | Keys for calling iFlows | Nearly always |
+| Plan `api` | Keys for the APIs that manage Cloud Integration itself | Deploy scripts, monitoring tools |
+| [SAP's tutorial](https://developers.sap.com/tutorials/btp-integration-suite-oauth-integration-flow.html) | The same thing on a real tenant, step by step | When SAP's trial is back |
+| [Destinations](/guides/btp-admin/destinations-cloud-connector) | Keep ID, secret and token URL outside your app | For apps on BTP: they get the token for you |
+
+## Common mistakes
+
+- **A new token for every message.** A thousand bookings, a thousand visits to reception. Keep the token, and fetch a new one shortly before it runs out.
+- **The key from the wrong plan.** A key of plan `api` gives you a perfectly good token, and the iFlow answers 401. The token is for another door.
+- **The secret in the code.** Git never forgets. Put it into a destination, or into *Security Material* in Cloud Integration.
+- **One service key for five systems.** When you have to change it, five systems stop at the same time. Create one for each caller, with a name that says who it is.
+
+## Check yourself
+
+<details>
+<summary>1. Somebody copies an access token from a log file. How bad is it, compared with a copied client secret?</summary>
+
+The token works until it runs out, and only for the roles in it. The secret can fetch new tokens for as long as it exists. A leaked token is a bad afternoon, a leaked secret means changing the key.
+
+</details>
+
+<details>
+<summary>2. The partner says: "Your iFlow returns 401, but your monitoring shows nothing." Where do you look first?</summary>
+
+At the address that answered. If it was the token URL, the call never reached your iFlow, and the partner has the wrong ID or secret. If it was the iFlow's address, the door refused the token before any message was created, so there's nothing in the monitoring either. Ask for the exact URL and the full answer.
+
+</details>
+
+<details>
+<summary>3. A program fetches one token when it starts and keeps it. Everything works in the test, which takes five minutes. What breaks in production?</summary>
+
+After the token has run out, every call gets a 401, usually for the first time in the middle of the night. The test was too short to see it. Fetch a new token before the old one ends, and try once more after a 401.
+
+</details>
+
+## Next lesson
+
+The next lesson puts your mapping into a real iFlow. It goes live once SAP's Integration Suite trial is back. Until then, [PI/PO](/guides/pi-po/why-pi-po) shows the platform that many companies are moving away from.
