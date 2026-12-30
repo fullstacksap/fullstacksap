@@ -113,7 +113,7 @@ hatch and two dashed guides. Press it: it sinks in, lights up like a lamp, throw
 No line joins the letters and the map: Ariff removed it.
 
 - `HeroHeadline` draws the outline of "Connecting the dots in" in blue, letter by letter, then fills it. CSS only. Ariff wants it: keep it.
-- `RotatingPaths` ends the intro with what you learn, on a blue block. The list is Ariff's, in SAP's own terms.
+- `RotatingPaths` ends the intro with what you learn, on a blue block. CSS moves the letters: a script did it before, and it kept the processor busy. The list is Ariff's, in SAP's own terms.
 - `system-map.ts` holds the systems, what travels between them, and two layouts (wide and narrow). Lines run at right
   angles with 9px corners. A dashed line is a migration.
 - Point at a system, or tab to it: its lines and their labels stay, the rest steps back, and one sentence below says what it is.
