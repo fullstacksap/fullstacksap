@@ -3,7 +3,7 @@
 import { dayKey, streakOf, useActivity } from "@/lib/activity";
 import { useMounted } from "@/lib/store";
 
-const WEEKS = 16;
+const WEEKS = 26;
 
 /** One square for each day of the last weeks, darker when more was solved. */
 export default function ActivityGrid() {
@@ -31,7 +31,8 @@ export default function ActivityGrid() {
           <span
             key={i}
             title={c.future || !mounted ? undefined : `${c.key}: ${c.count}`}
-            className={`size-[11px] rounded-[2.5px] ${c.future ? "bg-transparent" : c.count === 0 ? "bg-foreground/8" : c.count < 3 ? "bg-signal/55" : "bg-signal"}`}
+            // Narrow screens show the last 16 weeks.
+            className={`${i < (WEEKS - 16) * 7 ? "max-lg:hidden " : ""}size-[11px] rounded-[2.5px] ${c.future ? "bg-transparent" : c.count === 0 ? "bg-foreground/8" : c.count < 3 ? "bg-live/50" : "bg-live"}`}
           />
         ))}
       </div>

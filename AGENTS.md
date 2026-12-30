@@ -35,7 +35,7 @@ Two questions a reader should never have to ask:
 - Tailwind CSS 4 + shadcn/ui (Base UI primitives), tokens in `app/globals.css`
 - MDX via `next-mdx-remote` + `gray-matter`, `remark-gfm`, `rehype-slug`
 - Bun for installs and scripts
-- Component sources: shadcn, Magic UI (copied into the repo, Tailwind-based).
+- Component sources: shadcn, Magic UI, React Bits (copied into the repo, Tailwind-based).
   **No MUI** and no second styling system.
 
 ## Folder structure
@@ -52,12 +52,13 @@ app/                     routes (App Router)
   progress/              what the visitor has done, from their own browser
   search-index.json/  llms.txt/   built from lib/search.ts and the content files
   labs/  about/  team/  support/  sign-in/   (team is not in the nav; sign-in is boilerplate)
-  components/            site components (Nav, Footer, Section, Glide, PathList, FlapBoard, …)
+  components/            site components (Nav, Footer, Section, Panel, Spotlight, Glide, PathCards, FlapBoard, …)
   components/home/       landing-only pieces
 engine/                  ABAP, OData and XPath for /practice; bundled to public/engine (not in git)
 scripts/                 build-engine.ts, test-practice.ts, pictures/ (photographs the lab machines)
 components/ui/           shadcn primitives
 components/magicui/      Magic UI components
+components/reactbits/    the dots behind the hero (React Bits)
 lib/                     content loaders and config
   anatomy/               vendored isometric drawing kit for labs (MIT; don't edit)
   guides.ts  blog.ts  tracks.ts  site.ts  mdx-components.tsx

@@ -10,7 +10,7 @@ export default function LessonNumber({ track, lesson, n }: { track: string; less
     <span className="font-mono text-[13px] text-dim tabular-nums">
       {done ? (
         <>
-          <Check aria-hidden className="inline size-3.5 text-signal" />
+          <Check aria-hidden className="inline size-3.5 text-tone" />
           <span className="sr-only">Done: lesson {n}</span>
         </>
       ) : (

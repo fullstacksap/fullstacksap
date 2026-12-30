@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Section from "../components/Section";
-import PathList from "../components/PathList";
+import PathCards from "../components/PathCards";
 import { TRACKS } from "@/lib/tracks";
 import { getPublishedLessons, isTrackOpen } from "@/lib/guides";
 
@@ -23,7 +23,10 @@ export default function GuidesPage() {
         title="Learn SAP in order."
         intro="Start with SAP Basics, even if you already code. Every later path assumes you know how a company runs on SAP."
       >
-        <PathList paths={TRACKS.filter((t) => isTrackOpen(t.slug)).map((t, i) => ({ track: t, n: i + 1, text: t.description }))} />
+        <PathCards from={1} paths={TRACKS.filter((t) => isTrackOpen(t.slug) && !t.elective)} />
+        <h2 className="title mt-20 mb-2">Electives.</h2>
+        <p className="mb-8 text-[16px] text-muted-foreground">Take these when your work needs them.</p>
+        <PathCards paths={TRACKS.filter((t) => isTrackOpen(t.slug) && t.elective)} />
       </Section>
     </main>
   );

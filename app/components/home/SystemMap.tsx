@@ -7,7 +7,7 @@ import { Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { LINKS, NARROW, NODES, WIDE, route, type Layout, type NodeId } from "./system-map";
 
-const FIRST = 420; // the wire from the letters needs this long
+const FIRST = 90;
 const HOP = 260;
 
 /**
@@ -57,7 +57,7 @@ function Drawing({ layout, at, onAt, className }: { layout: Layout; at: NodeId |
   return (
     <div className={cn("relative w-full", className)} style={{ aspectRatio: `${w} / ${h}` }}>
       {layout.zones.map(({ name, low, box: [x, y, zw, zh] }) => (
-        <div key={name} className="absolute rounded-[14px] bg-surface" style={{ ...place([x, y]), width: `${(zw / w) * 100}%`, height: `${(zh / h) * 100}%` }}>
+        <div key={name} className="absolute rounded-[14px] border border-border bg-surface/75" style={{ ...place([x, y]), width: `${(zw / w) * 100}%`, height: `${(zh / h) * 100}%` }}>
           <span className={cn("absolute left-3 text-[12px] text-dim", low ? "bottom-2" : "top-2")}>{name}</span>
         </div>
       ))}
@@ -66,8 +66,10 @@ function Drawing({ layout, at, onAt, className }: { layout: Layout; at: NodeId |
         {LINKS.map((l, i) => {
           const d = route(layout.routes[i].points);
           const mine = l.from === at || l.to === at;
+          // A line has the colour of the system it leads to, or of the one it moves to.
+          const tone = NODES.find((n) => n.id === l.to)!.tone;
           return (
-            <g key={l.from + l.to} data-mine={mine || undefined} className="system-link" style={{ "--d": `${FIRST + (l.step - 1) * HOP + (i % 3) * 40}ms`, "--slow": `${3.2 + ((i * 7) % 5) * 0.55}s`, "--wait": `${1.4 + ((i * 5) % 7) * 0.45}s` } as CSSProperties}>
+            <g key={l.from + l.to} data-tone={tone} data-mine={mine || undefined} className="system-link" style={{ "--d": `${FIRST + (l.step - 1) * HOP + (i % 3) * 40}ms`, "--slow": `${3.2 + ((i * 7) % 5) * 0.55}s`, "--wait": `${1.4 + ((i * 5) % 7) * 0.45}s` } as CSSProperties}>
               <path d={d} className="system-line" strokeDasharray={l.moves ? "3 4" : undefined} vectorEffect="non-scaling-stroke" />
               <path d={d} pathLength={100} className="system-lit" vectorEffect="non-scaling-stroke" />
               <path d={d} pathLength={100} className="system-packet" vectorEffect="non-scaling-stroke" />
@@ -94,11 +96,12 @@ function Drawing({ layout, at, onAt, className }: { layout: Layout; at: NodeId |
             onBlur={() => onAt(null)}
             data-near={near(n.id) || undefined}
             data-main={n.id === "s4" || undefined}
+            data-tone={n.tone}
             className="system-node"
             style={{ ...place(layout.at[n.id]), "--d": `${FIRST - 60 + step * HOP}ms` } as CSSProperties}
           >
             <span className="system-icon">
-              {n.icon ? <Image src={n.icon} alt="" width={64} height={64} className="max-h-full w-auto object-contain" /> : <Sparkles aria-hidden className="size-[70%] text-[#0064d9]" />}
+              {n.icon ? <Image src={n.icon} alt="" width={64} height={64} className="max-h-full w-auto object-contain" /> : <Sparkles aria-hidden className="size-[70%] text-[#b36b00]" />}
             </span>
             {n.name}
           </NextLink>

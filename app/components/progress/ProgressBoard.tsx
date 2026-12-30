@@ -7,6 +7,7 @@ import { useCerts } from "@/lib/cert-store";
 import { usePractice } from "@/lib/practice-store";
 import { useMounted } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { trackTone } from "@/lib/tones";
 import ActivityGrid from "../practice/ActivityGrid";
 import { quietButton } from "../practice/bits";
 
@@ -18,7 +19,7 @@ const KEYS = ["fss-progress-v1", "fss-practice-v1", "fss-certs-v1", "fss-activit
 function Bar({ value, of }: { value: number; of: number }) {
   return (
     <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-border">
-      <div className="h-full bg-live" style={{ width: `${of ? (value / of) * 100 : 0}%` }} />
+      <div className="h-full bg-tone" style={{ width: `${of ? (value / of) * 100 : 0}%` }} />
     </div>
   );
 }
@@ -57,15 +58,15 @@ export default function ProgressBoard({ paths, challenges, certs }: { paths: Pat
   return (
     <div className={cn(!mounted && "invisible")}>
       <div className="mb-10 grid gap-4 md:grid-cols-2">
-        <div className="rounded-xl bg-surface p-5">
+        <div className="panel p-5">
           <ActivityGrid />
         </div>
-        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border">
+        <dl className="grid grid-cols-2 gap-4">
           {[
             ["Lessons", done, total],
             ["Challenges", solved, challenges],
           ].map(([k, a, b]) => (
-            <div key={k} className="bg-surface p-5">
+            <div key={k} className="panel p-5">
               <dt className="label mb-2 text-dim">{k}</dt>
               <dd className="text-[21px] leading-none font-medium">
                 {a}
@@ -82,7 +83,7 @@ export default function ProgressBoard({ paths, challenges, certs }: { paths: Pat
           const n = p.lessons.filter((l) => lessons[`${p.slug}/${l.slug}`]).length;
           const next = p.lessons.find((l) => !lessons[`${p.slug}/${l.slug}`]);
           return (
-            <li key={p.slug}>
+            <li key={p.slug} data-tone={trackTone(p.slug)}>
               <p className="mb-2 flex items-baseline justify-between gap-4 text-[14px]">
                 <Link href={next ? `/guides/${p.slug}/${next.slug}` : `/guides/${p.slug}`} className="truncate font-medium underline-offset-4 hover:underline">
                   {p.title}
@@ -98,7 +99,7 @@ export default function ProgressBoard({ paths, challenges, certs }: { paths: Pat
       </ul>
 
       <h2 className="mb-4 text-[17px] font-medium">Certifications</h2>
-      <ul className="mb-12 divide-y divide-border border-y border-border">
+      <ul className="panel mb-12 divide-y divide-border px-5">
         {certs.map((c) => {
           const right = Object.entries(cert.answers).filter(([k, v]) => v && k.startsWith(`${c.slug}/`)).length;
           return (

@@ -5,19 +5,21 @@ description: Design system and component rules for fullstacksap.com. Read before
 
 # fullstacksap design
 
-It should look like a design engineer with taste built it: **quiet everywhere, perfect in a few places.**
-Ariff's references: rauno.me, Linear, easyui.site, amicro.dev, rareui.com, deep-ml.com.
+It should look like a design engineer with taste built it: **rich, but calm.** Cards, colour and moving things,
+with a strict rule behind each one. Ariff's references: rauno.me, Linear, easyui.site, amicro.dev, rareui.com, deep-ml.com.
 
 Three rules decide almost everything:
 
-1. **Grey everywhere. Blue only where something is alive:** the SAP letters when they're on, a message on its
-   way, a done lesson, the reading bar. If nothing moves or changes there, it isn't blue.
+1. **A colour always means the same thing.** The frame is grey. Each area of SAP has one colour, and it's the same
+   on the map, a path, a challenge and an exam (`lib/tones.ts`):
+   blue = the ERP and the platform, violet = ABAP, teal = apps, rose = screens, cyan = integration, amber = AI.
+   Green, amber and red on a word are a status or a level. A colour that says nothing goes.
 2. **Show the working thing, not a picture of it.** The lab on the landing page is the lab. The board searches.
-   The code runs. An illustration, an icon in a circle or a coloured card is a sign that something real is missing.
-3. **Remove first.** Before you add a border, a background, a label or an icon, try the page without it.
+   The code runs.
+3. **Colour is small.** A line, a chip, an icon, a number, a breath in a corner. Never a whole card or a header.
 
-On 29 December 2026 the site was a colourful 3D paper town. Ariff called it slop, and it was: the frame was
-louder than the content. Don't go back there.
+Two versions were too far, in December 2026. The colourful 3D paper town was slop: the frame was louder than the
+content. The grey one after it was too minimal. This is the middle, and it's where Ariff wants it.
 
 ## Brand
 
@@ -40,12 +42,14 @@ Components read tokens, so both themes work by themselves. No hex values in comp
 | Token | Dark | Light | Use |
 | --- | --- | --- | --- |
 | `--background` | `#0b0b0c` | `#fcfcfb` | page |
-| `--surface` | `#131315` | `#f3f3f2` | the ground a demo or a code block sits on. No border |
-| `--card` | `#1a1a1d` | `#ffffff` | something you can use, on a surface |
-| `--foreground` | `#ededee` | `#161618` | titles, links, the main button |
+| `--surface` | `#111114` | `#f6f6f5` | the ground a demo or a code block sits on |
+| `--card` | `#17171b` | `#ffffff` | a panel, or something you can use |
+| `--foreground` | `#ededee` | `#161618` | titles, links |
 | `--muted-foreground` | `#a1a1a9` | `#5b5b63` | explanations |
 | `--dim` | `#7e7e87` | `#6d6d75` | meta: dates, counts. The lightest grey allowed for text |
-| `--signal` | `#2b8cff` | `#0070f2` | alive. See rule 1 |
+| `--primary` | `#0070f2` | `#0064d9` | the main button |
+| `--signal` | `#2b8cff` | `#0070f2` | the SAP letters, the reading bar, a progress segment |
+| `--blue` `--cyan` `--teal` `--violet` `--amber` `--rose` | | | the six areas. Set `data-tone="violet"` on an element, then use `text-tone`, `bg-tone/12` |
 | `--live`, `--warn`, `--destructive` | | | a status, on a word or a dot. Never on a background |
 
 ### Type
@@ -55,10 +59,10 @@ Components read tokens, so both themes work by themselves. No hex values in comp
 
 | Role | Size |
 | --- | --- |
-| Landing h1 | `clamp(32px, 3.4vw, 42px)` |
+| Landing h1 | `clamp(32px, 3.4vw, 44px)` |
 | Page h1 | `clamp(29px, 3.2vw, 40px)`, long titles smaller |
-| Section title | 21px, title in ink and its intro in grey, as **one sentence** |
-| Row title, card title | 15px, 500 |
+| Section title (`.title`) | JetBrains Mono, `clamp(23px, 2.5vw, 31px)`, its intro below it at 16px |
+| Row title, card title | 15 to 16px, 500 |
 | Text | 14.5 to 16px |
 | Meta (`.label`) | 13px. Nothing smaller, except 12px on the system map |
 
@@ -66,10 +70,10 @@ Sizes don't make the order, colour and space do. No capitals with wide spacing, 
 
 ### Space and shape
 
-- `.shell` is the one width (74rem). Everything shares its left edge.
-- 96 to 144px between sections. Lists get a hairline between rows, not a card for each row.
+- `.shell` is the one width (80rem). Everything shares its left edge.
+- 96 to 128px between sections, 16px between cards. A long list is one panel with hairlines, not a card for each row.
 - Radius: surface 16px, card in it 10px, button 9px, code 5px. An inner radius is smaller than the outer one.
-- Depth is a slightly lighter grey. No shadows, except under the search dialog.
+- Depth is a line of light on the top edge (`--sheen`) and one soft shadow (`--shade`). `.panel` has both.
 
 ## Components
 
@@ -79,19 +83,22 @@ Reuse these. Build a new one only when none fits, and add it here.
 | --- | --- |
 | `Section`, `PageHead` | Every section. The first one on a page gets `h1`. |
 | `Glide` | Wrap a list whose rows are links with `data-row` and `.row`. One highlight glides between them, for the mouse and the keyboard. Rows have no hover style of their own. |
-| `PathList`, `PathTicks` | Learning paths as rows, with one tick for each lesson. |
-| `.btn` (`primaryButton`), `.btn-quiet` (`quietButton`) | Ink, and outlined. One ink button in a view. Both shrink to 97% when pressed. |
+| `Panel`, `.panel`, `.panel-head` | A card with a title bar: icon and name on the left, one fact on the right. |
+| `Spotlight` + `.lit` | A group of cards that share one light under the pointer, each in its own colour. |
+| `.tint`, `.chip`, `.tile` | A breath of colour in the corner of a card, a small label, a square for an icon. |
+| `PathCards`, `TrackIcon`, `PathTicks` | Learning paths as cards, with the product's symbol and one tick for each lesson. |
+| `.btn` (`primaryButton`), `.btn-quiet` (`quietButton`) | Blue, and white or grey. One blue button in a view. Both shrink to 97% when pressed. |
 | `.surface` | The ground for a demo. |
 | `kbd` | Shortcuts. Say Ctrl first: most SAP developers use Windows. |
-| `Hero`, `SapMark`, `SystemMap` | The landing hero. See below. |
-| `RunAbap`, `Bench`, `PathList`, `WhyNow`, `Faq` | The rest of the landing page, in this order. |
+| `Hero`, `SapMark`, `SystemMap`, `CodeWindow`, `HeroDots` | The landing hero. See below. |
+| `TodayBoard`, `RunAbap`, `CaseList`, `Bench`, `WhyNow`, `Faq` | The rest of the landing page, in this order. |
 | `FlapBoard` | The departure board. Each letter has two halves and two leaves, and runs through a few letters first. Typing searches all tcodes. |
 | `LabTile` | The iFlow lab on the landing page. A picture stands in until you're near it. |
 | `Toc` | Contents beside a lesson or post. A mark slides along to where you are. |
 | `CodeBlock`, `highlight()` | Code is coloured on the server with the `--code-*` tokens, the same as in the editor. |
 | `Callout`, `Tcode` | In every MDX file without an import. Only the label has a colour. One callout per screen of text. |
 | `Upcoming` | Something that isn't built yet: blurred, not clickable, labelled. Never a dead link. |
-| `Workspace`, `CodeEditor`, `ChallengeList`, `Level` | Practice. Sets are worked out from language and topics. Difficulty is three small bars, not a colour. |
+| `Workspace`, `CodeEditor`, `ChallengeList`, `Level` | Practice. Six sets on top (worked out from language and topics), one table below. Easy is green, medium amber, hard red, with three bars and the word. |
 | `Quiz`, `TaskCard` | Exam practice. |
 | `FilterList`, `Inline` | Long lists with search. One line with `code` and **bold** from a data file. |
 | `BtpTrack`, `IflowLine` | The lab machines: white plastic. Only the message and the lamps have a colour. |
@@ -100,13 +107,15 @@ Reuse these. Build a new one only when none fits, and add it here.
 
 ## The hero
 
-"SAP" is a switch. Off, it's a line drawing. Press it and it becomes solid, a signal runs down the wire to S/4HANA, and
-each system lights up when the signal arrives. After that, small packets travel along the lines.
+"SAP" is a switch. Off, it's a line drawing with a blue hatch. Press it and it becomes solid, the map comes on from
+S/4HANA outwards, and small packets travel along the lines. No line joins the letters and the map: Ariff removed it.
 
 - `system-map.ts` holds the systems, what travels between them, and two layouts (wide and narrow). Lines run at right
   angles with 9px corners. A dashed line is a migration.
 - Point at a system, or tab to it: its lines and their labels stay, the rest steps back, and one sentence below says what it is.
-- `Hero.tsx` measures the wire, because it joins two columns that move with the window. No wire on phones.
+- A line has the colour of the system it leads to.
+- `CodeWindow` types HomeCrew's booking app, from `cf login` to a RAP validation (`sap-flow-steps.ts`). Every command must be real.
+- `HeroDots` is React Bits' Dot Grid. It stops drawing when nothing moves and when it's off the screen.
 - `sap-letters.ts` is the geometry, shared with the share image.
 - Use the SAP product symbols in `public/icon/` as they are, on their white tile. Never redraw or recolour one.
 
@@ -121,15 +130,15 @@ Tokens: `--ease-out`, `--dur-fast` 140ms, `--dur-base` 240ms, `--dur-slow` 480ms
 
 ## Icons and pictures
 
-- `lucide-react`, 14 to 16px, for controls only. An icon next to a title is decoration: leave it out.
+- `lucide-react`, 14 to 18px: controls, the title bar of a panel, and the sets on /practice.
 - Social icons: `react-icons/fa6` through `SocialIcon`. Certification badges: only `public/certs/`.
 - `public/labs/` has a picture of each lab machine, made by `scripts/pictures/labs.py`.
 
 ## Banned
 
-- Coloured cards or headers, gradients, glow, glass, 3D objects, emoji
-- A hero with three feature cards under it. An icon in a rounded square above a title
-- Titles over 42px. Font weights over 500
+- Cards or headers filled with colour, rainbow gradients, glass, 3D toys, emoji
+- Capitals with wide spacing, offset shadows, thick borders
+- Titles over 44px. Font weights over 500
 - Code samples with made-up commands or output, invented numbers, fake testimonials
 - Anything about Ariff on the landing page. That's on /about and /team only
 - Dead links: anything unfinished uses `Upcoming`
@@ -151,4 +160,4 @@ Check one with `curl localhost:3000/<route>/opengraph-image -o og.png`.
 
 Lesson progress lives in the browser (`lib/progress.ts`, localStorage key `fss-progress-v1`). `MarkDone` ends every
 lesson, `TrackProgress` is in the header of a path, `LessonNumber` turns into a check, `PathTicks` counts on the lists.
-Done is `--signal`. When sign-in ships, the browser store is merged into the account.
+Done is the colour of the path. When sign-in ships, the browser store is merged into the account.

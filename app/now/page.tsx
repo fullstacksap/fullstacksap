@@ -85,7 +85,7 @@ export default async function NowPage() {
             : "What you can use without paying, and what you need for it."
         }
       >
-        <ul className="border-t border-border [&>li]:border-b [&>li]:border-border">
+        <ul className="panel [&>li]:border-b [&>li]:border-border [&>li]:px-5 [&>li:last-child]:border-0">
           {NOW.systems.map((s) => (
             <SystemRow
               key={s.name}
@@ -102,9 +102,9 @@ export default async function NowPage() {
       </Section>
 
       <Section id="free" title="Free right now.">
-        <ul className="grid gap-5 md:grid-cols-2">
+        <ul className="grid gap-4 md:grid-cols-2">
           {offers.map((o) => (
-            <li key={o.title} className="flex flex-col rounded-[14px] bg-surface p-6">
+            <li key={o.title} data-tone="teal" className="panel tint flex flex-col p-6">
               <p className="label mb-2 text-dim">{o.until ? `Until ${readable(o.until)}` : "No end date"}</p>
               <h3 className="mb-2 text-[15px]">{o.title}</h3>
               <p className="mb-4 text-[14.5px] leading-relaxed text-pretty text-muted-foreground">{o.text}</p>
@@ -134,10 +134,10 @@ export default async function NowPage() {
           </>
         }
       >
-        <ul className="border-t border-border">
+        <ul className="panel">
           {events.map((e) => (
-            <li key={e.title + e.start} className="grid gap-x-6 gap-y-1 border-b border-border py-5 md:grid-cols-[8rem_minmax(0,1fr)_7rem]">
-              <p className="font-mono text-[13px] leading-[1.7] text-dim tabular-nums">
+            <li key={e.title + e.start} className="grid gap-x-6 gap-y-1 border-b border-border px-5 py-5 last:border-0 md:grid-cols-[8rem_minmax(0,1fr)_7rem]">
+              <p className="font-mono text-[13px] leading-[1.7] text-brand tabular-nums">
                 {readable(e.start, true)}
                 {e.end && ` to ${Number(e.end.slice(8))}`}
               </p>
@@ -168,10 +168,10 @@ export default async function NowPage() {
           </>
         }
       >
-        <ol className="border-t border-border">
+        <ol className="panel">
           {NOW.changes.map((c) => (
-            <li key={c.title} className="grid gap-x-6 gap-y-1 border-b border-border py-5 md:grid-cols-[8rem_minmax(0,1fr)_7rem]">
-              <p className="font-mono text-[13px] leading-[1.7] text-dim tabular-nums">{readable(c.date, true)}</p>
+            <li key={c.title} className="grid gap-x-6 gap-y-1 border-b border-border px-5 py-5 last:border-0 md:grid-cols-[8rem_minmax(0,1fr)_7rem]">
+              <p className="font-mono text-[13px] leading-[1.7] text-brand tabular-nums">{readable(c.date, true)}</p>
               <div className="max-w-2xl text-[15px] leading-relaxed text-pretty text-muted-foreground">
                 <h3 className="inline text-foreground">{c.title}</h3>{" "}
                 {c.text}{" "}

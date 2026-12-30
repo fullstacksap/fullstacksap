@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TRACKS, getTrack } from "@/lib/tracks";
 import { getLessons, isTrackOpen } from "@/lib/guides";
+import TrackIcon from "../../components/TrackIcon";
+import { trackTone } from "@/lib/tones";
 import Glide from "../../components/Glide";
 import Section from "../../components/Section";
 import LessonNumber from "../../components/progress/LessonNumber";
@@ -36,7 +38,7 @@ export default async function TrackPage({ params }: { params: Promise<{ track: s
   const hours = Math.round((live.reduce((n, l) => n + l.readingTime, 0) / 60) * 2) / 2;
 
   return (
-    <main>
+    <main data-tone={trackTone(track)}>
       <JsonLd
         data={[
           {
@@ -62,6 +64,7 @@ export default async function TrackPage({ params }: { params: Promise<{ track: s
       <Section
         h1
         id="track"
+        icon={<TrackIcon slug={track} />}
         eyebrow={
           <>
             <Link href="/guides">Guides</Link>, {live.length} lessons, about {hours} {hours === 1 ? "hour" : "hours"} of reading
@@ -71,7 +74,7 @@ export default async function TrackPage({ params }: { params: Promise<{ track: s
         intro={t.description}
         action={<TrackProgress track={track} lessons={live.map((l) => ({ slug: l.slug, title: l.frontmatter.title, order: l.order }))} />}
       >
-        <Glide className="-mx-3 md:-mx-4">
+        <Glide className="panel p-1.5">
           <ol>
             {lessons.map((l) => {
               const cells = (

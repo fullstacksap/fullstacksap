@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import JsonLd from "../components/JsonLd";
+import { CalendarCheck, Flame } from "lucide-react";
+import Panel from "../components/Panel";
 import Section from "../components/Section";
 import ActivityGrid from "../components/practice/ActivityGrid";
 import ChallengeList from "../components/practice/ChallengeList";
@@ -39,9 +41,17 @@ export default function PracticePage() {
           </Link>
         }
       >
-        <div className="surface mb-14 grid gap-x-16 gap-y-10 p-5 md:grid-cols-[minmax(0,1fr)_auto] md:p-7">
-          <Today challenges={challenges} />
-          <ActivityGrid />
+        <div className="mb-4 grid gap-4 md:grid-cols-2">
+          <Panel title="Today" meta="New at midnight" icon={<CalendarCheck />} tone="blue">
+            <div className="flex flex-1 flex-col p-5">
+              <Today challenges={challenges} />
+            </div>
+          </Panel>
+          <Panel title="You" meta="Saved in this browser" icon={<Flame />} tone="amber">
+            <div className="p-5">
+              <ActivityGrid />
+            </div>
+          </Panel>
         </div>
         <ChallengeList challenges={challenges} />
         <p className="mt-14 max-w-xl text-[13px] leading-relaxed text-dim">

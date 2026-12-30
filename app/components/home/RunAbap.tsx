@@ -56,16 +56,16 @@ export default function RunAbap({ snippets }: { snippets: Snippet[] }) {
   }, []);
 
   return (
-    <div ref={box} className="surface grid lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+    <div ref={box} data-tone="violet" className="panel grid lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
       <div className="min-w-0">
-        <div role="group" aria-label="Example" className="flex gap-5 overflow-x-auto px-5 pt-4 whitespace-nowrap md:px-6 md:pt-5">
+        <div role="group" aria-label="Example" className="panel-head gap-1 overflow-x-auto whitespace-nowrap">
           {snippets.map((x, i) => (
             <button
               key={x.id}
               type="button"
               aria-pressed={i === at}
               onClick={() => setAt(i)}
-              className="rounded-sm py-1 text-[13.5px] text-dim transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-pressed:text-foreground"
+              className="h-8 rounded-[8px] px-3 text-[13.5px] text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-pressed:bg-tone/12 aria-pressed:text-tone pointer-coarse:h-10"
             >
               {x.name}
             </button>
@@ -73,16 +73,16 @@ export default function RunAbap({ snippets }: { snippets: Snippet[] }) {
         </div>
         <div role="region" tabIndex={0} aria-label="ABAP code" className="shiki-block overflow-x-auto px-5 pt-4 pb-6 font-mono text-[13px] leading-[1.75] focus-visible:outline-none md:px-6 lg:min-h-[400px]" dangerouslySetInnerHTML={{ __html: s.html }} />
       </div>
-      <div className="flex min-w-0 flex-col p-2 lg:pl-0">
-        <div className="flex flex-1 lg:min-h-56 flex-col rounded-[10px] bg-card p-4 md:p-5">
-          <div className="flex items-center justify-between gap-4">
+      <div className="flex min-w-0 flex-col border-border max-lg:border-t lg:border-l">
+        <div className="flex flex-1 flex-col lg:min-h-56">
+          <div className="panel-head justify-between">
             <p className="label text-dim">{shown ? `${shown.ms} ms` : "Output"}</p>
             <button type="button" onClick={run} disabled={busy} className={cn(primaryButton, "pr-2.5")}>
               {busy ? "Running" : "Run"}
-              <kbd aria-hidden className="bg-background/20 text-background max-lg:hidden">{mac ? "⌘" : "Ctrl"} ↵</kbd>
+              <kbd aria-hidden className="bg-white/20 text-white max-lg:hidden">{mac ? "⌘" : "Ctrl"} ↵</kbd>
             </button>
           </div>
-          <div aria-live="polite" className="mt-5 flex-1">
+          <div aria-live="polite" className="flex-1 p-5">
             {shown ? (
               <pre key={shown.at} className="overflow-x-auto font-mono text-[13px] leading-[1.75]">
                 {shown.text.split("\n").map((l, i) => (
@@ -92,11 +92,11 @@ export default function RunAbap({ snippets }: { snippets: Snippet[] }) {
                 ))}
               </pre>
             ) : (
-              busy && <p className="text-[14px] text-dim">Loading the ABAP engine, about 1 MB. Only the first time.</p>
+              <p className="text-[14px] text-dim">{busy ? "Loading the ABAP engine, about 1 MB. Only the first time." : "Press Run."}</p>
             )}
           </div>
           {shown && (
-            <Link href={s.link} className="mt-5 self-start text-[14px] text-muted-foreground underline decoration-foreground/30 underline-offset-4 hover:text-foreground">
+            <Link href={s.link} className="m-5 mt-0 self-start text-[14px] text-muted-foreground underline decoration-foreground/30 underline-offset-4 hover:text-foreground">
               Change the code
             </Link>
           )}

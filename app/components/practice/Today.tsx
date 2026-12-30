@@ -14,10 +14,9 @@ export default function Today({ challenges }: { challenges: ChallengeMeta[] }) {
   const c = mounted ? pickOfTheDay(challenges) : challenges[0];
   const done = mounted && Boolean(solved[c.slug]);
   return (
-    <div className={`flex flex-col items-start ${mounted ? "" : "invisible"}`}>
-      <p className="label text-dim">Today, new at midnight</p>
-      <h2 className="mt-2 text-[21px] leading-snug tracking-[-0.02em]">{c.title}</h2>
-      <p className="mt-2 mb-7 flex items-center gap-4">
+    <div className={`flex flex-1 flex-col items-start ${mounted ? "" : "invisible"}`}>
+      <h2 className="font-mono text-[20px] leading-snug tracking-[-0.035em]">{c.title}</h2>
+      <p className="mt-3 mb-7 flex items-center gap-4">
         <Level level={c.difficulty} />
         <EngineTag engine={c.engine} />
       </p>

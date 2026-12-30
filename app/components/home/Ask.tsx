@@ -4,27 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { Check, X } from "lucide-react";
 import type { Question } from "@/lib/certifications";
-import { dayNumber } from "@/lib/day";
 import { recordAnswer } from "@/lib/cert-store";
-import { useMounted } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import Inline from "../Inline";
 
 export type DailyQuestion = Question & { cert: string; code: string };
-export type QuestionDay = { day: number; question: DailyQuestion };
-
-/** One exam question, new every day. The server sends three days and the visitor's own calendar decides. */
-export default function AskTile({ days }: { days: QuestionDay[] }) {
-  const mounted = useMounted();
-  const set = (mounted && days.find((d) => d.day === dayNumber())) || days[1];
-  return (
-    <div className={cn("w-full p-5 md:p-6", !mounted && "invisible")}>
-      <Ask key={set.question.id} q={set.question} day={set.day} />
-    </div>
-  );
-}
-
-function Ask({ q, day }: { q: DailyQuestion; day: number }) {
+/** One exam question. The answer stays, with the reason. */
+export function Ask({ q, day }: { q: DailyQuestion; day: number }) {
   const [pick, setPick] = useState<number | null>(null);
   // Same order for everybody today, and the right answer isn't always the first.
   const shift = day % q.options.length;
@@ -47,9 +33,9 @@ function Ask({ q, day }: { q: DailyQuestion; day: number }) {
                   recordAnswer(q.cert, q.id, o.right);
                 }}
                 className={cn(
-                  "flex w-full gap-2.5 rounded-[10px] bg-card px-3 py-2.5 text-left text-[13.5px] leading-normal text-muted-foreground transition-[color,opacity,scale] duration-(--dur-fast) focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                  pick === null ? "hover:text-foreground active:scale-[0.985]" : !open && "opacity-40",
-                  open && (o.right ? "text-live" : "text-destructive")
+                  "flex w-full gap-2.5 rounded-[10px] border border-border bg-hover px-3 py-2.5 text-left text-[13.5px] leading-normal text-muted-foreground transition-[color,border-color,opacity,scale] duration-(--dur-fast) focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                  pick === null ? "hover:border-tone/50 hover:text-foreground active:scale-[0.985]" : !open && "opacity-40",
+                  open && (o.right ? "border-live-border bg-live/8 text-live" : "border-destructive/30 bg-destructive/8 text-destructive")
                 )}
               >
                 <span aria-hidden className="mt-[3px] grid size-3.5 shrink-0 place-items-center">

@@ -1,18 +1,20 @@
+import type { Tone } from "@/lib/tones";
+
 /** The systems on the landing page's map, what travels between them, and where they sit. */
 
 export type NodeId = "s4" | "cpi" | "cap" | "fiori" | "ai" | "pipo" | "ecc" | "abap" | "rap";
-export type SystemNode = { id: NodeId; name: string; text: string; href: string; icon?: string };
+export type SystemNode = { id: NodeId; name: string; text: string; href: string; tone: Tone; icon?: string };
 
 export const NODES: SystemNode[] = [
-  { id: "s4", name: "S/4HANA", text: "The ERP. Orders, stock and invoices live here.", href: "/guides/sap-basics", icon: "/icon/s4hana.png" },
-  { id: "cpi", name: "CPI", text: "Carries messages between SAP and everything else.", href: "/guides/integration-suite", icon: "/icon/cpi.png" },
-  { id: "cap", name: "CAP", text: "Your own app on BTP, next to the ERP instead of inside it.", href: "/guides/cap", icon: "/icon/cap.png" },
-  { id: "fiori", name: "Fiori", text: "The screens people work in.", href: "/guides/fiori", icon: "/icon/fiori.png" },
-  { id: "ai", name: "Business AI", text: "Joule, and AI services your own apps can call.", href: "/guides/business-ai" },
-  { id: "pipo", name: "PI/PO", text: "The integration server from before CPI. Many companies still run it.", href: "/guides/pi-po", icon: "/icon/pipo.png" },
-  { id: "ecc", name: "ECC", text: "The ERP before S/4HANA.", href: "/guides/sap-basics", icon: "/icon/ecc.png" },
-  { id: "abap", name: "ABAP", text: "The language the ERP is written in.", href: "/guides/abap-basics", icon: "/icon/abap.png" },
-  { id: "rap", name: "RAP", text: "How new ABAP apps are built: data model, rules, service.", href: "/guides/abap-cloud", icon: "/icon/rap.png" },
+  { id: "s4", name: "S/4HANA", text: "The ERP. Orders, stock and invoices live here.", href: "/guides/sap-basics", tone: "blue", icon: "/icon/s4hana.png" },
+  { id: "cpi", name: "CPI", text: "Carries messages between SAP and everything else.", href: "/guides/integration-suite", tone: "cyan", icon: "/icon/cpi.png" },
+  { id: "cap", name: "CAP", text: "Your own app on BTP, next to the ERP instead of inside it.", href: "/guides/cap", tone: "teal", icon: "/icon/cap.png" },
+  { id: "fiori", name: "Fiori", text: "The screens people work in.", href: "/guides/fiori", tone: "rose", icon: "/icon/fiori.png" },
+  { id: "ai", name: "Business AI", text: "Joule, and AI services your own apps can call.", href: "/guides/business-ai", tone: "amber" },
+  { id: "pipo", name: "PI/PO", text: "The integration server from before CPI. Many companies still run it.", href: "/guides/pi-po", tone: "cyan", icon: "/icon/pipo.png" },
+  { id: "ecc", name: "ECC", text: "The ERP before S/4HANA.", href: "/guides/sap-basics", tone: "blue", icon: "/icon/ecc.png" },
+  { id: "abap", name: "ABAP", text: "The language the ERP is written in.", href: "/guides/abap-basics", tone: "violet", icon: "/icon/abap.png" },
+  { id: "rap", name: "RAP", text: "How new ABAP apps are built: data model, rules, service.", href: "/guides/abap-cloud", tone: "violet", icon: "/icon/rap.png" },
 ];
 
 /** `moves`: customers leave the first system for the second one. Those lines are dashed. */

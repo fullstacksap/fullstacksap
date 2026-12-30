@@ -40,13 +40,13 @@ export default function OpenSourcePage() {
         <FilterList
           headings
           placeholder="Excel, or “JSON”, or “test”"
-          className="grid gap-5 md:grid-cols-2"
+          className="grid gap-4 md:grid-cols-2"
           items={PROJECTS.map((p) => ({
             key: p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
             group: p.group,
             text: `${p.name} ${p.what} ${p.use} ${p.by} ${p.try ?? ""}`,
             node: (
-              <article className="flex h-full flex-col rounded-[14px] bg-surface p-6">
+              <article className="panel flex h-full flex-col p-6">
                 <h4 className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 text-[15px]">
                   <a href={p.url} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">
                     {p.name}
@@ -57,7 +57,7 @@ export default function OpenSourcePage() {
                   <Md>{p.what}</Md>
                   <Md>{`**When:** ${p.use}`}</Md>
                 </div>
-                {p.try && <pre className="mt-3 overflow-x-auto rounded-[8px] bg-card px-3 py-2 font-mono text-[13px] text-prose">{p.try}</pre>}
+                {p.try && <pre className="mt-3 overflow-x-auto rounded-[8px] bg-hover px-3 py-2 font-mono text-[13px] text-prose">{p.try}</pre>}
                 <p className="mt-auto pt-4 text-[14px] text-dim">
                   {p.licence} · last change {readable(p.changed, true)}
                 </p>

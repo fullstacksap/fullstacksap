@@ -36,15 +36,15 @@ const QUESTIONS: { q: string; a: ReactNode }[] = [
 
 export default function Faq() {
   return (
-    <ul className="border-t border-border">
+    <ul className="panel">
       {QUESTIONS.map(({ q, a }) => (
-        <li key={q} className="border-b border-border">
+        <li key={q} className="border-b border-border last:border-0">
           <details className="group">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-6 rounded-md py-4.5 text-[15px] font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-6 px-5 py-4.5 text-[15.5px] transition-colors hover:bg-hover font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none [&::-webkit-details-marker]:hidden">
               {q}
-              <Plus aria-hidden className="size-4 shrink-0 text-dim transition-transform duration-(--dur-base) ease-(--ease-out) group-open:rotate-45" />
+              <Plus aria-hidden className="size-4 shrink-0 text-brand transition-transform duration-(--dur-base) ease-(--ease-out) group-open:rotate-45" />
             </summary>
-            <div className="max-w-2xl pb-6 text-[15px] leading-relaxed text-pretty text-muted-foreground">{a}</div>
+            <div className="max-w-3xl px-5 pb-6 text-[15px] leading-relaxed text-pretty text-muted-foreground">{a}</div>
           </details>
         </li>
       ))}

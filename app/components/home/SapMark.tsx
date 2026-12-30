@@ -51,7 +51,7 @@ export function SapMark({ onPress, className, lit = false }: { onPress?: () => v
   return (
     <motion.svg
       ref={ref}
-      className={cn("block h-auto w-full touch-manipulation overflow-visible [--line:var(--foreground)] [--wall:color-mix(in_oklab,var(--foreground)_36%,var(--background))]", className)}
+      className={cn("block h-auto w-full touch-manipulation overflow-visible [--line:var(--foreground)] [--wall:color-mix(in_oklab,var(--signal)_62%,var(--background))]", className)}
       viewBox={`${VIEW_X} ${VIEW_Y} ${VIEW_W} ${VIEW_H}`}
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
@@ -66,7 +66,7 @@ export function SapMark({ onPress, className, lit = false }: { onPress?: () => v
     >
       <defs>
         <pattern id={hatch} width="8" height="8" patternUnits="userSpaceOnUse">
-          <path d="M-1 1l2 -2M0 8l8 -8M7 9l2 -2" stroke="var(--foreground)" strokeOpacity="0.13" />
+          <path d="M-1 1l2 -2M0 8l8 -8M7 9l2 -2" stroke="var(--signal)" strokeOpacity="0.42" />
         </pattern>
         <motion.radialGradient id={glow} cx={cx} cy={cy} r="170" gradientUnits="userSpaceOnUse">
           <stop offset="0" style={{ stopColor: "var(--signal)" }} />

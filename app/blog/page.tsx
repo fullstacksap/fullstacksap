@@ -41,7 +41,7 @@ export default function BlogPage() {
             <h2 id={`y${year}`} className="py-4 font-mono text-[13px] font-normal text-dim">
               {year}
             </h2>
-            <Glide className="-mx-3 md:-mx-4">
+            <Glide className="panel p-1.5">
               <ul>
                 {posts
                   .filter((p) => p.frontmatter.date.startsWith(year))
