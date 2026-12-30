@@ -87,7 +87,7 @@ Reuse these. Build a new one only when none fits, and add it here.
 | `Spotlight` + `.lit` | A group of cards that share one light under the pointer, each in its own colour. |
 | `.tint`, `.chip`, `.tile` | A breath of colour in the corner of a card, a small label, a square for an icon. |
 | `PathCards`, `TrackIcon`, `PathTicks` | Learning paths as cards, with the product's symbol and one tick for each lesson. |
-| `Editions`, `EditionChoice`, `EditionScope` | On-premise, RISE, GROW. Always these three names in this order. The choice is kept in the browser and shared by the map and /guides. What doesn't fit steps back to 38%, and comes forward under the pointer. |
+| `Editions`, `EditionChoice`, `EditionScope` | On-premise, RISE, GROW. Always these three names in this order. The choice is kept in the browser and shared by the map and /guides. The map starts with RISE, /guides with all paths. What doesn't fit steps back to 38%, and comes forward under the pointer. |
 | `Choice` | One of a few, side by side: filters, the edition. |
 | `.btn` (`primaryButton`), `.btn-quiet` (`quietButton`) | Blue, and white or grey. One blue button in a view. Both shrink to 97% when pressed. |
 | `.surface` | The ground for a demo. |
@@ -116,11 +116,12 @@ No line joins the letters and the map: Ariff removed it.
 
 - `HeroHeadline` draws the outline of "Connecting the dots in" in blue, letter by letter, then fills it. CSS only. Ariff wants it: keep it.
 - `RotatingPaths` ends the intro with what you learn, on a blue block. CSS moves the letters: a script did it before, and it kept the processor busy. The list is Ariff's, in SAP's own terms.
-- `system-map.ts` holds the systems, what travels between them, and two layouts (wide and narrow). Lines run at right
-  angles with 9px corners. A dashed line is a migration.
-- Point at a system, or tab to it: its lines and their labels stay, the rest steps back, and one sentence below says what it is.
-- A line has the colour of the system it leads to.
-- The map has a switch for the edition. A system that doesn't exist there leaves the map (`not`, `only` in `system-map.ts`): with GROW, that's ECC, PI/PO and classic ABAP, and key user tools come in.
+- `system-map.ts` is three small maps: On-premise, RISE (the default) and GROW. A **slot is a job** (screens, messages,
+  your code) and each edition puts its own tool into it: SAP GUI or Fiori, PI/PO or CPI. The word on a line is the job.
+- Choose another edition and one map turns into the other: boxes move, the tool inside changes, the lines draw again,
+  and the words come last. PI/PO leaves the company's servers and arrives as CPI on BTP. That's the whole story, so keep it.
+- Show only what an edition needs. At most seven boxes. The sentence under the switch says what it is, in plain words.
+- A line has the colour of the system it leads to. Point at a system, or tab to it: the rest steps back, and one sentence below says what it does.
 - `CodeWindow` types HomeCrew's booking app, from `cf login` to a RAP validation (`sap-flow-steps.ts`). Every command must be real.
 - `HeroDots` is React Bits' Dot Grid. It stops drawing when nothing moves and when it's off the screen.
 - `sap-letters.ts` is the geometry, shared with the share image.

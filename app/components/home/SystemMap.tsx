@@ -3,23 +3,26 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import NextLink from "next/link";
-import { SlidersHorizontal, Sparkles } from "lucide-react";
+import { Monitor, SlidersHorizontal, Sparkles } from "lucide-react";
 import { useEdition } from "@/lib/edition-store";
 import { EDITIONS, type Edition } from "@/lib/editions";
 import { cn } from "@/lib/utils";
-import EditionChoice from "../EditionChoice";
-import { LINKS, NARROW, NODES, WIDE, isThere, route, type Layout, type NodeId } from "./system-map";
+import Choice from "../Choice";
+import { MAPS, NARROW, SLOTS, WIDE, route, type Layout, type Slot, type Tool } from "./system-map";
 
-const FIRST = 90;
-const HOP = 260;
+const OPTIONS = EDITIONS.map((e) => [e.id, e.name] as const);
+/** What a first-time visitor sees (chosen by Ariff). */
+const DEFAULT: Edition = "private-cloud";
 
 /**
- * SAP's systems and what travels between them. Switched on, the signal starts at S/4HANA and each
- * system lights up when it arrives. Point at a system: its own lines stay, the rest steps back.
- * Choose an edition, and what doesn't exist there leaves the map.
+ * What a company's SAP looks like: on-premise, with RISE, with GROW. Choose another one and the map turns
+ * into it. A job keeps its box, the box moves, and the tool in it changes. Switched on with the SAP
+ * letters, the signal starts at the ERP and each system lights up when it arrives.
  */
 export default function SystemMap({ on }: { on: boolean }) {
-  const [at, setAt] = useState<NodeId | null>(null);
+  const [chosen, setEdition] = useEdition();
+  const edition = chosen ?? DEFAULT;
+  const [at, setAt] = useState<Slot | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const [seen, setSeen] = useState(false);
 
@@ -30,29 +33,28 @@ export default function SystemMap({ on }: { on: boolean }) {
     return () => io.disconnect();
   }, []);
 
-  const [edition] = useEdition();
-  const chosen = EDITIONS.find((e) => e.id === edition);
-  const node = NODES.find((n) => n.id === at);
+  const tool = at && MAPS[edition].slots[at]?.tool;
   return (
     <div ref={box} className="system-map" data-on={on || undefined} data-at={at ?? undefined} data-paused={!seen || undefined} onPointerLeave={() => setAt(null)}>
+      <Choice label="Which S/4HANA" options={OPTIONS} value={edition} onChange={(v) => (setAt(null), setEdition(v))} />
+      <p aria-live="polite" className="mt-3 mb-6 min-h-[5.7rem] max-w-[38rem] text-[15px] leading-normal text-pretty text-muted-foreground sm:min-h-12">
+        <span key={edition} className="system-in">
+          {EDITIONS.find((e) => e.id === edition)!.text}{" "}
+          <NextLink href="/guides/sap-basics/deployments" className="whitespace-nowrap text-brand underline-offset-4 hover:underline">
+            Compare all three
+          </NextLink>
+        </span>
+      </p>
       <Drawing layout={WIDE} edition={edition} at={at} onAt={setAt} className="max-sm:hidden" />
       <Drawing layout={NARROW} edition={edition} at={at} onAt={setAt} className="sm:hidden" />
-      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <span className="text-[14px] text-muted-foreground">Which S/4HANA?</span>
-        <EditionChoice />
-      </div>
-      <p aria-hidden={node ? true : undefined} aria-live="polite" className="mt-3 min-h-16 text-[14px] leading-normal text-muted-foreground sm:min-h-11">
-        {node ? (
+      <p aria-hidden className="mt-4 min-h-11 text-[14px] leading-normal text-muted-foreground sm:min-h-6">
+        {tool ? (
           <>
-            <span className="font-medium text-foreground">{node.name}</span> {node.text}
-          </>
-        ) : chosen ? (
-          <>
-            <span className="font-medium text-foreground">{chosen.name}</span> {chosen.text}
+            <span className="font-medium text-foreground">{tool.name}</span> {tool.text}
           </>
         ) : on ? (
           <>
-            <span className="pointer-coarse:hidden">Point at a system to see what it talks to.</span>
+            <span className="pointer-coarse:hidden">Point at a system to see what it does.</span>
             <span className="pointer-fine:hidden">Tap a system to open its lessons.</span>
           </>
         ) : (
@@ -63,72 +65,80 @@ export default function SystemMap({ on }: { on: boolean }) {
   );
 }
 
-function Drawing({ layout, edition, at, onAt, className }: { layout: Layout; edition: Edition | null; at: NodeId | null; onAt: (id: NodeId | null) => void; className?: string }) {
-  const [w, h] = layout.size;
-  const place = ([x, y]: [number, number]): CSSProperties => ({ left: `${(x / w) * 100}%`, top: `${(y / h) * 100}%` });
-  const near = (id: NodeId) => at === id || LINKS.some((l) => (l.from === at && l.to === id) || (l.to === at && l.from === id));
+const ICONS = { monitor: [Monitor, "text-[#bf2c66]"], sliders: [SlidersHorizontal, "text-[#6a45e0]"], sparkles: [Sparkles, "text-[#b36b00]"] } as const;
 
-  const gone = (id: NodeId) => !isThere(NODES.find((n) => n.id === id)!, edition) || undefined;
-  const chosen = EDITIONS.find((e) => e.id === edition);
+function ToolIcon({ icon }: { icon: Tool["icon"] }) {
+  const drawn = ICONS[icon as keyof typeof ICONS];
+  if (!drawn) return <Image src={icon} alt="" width={64} height={64} className="max-h-full w-auto object-contain" />;
+  const [Icon, color] = drawn;
+  return <Icon aria-hidden className={cn("size-[68%]", color)} />;
+}
+
+type DrawingProps = { layout: Layout; edition: Edition; at: Slot | null; onAt: (s: Slot | null) => void; className?: string };
+
+function Drawing({ layout, edition, at, onAt, className }: DrawingProps) {
+  const [w, h] = layout.size;
+  const { home, slots } = MAPS[edition];
+  const { btp, erpZone, at: places, lines } = layout.places[edition];
+  const place = ([x, y]: [number, number]): CSSProperties => ({ left: `${(x / w) * 100}%`, top: `${(y / h) * 100}%` });
+  const fill = ([x, y, zw, zh]: [number, number, number, number]): CSSProperties => ({ ...place([x, y]), width: `${(zw / w) * 100}%`, height: `${(zh / h) * 100}%` });
+  const drawn = SLOTS.flatMap((slot) => (lines[slot] && slots[slot] ? [{ slot, line: lines[slot], ...slots[slot] }] : []));
+  const mine = (slot: Slot) => at === slot || at === "erp" || undefined;
 
   return (
     <div className={cn("relative w-full", className)} style={{ aspectRatio: `${w} / ${h}` }}>
-      {layout.zones.map(({ name, low, not, box: [x, y, zw, zh] }) => (
-        <div key={name} data-gone={!isThere({ not }, edition) || undefined} className="system-zone absolute rounded-[14px] border border-border bg-surface/75" style={{ ...place([x, y]), width: `${(zw / w) * 100}%`, height: `${(zh / h) * 100}%` }}>
-          <span className={cn("absolute left-3 text-[12px] text-dim", low ? "bottom-2" : "top-2")}>{name === "In the ERP" && chosen ? `In the ERP, ${edition === "public-cloud" ? "level A only" : "levels A to D"}` : name}</span>
-        </div>
-      ))}
+      <div className="system-zone" style={fill(btp ?? layout.places[DEFAULT].btp!)} data-gone={!btp || undefined}>
+        <span className="absolute top-2 left-3">SAP BTP</span>
+      </div>
+      <div className="system-zone" style={fill(erpZone)}>
+        <span key={home} className="system-in absolute bottom-2 left-3">
+          {home}
+        </span>
+      </div>
 
-      <svg viewBox={`0 0 ${w} ${h}`} aria-hidden className="absolute inset-0 size-full overflow-visible">
-        {LINKS.map((l, i) => {
-          const d = route(layout.routes[i].points);
-          const mine = l.from === at || l.to === at;
-          // A line has the colour of the system it leads to, or of the one it moves to.
-          const tone = NODES.find((n) => n.id === l.to)!.tone;
-          return (
-            <g key={l.from + l.to} data-tone={tone} data-mine={mine || undefined} data-gone={gone(l.from) || gone(l.to)} className="system-link" style={{ "--d": `${FIRST + (l.step - 1) * HOP + (i % 3) * 40}ms`, "--slow": `${3.2 + ((i * 7) % 5) * 0.55}s`, "--wait": `${1.4 + ((i * 5) % 7) * 0.45}s` } as CSSProperties}>
-              <path d={d} className="system-line" strokeDasharray={l.moves ? "3 4" : undefined} vectorEffect="non-scaling-stroke" />
-              <path d={d} pathLength={100} className="system-lit" vectorEffect="non-scaling-stroke" />
-              <path d={d} pathLength={100} className="system-packet" vectorEffect="non-scaling-stroke" />
-            </g>
-          );
-        })}
+      {/* A new edition draws its lines again, when the boxes have arrived. */}
+      <svg key={edition} viewBox={`0 0 ${w} ${h}`} aria-hidden className="absolute inset-0 size-full overflow-visible">
+        {drawn.map(({ slot, tool, line }, i) => (
+          <g key={slot} data-tone={tool.tone} data-mine={mine(slot)} className="system-link" style={{ "--i": i, "--d": `${90 + i * 60}ms`, "--slow": `${3.2 + ((i * 7) % 5) * 0.55}s`, "--wait": `${1.4 + ((i * 5) % 7) * 0.45}s` } as CSSProperties}>
+            {["system-line", "system-lit", "system-packet"].map((c) => (
+              <path key={c} d={route(line.points)} pathLength={100} className={c} vectorEffect="non-scaling-stroke" />
+            ))}
+          </g>
+        ))}
       </svg>
-
-      {LINKS.map((l, i) => (
-        <span key={l.from + l.to} aria-hidden data-mine={((l.from === at || l.to === at) && !gone(l.from) && !gone(l.to)) || undefined} className="system-label" style={place(layout.routes[i].label)}>
-          {l.carries}
+      {drawn.map(({ slot, job, line }, i) => (
+        <span key={edition + slot} aria-hidden data-mine={mine(slot)} className="system-label" style={{ ...place(line.label), "--i": i } as CSSProperties}>
+          {job}
         </span>
       ))}
 
-      {NODES.map((n) => {
-        const step = n.id === "s4" ? 0 : LINKS.find((l) => (l.from === n.id || l.to === n.id) && l.step === 1) ? 1 : 2;
+      {SLOTS.map((slot, i) => {
+        // An empty slot keeps the last look of the default map while it fades.
+        const tool = (slots[slot] ?? MAPS[DEFAULT].slots[slot])!.tool;
         return (
           <NextLink
-            key={n.id}
-            href={n.href}
-            aria-label={`${n.name}. ${n.text}`}
-            onPointerEnter={(e) => e.pointerType === "mouse" && onAt(n.id)}
-            onFocus={() => onAt(n.id)}
+            key={slot}
+            href={tool.href}
+            aria-label={`${tool.name}. ${tool.text}`}
+            onPointerEnter={(e) => e.pointerType === "mouse" && onAt(slot)}
+            onFocus={() => onAt(slot)}
             onBlur={() => onAt(null)}
-            data-near={near(n.id) || undefined}
-            data-main={n.id === "s4" || undefined}
-            data-tone={n.tone}
-            data-gone={gone(n.id)}
+            data-near={mine(slot) || slot === "erp" || undefined}
+            data-main={slot === "erp" || undefined}
+            data-tone={tool.tone}
+            data-gone={!slots[slot] || undefined}
             className="system-node"
-            style={{ ...place(layout.at[n.id]), "--d": `${FIRST - 60 + step * HOP}ms` } as CSSProperties}
+            style={{ ...place(places[slot]), "--d": slot === "erp" ? "30ms" : `${260 + i * 60}ms` } as CSSProperties}
           >
-            <span className="system-icon">
-              {n.icon ? <Image src={n.icon} alt="" width={64} height={64} className="max-h-full w-auto object-contain" /> : n.id === "ai" ? <Sparkles aria-hidden className="size-[70%] text-[#b36b00]" /> : <SlidersHorizontal aria-hidden className="size-[66%] text-[#6a45e0]" />}
-            </span>
-            {n.id === "s4" && chosen ? (
-              <span className="leading-tight">
-                {n.name}
-                <span className="block text-[12px] font-normal text-muted-foreground">{chosen.name}</span>
+            <span key={tool.name} className="system-tool">
+              <span className="system-icon">
+                <ToolIcon icon={tool.icon} />
               </span>
-            ) : (
-              n.name
-            )}
+              <span className="leading-tight">
+                {tool.name}
+                {tool.sub && <span className="block text-[12px] font-normal text-muted-foreground">{tool.sub}</span>}
+              </span>
+            </span>
           </NextLink>
         );
       })}

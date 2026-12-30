@@ -687,6 +687,8 @@
 
 /* ── The system map on the landing page (app/components/home/SystemMap.tsx) ── */
 @layer components {
+  /* How a box travels when the edition changes. */
+  .system-map { --move: 640ms cubic-bezier(0.5, 0, 0.15, 1); }
   .system-line,
   .system-lit,
   .system-packet {
@@ -719,9 +721,10 @@
     font-weight: 500;
     white-space: nowrap;
     outline: none;
-    transition: color var(--dur-base), box-shadow var(--dur-base), opacity var(--dur-base), scale var(--dur-fast) var(--ease-out);
+    transition: left var(--move), top var(--move), color var(--dur-base), box-shadow var(--dur-base), opacity var(--dur-base), scale var(--dur-fast) var(--ease-out);
   }
   .system-node:active { scale: 0.97; }
+  .system-tool { display: flex; align-items: center; gap: inherit; }
   .system-icon {
     display: grid;
     place-items: center;
@@ -747,39 +750,56 @@
     padding: 0 0.4rem;
     border-radius: 5px;
     background: var(--background);
-    color: var(--foreground);
+    box-shadow: 0 0 0 1px var(--border);
+    color: var(--muted-foreground);
     font-size: 12px;
     line-height: 1.5;
     white-space: nowrap;
-    opacity: 0;
     pointer-events: none;
-    transition: opacity var(--dur-fast);
+    transition: opacity var(--dur-base), color var(--dur-base);
   }
-  .system-label[data-mine] { opacity: 1; }
 
   /* On */
   .system-map[data-on] .system-node {
     box-shadow: 0 0 0 1.5px var(--tone), inset 0 1px 0 var(--sheen), 0 0 22px -4px color-mix(in oklab, var(--tone) 60%, transparent);
-    transition-delay: var(--d), var(--d), 0ms, 0ms;
+    transition-delay: 0ms, 0ms, var(--d), var(--d), 0ms, 0ms;
   }
   .system-map[data-on] .system-line { stroke: var(--tone); }
 
   /* Pointing at a system */
   .system-map[data-at] .system-node { opacity: 0.32; transition-delay: 0ms; }
   .system-map[data-at] .system-node[data-near] { opacity: 1; color: var(--foreground); }
+  .system-map[data-at] .system-label { opacity: 0.3; }
+  .system-map[data-at] .system-label[data-mine] { opacity: 1; color: var(--foreground); }
   .system-map[data-at] .system-link { opacity: 0.3; }
   .system-map[data-at] .system-link[data-mine] { opacity: 1; }
   .system-map[data-at] .system-link[data-mine] .system-line { stroke: var(--tone); }
   .system-link { transition: opacity var(--dur-base); }
   /* What an edition doesn't have leaves the map. */
-  .system-zone { transition: opacity var(--dur-slow); }
-  .system-map .system-node[data-gone] { opacity: 0; visibility: hidden; scale: 0.94; transition: opacity var(--dur-base), scale var(--dur-base), visibility 0s var(--dur-base); }
-  .system-map .system-link[data-gone],
-  .system-zone[data-gone] { opacity: 0; }
+  .system-zone {
+    position: absolute;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: color-mix(in oklab, var(--surface) 75%, transparent);
+    color: var(--dim);
+    font-size: 12px;
+    white-space: nowrap;
+    transition: left var(--move), top var(--move), width var(--move), height var(--move), opacity var(--dur-slow), translate var(--move);
+  }
+  .system-map .system-node[data-gone] { opacity: 0; visibility: hidden; scale: 0.94; transition: left var(--move), top var(--move), opacity var(--dur-base), scale var(--dur-base), visibility 0s var(--dur-base); }
+  .system-zone[data-gone] { opacity: 0; translate: 0 -14px; }
   .system-node:focus-visible { box-shadow: 0 0 0 2px var(--ring); }
 
 
   @media (prefers-reduced-motion: no-preference) {
+    /* A new map: boxes move, tools change, lines are drawn, and then the words appear. */
+    @keyframes system-line { from { stroke-dasharray: 100 100; stroke-dashoffset: 100; } to { stroke-dasharray: 100 100; stroke-dashoffset: 0; } }
+    @keyframes system-in { from { opacity: 0; } }
+    @keyframes system-tool { from { opacity: 0; translate: 0 10px; } }
+    .system-line { animation: system-line 460ms calc(420ms + var(--i) * 50ms) var(--ease-out) backwards; }
+    .system-label { animation: system-in 260ms calc(760ms + var(--i) * 50ms) backwards; }
+    .system-in { animation: system-in 420ms 120ms backwards; }
+    .system-tool { animation: system-tool 380ms 160ms var(--ease-out) backwards; }
     @keyframes system-draw {
       0% { opacity: 1; stroke-dashoffset: 100; }
       55% { opacity: 1; stroke-dashoffset: 0; }

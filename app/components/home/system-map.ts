@@ -1,96 +1,137 @@
 import type { Edition } from "@/lib/editions";
 import type { Tone } from "@/lib/tones";
 
-/** The systems on the landing page's map, what travels between them, and where they sit. */
+/**
+ * The map on the landing page. A company needs the same few jobs done in every edition: an ERP, screens,
+ * messages to other systems, a place for its own code. What changes is the tool that does the job.
+ * So a slot is a job, it keeps its place on the page, and each edition puts its own tool into it.
+ */
 
-export type NodeId = "s4" | "cpi" | "cap" | "fiori" | "ai" | "pipo" | "ecc" | "abap" | "keyuser" | "rap";
-export type SystemNode = { id: NodeId; name: string; text: string; href: string; tone: Tone; icon?: string; /** The editions it exists in. Without it: all, also when none is chosen. */ only?: Edition[]; /** The editions it isn't in. */ not?: Edition[] };
+export type Slot = "erp" | "screens" | "messages" | "code" | "newcode" | "apps" | "ai";
+export const SLOTS: Slot[] = ["erp", "screens", "messages", "code", "newcode", "apps", "ai"];
 
-export const NODES: SystemNode[] = [
-  { id: "s4", name: "S/4HANA", text: "The ERP. Orders, stock and invoices live here.", href: "/guides/sap-basics", tone: "blue", icon: "/icon/s4hana.png" },
-  { id: "cpi", name: "CPI", text: "Carries messages between SAP and everything else.", href: "/guides/integration-suite", tone: "cyan", icon: "/icon/cpi.png" },
-  { id: "cap", name: "CAP", text: "Your own app on BTP, next to the ERP instead of inside it.", href: "/guides/cap", tone: "teal", icon: "/icon/cap.png" },
-  { id: "fiori", name: "Fiori", text: "The screens people work in.", href: "/guides/fiori", tone: "rose", icon: "/icon/fiori.png" },
-  { id: "ai", name: "Business AI", text: "Joule, and AI services your own apps can call.", href: "/guides/business-ai", tone: "amber" },
-  { id: "pipo", name: "PI/PO", text: "The integration server from before CPI. Many companies still run it.", href: "/guides/pi-po", tone: "cyan", icon: "/icon/pipo.png", not: ["public-cloud"] },
-  { id: "ecc", name: "ECC", text: "The ERP before S/4HANA.", href: "/guides/sap-basics", tone: "blue", icon: "/icon/ecc.png", not: ["public-cloud"] },
-  { id: "abap", name: "Classic ABAP", text: "Reports, user exits and BAPIs: the code most companies still run.", href: "/guides/abap-basics", tone: "violet", icon: "/icon/abap.png", not: ["public-cloud"] },
-  { id: "keyuser", name: "Key user tools", text: "A field or a small rule, added in the browser.", href: "/guides/grow/key-user-tools", tone: "violet", only: ["public-cloud"] },
-  { id: "rap", name: "RAP", text: "How new ABAP apps are built: data model, rules, service.", href: "/guides/abap-cloud", tone: "violet", icon: "/icon/rap.png" },
-];
+export type Tool = { name: string; sub?: string; text: string; href: string; tone: Tone; icon: string };
 
-/** `moves`: customers leave the first system for the second one. Those lines are dashed. */
-export type Link = { from: NodeId; to: NodeId; carries: string; moves?: boolean; step: number };
+const TOOLS = {
+  ecc: { name: "ECC", sub: "or S/4HANA", text: "The ERP. Orders, stock and invoices live here.", href: "/guides/sap-basics", tone: "blue", icon: "/icon/ecc.png" },
+  s4: { name: "S/4HANA", text: "The ERP. Orders, stock and invoices live here.", href: "/guides/sap-basics", tone: "blue", icon: "/icon/s4hana.png" },
+  gui: { name: "SAP GUI", text: "The classic screens, opened with transaction codes.", href: "/guides/sap-basics/getting-around", tone: "rose", icon: "monitor" },
+  fiori: { name: "Fiori", text: "The screens people work in, in the browser.", href: "/guides/fiori", tone: "rose", icon: "/icon/fiori.png" },
+  pipo: { name: "PI/PO", text: "SAP's integration server from before CPI. It runs next to the ERP.", href: "/guides/pi-po", tone: "cyan", icon: "/icon/pipo.png" },
+  cpi: { name: "CPI", text: "Carries messages between SAP and everything else, from the cloud.", href: "/guides/integration-suite", tone: "cyan", icon: "/icon/cpi.png" },
+  abap: { name: "Classic ABAP", text: "Reports, user exits and BAPIs: the code most companies still run.", href: "/guides/abap-basics", tone: "violet", icon: "/icon/abap.png" },
+  keyuser: { name: "Key user tools", text: "A field or a small rule, added in the browser.", href: "/guides/grow/key-user-tools", tone: "violet", icon: "sliders" },
+  rap: { name: "RAP", text: "How new ABAP apps are built: data model, rules, service.", href: "/guides/abap-cloud", tone: "violet", icon: "/icon/rap.png" },
+  cap: { name: "CAP", text: "Your own app on BTP, next to the ERP instead of inside it.", href: "/guides/cap", tone: "teal", icon: "/icon/cap.png" },
+  ai: { name: "Business AI", text: "Joule, and AI services your own apps can call.", href: "/guides/business-ai", tone: "amber", icon: "sparkles" },
+} satisfies Record<string, Tool>;
 
-export const LINKS: Link[] = [
-  { from: "s4", to: "cpi", carries: "events, APIs", step: 1 },
-  { from: "s4", to: "cap", carries: "OData, events", step: 1 },
-  { from: "s4", to: "fiori", carries: "OData", step: 1 },
-  { from: "s4", to: "ai", carries: "Joule", step: 1 },
-  { from: "s4", to: "abap", carries: "classic code", step: 1 },
-  { from: "s4", to: "rap", carries: "ABAP Cloud", step: 1 },
-  { from: "ecc", to: "s4", carries: "migration", moves: true, step: 1 },
-  { from: "ecc", to: "pipo", carries: "IDocs", step: 2 },
-  { from: "pipo", to: "cpi", carries: "migration", moves: true, step: 2 },
-  { from: "s4", to: "keyuser", carries: "fields, rules", step: 1 },
-];
+/** `home`: whose computers the ERP runs on. `job`: the word on the line. */
+type EditionMap = { home: string; slots: Partial<Record<Slot, { tool: Tool; job: string }>> };
+
+export const MAPS: Record<Edition, EditionMap> = {
+  "on-premise": {
+    home: "The company's own servers",
+    slots: {
+      erp: { tool: TOOLS.ecc, job: "" },
+      screens: { tool: TOOLS.gui, job: "screens" },
+      messages: { tool: TOOLS.pipo, job: "messages" },
+      code: { tool: TOOLS.abap, job: "your code" },
+    },
+  },
+  "private-cloud": {
+    home: "Run by SAP, for one company",
+    slots: {
+      erp: { tool: TOOLS.s4, job: "" },
+      screens: { tool: TOOLS.fiori, job: "screens" },
+      code: { tool: TOOLS.abap, job: "old code" },
+      newcode: { tool: TOOLS.rap, job: "new code" },
+      messages: { tool: TOOLS.cpi, job: "messages" },
+      apps: { tool: TOOLS.cap, job: "own apps" },
+      ai: { tool: TOOLS.ai, job: "AI" },
+    },
+  },
+  "public-cloud": {
+    home: "Run by SAP, shared by many companies",
+    slots: {
+      erp: { tool: TOOLS.s4, job: "" },
+      screens: { tool: TOOLS.fiori, job: "screens" },
+      code: { tool: TOOLS.keyuser, job: "small changes" },
+      newcode: { tool: TOOLS.rap, job: "your code" },
+      messages: { tool: TOOLS.cpi, job: "messages" },
+      apps: { tool: TOOLS.cap, job: "own apps" },
+      ai: { tool: TOOLS.ai, job: "AI" },
+    },
+  },
+};
 
 type XY = [number, number];
-type Zone = { name: string; not?: Edition[]; box: [x: number, y: number, w: number, h: number]; /** The name at the bottom, where no line crosses it. */ low?: boolean };
-export type Layout = {
-  size: XY;
-  zones: Zone[];
-  at: Record<NodeId, XY>;
-  /** Corner points of each line, in the order of LINKS, and where its label stands. */
-  routes: { points: XY[]; label: XY }[];
+type Box = [x: number, y: number, w: number, h: number];
+/** Every slot has a place, also when it's empty: it fades where it would stand. Without `btp`, that box is gone. */
+type Places = { erpZone: Box; btp?: Box; at: Record<Slot, XY>; lines: Partial<Record<Slot, { points: XY[]; label: XY }>> };
+export type Layout = { size: XY; places: Record<Edition, Places> };
+
+const wideCloud: Places = {
+  btp: [140, 0, 500, 96],
+  erpZone: [0, 166, 640, 244],
+  at: { erp: [380, 226], screens: [100, 226], code: [290, 346], newcode: [470, 346], messages: [220, 54], apps: [380, 54], ai: [544, 54] },
+  lines: {
+    screens: { points: [[380, 226], [100, 226]], label: [218, 226] },
+    code: { points: [[370, 226], [370, 286], [290, 286], [290, 346]], label: [290, 308] },
+    newcode: { points: [[390, 226], [390, 286], [470, 286], [470, 346]], label: [470, 308] },
+    messages: { points: [[362, 226], [362, 132], [220, 132], [220, 54]], label: [286, 132] },
+    apps: { points: [[380, 226], [380, 54]], label: [380, 114] },
+    ai: { points: [[398, 226], [398, 132], [544, 132], [544, 54]], label: [474, 132] },
+  },
 };
 
 export const WIDE: Layout = {
-  size: [640, 496],
-  zones: [
-    { name: "SAP BTP", box: [156, 14, 470, 100] },
-    { name: "Before S/4HANA", not: ["public-cloud"], box: [0, 142, 140, 172], low: true },
-    { name: "In the ERP", box: [236, 388, 316, 104], low: true },
-  ],
-  at: { cpi: [232, 72], cap: [390, 72], fiori: [546, 72], pipo: [70, 184], ecc: [70, 254], s4: [390, 254], ai: [566, 254], abap: [314, 444], keyuser: [314, 444], rap: [468, 444] },
-  routes: [
-    { points: [[374, 254], [374, 164], [246, 164], [246, 72]], label: [306, 164] },
-    { points: [[390, 254], [390, 72]], label: [390, 137] },
-    { points: [[406, 254], [406, 164], [546, 164], [546, 72]], label: [480, 164] },
-    { points: [[390, 254], [566, 254]], label: [486, 254] },
-    { points: [[382, 254], [382, 346], [314, 346], [314, 444]], label: [314, 368] },
-    { points: [[398, 254], [398, 346], [468, 346], [468, 444]], label: [468, 368] },
-    { points: [[70, 254], [390, 254]], label: [234, 254] },
-    { points: [[70, 254], [70, 184]], label: [70, 219] },
-    { points: [[70, 184], [70, 72], [232, 72]], label: [70, 112] },
-    { points: [[382, 254], [382, 346], [314, 346], [314, 444]], label: [314, 368] },
-  ],
+  size: [640, 414],
+  places: {
+    "on-premise": {
+      erpZone: [0, 52, 640, 306],
+      at: { ...wideCloud.at, erp: [320, 158], screens: [110, 158], messages: [534, 158], code: [320, 288] },
+      lines: {
+        screens: { points: [[320, 158], [110, 158]], label: [206, 158] },
+        messages: { points: [[320, 158], [534, 158]], label: [442, 158] },
+        code: { points: [[320, 158], [320, 288]], label: [320, 226] },
+      },
+    },
+    "private-cloud": wideCloud,
+    "public-cloud": wideCloud,
+  },
+};
+
+const narrowCloud: Places = {
+  btp: [0, 0, 350, 84],
+  erpZone: [0, 150, 350, 252],
+  at: { erp: [160, 204], screens: [42, 344], code: [160, 344], newcode: [302, 344], messages: [46, 52], apps: [160, 52], ai: [284, 52] },
+  lines: {
+    screens: { points: [[146, 204], [146, 266], [42, 266], [42, 344]], label: [42, 296] },
+    code: { points: [[160, 204], [160, 344]], label: [160, 296] },
+    newcode: { points: [[174, 204], [174, 266], [302, 266], [302, 344]], label: [302, 296] },
+    messages: { points: [[146, 204], [146, 126], [46, 126], [46, 52]], label: [92, 126] },
+    apps: { points: [[160, 204], [160, 52]], label: [160, 104] },
+    ai: { points: [[174, 204], [174, 126], [284, 126], [284, 52]], label: [232, 126] },
+  },
 };
 
 export const NARROW: Layout = {
-  size: [350, 440],
-  zones: [
-    { name: "SAP BTP", box: [0, 0, 350, 86] },
-    { name: "Before S/4HANA", not: ["public-cloud"], box: [0, 142, 104, 138], low: true },
-    { name: "In the ERP", box: [84, 342, 266, 98], low: true },
-  ],
-  at: { cpi: [56, 54], cap: [172, 54], fiori: [290, 54], pipo: [52, 176], ecc: [52, 228], s4: [214, 228], ai: [284, 296], abap: [150, 396], keyuser: [158, 396], rap: [294, 396] },
-  routes: [
-    { points: [[200, 228], [200, 108], [70, 108], [70, 54]], label: [135, 108] },
-    { points: [[214, 228], [214, 78], [172, 78], [172, 54]], label: [214, 146] },
-    { points: [[228, 228], [228, 108], [290, 108], [290, 54]], label: [262, 108] },
-    { points: [[214, 228], [320, 228], [320, 296]], label: [320, 262] },
-    { points: [[192, 228], [192, 330], [150, 330], [150, 396]], label: [150, 340] },
-    { points: [[206, 228], [206, 340], [294, 340], [294, 396]], label: [256, 340] },
-    { points: [[52, 228], [214, 228]], label: [126, 228] },
-    { points: [[52, 228], [52, 176]], label: [52, 202] },
-    { points: [[38, 176], [38, 54]], label: [38, 108] },
-    { points: [[192, 228], [192, 330], [150, 330], [150, 396]], label: [150, 340] },
-  ],
+  size: [350, 406],
+  places: {
+    "on-premise": {
+      erpZone: [0, 40, 350, 330],
+      at: { ...narrowCloud.at, erp: [175, 196], screens: [80, 82], messages: [270, 82], code: [175, 312] },
+      lines: {
+        screens: { points: [[163, 196], [163, 146], [80, 146], [80, 82]], label: [80, 122] },
+        messages: { points: [[187, 196], [187, 146], [270, 146], [270, 82]], label: [270, 122] },
+        code: { points: [[175, 196], [175, 312]], label: [175, 256] },
+      },
+    },
+    "private-cloud": narrowCloud,
+    "public-cloud": narrowCloud,
+  },
 };
-
-/** Is it on the map for this edition? */
-export const isThere = (x: { only?: Edition[]; not?: Edition[] }, edition: Edition | null) => (x.only ? !!edition && x.only.includes(edition) : !edition || !x.not?.includes(edition));
 
 /** An SVG path through right-angled points, with rounded corners. */
 export function route(points: XY[], r = 9): string {
