@@ -16,7 +16,6 @@ import { getCertifications } from "@/lib/certifications";
 import { getChallenges, toMeta } from "@/lib/practice";
 import { TCODES, playgroundLink, tcodeSlug } from "@/lib/reference";
 import { highlight } from "@/lib/highlight";
-import { getPublishedLessons } from "@/lib/guides";
 import { TRACKS } from "@/lib/tracks";
 import { ORGANIZATION, SITE_DESCRIPTION, pageMetadata } from "@/lib/seo";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
@@ -46,7 +45,6 @@ export default async function Home() {
     EXAMPLES.filter((x) => ["sql", "group", "class"].includes(x.id)).map(async (x) => ({ ...x, link: playgroundLink(x.code), html: await highlight(x.code, "abap") }))
   );
   const days = threeDays();
-  const lessons = TRACKS.reduce((n, t) => n + getPublishedLessons(t.slug).length, 0);
   return (
     <main>
       <JsonLd
@@ -63,7 +61,7 @@ export default async function Home() {
           },
         ]}
       />
-      <Hero lessons={lessons} />
+      <Hero />
 
       <Section id="today" title="Five minutes a day." intro="One thing to solve, one to answer, one to know. New at midnight.">
         <TodayBoard days={days} />

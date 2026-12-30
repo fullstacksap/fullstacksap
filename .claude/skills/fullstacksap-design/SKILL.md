@@ -55,11 +55,11 @@ Components read tokens, so both themes work by themselves. No hex values in comp
 ### Type
 
 - **JetBrains Mono 500** for page titles, codes, dates and numbers in a column. That's the site's voice.
-- **Inter** for everything else, 400 and 500. Nothing is bolder than 500, except `strong` in a lesson.
+- **Inter** for everything else, 400 and 500. Nothing is bolder than 500, except the landing h1, the rotating words and `strong` in a lesson.
 
 | Role | Size |
 | --- | --- |
-| Landing h1 | `clamp(32px, 3.4vw, 44px)` |
+| Landing h1 (`HeroHeadline`) | JetBrains Mono **800**, as big as its column allows, up to 72px. The one exception to the rules on size and weight |
 | Page h1 | `clamp(29px, 3.2vw, 40px)`, long titles smaller |
 | Section title (`.title`) | JetBrains Mono, `clamp(23px, 2.5vw, 31px)`, its intro below it at 16px |
 | Row title, card title | 15 to 16px, 500 |
@@ -112,6 +112,8 @@ hatch and two dashed guides. Press it: it sinks in, lights up like a lamp, throw
 (`public/sounds/`, one sound for on and one for off). The map comes on from S/4HANA outwards.
 No line joins the letters and the map: Ariff removed it.
 
+- `HeroHeadline` draws the outline of "Connecting the dots in" in blue, letter by letter, then fills it. CSS only. Ariff wants it: keep it.
+- `RotatingPaths` ends the intro with what you learn, on a blue block. The list is Ariff's, in SAP's own terms.
 - `system-map.ts` holds the systems, what travels between them, and two layouts (wide and narrow). Lines run at right
   angles with 9px corners. A dashed line is a migration.
 - Point at a system, or tab to it: its lines and their labels stay, the rest steps back, and one sentence below says what it is.
@@ -140,7 +142,7 @@ Tokens: `--ease-out`, `--dur-fast` 140ms, `--dur-base` 240ms, `--dur-slow` 480ms
 
 - Cards or headers filled with colour, rainbow gradients, glass, 3D toys, emoji
 - Capitals with wide spacing, offset shadows, thick borders
-- Titles over 44px. Font weights over 500
+- Titles over 44px and font weights over 500, except the landing h1
 - Code samples with made-up commands or output, invented numbers, fake testimonials
 - Anything about Ariff on the landing page. That's on /about and /team only
 - Dead links: anything unfinished uses `Upcoming`
