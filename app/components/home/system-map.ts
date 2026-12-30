@@ -62,6 +62,10 @@ export const TOOLS: Record<ToolId, Tool> = {
 export const OAUTH: Tool = { name: "OAuth", text: "How a caller proves who it is on BTP: with a token that runs out, instead of a password on every call.", href: "/guides/integration-suite/oauth", tone: "blue", icon: "" };
 
 export const TOOL_IDS = Object.keys(TOOLS) as ToolId[];
+/** These live on SAP BTP. An on-premise company only has them if it buys BTP. */
+export const ON_BTP: ToolId[] = ["cpi", "cap", "ai"];
+/** On-premise with BTP. Not an edition: the ERP is the same, and the same people run it. */
+export const HYBRID = "the company still runs its own ERP, and connects BTP, which SAP runs. That's not RISE: the ERP hasn't moved.";
 
 /** `erp`: the words in the ERP's box. `gate`: how the ERP and BTP reach each other. */
 export const MAPS: Record<Edition, { erp: string; gate: string }> = {
@@ -75,10 +79,11 @@ type Box = [x: number, y: number, w: number, h: number];
 type Place = { at: XY; line?: XY[]; label?: XY };
 /** `sap`: the frame around everything SAP runs. A tool without a place isn't there. */
 type Places = { sap: Box; tools: Partial<Record<ToolId, Place>> };
-export type Layout = { size: XY; btp: Box; erp: Box; gate: XY; editions: Record<Edition, Places> };
+/** `hybrid`: where the word stands when an on-premise company has added BTP. */
+export type Layout = { size: XY; btp: Box; erp: Box; gate: XY; hybrid: XY; editions: Record<Edition, Places> };
 
 const wideTop: Places["tools"] = {
-  cpi: { at: [190, 74], line: [[306, 262], [306, 142], [190, 142], [190, 74]], label: [248, 142] },
+  cpi: { at: [190, 74], line: [[306, 262], [306, 142], [190, 142], [190, 74]], label: [242, 142] },
   cap: { at: [320, 74], line: [[320, 262], [320, 74]], label: [320, 142] },
   ai: { at: [470, 74], line: [[334, 262], [334, 142], [470, 142], [470, 74]], label: [402, 142] },
 };
@@ -86,7 +91,7 @@ const wideFull: Places["tools"] = {
   ...wideTop,
   erp: { at: [320, 262] },
   gui: { at: [92, 236], line: [[320, 262], [162, 262], [162, 236], [92, 236]] },
-  fiori: { at: [92, 288], line: [[320, 262], [162, 262], [162, 288], [92, 288]], label: [208, 262] },
+  fiori: { at: [92, 288], line: [[320, 262], [162, 262], [162, 288], [92, 288]], label: [204, 262] },
   pipo: { at: [552, 262], line: [[320, 262], [552, 262]], label: [452, 262] },
   abap: { at: [128, 384], line: [[320, 262], [320, 334], [128, 334], [128, 384]] },
   rap: { at: [320, 384], line: [[320, 262], [320, 384]], label: [320, 311] },
@@ -98,6 +103,7 @@ export const WIDE: Layout = {
   btp: [10, 26, 620, 86],
   erp: [10, 200, 620, 250],
   gate: [320, 172],
+  hybrid: [92, 172],
   editions: {
     "on-premise": { sap: [0, 0, 640, 122], tools: wideFull },
     "private-cloud": { sap: [0, 0, 640, 460], tools: wideFull },
@@ -135,6 +141,7 @@ export const NARROW: Layout = {
   btp: [5, 24, 340, 70],
   erp: [5, 178, 340, 278],
   gate: [175, 152],
+  hybrid: [54, 152],
   editions: {
     "on-premise": { sap: [0, 0, 350, 100], tools: narrowFull },
     "private-cloud": { sap: [0, 0, 350, 462], tools: narrowFull },

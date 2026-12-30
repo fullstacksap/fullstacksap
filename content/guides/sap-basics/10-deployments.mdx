@@ -49,6 +49,19 @@ People often think on-premise means old and cloud means new. It doesn't. On-prem
 
 So why does everybody talk about RISE as if it were a new product? Because the work around the system changes. SAP runs the servers, the database and the upgrades, and the company stops doing that. Your ABAP stays ABAP.
 
+### Buying BTP doesn't make it RISE
+
+HomeCrew runs S/4HANA in its own server room and buys SAP BTP, because it wants CPI. The next morning, its own team still installs the patches and gets the call when the ERP is down. Only the interfaces now run in SAP's cloud. That's called **hybrid**: the ERP at home, some services in the cloud, and the Cloud Connector between them.
+
+| The company has | Who runs the ERP | Name |
+| --- | --- | --- |
+| S/4HANA on its own servers | The company | On-premise |
+| The same, plus BTP | Still the company | On-premise with BTP, or hybrid |
+| S/4HANA on servers it rents from AWS or Azure | The company, or a partner | Still on-premise software, in somebody's cloud |
+| S/4HANA Cloud Private Edition | SAP | RISE |
+
+It's easy to mix up, because a RISE contract [comes with some credits for BTP](https://learning.sap.com/courses/architecting-security-for-sap-business-technology-platform/differentiating-between-sap-s-various-cloud-offerings-and-the-underlying-deployment-model-). So RISE brings BTP along, but BTP doesn't bring RISE. The question that settles it: **who patches your ERP?**
+
 <Callout type="tip">
 How to say it to a manager: "RISE is our SAP, run by somebody else. GROW is SAP's SAP, and we're one of the users."
 </Callout>
